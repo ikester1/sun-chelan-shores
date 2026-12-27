@@ -1,0 +1,13 @@
+<style>
+.phone-rows{overflow:auto;min-height:0;overflow-anchor:none}.phone-row{display:grid!important;grid-template-columns:14ch minmax(0,1fr) 5ch;gap:6px;align-items:center;width:100%;box-sizing:border-box;min-height:32px!important;padding:5px 6px!important;margin:0!important;border:0;border-bottom:1px solid #d9e4e4;border-radius:0!important;background:transparent;color:#193339;text-align:left!important;font:15px/1.35 ui-monospace,Consolas,monospace!important}.phone-rows.names-only .phone-row{grid-template-columns:minmax(0,1fr) 5ch}.phone-row>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.phone-row>span:last-child{text-align:right;font-size:15px}.phone-row[aria-pressed=true]{background:#dbeee9!important;color:#075a49!important}.phone-row:hover:is(button){background:#edf5f4}.phone-row:focus-visible{outline:2px solid #166a65;outline-offset:-2px}.phone-row .phone-name[data-status=true]:after{content:' ●';font-size:9px;color:#16723d}.phone-empty{padding:8px;color:#52656b;font-size:13px}
+</style><script>
+// Share stable, compact subscriber rows between handset selection and monitor pages.
+window.PhoneRows={render(root,rows,select,options={}){
+ const showNumbers=rows.some(row=>Boolean(row.phone));root.classList.toggle('names-only',!showNumbers);
+ const signature=JSON.stringify(rows);if(root.dataset.rows===signature&&root.childElementCount)return;root.dataset.rows=signature;
+ root.replaceChildren();if(!rows.length){const empty=document.createElement('p');empty.className='phone-empty';empty.textContent='No subscribed phones';root.append(empty)}
+ for(const row of rows){const item=document.createElement(select?'button':'div');item.className='phone-row';if(row.number||row.phone)item.dataset.number=row.number||row.phone;if(select){item.type='button';item.setAttribute('aria-pressed','false');item.onclick=()=>select(row);if(options.tooltips!==false)item.title='Select '+row.phone+' '+(row.name||'Unnamed subscriber')}
+ const values=showNumbers?[row.phone,row.name||'Unnamed subscriber',row.administrator?'Admin':'']:[row.name||'Unnamed subscriber',row.administrator?'Admin':''];
+ for(const [index,value] of values.entries()){const cell=document.createElement('span');cell.textContent=value;if(options.tooltips!==false)cell.title=index===(showNumbers?1:0)?value+(row.status?' · Routine updates on':' · Routine updates off'):value;if(index===(showNumbers?1:0)){cell.className='phone-name';cell.dataset.status=String(!!row.status)}item.append(cell)}root.append(item)}
+}};
+</script>

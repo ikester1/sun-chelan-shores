@@ -1,0 +1,10 @@
+{
+  "format": "lakeside-plan-v2",
+  "flow": "heavy",
+  "rows": [
+    {"part": "pump1", "fault": "no_flow", "when": "after", "value": 1, "duration": 5399},
+    {"part": "pump2", "fault": "no_flow", "when": "after", "value": 1, "duration": 5399},
+    {"part": "high", "fault": "dry", "when": "after", "value": 3870, "duration": 90},
+    {"part": "inflow", "fault": "pause", "when": "after", "value": 5400, "duration": 25200}
+  ]
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulated Advantech Router</title>
+<style>
+body{margin:0;background:#edf3f4;color:#17343e;font:16px system-ui}
+main{max-width:36rem;margin:.75rem auto;padding:.75rem 1rem;background:white;border:1px solid #b7cbd0;border-radius:.65rem;box-shadow:0 .4rem 1.8rem #17343e15}
+h1{font-size:1.4rem;margin:0 0 .4rem}h2{font-size:1.05rem;margin:.4rem 0}section{border-top:1px solid #d7e4e4;margin-top:.5rem;padding-top:.4rem}p{margin:.35rem 0 .7rem}
+a{color:#075660}button,.action{display:inline-block;font:inherit;padding:.5em .8em;background:#075660;color:white;border:0;border-radius:.25em}
+section[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<small>Installer practice</small>
+<h1>Simulated Advantech Router</h1>
+<p>This is the service sign-in for monitor settings and router diagnostics.</p>
+<section id="sign-in">
+<h2 tabindex="-1">Router Sign-In</h2>
+<p>Use the router’s administrator credentials on the actual equipment. This practice page uses a simulated sign-in.</p>
+<button type="button" title="Sign In to Simulated Router">Sign In to Simulated Router</button>
+</section>
+<section id="overview" hidden>
+<h2 tabindex="-1">Router Overview</h2>
+<p>Customization</p>
+<a href="#apps" title="Open Router Apps">Router Apps</a>
+</section>
+<section id="apps" hidden>
+<h2 tabindex="-1">Router Apps</h2>
+<p>Open the installed app to see its status, settings, and Initial Setup.</p>
+<a class="action" id="monitor-link" href="/admin" title="Open Septic Monitor">Septic Monitor</a>
+<p><a href="#overview" title="Open Return to router overview">Return to router overview</a></p>
+</section>
+</main>
+<script>
+const signIn = document.querySelector('#sign-in');
+const overview = document.querySelector('#overview');
+const apps = document.querySelector('#apps');
+let signedIn = false;
+window.addEventListener('message',event=>{if(event.source===parent && event.data==='monitor-web-refresh')location.reload()});
+const destination=new URLSearchParams(location.search).get('next');
+if(['setup','pairing','inspection','messages','subscriptions'].includes(destination))document.getElementById('monitor-link').href='/admin#'+destination;
+function showStep() {
+    signIn.hidden = signedIn;
+    overview.hidden = !signedIn || location.hash === '#apps';
+    apps.hidden = !signedIn || location.hash !== '#apps';
+    document.querySelector('section:not([hidden]) h2').focus();
+}
+signIn.querySelector('button').onclick = async () => {
+    const response=await fetch('/api/service-sign-in',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    if(!response.ok)return;
+    signedIn = true;
+    location.hash = 'overview';
+    showStep();
+};
+window.addEventListener('hashchange',()=>{
+    showStep();
+    if (parent !== window) parent.postMessage('monitor-web-navigation', '*');
+});
+</script>
+</body>
+</html>
+
+<script>fetch('/api/access',{cache:'no-store'}).then(r=>r.json()).then(s=>{signedIn=s.signed_in===true;showStep()}).catch(()=>{});</script>

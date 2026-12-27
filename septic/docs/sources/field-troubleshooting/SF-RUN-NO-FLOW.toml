@@ -1,0 +1,63 @@
+station = "sandfilter"
+title = "Sand Filter · Run indication without delivery"
+equipment = ["sf_starter"]
+measurements = ["sf_motor"]
+
+[trials]
+normal = ""
+starter_open = "MS1.open"
+aux_open = "Contactor1:13NO-14NO.open"
+
+[[events]]
+name = "standby"
+second = 0
+redundant_off_wet = true
+stop_wet = false
+lead_wet = false
+
+[[events]]
+name = "pump 1 called"
+second = 20
+stop_wet = true
+lead_wet = true
+
+[[observations]]
+trial = "normal"
+event = "pump 1 called"
+signal = "IN6"
+expect = true
+label = "Pump 1 motor current"
+
+[[observations]]
+trial = "starter_open"
+event = "pump 1 called"
+signal = "IN6"
+expect = false
+label = "Motor current with MS1 open"
+
+[[observations]]
+trial = "starter_open"
+event = "pump 1 called"
+signal = "MS1.permissive"
+expect = false
+label = "MS1 modeled motor permissive with path open"
+
+[[observations]]
+trial = "aux_open"
+event = "pump 1 called"
+signal = "IN6"
+expect = true
+label = "Motor current with meter auxiliary open"
+
+[photo]
+path = "docs/engineering/references/sand-filter-panel/sand-filter-pump-control-panel.jpeg"
+crop = [0.14, 0.17, 0.94, 0.49]
+marks = [[0.278, 0.318, "A"], [0.48, 0.334, "B"], [0.646, 0.322, "A"], [0.822, 0.343, "B"]]
+caption = "A · DPE18 contactors (Contactor1 / Contactor2)   B · MS1 / MS2 motor protectors"
+
+[schematic]
+probes = [{ref = "Contactor1", pin = "2T1"}, {ref = "Contactor1", pin = "4T2"}, {ref = "MS1", pin = "2"}, {ref = "MS1", pin = "6"}]
+crop = [162, 104, 241, 153]
+states = [
+  {trial = "starter_open", event = "pump 1 called", caption = "IN6 drops when MS1 opens, even with the coil energized"}
+]

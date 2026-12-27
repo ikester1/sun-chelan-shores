@@ -1,0 +1,44 @@
+{
+  "sand_filter": {
+    "status": "Likely tank identification and dimensions, accepted for field reference on November 21, 2026. Installed dimensions and float trip elevations remain unmeasured in the project record.",
+    "manufacturer": "H² Pre-Cast",
+    "location": "East Wenatchee",
+    "nominal_gallons": 1500,
+    "inside_length_inches": 134,
+    "inside_width_inches": 60,
+    "inside_depth_inches": 61,
+    "vendor_inside_length_inches": 136,
+    "vendor_inside_width_inches": 61,
+    "vendor_drawing": "https://static1.squarespace.com/static/5c47738536099b67adfa7cdd/t/65f4d6583ad2fe762d1a3e57/1710544472702/1500%2BGallon%2BDosing%2BTank%2BORTHO_1.pdf",
+    "sketch": "references/site/sandfilter-float-notes.jpeg",
+    "sketch_date": "May 13, 1996",
+    "off_inches": 38,
+    "redundant_off_below_off_inches": 5,
+    "alarm_lag_inches": 50,
+    "sketch_on_to_off_draw_inches": 3,
+    "sketch_draw_interpretation": "The sketch marks 3 inches of draw beside a single Alarm/Lag symbol. This does not identify a separate Lag elevation or establish the switching differential of the currently installed float.",
+    "installed_float_tether_inches": 3,
+    "installed_float_tether_source": "Applies to all five installed SJE Rhombus 1002193 normally open Sand Filter floats.",
+    "installed_float_datasheet": "https://www.sjerhombus.com/wp-content/uploads/2023/04/9500120I-SFM.pdf",
+    "orenco_off_recommendation_inches": 29,
+    "design_gallons_per_day": 1800,
+    "design_gallons_per_cell_day": 450
+  },
+  "lakeside": {
+    "installed_float_datasheet": "https://www.sjerhombus.com/wp-content/uploads/2024/03/9500209D-MAM.pdf",
+    "procurement_assumption": "Tanks 1–4, including the three treatment tanks and the dosing tank, are assumed to have been acquired together from the same vendor. The vendor and acquisition date are unverified."
+  },
+  "simulator_only": {
+    "basis": "Both model tanks use the Sand Filter footprint and depth. Lakeside geometry and trip heights are unverified. Sand Filter High Water uses the recorded alarm mark. Sand Filter Lag and Lead are illustrative thresholds below the alarm mark. The model thresholds, inlet level and falling differential do not establish field setpoints.",
+    "backup_inches": 56,
+    "lead_inches": 44,
+    "sand_lag_inches": 47,
+    "lake_lag_inches": 50,
+    "lake_high_inches": 53,
+    "float_switching": {
+      "tether_inches": 3.5,
+      "drawdown_inches": 3,
+      "basis": "Approved simulation model for both stations as of November 21, 2026. Use the Lakeside narrow-angle MilliAmpMaster specification at a 3.5-inch tether, approximately 1.5 inches above and below horizontal. Apply the same total travel to the Sand Filter in the model. See the Sand Filter field record for its installed float type and tether length. Modeled rising thresholds retain their existing evidence and estimates."
+    }
+  }
+}

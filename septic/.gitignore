@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+*.lock
+*.tmp
+*.tar.gz
+*.tgz
+/build/
+/dist/
+/.local/
+.venv/
+.ruff_cache/
+.pytest_cache/
+.env
+*.log
+
+# Test captures are not kept in the project.
+/docs/engineering/test-results/
+
+# KiCad local UI preferences, locks and automatic recovery are not design inputs.
+*.kicad_prl
+*.lck
+_autosave-*.kicad_sch
+*-backups/

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stop the monitor and leave site configuration and history intact.
+BASE=/opt/septic_monitor
+exec "$BASE/etc/run" "$BASE/targets/advantech/adapter.py" service uninstall

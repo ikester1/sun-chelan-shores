@@ -1,0 +1,235 @@
+name: Guides and controller analyses
+# Check that the controller analyses and published guide PDFs match their
+# sources, and run the CAD source and regression tests that need no KiCad.
+# The paths cover every published-guide input; kicad.yml exercises KiCad itself.
+on:
+  push:
+    branches: [main]
+    paths: &inputs
+      - 'septic/core/**'
+      - 'septic/bench-fixture/**'
+      - 'septic/targets/simulator/**'
+      - 'septic/targets/advantech/README.md'
+      - 'septic/targets/advantech/config.json'
+      - 'septic/targets/advantech/etc/check'
+      - 'septic/targets/advantech/etc/run'
+      - 'septic/tools/__init__.py'
+      - 'septic/tools/build_*.py'
+      - 'septic/tools/check_guide_contracts.py'
+      - 'septic/tools/check_kicad.py'
+      - 'septic/tools/check_message_ownership.py'
+      - 'septic/tools/check_style_ownership.py'
+      - 'septic/tools/electrical/**'
+      - 'septic/tools/field_troubleshooting.py'
+      - 'septic/tools/generate_controller_timing.py'
+      - 'septic/tools/generate_pickoff_schedule.py'
+      - 'septic/tools/guide_*.py'
+      - 'septic/tools/watch_docs.py'
+      - 'septic/docs/sources/**'
+      - 'septic/docs/engineering/**'
+      - 'septic/docs/requirements/**'
+      - 'septic/docs/decisions/**'
+      - 'septic/docs/guides/**'
+      - 'septic/docs/images/**'
+      - 'septic/docs/architecture.md'
+      - 'septic/docs/deployment.md'
+      - 'septic/docs/documentation-impact.json'
+      - 'septic/PARTS.md'
+      - 'septic/requirements-docs.txt'
+      - 'septic/tests/test_service*.py'
+      - 'septic/tests/test_guide_build.py'
+      - 'septic/tests/test_pickoff_schedule.py'
+      - 'septic/tests/test_kicad_portability.py'
+      - 'septic/tests/test_electrical*.py'
+      - 'README.md'
+      - 'notebook/**'
+      - 'docs/introduction/freshwater.svg'
+      - 'guides/**'
+      - 'tools/guides/**'
+      - 'docs/field-guides/**'
+      - 'docs/audience-profile.md'
+      - 'freshwater/equipment.ini'
+      - 'style_guide.md'
+      - '.github/workflows/guides.yml'
+  pull_request:
+    paths: *inputs
+  workflow_dispatch:
+    inputs:
+      verify_failure_summary:
+        description: 'Exercise the real failure summary on a disposable checkout (intentional guide mismatch)'
+        type: boolean
+        default: false
+# New pushes supersede older checks of the same ref, not deliberate manual runs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+permissions:
+  contents: read
+jobs:
+  electrical-analysis:
+    if: ${{ inputs.verify_failure_summary != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
+      - name: Rebuild the reviewed controller traces and monitor replay
+        working-directory: septic
+        run: |
+          python3 -m tools.electrical.lakeside_report --check
+          python3 -m tools.electrical.sandfilter_report --check
+          python3 -m tools.field_troubleshooting validate
+          python3 -m unittest tests.test_electrical_field_troubleshooting
+      - name: Check both bench fixtures against the reviewed drawings
+        working-directory: septic
+        run: |
+          python3 -B bench-fixture/tools/build_appliance.py
+          python3 -B bench-fixture/tools/build_appliance.py --sandfilter
+  published-guides:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - name: Preserve source bytes for fingerprints
+        id: checkout_settings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
+        id: checkout
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0 (Node 24)
+        id: setup_python
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            septic/requirements-docs.txt
+            septic/targets/simulator/windows/dependencies.json
+      - name: Install time-zone data for executable guide examples
+        id: install_tzdata
+        shell: pwsh
+        run: |
+          $version = (Get-Content septic/targets/simulator/windows/dependencies.json | ConvertFrom-Json).tzdata.version
+          python -m pip install "tzdata==$version"
+          if ($LASTEXITCODE) { throw 'Guide example time-zone dependency installation failed' }
+      - name: Install pinned PDF libraries used by guide fingerprints
+        id: install_pdf_libraries
+        shell: pwsh
+        run: |
+          python -m pip install -r septic/requirements-docs.txt
+          if ($LASTEXITCODE) { throw 'Guide PDF library installation failed' }
+      - name: CAD source and regression checks
+        id: cad_regression
+        if: ${{ inputs.verify_failure_summary != true }}
+        shell: pwsh
+        run: |
+          python septic/tools/check_kicad.py
+          if ($LASTEXITCODE) { throw 'Source portability check failed' }
+          Push-Location septic
+          python -m unittest tests.test_kicad_portability tests.test_service_set tests.test_guide_build tests.test_pickoff_schedule tests.test_electrical_connectivity tests.test_electrical_lakeside tests.test_electrical_sandfilter tests.test_electrical_operation
+          $result = $LASTEXITCODE
+          Pop-Location
+          if ($result) { throw 'CAD regression tests failed' }
+      - name: Check the notebook links, pages and binder tabs
+        id: notebook
+        if: ${{ inputs.verify_failure_summary != true }}
+        shell: pwsh
+        run: python -m unittest discover -s tools/guides -k PrintedNotebookTests
+      - name: Introduce a controlled stale guide input (disposable checkout only)
+        if: ${{ inputs.verify_failure_summary == true }}
+        shell: pwsh
+        run: Add-Content -Path septic/docs/sources/notebook/monitor.txt -Value "`n"
+      - name: Check published guide fingerprints
+        id: published_guides
+        continue-on-error: ${{ inputs.verify_failure_summary == true }}
+        shell: pwsh
+        run: |
+          python tools/guides/build_guides.py --check 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:RUNNER_TEMP 'published-guides.log')
+          exit $LASTEXITCODE
+      - name: Explain the failure on the run page
+        id: failure_summary
+        if: ${{ failure() || (inputs.verify_failure_summary == true && steps.published_guides.outcome == 'failure') }}
+        shell: pwsh
+        run: |
+          $steps = [ordered]@{
+            'Configure Git checkout' = '${{ steps.checkout_settings.outcome }}'
+            'Check out the repository' = '${{ steps.checkout.outcome }}'
+            'Prepare Python and its dependency cache' = '${{ steps.setup_python.outcome }}'
+            'Install time-zone data' = '${{ steps.install_tzdata.outcome }}'
+            'Install PDF libraries' = '${{ steps.install_pdf_libraries.outcome }}'
+            'Check CAD sources and run regression tests' = '${{ steps.cad_regression.outcome }}'
+            'Check the printable notebook' = '${{ steps.notebook.outcome }}'
+            'Check the published guides' = '${{ steps.published_guides.outcome }}'
+          }
+          $failed = @($steps.Keys | Where-Object { $steps[$_] -eq 'failure' })
+          $passed = @($steps.Keys | Where-Object { $steps[$_] -eq 'success' })
+          $skipped = @($steps.Keys | Where-Object { $steps[$_] -eq 'skipped' })
+          if ($failed.Count -eq 0) {
+            $failed = @('A GitHub runner step failed. Open the job log for details.')
+          }
+          $guideLog = Join-Path $env:RUNNER_TEMP 'published-guides.log'
+          $guideDetails = @()
+          if ('${{ steps.published_guides.outcome }}' -eq 'failure' -and (Test-Path $guideLog)) {
+            $guideDetails = @(Get-Content $guideLog)
+          }
+          $staleGuides = @($guideDetails | Select-String -Pattern '^[a-z0-9_-]+\.pdf: build inputs changed$')
+          & {
+            '## Why this run failed'
+            ''
+            '**Failed**'
+            $failed | ForEach-Object { "- $_" }
+            if ($passed.Count) {
+              ''
+              '**Passed**'
+              $passed | ForEach-Object { "- $_" }
+            }
+            if ($skipped.Count) {
+              ''
+              '**Skipped**'
+              $skipped | ForEach-Object { "- $_" }
+            }
+            ''
+            '**What to do next**'
+            if ($staleGuides.Count) {
+              '- Rebuild and review the affected guides. Keep the sources, PDFs and updated manifest together.'
+            }
+            if ('${{ steps.published_guides.outcome }}' -eq 'failure' -and
+                (!$staleGuides.Count -or $guideDetails.Count -ne $staleGuides.Count)) {
+              '- Check the guide diagnostic below for any contract, PDF, or manifest problem.'
+            }
+            if ('${{ steps.cad_regression.outcome }}' -eq 'failure') {
+              '- Open the source and regression check log for the first failed check.'
+            } elseif ('${{ steps.published_guides.outcome }}' -ne 'failure') {
+              '- Open the failed step log.'
+            }
+            if ($guideDetails.Count) {
+              ''
+              '**Guide diagnostic**'
+              ''
+              $guideDetails | Select-Object -First 30 | ForEach-Object { "    $_" }
+            }
+          } >> $env:GITHUB_STEP_SUMMARY
+          if ($staleGuides.Count) {
+            python tools/guides/report_changed_inputs.py >> $env:GITHUB_STEP_SUMMARY
+            if ($LASTEXITCODE) {
+              'Changed input details were unavailable. See the guide-check log.' >> $env:GITHUB_STEP_SUMMARY
+            }
+          }
+          if ('${{ inputs.verify_failure_summary }}' -eq 'true') {
+            $summary = Get-Content -Raw $env:GITHUB_STEP_SUMMARY
+            foreach ($expected in @('**Failed**', '- Check the published guides', '**Passed**', '- Check out the repository', '**Skipped**', '- Check CAD sources and run regression tests', '**What to do next**', 'Rebuild and review the affected guides', '**Changed build inputs**', 'septic/docs/sources/notebook/monitor.txt')) {
+              if (!$summary.Contains($expected)) { throw "Controlled failure summary is missing: $expected" }
+            }
+            Write-Output 'PASS: controlled failure summary included failed, passed, skipped, next action, and changed input.'
+          } else {
+            Write-Output '::error title=Guide check failed::Open the run summary for the failed step, checks that passed, and next action.'
+          }
+          exit 0
+      - name: Verify the controlled failure was actually exercised
+        if: ${{ always() && inputs.verify_failure_summary == true }}
+        shell: pwsh
+        run: |
+          if ('${{ steps.published_guides.outcome }}' -ne 'failure') { throw 'Expected the intentional guide mismatch to fail.' }
+          if ('${{ steps.failure_summary.outcome }}' -ne 'success') { throw 'Controlled failure summary did not pass.' }

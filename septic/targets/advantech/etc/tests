@@ -1,0 +1,3 @@
+#!/bin/sh
+# Run the bundled, isolated unit suite without touching real inputs or sending SMS.
+exec /opt/septic_monitor/etc/run -m unittest -v tests.test_router_units

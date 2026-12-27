@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monitor Service Sign-In</title><style>body{font:16px system-ui;color:#193832;background:#eef3f2;margin:1rem}main{max-width:32rem;margin:auto}button{font:inherit;padding:.6rem;color:#075a49;background:white;border:1px solid #84a99e;border-radius:.4rem}</style><main><h1>Service Sign-In</h1><p>Installation settings require the Service Password: the Cellular Modem administrator credentials. SMS Administrator permission is separate.</p><p>This simulator practices sign-in without using real credentials.</p><button id="sign-in" aria-description="Sign In to Simulated Monitor">Sign In to Simulated Monitor</button></main><p><a href="/wifi">Return to Monitor</a></p><p id="error" role="status"></p><script>
+document.getElementById('sign-in').onclick=async()=>{
+ try{
+  const response=await fetch('/api/service-sign-in',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  if(!response.ok)throw Error('Monitor unavailable. Try again.');
+  const page=new URLSearchParams(location.search).get('next')||location.hash.slice(1);
+  location.href='/admin#'+(['setup','pairing','subscriptions','plumber','maintenance','messages','diagnostics','identity','equipment','subscriber-test'].includes(page)?page:'overview');
+ }catch(error){document.getElementById('error').textContent=error.message}
+};</script></html>

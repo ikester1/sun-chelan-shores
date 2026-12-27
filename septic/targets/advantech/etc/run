@@ -1,0 +1,12 @@
+#!/bin/sh
+# Locate the vendor Python runtime and run a shared monitor module.
+cd /opt/septic_monitor || exit 1
+export PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1
+export PYTHONTZPATH="$PWD/targets/advantech/zoneinfo:/usr/share/zoneinfo:/usr/lib/zoneinfo"
+for candidate in /opt/python3/bin/python3 /usr/bin/python3; do
+    if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+        exec "$candidate" "$@"
+    fi
+done
+printf '%s\n' 'Missing requirement: Python 3.9 or later for the ICR-3241W (v3).' 'Fix: install the full Advantech Python 3 Router App.' 'Download: https://icr.advantech.com/products/software/router-apps/category/v3' 'Then rerun /opt/septic_monitor/etc/check.' >&2
+exit 1

@@ -1,0 +1,268 @@
+{
+  "schema": 1,
+  "kicad_version": "10.0.6",
+  "library_nicknames": [
+    "Septic",
+    "Connector",
+    "Device",
+    "Switch",
+    "power"
+  ],
+  "custom_library": "docs/engineering/libraries/Septic.kicad_sym",
+  "custom_library_baseline": "6c134e77accfb4fd8afb4abae26afbc0251a99686bf2c184c5c294dfd93e8020",
+  "custom_symbol_provenance": [
+    {
+      "symbol": "A-B SPST Timing Relay",
+      "source": "docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch",
+      "cached_definition": "Septic:A-B SPST Timing Relay"
+    },
+    {
+      "symbol": "ARP43S",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:ARP43S"
+    },
+    {
+      "symbol": "Contactor_Coil",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Contactor_Coil_1"
+    },
+    {
+      "symbol": "Contactor_Coil__cached_variant_2",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:Contactor_Coil"
+    },
+    {
+      "symbol": "Contacts",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Contacts_1"
+    },
+    {
+      "symbol": "IS_27A1E0",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:IS_27A1E0"
+    },
+    {
+      "symbol": "Meter",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Meter_1"
+    },
+    {
+      "symbol": "Meter__cached_variant_2",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:Meter"
+    },
+    {
+      "symbol": "Motor Starter",
+      "source": "docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch",
+      "cached_definition": "Motor Starter_1"
+    },
+    {
+      "symbol": "Octal Relay",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:Octal Relay"
+    },
+    {
+      "symbol": "Octal Relay 2",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:Octal Relay 2"
+    },
+    {
+      "symbol": "Octal Socket",
+      "source": "docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch",
+      "cached_definition": "Septic:Octal Socket"
+    },
+    {
+      "symbol": "Pump",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Pump_1"
+    },
+    {
+      "symbol": "Pump__cached_variant_2",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:Pump"
+    },
+    {
+      "symbol": "Pump Up Float",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:Pump Up Float"
+    },
+    {
+      "symbol": "Pump_Down_Float",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:Pump_Down_Float"
+    },
+    {
+      "symbol": "Pump_Down_Float__cached_variant_2",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Pump_Down_Float_2"
+    },
+    {
+      "symbol": "Pump_Down_Float__cached_variant_3",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Pump_Down_Float_3"
+    },
+    {
+      "symbol": "Pump_Down_Float__cached_variant_4",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Pump_Down_Float_1"
+    },
+    {
+      "symbol": "RH1B-UVA120",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:RH1B-UVA120"
+    },
+    {
+      "symbol": "Screw Terminal",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:Screw Terminal"
+    },
+    {
+      "symbol": "Time Delay Relay 2",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:Time Delay Relay 2"
+    },
+    {
+      "symbol": "Horn Silence 9-14",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:Horn Silence 9-14",
+      "basis": "Installed button terminals and stock NO switch geometry"
+    },
+    {
+      "symbol": "Passive Octal Jumper Plug",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:Passive Octal Jumper Plug"
+    },
+    {
+      "symbol": "Monitor_Pickoff",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:Monitor_Pickoff"
+    },
+    {
+      "symbol": "Advantech_ICR_3241W",
+      "source": "docs/engineering/monitor-schematic/common-monitor.kicad_sch",
+      "cached_definition": "Septic:Advantech_ICR_3241W",
+      "basis": "Advantech ICR-3200 hardware manual. PWR is the two-pin power plug and SER is the ten-pin serial and I/O plug. See monitor review set."
+    },
+    {
+      "symbol": "ICP_DAS_M7058D16",
+      "source": "docs/engineering/monitor-schematic/common-monitor.kicad_sch",
+      "cached_definition": "Septic:ICP_DAS_M7058D16",
+      "basis": "Manufacturer terminal-level representation; see monitor review set for sources and drawing-local pin names."
+    },
+    {
+      "symbol": "M12_1694266",
+      "source": "docs/engineering/monitor-schematic/common-monitor.kicad_sch",
+      "cached_definition": "Septic:M12_1694266",
+      "basis": "Manufacturer terminal-level representation; see monitor review set for sources and drawing-local pin names."
+    },
+    {
+      "symbol": "M12_1694318",
+      "source": "docs/engineering/monitor-schematic/common-monitor.kicad_sch",
+      "cached_definition": "Septic:M12_1694318",
+      "basis": "Manufacturer terminal-level representation; see monitor review set for sources and drawing-local pin names."
+    },
+    {
+      "symbol": "Phoenix_Contact_UNO2_1399933",
+      "source": "docs/engineering/monitor-schematic/common-monitor.kicad_sch",
+      "cached_definition": "Septic:Phoenix_Contact_UNO2_1399933",
+      "basis": "Phoenix Contact 1399933 UNO2. Manufacturer input terminals 1.1 and 1.2 and output pairs 2.1/2.2 and 2.3/2.4. See the monitor schematic references."
+    },
+    {
+      "symbol": "Omron_H3DT_N1",
+      "source": "docs/engineering/monitor-schematic/common-monitor.kicad_sch",
+      "cached_definition": "Septic:Omron_H3DT_N1",
+      "basis": "Omron H3DT-N1 AC/DC24-240 manufacturer NPN trigger and SPDT terminals, E3 10 s proposed timing."
+    },
+    {
+      "symbol": "K3_Well_Shutdown_Contact",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:K3_Well_Shutdown_Contact"
+    },
+    {
+      "symbol": "ACSN100-AE-F",
+      "source": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "cached_definition": "Septic:ACSN100-AE-F",
+      "basis": "AutomationDirect installation sheet. A and B name the interchangeable factory leads. The ring on a single motor conductor is magnetic only."
+    }
+  ],
+  "drawings": [
+    {
+      "path": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "role": "as-wired-reference",
+      "baseline": {
+        "electrical": "e706a3bc153e031f88d55dce3d3da91cdd3a0e2eaaf52528feb065bf3e391db9",
+        "graphics": "718ccc451bece9142eb34a28f18dc8b81732a6424feb0f01c02f7545cbc5d6f6"
+      },
+      "erc_baseline": {
+        "electrical_issue_hash": "a8a502ff2eeb46f0c7df6d1224a3570995d6b48e9aad015ae8f6337b68d750bb",
+        "counts": {
+          "error": 75,
+          "warning": 69
+        },
+        "types": {
+          "duplicate_pins": 10,
+          "pin_not_connected": 37,
+          "wire_dangling": 5,
+          "power_pin_not_driven": 8,
+          "pin_not_driven": 15,
+          "lib_symbol_mismatch": 47,
+          "unconnected_wire_endpoint": 3,
+          "endpoint_off_grid": 7,
+          "isolated_pin_label": 2,
+          "pin_to_pin": 10
+        }
+      },
+      "notes": "Wire markings and descriptive aliases are text. The three screw-terminal 2 stubs are separate below their shared feed. Float roles use Value and part identification uses MFR and MFN. R1 is a passive octal plug with internal bridges 1–3 and 6–8.",
+      "netlist_baseline": "b221350c4dfc7d0a167968d172b2d81204df86c5c718d2610b6b62826d240dde"
+    },
+    {
+      "path": "docs/engineering/monitor-schematic/common-monitor.kicad_sch",
+      "role": "proposed-monitor-electrical",
+      "notes": "Phoenix Contact 1399933 and Omron H3DT-N1 E3 timer for ICR-3241W and DAS. 23 continuous nets. AC feed, case earth and sensing boundaries account for 15 one-pin labels. CB5, supply recovery, trigger, sensing, reference, shield and bonding remain on hold.",
+      "baseline": {
+        "electrical": "c0ebe08406fe465848558f44d3c72b0fe2c490850b82dfcc18dd02104d81e1e0",
+        "graphics": "1802ee94508d567d0026897fff5165da7b19545dd6876aca0799fa6dbbb762c9"
+      },
+      "netlist_baseline": "8c3fbb1fd05a4e186ae2da5be03f2a8b6dff9961be8ad650d913306305d176e1",
+      "erc_baseline": {
+        "electrical_issue_hash": "7da62aff51c9ebc0dbb2ee55fab74833aa857068636c3a72fc95a8a15ff746bc",
+        "counts": {
+          "warning": 15
+        },
+        "types": {
+          "isolated_pin_label": 15
+        }
+      }
+    },
+    {
+      "path": "docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch",
+      "role": "as-wired-reference",
+      "baseline": {
+        "electrical": "cb3cda181e9360bf01ab704cc2190795f88264a6aa8ff8c5ebef2b9eb6f4b176",
+        "graphics": "597adfbe57e1829665b966816f63331af87e736abff54ff7309d27ad6368f4ab"
+      },
+      "erc_baseline": {
+        "electrical_issue_hash": "0ffd80b18b2437a79a6f8e25e339871934b16148900801edf6af8bb7cde48b25",
+        "counts": {
+          "error": 40,
+          "warning": 45
+        },
+        "types": {
+          "pin_not_connected": 27,
+          "power_pin_not_driven": 6,
+          "wire_dangling": 4,
+          "pin_to_pin": 12,
+          "duplicate_pins": 1,
+          "lib_symbol_mismatch": 25,
+          "isolated_pin_label": 1,
+          "no_connect_dangling": 4,
+          "unconnected_wire_endpoint": 4,
+          "endpoint_off_grid": 1
+        }
+      },
+      "notes": "Owner-reviewed selector outputs are independent. Wire colors, numbers and descriptive request/interstation markings are text. Control and motor power, float signals, Stop permission and separate Lead/Lag requests are independently traced. Monitor taps remain proposed.",
+      "netlist_baseline": "9a5d0b11f5cd3d9f9bbd2883013746b63d8437b86021e4a801a3c10de9e32a70"
+    }
+  ],
+  "baseline_note": "Approved electrical source signatures and exported netlist partitions for the retained drawings. Known electrical ERC issues remain open. Library/cache mismatches are reported separately. Blank-number duplicate diagnostic wording can vary with aliases; source and netlist signatures protect those pins."
+}

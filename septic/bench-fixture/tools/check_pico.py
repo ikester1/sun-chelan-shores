@@ -1,0 +1,283 @@
+"""Exercise the real appliance package with a private gateway and a landscape touch browser."""
+
+from contextlib import contextmanager
+from http.server import ThreadingHTTPServer
+from ipaddress import ip_network
+import json
+from pathlib import Path
+import signal
+import socket
+import subprocess
+from tempfile import TemporaryDirectory
+from threading import Thread
+import time
+from urllib.request import urlopen
+
+from playwright.sync_api import expect, sync_playwright
+
+from check_browser import check_builtins
+from pico_trial import command
+from wifi_gateway import Handler
+
+
+@contextmanager
+def appliance(root: Path):
+    """Run a new boot on temporary flash with the same Unix port as the launcher."""
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    with subprocess.Popen(command(port, "America/Los_Angeles"), cwd=root) as device:
+        url = f"http://127.0.0.1:{port}/"
+        try:
+            for _ in range(60):
+                if device.poll() is not None:
+                    raise RuntimeError("MicroPython stopped unexpectedly")
+                try:
+                    with urlopen(url + "api/state", timeout=2) as response:
+                        assert json.load(response)["mode"] == "standby"
+                    break
+                except OSError:
+                    time.sleep(0.05)
+            else:
+                raise RuntimeError("No response from trial")
+            yield port
+        finally:
+            if device.poll() is None:
+                device.send_signal(signal.SIGINT)
+                device.wait(timeout=5)
+
+
+@contextmanager
+def gateway(port: int, sand_port: int = 0):
+    """Use a private gateway with no simulator or workstation fixture attached."""
+
+    class Local(Handler):
+        hostname = "localhost"
+        network = ip_network("127.0.0.0/8")
+        pico_port = port
+        sand_pico_port = sand_port
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Local) as listener:
+        Local.primary = listener.server_port
+        thread = Thread(target=listener.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{listener.server_port}/pico/"
+        finally:
+            listener.shutdown()
+            thread.join()
+
+
+def exercise(page, port: int, base: str):
+    """Check software boundaries, clock autonomy, rejection of stale writes and flash download."""
+    page.goto(base.rstrip("/"))
+    expect(page.locator("#deviceMode")).to_have_text("Pico trial · Real time")
+    expect(page.locator("#outputMode")).to_have_text("Outputs disconnected")
+    expect(page.locator("#source")).to_contain_text("Workstation clock")
+    expect(page.locator("#pacing")).to_be_hidden()
+    page.screenshot(path="/tmp/lakeside-trial-station.png")
+    assert page.request.get(base + "api/inputs").status == 404
+    local = f"http://127.0.0.1:{port}/"
+    state = page.request.get(local + "api/state").json()
+    assert state["health"]["outputs"] == "disconnected"
+    assert page.request.get(local + "wifi.json").status == 404
+    assert (
+        page.request.post(
+            local + "api/control", data={}, headers={"Origin": "http://other.test"}
+        ).status
+        == 403
+    )
+    with socket.create_connection(("127.0.0.1", port)) as stalled:
+        stalled.sendall(b"POST /api/control HTTP/1.1\r\n")
+        page.select_option("#flowMode", "heavy")
+        expect(page.locator("#flowMode")).to_have_value("heavy")
+        expect(page.locator("#inflow")).to_have_text("Inflow OFF")
+        page.tap("#inflow")
+        expect(page.locator("#inflow")).to_have_text("Inflow ON")
+        expect(page.locator("#flowDetail")).to_contain_text("10 gal/min")
+        stale = dict(op="inflow", paused=True, revision=state["revision"])
+        assert (
+            page.request.post(
+                base + "api/control", data=stale, headers={"Origin": base[:-6]}
+            ).status
+            == 409
+        )
+        page.tap("#powerState")
+        expect(page.locator("#powerText")).to_have_text("OFF")
+        expect(page.locator("#flowDetail")).to_contain_text("10 gal/min")
+        page.tap("#active button")
+        expect(page.locator("#powerText")).to_have_text("ON")
+    page.tap("#inflow")
+    expect(page.locator("#inflow")).to_have_text("Inflow OFF")
+    page.goto("about:blank")
+    check_builtins(page, base)
+    plan = json.loads(
+        (Path(__file__).resolve().parents[1] / "experiments/lakeside-14-day.json").read_text()
+    )
+    expect(page.locator("#inflow")).to_have_text("Inflow OFF")
+    page.screenshot(path="/tmp/lakeside-pico-ready.png")
+    page.tap("#begin")
+    expect(page.locator("#planState")).to_have_text("Experiment running")
+    expect(page.locator("#planState")).to_have_css("background-color", "rgb(19, 114, 67)")
+    expect(page.locator("#planTitle")).to_have_text("14-day trial")
+    expect(page.locator("#planElapsed")).to_contain_text("Elapsed")
+    expect(page.locator("#intro")).to_contain_text("Inflow is on")
+    expect(page.locator("#inflow")).to_have_text("Inflow ON")
+    page.tap("#inflow")
+    expect(page.locator("#back")).to_have_text("Keep inflow ON")
+    expect(page.locator("#apply")).to_have_text("Stop inflow")
+    page.screenshot(path="/tmp/lakeside-pico-confirm.png")
+    page.tap("#back")
+    assert page.request.get(base + "api/state").json()["mode"] == "exercise"
+    page.tap("#inflow")
+    page.tap("#apply")
+    expect(page.locator("#intro")).to_contain_text("Inflow is OFF")
+    expect(page.locator("#inflow")).to_have_text("Inflow OFF")
+    page.screenshot(path="/tmp/lakeside-pico-inlet.png")
+    page.tap("#inflow")
+    expect(page.locator("#intro")).to_contain_text("Inflow is on")
+    page.reload()
+    expect(page.locator("#planState")).to_have_text("Experiment running")
+    expect(page.locator("#planTitle")).to_have_text("14-day trial")
+    page.screenshot(path="/tmp/lakeside-pico-running.png")
+    page.tap("#builtIn")
+    expect(page.locator(".loadPlan").first).to_be_disabled()
+    page.tap("#dismiss")
+    assert page.request.get(base + "api/last").json() == plan
+    expect(page.locator("#flowMode")).to_have_value("exercise")
+    page.locator(".running").last.scroll_into_view_if_needed()
+    assert page.locator("#steps").evaluate("b=>b.scrollTop>0")
+    page.locator(".running").last.get_by_text("Edit", exact=True).click()
+    page.fill('#fields [aria-label="Duration"]', "18")
+    page.wait_for_timeout(900)
+    expect(page.locator('#fields [aria-label="Duration"]')).to_have_value("18")
+    page.tap("#apply")
+    expect(page.locator(".running").last).to_contain_text("18 hr")
+    expect(page.locator("#planTitle")).to_have_text("Experiment steps")
+    plan["rows"][-1]["duration"] = 18 * 3600
+    page.screenshot(path="/tmp/lakeside-trial-plan.png")
+    page.tap('nav [data-page="history"]')
+    expect(page.locator("#health")).to_contain_text("0 missed readings")
+    with page.expect_download() as file:
+        page.tap("#download")
+    capture = json.loads(file.value.path().read_text())
+    assert capture["damaged_records_or_segments"] == 0
+    assert [row[2] for row in capture["records"] if row[0] == "plan"][-1] == plan
+    assert capture["state"]["second"] > state["second"] and capture["state"]["mode"] == "exercise"
+    assert page.request.get(base + "api/last").json() == plan
+    page.select_option("#flowMode", "heavy")
+    expect(page.locator("#back")).to_have_text("Keep Accelerated")
+    expect(page.locator("#apply")).to_have_text("Use Heavy usage")
+    assert page.request.get(base + "api/last").json() == plan
+    with page.expect_response("**/api/control") as change:
+        page.tap("#apply")
+    assert change.value.json()["plan"]["flow"] == "heavy"
+    plan["flow"] = "heavy"
+    assert page.request.get(base + "api/last").json() == plan
+    page.goto("about:blank")
+    time.sleep(1.2)
+    after = page.request.get(base + "api/state").json()
+    assert after["second"] > capture["state"]["second"] and after["plan"]["state"] == "running"
+    return state["run"], state["revision"]
+
+
+def check_sand(page, lake: Path, sand: Path) -> None:
+    """Operate both packaged stations at once, then restart only Sand Filter."""
+    examples = Path(__file__).resolve().parents[1] / "experiments"
+    plan = json.loads((examples / "sandfilter-14-day.json").read_bytes())
+    with appliance(lake) as local:
+        with appliance(sand) as peer, gateway(local, peer) as base:
+            url = base + "sandfilter/"
+            lake_start = page.request.get(base + "api/state").json()
+            page.goto(url)
+            expect(page).to_have_title("Sand Filter · Pico trial")
+            expect(page.locator("#breakerState")).to_contain_text("gal draining")
+            expect(page.locator("#pacing")).to_be_hidden()
+            assert page.request.get(url + "api/inputs").status == 404
+            page.tap("#planBtn")
+            page.locator("#file").set_input_files(examples / "lakeside-14-day.json")
+            expect(page.locator("#notice")).to_contain_text("Sand Filter")
+            page.tap("#builtIn")
+            expect(page.locator(".loadPlan")).to_have_count(1)
+            page.get_by_role("button", name="Load 14-day trial").tap()
+            expect(page.locator(".step")).to_have_count(22)
+            expect(page.locator("#planState")).to_have_text("Not started")
+            page.tap("#begin")
+            expect(page.locator("#planState")).to_have_text("Experiment running")
+            expect(page.locator("#flowMode")).to_have_value("normal")
+            assert page.request.get(url + "api/last").json() == plan
+            page.tap('nav [data-page="history"]')
+            with page.expect_download() as saved:
+                page.tap("#download")
+            capture = json.loads(saved.value.path().read_bytes())
+            assert capture["format"] == "sandfilter-appliance-v1"
+            assert capture["state"]["health"]["outputs"] == "disconnected"
+            assert capture["channels"]["S2"] == 0x400
+            page.goto("about:blank")
+        with appliance(sand) as restarted, gateway(local, restarted) as base:
+            page.goto(base + "sandfilter/")
+            expect(page.locator("#inflow")).to_have_text("Inflow OFF")
+            page.tap("#planBtn")
+            page.tap("#lastPlan")
+            expect(page.locator(".step")).to_have_count(22)
+            expect(page.locator("#planState")).to_have_text("Not started")
+            lake_end = page.request.get(base + "api/state").json()
+            assert lake_end["run"] == lake_start["run"] and lake_end["mode"] == "standby"
+            assert lake_end["second"] > lake_start["second"]
+            assert page.request.get(base + "api/last").json()["format"] == "lakeside-plan-v2"
+
+
+def check(root: Path, sand: Path):
+    """Reboot on the same storage. Loading the last plan must never execute it."""
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width": 1024, "height": 768}, has_touch=True)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        with appliance(root) as port, gateway(port) as base:
+            run, revision = exercise(page, port, base)
+        with appliance(root) as port, gateway(port) as base:
+            page.goto(base)
+            expect(page.locator("#inflow")).to_have_text("Inflow OFF")
+            page.tap("#planBtn")
+            page.tap("#lastPlan")
+            expect(page.locator(".step")).to_have_count(32)
+            expect(page.locator("#planFlow")).to_have_value("heavy")
+            expect(page.locator("#flowMode")).to_have_value("normal")
+            page.locator("#file").set_input_files(
+                Path(__file__).resolve().parents[1] / "experiments/lakeside-14-day.json"
+            )
+            expect(page.locator("#planFlow")).to_have_value("exercise")
+            expect(page.locator(".step")).to_have_count(32)
+            assert page.request.get(base + "api/last").json()["flow"] == "heavy"
+            state = page.request.get(base + "api/state").json()
+            assert state["run"] != run and state["plan"]["state"] == "idle" and not state["faults"]
+            stale = dict(op="inflow", paused=False, revision=revision)
+            assert (
+                page.request.post(
+                    base + "api/control", data=stale, headers={"Origin": base[:-6]}
+                ).status
+                == 409
+            )
+            records = page.request.get(base + "api/export").json()["records"]
+            assert [r[1] for r in records if r[0] == "boot"] == [run, state["run"]]
+        check_sand(page, root, sand)
+        browser.close()
+        assert not errors, errors
+
+
+if __name__ == "__main__":
+    import sys
+
+    sys.path[:0] = [str(Path(__file__).resolve().parents[n]) for n in (1, 2)]
+    from tools.build_appliance import bundle
+
+    with TemporaryDirectory() as temp:
+        root = Path(temp)
+        for station in ("lakeside", "sandfilter"):
+            for name, content in bundle(sand=station == "sandfilter").items():
+                path = root / station / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+        check(root / "lakeside", root / "sandfilter")
+        print("MicroPython trial passed. No board, simulator or live station used.")

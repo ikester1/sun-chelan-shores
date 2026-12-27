@@ -1,0 +1,12 @@
+omit = []
+
+[guides.lakeside]
+title = "Lakeside Panel Field Troubleshooting Guide"
+cases = ["LK-LEAD-NO-RUN", "LK-R1-FEED"]
+safety = "**Lakeside intrinsically safe circuit.** Keep ordinary meters and other circuits off Warrick sensing terminals and float leads. Use the named line-side endpoints only."
+spares = "For the Lakeside repeat timer, verify the exact model, pinout, ON-first function and both time settings before keeping a spare. R1 uses its own passive plug. The Warrick modules have screw terminals."
+
+[guides.sandfilter]
+title = "Sand Filter Panel Field Troubleshooting Guide"
+cases = ["SF-RUN-NO-FLOW", "SF-AUTO-NO-PERMISSION"]
+spares = "For the Sand Filter, confirm the installed LL, HL and Lead relay part numbers and socket wiring before choosing spares. Match the repeat-cycle timer and each Lag timer by function and approved settings."

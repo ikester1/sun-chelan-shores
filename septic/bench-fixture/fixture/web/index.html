@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lakeside · Bench fixture</title>
+<link rel="stylesheet" href="style.css">
+<script type="application/json" id="planLibrary"><!-- built-in plans --></script>
+<script defer src="station-parts.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="lake" viewBox="0 0 32 32"><path d="M3 16 12 5l7 9m-4-5 4-4 9 11M3 21q4-3 9 0t9 0t8 0M3 26q4-3 9 0t9 0t8 0"/></symbol>
+<symbol id="tank" viewBox="0 0 24 24"><path d="M3 4h18M5 4v15q0 1 1 1h12q1 0 1-1V4M5 13q3-3 7 0t7 0M9 4v4m6-4v4"/></symbol>
+<symbol id="flask" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 13h8"/></symbol>
+<symbol id="historyIcon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l4 2"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="guide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.01"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="m7 4 12 8-12 8z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M10 5q2-4 4 0l8 14q1 2-2 2H4q-3 0-2-2zM12 9v5m0 3h.01"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="downloadIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3zM3 11h18"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+<symbol id="power" viewBox="0 0 24 24"><path d="M12 2v9m-5-6a9 9 0 1 0 10 0"/></symbol>
+</defs></svg>
+<header><div class="bar">
+<div class="brand"><svg><use href="#lake"/></svg><div>Lakeside<small id="target">Bench fixture</small></div></div>
+<nav aria-label="Fixture">
+<button data-page="station" aria-current="page"><svg><use href="#tank"/></svg>Station</button>
+<button data-page="experiment"><svg><use href="#flask"/></svg>Experiment<span id="planDot" hidden></span></button>
+<button data-page="history"><svg><use href="#historyIcon"/></svg>History</button>
+</nav>
+<div class="connection"><!-- other station --><span id="link">Connecting</span><button id="help" class="plain"><svg><use href="#guide"/></svg>Help</button></div>
+</div></header>
+<main>
+<div id="offline" role="alert" hidden>Connection lost. Readings may be stale. Reconnecting automatically…</div>
+<div class="heading">
+<div class="inline">
+<h1 id="heading">Station overview</h1>
+<div class="water-controls">
+<div class="inline">
+<button id="inflow" class="toggle" aria-pressed="false" aria-describedby="flowStatus">Inflow OFF</button>
+<select id="flowMode" aria-label="Station inflow" aria-describedby="flowStatus">
+<option value="normal">Normal</option>
+<option value="exercise">Accelerated</option>
+<option value="heavy">Heavy usage</option>
+</select>
+</div>
+<div id="flowStatus"><strong id="flowLabel">4 homes</strong><small id="flowDetail">No inflow</small></div>
+</div>
+</div>
+<div class="inline timing"><div class="stamp"><small id="clockLabel">Station time</small><strong id="stamp">—</strong>
+<small id="runElapsed" title="Time since the fixture started">Elapsed —</small></div>
+<div id="device" hidden><strong id="deviceMode"></strong><small id="source"></small><small id="outputMode"></small></div>
+<div id="pacing" class="inline" hidden>
+<button id="pauseBtn" class="toggle" aria-pressed="true"><svg><use href="#play"/></svg>Running</button>
+<div class="speedBox">
+<div><strong id="actualSpeed">Measuring speed…</strong></div>
+<input id="speed" type="range" min="0" max="100" step="any" value="0" aria-label="Fixture speed" title="Fixture speed">
+</div></div></div>
+</div>
+<div id="notice" role="status" hidden></div>
+<section id="station">
+<div class="columns">
+<article class="station-pane" aria-label="Lift Station">
+<div class="pane-title">Lift Station</div>
+<div class="equipment">
+<section class="floats panel">
+<div class="flex"><h2>Floats</h2><strong id="level" aria-label="Water level">—</strong></div>
+<div id="waterColumn" aria-label="Wet well water level and float positions">
+<div id="waterFill"></div>
+<div id="floatMarks"></div>
+</div>
+<div class="float-key">↑ Rises</div>
+</section>
+<div class="hardware">
+<section class="panel motors">
+<small>In the tank</small>
+<div id="pumps"></div>
+</section>
+<section class="panel controls">
+<div class="flex">
+<h2>Control Panel</h2><span id="panelAlarm">Alarm</span>
+<button type="button" id="powerState"><svg><use href="#power"/></svg><span id="powerText">ON</span></button>
+</div>
+<div class="panel-body">
+<div id="relaySlot"></div>
+<div id="pumpSwitches"></div>
+</div>
+<div class="lights">
+<span id="lagLight" class="lamp">Lag</span>
+<span id="leadLight" class="lamp">Lead <b id="demand">—</b></span>
+</div>
+<div class="cycle" role="group" aria-label="Pump cycle">
+<div><small id="timerLabel">Pump cycle</small><b id="countdown">—</b></div>
+<div><small>Next dose</small><b id="nextPump">—</b></div>
+</div>
+<p id="cycleHint"></p>
+<div class="well-breaker"><strong>Fresh Water</strong><span>Well Pump</span><b id="breakerState">—</b></div>
+</section>
+</div>
+</div>
+<p class="panel-note">Blue lights show pump requests. Check <strong>In the tank</strong> to see which motor runs.</p>
+</article>
+<div class="side">
+<article class="failures">
+<div class="flex"><h2>Failures</h2><span id="faultCount" class="badge">None active</span></div>
+<div class="actions"><button data-page="experiment" id="planBtn"><svg><use href="#flask"/></svg><span>Plan a failure</span></button><button id="failBtn"><svg><use href="#alert"/></svg>Fail now</button></div>
+<div id="active"></div>
+<div id="upcoming"></div>
+<p id="planHint">Open Experiment for a built-in 14-day trial or plan your own failures.</p>
+
+</article>
+</div></div>
+</section>
+<section id="experiment" hidden>
+<article>
+<div class="flex planHeader"><div class="inline"><h2 id="planTitle">Experiment steps</h2><span id="count"></span></div><div class="actions planActions">
+<input type="file" id="file" hidden accept=".json,application/json">
+<button id="builtIn" class="accent"><svg><use href="#flask"/></svg>Built-in plans</button>
+<button id="lastPlan" hidden>Last plan</button>
+<button id="open"><svg><use href="#folder"/></svg>Open file</button>
+<button id="save"><svg><use href="#downloadIcon"/></svg>Save plan</button></div></div>
+<div id="planBar">
+<button id="begin" aria-describedby="planState intro" hidden><svg><use href="#play"/></svg>Start experiment</button>
+<div id="planMessage">
+<div class="inline"><strong id="planState" role="status"></strong><span id="planElapsed"></span></div>
+<p id="intro"></p>
+</div>
+<button id="cancel" class="danger" hidden>Cancel experiment</button>
+<button id="again" hidden>Edit &amp; repeat</button>
+</div>
+<div id="planFlowLine" class="inline" hidden>
+<label for="planFlow">Experiment inflow</label>
+<select id="planFlow" aria-describedby="planFlowNote"></select>
+<small id="planFlowNote"></small>
+</div>
+<div id="steps"></div>
+<div class="flex foot"><button id="add"><svg><use href="#plus"/></svg><span>Add failure</span></button>
+<button id="addPause" hidden><svg><use href="#plus"/></svg>Pause inflow</button></div>
+</article>
+<div class="note" id="tip"></div>
+<div class="context card" id="context"></div>
+</section>
+<section id="history" hidden>
+<article><div class="flex"><h2>Recent events</h2>
+<div class="actions"><select id="filter" aria-label="Show events"><option>All events</option><option>Failures</option><option>Station</option><option>DAS</option></select>
+<button id="download"><svg><use href="#downloadIcon"/></svg>Download history</button></div></div>
+<p id="health" hidden></p>
+<p id="retention"></p>
+<div id="events"></div>
+</article>
+</section>
+</main>
+<dialog id="dialog"><form id="form"><div class="flex"><h2 id="dialogTitle"></h2><button type="button" id="dismiss" class="square plain" aria-label="Close"><svg><use href="#close"/></svg></button></div><div id="fields"></div><p role="alert" id="error"></p><div class="actions"><button type="button" id="back">Back</button><button class="primary" id="apply">Apply</button></div></form></dialog>
+</body></html>

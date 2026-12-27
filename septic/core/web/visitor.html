@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Septic Monitor</title>
+<style>
+:root{color-scheme:light;font:16px system-ui;background:#eef3f2;color:#193832}
+body{margin:0}main{max-width:40rem;margin:auto;padding:.55rem}
+header{border-bottom:1px solid #b1c8c0;padding-bottom:.25rem}
+h1{font-size:1.2rem;margin:.2rem 0}
+.station-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 .5rem}
+h1,#partner-name{min-width:0;overflow-wrap:anywhere}
+.station-heading .text-number{margin:.2rem 0;font-size:1.05rem;white-space:nowrap;color:#075a49;font-variant-numeric:tabular-nums}
+#station-phone{font-weight:700}
+#partner-heading{font-size:1.05rem;font-weight:600;color:#3b6055}
+#notice:empty,#station-identity:empty{display:none}
+h2{font-size:1.1rem;margin:.2rem 0 .55rem}
+p{margin:.45rem 0}.eyebrow{font-size:.82rem;color:#3b6055}
+nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.4rem 0}
+button,a{font:inherit;color:#075a49}button{min-height:40px;padding:.3rem .4rem;border:1px solid #84a99e;border-radius:.45rem;background:white;cursor:pointer}
+#link button,#link .action{box-sizing:border-box;width:100%;border:1px solid #84a99e;border-radius:.45rem;background:#eef6f3;font-weight:600;cursor:pointer}
+#link .action{margin-top:.4rem}
+#link button:disabled{color:#546b65;cursor:default}
+#link p{font-size:1rem}
+#link .phone-tests{margin:.85rem 0 .15rem;padding-top:.65rem;border-top:1px solid #b1c8c0}
+button[aria-pressed=true]{background:#075a49;color:white}
+.action{display:inline-block;min-height:44px;padding:.55rem;border:1px solid #84a99e;border-radius:.45rem;background:white;text-decoration:none}section{background:white;border:1px solid #c3d5cf;border-radius:.6rem;padding:.5rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:.86rem/1.42 ui-monospace,monospace;margin:.55rem 0}
+dl{display:grid;grid-template-columns:1fr auto;gap:.4rem;margin:.55rem 0}dd{margin:0}
+#diagnostic-details dl{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);overflow-wrap:anywhere}
+#diagnostic-details dd{white-space:pre-line}
+#diagnostic-details summary{cursor:pointer;font-weight:600;color:#075a49;padding:.6rem 0}
+#diagnostic-details details{border-top:1px solid #c3d5cf}
+@media(max-width:420px){#diagnostic-details dl{display:block}#diagnostic-details dd{margin:.12rem 0 .62rem}#diagnostic-details dt{font-weight:600}}
+ul{padding-left:1.2rem}li{margin:.4rem 0}footer{margin:.4rem 0;font-size:.9rem}
+#notice{color:#793820}
+pre,.monitor-output,.message-heading,.wire summary{font-family:'DejaVu Sans Mono',Consolas,monospace;font-size:13px;line-height:1.33}
+.task-group{font-size:.8rem;font-weight:650;margin:.3rem 0 0}.monitor-tasks{grid-template-columns:repeat(3,minmax(0,1fr))}.page-navigation{display:flex;gap:.35rem;margin-bottom:.25rem}.embedded .page-navigation{display:none}#reading-timing{font-size:.82rem;color:#3b6055}#reading-age{font-variant-numeric:tabular-nums}footer a{font-size:.85rem}
+
+nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+#notice{min-height:1.3em}#station-identity{font-size:.9rem;font-weight:600}
+#status-text{height:clamp(12rem,40vh,24rem);overflow:auto;overflow-anchor:none}
+
+[hidden]{display:none!important}
+button,.action{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.25}#numbers{max-height:45dvh}.page-navigation button{min-width:42px;font-size:24px}
+
+/* Local phone access uses readable type; reports scroll instead of shrinking text. */
+body{font-size:17px}button,input,select,textarea{font-size:17px}
+pre,.monitor-output,.message-heading,.wire summary{font-size:16px;line-height:1.4}
+.task-group,#reading-timing,footer,footer a{font-size:15px}
+#welcome,#arrival{max-width:25rem;margin:1rem auto;padding:1rem}
+#welcome{background:white;border:1px solid #b1c8c0;border-radius:12px;line-height:1.45}
+#welcome h1{font-size:1.4rem;margin:.8rem 0 .35rem}
+.connected{color:#075a49;font-weight:600;font-size:.93rem}
+#begin-setup{display:flex;margin-top:1.4rem;background:#075a49;color:white;font-weight:600;text-decoration:none}
+</style>
+<div id="arrival" role="status">Connecting to monitor…</div>
+<article id="welcome" hidden>
+<p class="connected">● Connected via Wi-Fi</p>
+<h1 id="welcome-name">New Septic Monitor</h1>
+<p id="welcome-note">This monitor is ready to be set up.</p>
+<a class="action" id="begin-setup" data-admin="setup" href="/service?next=setup">Set Up This Monitor</a>
+</article>
+<main hidden>
+<header><div class="page-navigation"><button id="web-back" type="button" aria-label="Back" aria-description="Return to the previous monitor information page">‹</button><button id="web-refresh" type="button" aria-label="Refresh" aria-description="Refresh current information">↻</button></div>
+<span class="eyebrow">Local Wi-Fi</span>
+<div class="station-heading"><h1 id="name">Septic Monitor</h1><span class="text-number" id="station-phone">Text number unavailable</span></div>
+<div class="station-heading" id="partner-heading" hidden><span id="partner-name"></span><span class="text-number" id="partner-phone"></span></div>
+<p id="station-identity"></p><p id="notice" role="status">Connecting…</p></header>
+<nav aria-label="Monitor tasks">
+<button type="button" data-view="status" aria-pressed="true" aria-description="Fetch the current septic-system status">System Status</button>
+<button type="button" data-view="link" aria-pressed="false">Cellular Test</button>
+<button type="button" data-view="information" aria-pressed="false" aria-description="View monitor software, resources and diagnostic readings">Health</button>
+<button type="button" data-view="subscribers" aria-pressed="false" aria-description="View registered phone numbers and message preferences">Subscriber List</button>
+<button type="button" data-view="settings" aria-pressed="false" aria-description="Open protected service tasks">Settings</button>
+</nav>
+<section id="status"><h2>Septic System Status</h2><p class="eyebrow">Pump activity reflects panel indications, not confirmed water flow.</p><pre id="status-text"></pre></section>
+<section id="link" hidden>
+<h2>Cellular Test</h2>
+<div id="partner-test" hidden>
+<button id="ping" type="button">Test Partner Link</button>
+<p id="link-result" role="status"></p>
+</div>
+<button id="self-text" type="button">Test Loopback</button>
+<p>This monitor texts itself and waits up to five minutes for the text to return.</p>
+<p id="self-text-result" role="status"></p>
+<a id="subscriber-test" hidden class="action" data-admin="subscriber-test" href="/service?next=subscriber-test">Text a Subscriber</a>
+</section>
+<section id="information" hidden><h2>Health</h2><p id="health-intro">Information about this monitor. For septic-system status, choose System Status.</p><pre id="info"></pre><div id="diagnostic-details"></div></section>
+<section id="subscribers" hidden><h2>Subscriber List</h2><p><a class="action" data-admin="subscriptions" href="/service?next=subscriptions">View Phone Numbers — Service Sign-In</a></p><pre id="numbers" aria-label="Subscribed phones"></pre></section>
+<section id="settings" hidden><h2>Settings</h2><p id="service-access" role="status"></p><p>Sign in with the Cellular Modem administrator password to change the installation.</p><nav aria-label="Settings"><a class="action" data-admin="plumber" href="/service?next=plumber">Plumber Visit</a><a class="action" data-admin="maintenance" href="/service?next=maintenance">Pump switches and history</a><a class="action" data-admin="setup" href="/service?next=setup" aria-description="Open setup">Set up or replace this monitor</a><a class="action" data-admin="pairing" href="/service?next=pairing" aria-description="Open Add or Remove Monitor">Add or Remove Monitor</a></nav></section>
+<section id="guides" hidden><h2>Download Guides</h2><p>Save a PDF to your phone for later reference.</p><p><a href="/guides/monitor_guide.pdf" download>Download Monitor User Guide</a></p><p><a href="/guides/monitor_service_guide.pdf" download>Download Monitor Installation &amp; Service Guide</a></p><p><a href="/guides/hoa-system-operating-manual.pdf" download>Download HOA System &amp; Operating Manual</a></p><p><a href="/guides/guest-handout.pdf" download>Download Guest Handout</a></p></section>
+<footer><a href="#guides">Download Guides</a> · <a id="service" href="/" aria-description="Open the Cellular Modem’s own pages; changes require its administrator credentials">Cellular Modem</a> · Cellular service and router settings</footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const buttons = [...document.querySelectorAll('[data-view]')];
+const endpoint = '/api/visitor';
+let pingNotice = '',lastLinkResult=null;
+let refreshing = false, refreshAgain = false, screenVisible = true;
+let statusRefreshRequested=false, partnerConfigured=null;
+// Keep unchanged text nodes and live reading rows in place.
+function put(id,value){const node=byId(id),text=String(value??'');if(node.textContent!==text)node.textContent=text}
+function definitions(root,entries){const keys=new Set(entries.map(([key])=>key));for(const row of [...root.children])if(!keys.has(row.dataset.key))row.remove();for(const [key,value] of entries){let term=[...root.children].find(n=>n.tagName==='DT'&&n.dataset.key===key);if(!term){term=document.createElement('dt');const reading=document.createElement('dd');term.dataset.key=reading.dataset.key=key;term.textContent=key;term.ariaDescription=key;reading.ariaDescription='Current '+key+' reading';root.append(term,reading)}const reading=term.nextElementSibling,text=String(value??'');if(value!==undefined&&reading.textContent!==text)reading.textContent=text}}
+// Manual and background fetches have no transient visual indicator.
+function fetchState(value){document.querySelector('main').setAttribute('aria-busy',String(value==='fetching'))}
+if(parent !== window) document.documentElement.classList.add('embedded');
+window.addEventListener('message',event=>{if(event.source!==parent)return;if(event.data==='monitor-web-refresh')refresh(true);if(event.data?.type==='monitor-web-visible')screenVisible=event.data.visible});
+byId('web-refresh').onclick = () => refresh(true);
+byId('web-back').onclick = () => { if(location.hash) history.back(); else location.hash='status'; };
+if (location.port === '__MONITOR_PORT__') {
+    byId('service').href = 'https://' + location.hostname + '/';
+    for(const link of document.querySelectorAll('[data-admin]')) link.href='https://'+location.hostname+'/module/septic_monitor/index.cgi#'+link.dataset.admin;
+}
+// Select one result panel; repeating an action still requests current data.
+function activeView(){const view=location.hash.slice(1);return ['status','link','information','subscribers','settings','guides'].includes(view)?view:'status'}
+function selectView() {
+    const view=activeView();
+    for(const section of document.querySelectorAll('main > section')) section.hidden=section.id!==view;
+    for(const button of buttons) button.setAttribute('aria-pressed',button.dataset.view===view);
+}
+for (const button of buttons) button.onclick = () => {
+    if(location.hash.slice(1)!==button.dataset.view) location.hash=button.dataset.view;
+    else refresh(true);
+};
+window.addEventListener('hashchange', () => {
+    selectView(); refresh(true);if(['settings','link'].includes(activeView()))probeServiceAccess();
+    if(parent !== window) parent.postMessage('monitor-web-navigation','*');
+});
+selectView();
+// Update only the visible task; static views fetch on entry or explicit Refresh.
+function show(state) {
+    byId('arrival').hidden=true;
+    document.querySelector('main').hidden=!!state.setup_required;
+    byId('welcome').hidden=!state.setup_required;
+    if(state.setup_required){
+        document.title='Monitor Setup';
+        put('welcome-name',state.new_monitor?'New Septic Monitor':'Septic Monitor');
+        put('welcome-note',state.new_monitor?'This monitor is ready to be set up.':'Setup is in progress.');
+        put('begin-setup',state.new_monitor?'Set Up This Monitor':'Continue Setup');
+        return;
+    }
+    document.title=state.name||'Septic Monitor';
+    put('name',state.name);
+    put('station-phone',state.station_phone||'Text number not configured');
+    const partnerPhone=state.partner_configured&&state.partner_phone;
+    byId('partner-heading').hidden=!partnerPhone;
+    put('partner-name',partnerPhone?(state.partner_name||'Partner'):'');
+    put('partner-phone',partnerPhone||'');
+    put('station-identity',state.site_name||'');
+    put('notice',state.mode==='PLUMBER'?'Plumber visit. Monitoring resumes at 8 PM.':'');
+    const changed=partnerConfigured!==state.partner_configured||byId('link').dataset.partnerName!==(state.partner_name||'');
+    if(changed){pingNotice='';lastLinkResult=null}
+    partnerConfigured=state.partner_configured;
+    byId('partner-test').hidden=!partnerConfigured;
+    byId('link').dataset.partnerName=state.partner_name||'';
+    put('ping','Test Link to '+(state.partner_name||'Partner'));
+    put('health-intro',partnerConfigured?'Information about this monitor. For status of both stations, choose System Status.':'Information about this monitor. For septic-system status, choose System Status.');
+    const view=activeView();
+    if(view==='link'){
+        byId('self-text').disabled=Boolean(state.self_text?.checking);
+        put('self-text-result',state.self_text?.result||'');
+    }
+    if(view==='status')put('status-text',state.status);
+    if(view==='information'){
+        put('info',state.information);
+        const root=byId('diagnostic-details');
+        for(const section of state.diagnostics){let detail=[...root.children].find(n=>n.firstChild.textContent===section.title);if(!detail){detail=document.createElement('details');detail.append(document.createElement('summary'),document.createElement('dl'));detail.firstChild.textContent=section.title;detail.firstChild.ariaDescription='Expand or collapse '+section.title;root.append(detail)}definitions(detail.lastChild,section.rows)}
+    }
+    if(view==='subscribers'){
+        put('numbers',state.subscribers);
+    }
+    if(state.checking||state.link_result!==lastLinkResult)pingNotice='';
+    lastLinkResult=state.link_result;
+    byId('ping').disabled=state.checking||!state.partner_check_available;
+    if(view==='link')put('link-result',state.checking?'Checking link…':pingNotice||state.link_result||(state.partner_check_available?'No check result yet.':'Link check unavailable. Use Service Sign-In to review the monitor.'));
+}
+
+async function refresh(requestStatus=false) {
+    statusRefreshRequested ||= requestStatus&&activeView()==='status';
+    refreshAgain=true;
+    if (refreshing) return;
+    refreshing = true;
+    do {
+    refreshAgain=false;
+    fetchState('fetching');
+    try {
+        if(statusRefreshRequested){
+            statusRefreshRequested=false;
+            const started=await fetch('/api/status',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+            if(!started.ok)throw Error();
+        }
+        const reply = await fetch(endpoint, {cache:'no-store'});
+        if (!reply.ok) throw Error();
+        show(await reply.json());
+        fetchState('updated');
+    } catch {
+        byId('notice').textContent = 'Monitor unavailable. Reconnect to this monitor’s Wi-Fi and try again.';
+        fetchState('failed');
+        show({name:byId('name').textContent,mode:'Unavailable',partner_configured:partnerConfigured,partner_check_available:false,partner_name:byId('link').dataset.partnerName,checking:false,subscribers:'',diagnostics:[]});
+        byId('notice').textContent = 'Monitor unavailable. Reconnect to this monitor’s Wi-Fi and try again.';
+        byId('numbers').replaceChildren();
+        byId('status-text').textContent = '';
+        byId('info').textContent = '';
+        byId('diagnostic-details').replaceChildren();
+        byId('ping').disabled = true;
+        byId('self-text').disabled = true;
+    }
+    } while(refreshAgain);
+    refreshing=false;
+}
+byId('ping').onclick = async () => {
+    byId('ping').disabled = true;
+    try {
+        const reply = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+        if (!reply.ok) throw Error();
+        const result = await reply.json();
+        pingNotice = result.message.startsWith('Checking') ? '' : result.message;
+    } catch { pingNotice = 'Could not start the link check.'; }
+    await refresh();
+};
+// Use the same bounded probe as an automatic outage check; no subscriber notification.
+byId('self-text').onclick = async () => {
+    byId('self-text').disabled=true;
+    try {
+        const reply=await fetch(endpoint.replace('/api/visitor','/api/self-text'),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+        if(!reply.ok)throw Error();
+        put('self-text-result',(await reply.json()).message);
+    } catch {put('self-text-result','Could not start the text-message test.');}
+    await refresh();
+};
+async function poll() {
+    if(!document.hidden&&screenVisible&&['status','information','link'].includes(activeView()))await refresh();
+    setTimeout(poll,2000);
+}
+// A failed cross-origin/TLS/auth probe means unknown, never a claim that access was lost.
+async function probeServiceAccess(){
+ const native=location.port==='__MONITOR_PORT__';
+ const url=native?'https://'+location.hostname+'/module/septic_monitor/index.cgi?access=check':'/api/access';
+ try{
+  const response=await fetch(url,{credentials:'include',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(2500)});
+  if(!response.ok)throw Error();
+  const state=await response.json();
+  byId('subscriber-test').hidden=state.signed_in!==true;
+  put('service-access',state.signed_in===true?'Service access is signed in.':state.signed_in===false?'Service Sign-In is required for changes.':'Service access will be checked when you open settings.');
+ }catch{byId('subscriber-test').hidden=true;put('service-access','Service access will be checked when you open settings.');}
+}
+window.addEventListener('pageshow',()=>{if(['settings','link'].includes(activeView()))probeServiceAccess()});
+window.addEventListener('focus',()=>{if(['settings','link'].includes(activeView()))probeServiceAccess()});
+refresh(true);if(activeView()==='link')probeServiceAccess();setTimeout(poll,2000);
+</script>
+</html>

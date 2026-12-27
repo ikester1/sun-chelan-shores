@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Septic System Simulator</title>
+<style>
+:root{font:13px/1.3 'Segoe UI',system-ui,sans-serif;color:#193339;background:#eef3f5;--lake:#173b67;--sand:#008b85}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;overflow:auto}#stage{position:relative;width:100%;min-height:100vh}#simulator-content{position:absolute;top:0;left:0;transform-origin:top left}header{background:#102e3b;color:white;padding:6px}header h1{font-size:15px;margin:0}header nav{display:flex;gap:10px}header a{color:#b8eae4}.embedded header,.embedded .station-activity{display:none}main{display:flex;flex-direction:column;gap:5px;padding:5px}.panel,.toolbar{background:white;border:1px solid #cfdee1;border-radius:4px;padding:5px}.grid{display:grid;grid-template-columns:minmax(220px,.82fr) minmax(310px,1.18fr);gap:5px;align-items:stretch}.input-tools{display:flex;flex-direction:column;gap:5px;min-width:0}h2{font-size:14px;line-height:20px;margin:0;font-weight:650}button,select{font:inherit;color:inherit;border:1px solid #adc3c9;background:white;border-radius:4px;padding:3px 5px;cursor:pointer}button:hover{background:#edf5f3}button:disabled,select:disabled{opacity:.45;cursor:not-allowed}button:focus:not(:focus-visible){outline:none}button:focus-visible,select:focus-visible{outline:2px solid #2899aa}.row{display:grid;grid-template-columns:minmax(80px,1fr) 57px 23px;align-items:center;gap:3px;height:30px}.row strong{font-weight:600}.switch{position:relative;min-width:57px;white-space:nowrap;font-weight:600}.switch:before{content:'○';margin-right:4px}.switch[aria-checked=true]{background:#096d65;color:white}.switch[aria-checked=true]:before{content:'●'}.fault-choice{padding:2px;width:23px}.presets{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.presets button{padding:3px 5px;font-size:12px}#float-panel{position:relative}#notice{position:absolute;bottom:4px;left:4px;right:4px;max-height:29px;overflow:auto;background:#fff1d9;font-size:11px}#notice:empty,#saved:empty{display:none}.panel-heading{display:flex;align-items:center;gap:4px;height:23px}.panel-heading h2{margin-right:auto;white-space:nowrap}#alarm-lamp{border-radius:15px;background:#aaa;min-width:42px;text-align:center;padding:1px 6px;font-size:11px}#alarm-totals{width:15ch;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-variant-numeric:tabular-nums}.pump-pair{display:flex;justify-content:space-around;gap:4px}.motor{position:relative;display:grid;grid-template-columns:auto 38px;grid-template-rows:20px 15px;align-items:center;width:113px;height:43px;text-align:left;padding:2px 4px;color:#7b878b}.motor>span:first-child{color:#193339;font-size:12px}.pump-image{position:relative;grid-column:2;grid-row:1/3;width:36px;height:36px}.pump-image svg{width:100%;height:100%}.motor-state{font-size:10px;color:#52656b}.motor[data-state=running]{color:#16723c}.motor[data-state=unknown] .pump-image:before{content:'?';position:absolute;inset:0;text-align:center;font-size:26px}.faulted{position:relative}.faulted:after,.motor.faulted .pump-image:after{content:'×';position:absolute;inset:-5px 0 0;text-align:center;font:bold 40px/1 system-ui;color:#c72525;text-shadow:0 0 2px white;pointer-events:none}.motor.faulted:after{display:none}.motor.faulted .pump-image:after{font-size:43px}.component-fault.faulted:after{inset:-5px 0 0}.panel-body{display:grid;grid-template-columns:144px minmax(0,1fr);gap:5px;align-items:center}.panel-operation{min-width:0;display:flex;flex-direction:column;gap:4px}#pump-switches{display:grid;grid-template-columns:1fr 1fr;gap:4px}.pump-command{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-width:0}.pump-command label{display:flex;align-items:center;gap:2px}.pump-command select{font-size:12px;width:65px;padding:2px}.request-pump{width:29px;height:28px;display:block}.request-pump svg{width:100%;height:100%}.sequence{display:grid;grid-template-columns:24px 1fr;align-items:center;height:34px;min-width:0}#sequence-icon{font-size:21px;width:24px;text-align:center}#sequence-phase,#sequence-time{display:block;height:16px;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums}#sequence-time{font-size:11px}.panel-actions{display:flex;justify-content:space-between;align-items:center;gap:4px}#station-power,#monitor-power{width:49px;height:25px;flex:none;white-space:nowrap}.panel-actions>span{font-size:11px}.toolbar{position:relative;min-height:61px}.monitor-heading{display:flex;align-items:center;justify-content:space-between;height:23px}#monitor-title{font-weight:650;background:none;border:0;padding:0 4px;min-width:77px;text-align:left}#monitor-title.faulted:after{font-size:34px;inset:-7px 0 0}.monitor-controls{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:28px}.monitor-controls label{display:flex;align-items:center;gap:4px;font-size:12px}.toolbar.absent :is(.monitor-controls,.monitor-power-controls,#monitor-title,#replacement-setup){visibility:hidden;pointer-events:none}#monitor-reset{width:29px;height:26px;padding:2px}.reset-arrow{display:inline-block}#monitor-reset.booting .reset-arrow{animation:boot-spin 2s linear infinite}#monitor-reset.booting{background:#eab559;color:#624100;opacity:1;animation:reset-pulse 1s ease-in-out infinite}#monitor-reset.ready{background:#c9efd7;color:#185a36;box-shadow:inset 0 0 0 2px #29814a}@keyframes reset-pulse{50%{background:#ffe8a1;box-shadow:inset 0 0 0 2px #a56b0b}}@media(prefers-reduced-motion:reduce){#monitor-reset.booting,#monitor-reset.booting .reset-arrow{animation:none}}#monitor-reset.held{background:#b43232;color:white}@keyframes boot-spin{to{transform:rotate(360deg)}}#cellular{position:relative;width:38px;height:28px;padding:1px;color:#526d77}#cellular svg{width:31px;height:24px}#cellular.faulted{color:#c72525}#cellular.faulted:after{font-size:34px;inset:-5px 0 0}#faults-menu{font-size:12px;padding:2px 5px}#saved{font-size:11px;color:#982d2d}.fault-menu{position:fixed;z-index:100;background:white;border:1px solid #799096;border-radius:4px;padding:3px;box-shadow:0 3px 12px #19333944;min-width:140px}.fault-menu button{display:block;width:100%;text-align:left;border:0}.fault-menu{max-height:calc(100vh - 4px);overflow-y:auto}.fault-menu-title{display:block;padding:4px 6px;border-bottom:1px solid #cfdee1;white-space:nowrap;font-size:12px}.traffic{font:11px monospace;display:flex;justify-content:space-between}.relay{position:relative;width:144px;height:144px;box-sizing:border-box;background:linear-gradient(110deg,#424448,#272a2d);border:3px solid #15191c;border-radius:4px;color:#fafafa}.relay-title{font-size:13px;text-align:center;margin-top:5px}.relay.lakeside-relay .relay-title{font-size:11px}.relay-position{position:absolute;left:5px;width:92px;height:32px;padding:4px 6px;text-align:left;border:0;background:transparent;color:inherit;font-size:13px}.relay-position:hover{background:#ffffff12}.relay-position[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}.relay-position[data-alternator=A]{top:24px}.relay-position[data-alternator=ALTERNATE]{top:59px}.relay-position[data-alternator=B]{top:94px}.relay-led{position:absolute;left:111px;width:12px;height:12px;border-radius:50%;background:#5b151a;border:1px solid #191919}.relay-led[data-led=A]{top:34px}.relay-led[data-led=B]{top:104px}.relay-led.on{background:radial-gradient(circle at 35% 30%,#ffc0a8,#ff3030 45%,#b50b12);box-shadow:0 0 5px #ff40408c}.relay-knob{position:absolute;left:99px;top:56px;width:36px;height:36px;padding:0;border-radius:50%;border:2px solid #101519;background:radial-gradient(circle at 30% 25%,#74797b,#101719 75%)}.relay-handle{position:absolute;left:9px;top:3px;width:14px;height:26px;transform-origin:7px 13px;background:linear-gradient(90deg,#a90d13,#e33338 55%,#81070c);border-radius:3px}.relay.faulted:after{font-size:123px;inset:8px 0 0}.relay-fault{position:absolute;right:3px;top:2px;background:none;border:0;color:inherit;padding:0;font-size:13px;z-index:1}.relay-led{pointer-events:none}.options-view .grid,.options-view header{display:none}.options-view #stage{min-height:0}.options-view #simulator-content{position:static;transform:none!important}.options-view .toolbar{display:none}@media(prefers-reduced-motion:reduce){#monitor-reset.booting .reset-arrow{animation:none}}
+.row strong{white-space:nowrap}.monitor-controls button{flex-shrink:0}.narrow .grid{grid-template-columns:minmax(0,1fr)}.narrow .monitor-controls{display:grid;grid-template-columns:auto 1fr auto;gap:4px}.narrow .panel-body{grid-template-columns:144px minmax(0,1fr)}.narrow .toolbar{min-height:90px}.grid{grid-template-columns:minmax(165px,.85fr) minmax(245px,1.15fr)}.panel-body,.narrow .panel-body{grid-template-columns:72px minmax(0,1fr)}.relay-slot{width:72px;height:72px;align-self:center}.relay{transform:scale(.5);transform-origin:top left}.sequence{height:30px}.monitor-controls{justify-content:flex-start;gap:6px;flex-wrap:wrap}#cellular{margin-left:auto}#cell-counts{width:17ch;font:10px monospace;white-space:nowrap;font-variant-numeric:tabular-nums}.motor{width:110px}.toolbar{min-height:61px}.narrow .monitor-controls{display:flex}.input-tools{gap:4px}.cell-radio{display:inline-flex;align-items:center;margin-left:auto;gap:2px;flex:none}#cell-counts{width:8ch;font:9px/12px monospace;white-space:pre}#cellular{width:30px;margin-left:0}#monitor-power,#station-power{width:29px}.monitor-controls{gap:4px}#monitor-mode{width:79px}.panel-actions{justify-content:flex-end}.monitor-controls{justify-content:flex-start;gap:14px}.monitor-group{display:inline-flex;align-items:center;gap:4px;flex:none}.cell-radio{margin-left:0}.panel-operation{gap:2px}.row{grid-template-columns:minmax(90px,1fr) 5ch 50px 23px}.float-count{width:5ch;text-align:right;font:10px 'Lucida Console',monospace;font-variant-numeric:tabular-nums;overflow:hidden}.relay-slot{width:54px;height:54px}.relay{transform:scale(.375)}.panel-body,.narrow .panel-body{grid-template-columns:54px minmax(0,1fr)}.motor{grid-template-rows:36px;height:41px}.motor .pump-image{grid-row:1}.outlet-x{display:none}.no-flow .pump-outlet{stroke:#c72525}.no-flow .outlet-x{display:block}.request-pump.switched-off{position:relative}.request-pump.switched-off:after{content:'×';position:absolute;inset:-3px 0 0;text-align:center;font:bold 33px/1 system-ui;color:#303b3d;text-shadow:0 0 2px white}[data-stat],#alarm-totals,#cell-counts{pointer-events:none;user-select:none}.narrow .grid{grid-template-columns:minmax(190px,.85fr) minmax(245px,1.15fr)}body.embedded{overflow:hidden}.relay-position{font-size:18px;padding:4px 0}.relay-title{font-size:18px}.panel-operation{display:contents}.relay-slot{grid-column:1;grid-row:1;align-self:end}#pump-switches{grid-column:2;grid-row:1}.sequence{grid-column:1/-1;grid-row:2;padding-right:38px}.panel-actions{grid-column:2;grid-row:2;align-self:center;justify-self:end}.panel-body{row-gap:3px}.monitor-controls{gap:18px}#float-panel{padding-bottom:5px}.pump-command label{position:relative;justify-content:center;width:65px}.pump-command label:before{content:attr(data-number);position:absolute;right:calc(100% + 3px)}.pump-command label select{width:65px}.relay-slot{align-self:center}.monitor-controls{gap:22px}.fraction-hours{color:#c72525}.monitor-heading{height:20px}.monitor-power-controls{display:inline-flex;align-items:center;gap:4px;margin-left:auto}.monitor-power-controls #monitor-reset,.monitor-power-controls #monitor-power,#station-power{width:26px;height:22px;padding:2px}.monitor-controls{min-height:32px;align-items:flex-end;justify-content:flex-start}.monitor-controls label{display:flex;flex-direction:column;align-items:center;gap:0;font-size:10px;line-height:10px}.monitor-controls select,#faults-menu{height:22px;min-height:22px;padding:1px 5px;font-size:12px;line-height:18px}.monitor-controls .cell-radio{height:22px;align-items:center}.panel-heading #station-power{margin-left:auto}.panel-heading #alarm-totals{flex:none}.sequence{padding-right:0}.narrow .monitor-controls{display:flex}.panel-heading #alarm-lamp{white-space:nowrap;flex:none}body{background:#edf2f8}body.sand-tint{background:#eaf5f3}body .panel,body .toolbar{background:#edf2f8}.sand-tint .panel,.sand-tint .toolbar{background:#eaf5f3}#cell-counts{font-family:ui-monospace,monospace;white-space:pre;line-height:10px}.monitor-controls .cell-radio{height:30px}.cell-radio #cellular{width:30px;height:30px;padding:1px}.monitor-controls{align-items:center}.monitor-group label{justify-content:center}#faults-menu{width:150px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.switch.faulted:after{inset:0;font-size:30px;display:flex;align-items:center;justify-content:center;line-height:1}.monitor-controls .monitor-group{padding-top:0} .monitor-controls .cell-radio{transform:translateY(5px)}.panel-heading #alarm-totals{flex:0 1 15ch;min-width:0}main{gap:3px;padding:3px}.grid{gap:3px}.panel,.toolbar{padding:3px}.input-tools{gap:3px}.row{height:27px}.monitor-controls{min-height:30px;gap:18px}.monitor-controls .cell-radio{transform:none;height:30px;gap:5px}.cell-radio #cellular{width:28px;height:30px}#cell-counts,#cell-direction{font:10px/10px ui-monospace,monospace;white-space:normal;min-width:80px}#cell-counts span,#cell-direction span{display:flex;justify-content:space-between;gap:4px}#cell-counts b,#cell-direction b{display:inline-block;min-width:6ch;text-align:right;font-weight:400}#cell-counts small,#cell-direction small{font-size:9px;display:block;text-align:center;color:#52656b}.monitor-controls>.monitor-group:first-child{order:1}.monitor-controls>.monitor-group:nth-child(2){order:0}.monitor-controls .cell-radio{order:2}#cell-counts,#cell-direction{width:105px;flex:none}#cell-counts b,#cell-direction b{width:10ch;min-width:10ch;flex:none}#pump-switches{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pump-command{width:100%;min-width:0}#cell-counts,#cell-direction{width:80px;min-width:80px}#cell-counts b,#cell-direction b{width:5ch;min-width:5ch;flex:none}#cell-counts span,#cell-direction span{gap:2px;justify-content:flex-start}#cell-counts span{display:grid;grid-template-columns:6ch 5ch}#cell-direction span{display:grid;grid-template-columns:3ch 5ch}#cell-counts span,#cell-direction span{justify-content:center}
+.float-heading{display:flex;align-items:center;justify-content:space-between}
+#reset-floats{padding:0 5px;line-height:1.2}
+#floats .row{grid-template-columns:5ch 52px minmax(0,1fr);gap:4px}
+#floats .float-control{position:relative;padding:0;width:52px;height:100%;min-width:0;background:none;border:0;border-left:3px solid #52676b;border-radius:0;color:#344b50}
+.float-control svg{width:46px;height:25px;display:block}
+.float-control .float-arm{transform-origin:5px 13px;transform:rotate(20deg)}
+.float-control[aria-checked=true] .float-arm{transform:rotate(-20deg)}
+.float-control .hold-mark{display:none}
+.float-control.faulted .hold-mark{display:block}
+.float-control.faulted:after{content:none}
+.relay-led,[data-stat],#alarm-totals,#cell-counts{pointer-events:auto}
+#cellular{display:grid;place-items:center;padding:2px}
+#cellular svg{display:block;width:100%;height:100%}
+#local-wifi{order:3;position:relative;margin-left:auto;padding:1px;display:grid;place-items:center;flex:none;width:26px;height:28px;border:1px solid #9db1b8;border-radius:4px;color:#395663;background:#eef3f5}
+#local-wifi svg{display:block;width:20px;height:24px}
+#local-wifi:hover{background:#d5e7ea}
+#local-wifi[hidden]{display:none}
+.narrow .monitor-controls{grid-template-columns:auto auto minmax(0,1fr) auto}
+
+/* Keep meter sizing and label placement together; both pumps use the same rules. */
+.pump-totals{container-type:inline-size;display:block;width:80px;max-width:100%;height:29px;padding:1px 2px;border:1px solid #81908c;border-radius:1px;background:transparent;color:#243a3e;font:10px/12px 'Lucida Console','Courier New',monospace;text-align:center;font-variant-numeric:tabular-nums;overflow:hidden}
+.pump-totals>span{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 10px;column-gap:1px;height:12px}
+.pump-totals b{display:block;font:inherit;font-size:10px;font-weight:bold;width:100%;min-width:0;text-align:center;white-space:nowrap;overflow:visible}
+.pump-totals small{position:static;display:flex;align-items:center;justify-content:center;font:8px/12px system-ui;width:10px;min-width:10px;height:12px;margin:0;pointer-events:auto}
+.pump-totals small svg{display:block;width:10px;height:9px}
+body{background:#d6e4f5}body.sand-tint{background:#c4e9df}.panel,.toolbar,body .panel,body .toolbar{background:#e8f0fb;border:1px solid #99afc8;border-radius:7px;box-shadow:0 1px 3px #173b6717}.sand-tint .panel,.sand-tint .toolbar{background:#ddf3ec;border-color:#7fb9aa}main{gap:5px;padding:4px}.grid{gap:5px}.panel-heading,.monitor-heading{margin-bottom:2px}
+#motor-panel{position:relative;padding-top:12px}.physical-location{position:absolute;top:0;left:0;right:0;text-align:center;font-size:9px;color:#52656b}.physical-pump{display:flex;align-items:center;justify-content:center;gap:6px;flex:1}.physical-pump-name{font-size:12px;font-weight:650;white-space:nowrap}.motor,.motor:hover{display:block;border:0;background:transparent;box-shadow:none;padding:0;width:46px;height:41px}.motor .pump-image{display:block;width:46px;height:41px}.motor .pump-image svg{width:100%;height:100%;overflow:visible}.motor .outlet-hit{stroke:transparent;stroke-width:12;pointer-events:stroke}.motor .pump-outlet{pointer-events:stroke;stroke-width:3}.motor.no-flow .pump-outlet{stroke:#c72525}.motor.partial-flow .pump-outlet{stroke:#b36a00}.outlet-percent{display:none;fill:#9b5700;font-size:11px;font-weight:700;pointer-events:none}.partial-flow .outlet-percent{display:block}.motor .outlet-x{pointer-events:stroke}
+.motor>span.pump-image{color:inherit}.request-pump.run-lamp{width:10px;height:10px;min-height:10px;border-radius:50%;border:1px solid #435565;background:transparent;align-self:center;justify-self:center;box-shadow:none}.run-lamp.on{background:#428fff;box-shadow:0 0 4px #428fff99}
+.panel-lamp{display:inline-flex;align-items:center;gap:3px;font:10px system-ui}.panel-lamp:before{content:'';width:8px;height:8px;border:1px solid #52616a;border-radius:50%;background:transparent}.panel-lamp.green.on:before{background:#36b858;box-shadow:0 0 3px #36b85899}.panel-lamp.amber.on:before{background:#e6aa22;box-shadow:0 0 3px #e6aa2299}#demand-lamps{display:inline-flex;gap:18px;flex:none}#demand-lamps[hidden]{display:none}.sequence{gap:6px}.sequence:has(#demand-lamps:not([hidden])){grid-template-columns:auto minmax(0,1fr)}.sequence:has(#demand-lamps:not([hidden])) #sequence-icon{display:none}.sequence:has(#demand-lamps:not([hidden])) #sequence-phase,.sequence:has(#demand-lamps:not([hidden])) #sequence-time{font-size:10px}
+/* Meters are the same physical size at either station; lamps sit inward at Lakeside. */
+.meter-pair{display:flex;flex-direction:column;align-items:center;gap:2px;width:96px;max-width:100%}
+.pump-command:has(.run-lamp){display:grid;grid-template-columns:80px 10px;column-gap:6px;row-gap:2px;justify-content:center;align-content:center}
+.pump-command:has(.run-lamp) label{grid-column:1;grid-row:1;justify-self:center}
+.pump-command:has(.run-lamp) .meter-pair{display:grid;grid-column:1/-1;grid-row:2;grid-template-columns:80px 10px;gap:6px;height:29px}
+.meter-pair:has(.run-lamp) .pump-totals{grid-row:1;grid-column:1}.meter-pair .run-lamp{grid-row:1;grid-column:2}
+.pump-command:nth-child(2):has(.run-lamp),.pump-command:nth-child(2) .meter-pair:has(.run-lamp){grid-template-columns:10px 80px}
+.pump-command:nth-child(2):has(.run-lamp) label,.pump-command:nth-child(2) .meter-pair:has(.run-lamp) .pump-totals{grid-column:2}
+.pump-command:nth-child(2) .meter-pair .run-lamp{grid-column:1}
+/* Demand remains visible while timing changes, with one stable line beside Lead. */
+.sequence{height:20px;grid-template-columns:auto minmax(0,1fr);column-gap:12px}
+.sequence-timing{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+#sequence-phase,#sequence-time{display:inline-block;height:auto;line-height:16px;font-size:10px}
+#sequence-phase{min-width:11ch}#sequence-time{min-width:8ch}
+
+/* Compact section spacing while preserving the float tree and pump controls. */
+main{gap:3px;padding:3px}.grid{gap:4px}.input-tools{gap:3px}.panel,.toolbar{padding:4px}
+#alarm-box>span{display:inline-flex;align-items:center;justify-content:center;border:1px solid #9baeb6;border-radius:50%;font:8px monospace;width:12px;height:12px}#alarm-box button{padding:1px;width:17px;height:18px;font-size:12px;line-height:12px}#alarm-totals{width:10ch;max-width:10ch;font-size:9px;flex:1}.panel-heading{gap:3px}#replacement-setup{font-size:10px;white-space:nowrap}
+#monitor-installation{margin-left:4px;font-size:10px;padding:2px 6px;border:1px solid #899aa9;background:transparent;white-space:nowrap}
+.toolbar.absent{background:#e4e8eb;border-color:#a0aab1;color:#34454f}
+
+
+#installation-dialog{max-width:min(370px,85vw);padding:14px;border:1px solid #879fab;border-radius:8px;color:#193339}
+#installation-dialog::backdrop{background:#172e3f70}
+#installation-dialog h2{font-size:15px;margin:0}
+.installation-actions{display:flex;justify-content:flex-end;gap:7px}
+#installation-error{color:#a52222}
+/* Keep both sites on one line and give each switch its own label. */
+#fresh-water-interlock{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;border-top:1px solid #99afc8;margin-top:3px;padding-top:3px;font-size:10px}
+#fresh-water-interlock[hidden]{display:none}
+#fresh-water-interlock .breaker-control{display:grid;grid-template-columns:13px auto;justify-self:start;align-items:center;gap:4px;min-width:0;padding:1px 2px;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
+#fresh-water-interlock>strong{position:relative;display:flex;align-items:center;align-self:stretch;white-space:nowrap}
+#fresh-water-interlock>strong::after{content:"";position:absolute;top:0;bottom:0;right:-4px;border-right:1px solid #99afc8}
+#fresh-water-interlock #well-breaker{grid-template-columns:auto 13px;justify-self:end}
+.breaker-label{line-height:1}
+.breaker-body{position:relative;display:block;width:13px;height:22px;border-radius:2px;background:#777}
+.breaker-body::after{content:'';position:absolute;left:1px;right:1px;bottom:2px;height:5px;background:#171717;border-radius:1px}
+.breaker-control[aria-checked=true] .breaker-body::after{top:2px;bottom:auto}
+.breaker-control:hover .breaker-body,.breaker-control:focus-visible .breaker-body{outline:1px solid #173b67;outline-offset:1px}
+.station-heading{display:flex;align-items:center;gap:8px;min-width:0}.station-heading h1{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.station-heading #saved{min-width:0;font-size:12px;line-height:inherit;color:#ffd28e;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style><link rel="stylesheet" href="/simulator-dialogs.css"></head><body><div id="stage"><div id="simulator-content">
+<header><div class="station-heading"><h1 id="system-name">Septic System Simulator</h1><span id="saved" role="status"></span></div><nav><a href="/simulator">All Panes</a><a href="/admin">Monitor Interface</a><a href="/phone?view=phone" target="_blank" rel="noopener">Cellphone</a></nav></header>
+<main><!-- input-source --><div class="station-activity"><div id="traffic" class="traffic"><span id="sent-group"><span id="sent-count">0</span> →</span><span id="received-group">→ <span id="received-count">0</span></span></div></div>
+<div class="grid"><section class="panel" id="float-panel"><div class="float-heading"><h2 id="input-heading" title="These floats rise and fall with the tank’s water level. The numbers count how often they rise.">Floats</h2><button id="reset-floats" type="button" title="Release held floats so they follow the tank’s water level" hidden aria-label="Reset floats">↻</button></div><div id="floats"></div></section><div class="input-tools"><section class="panel" id="motor-panel"><span class="physical-location">In the tank</span><div id="pumps" class="pump-pair"></div></section><section class="panel" id="panel-logic"><div class="panel-heading"><h2 title="Actual panel settings, pump requests and alarm">Control Panel</h2><span id="alarm-lamp">Alarm</span><span id="alarm-totals"></span><span id="alarm-box" hidden style="display:flex;align-items:center;gap:2px;flex:none"><span id="high-alarm-memory" title="Separate alarm enclosure: latched High Water lamp; Reset clears it after the condition ends">H</span><span id="low-alarm-memory" title="Separate alarm enclosure: latched Low Water lamp; Reset clears it after the condition ends">L</span><button data-alarm-action="reset" title="Reset the separate alarm enclosure’s latched warning lamps">↻</button><button data-alarm-action="silence" title="Silence the separate Lakeside alarm horn; the warning lamps remain on" aria-label="Silence Lakeside alarm"><svg width="12" height="12" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h4l5-4v14l-5-4H2zM14 6q5 4 0 8" stroke="currentColor" fill="none" stroke-width="2"/></svg></button></span><button id="station-power" type="button">⏻ ON</button></div><div class="panel-body"><div class="relay-slot"></div><div class="panel-operation"><div id="pump-switches"></div><div class="sequence"><span id="demand-lamps" hidden><span id="lag-demand" class="panel-lamp amber" title="LAG: higher water is requesting additional pumping">Lag</span><span id="lead-demand" class="panel-lamp green" title="LEAD: pumping is requested; this light can stay on during a timed pause">Lead</span></span><span id="sequence-icon" title="Current control panel sequence"></span><div class="sequence-timing"><span id="sequence-phase" title="Current pumping cycle phase"></span><span id="sequence-time" title="Time remaining in this phase"></span></div></div></div></div><div id="fresh-water-interlock" hidden>
+  <button id="cb4" class="breaker-control" type="button" role="switch" aria-checked="true" title="CB4 at the Lakeside control panel"><span class="breaker-body" aria-hidden="true"></span><span>CB4</span></button>
+  <strong>Fresh Water</strong>
+  <button id="well-breaker" class="breaker-control" type="button" role="switch" aria-label="Well Pump" aria-checked="true" title="Well pump breaker at the other turnaround"><span class="breaker-label">Well<br>Pump</span><span class="breaker-body" aria-hidden="true"></span></button>
+</div></section></div></div>
+<section class="toolbar" aria-label="Monitor"><div class="monitor-heading"><strong id="monitor-title">Monitor</strong><a id="replacement-setup" href="/service?next=setup" target="_blank" rel="noopener" hidden>Initial Setup</a><button id="monitor-installation" type="button" hidden>Remove monitor…</button><span class="monitor-power-controls"><button id="monitor-reset" type="button" aria-label="Reset monitor" title="Hold to stop the monitor and release to reboot"><span class="reset-arrow">↻</span></button><button id="monitor-power" type="button">⏻ ON</button></span></div><div class="monitor-controls"><span class="monitor-group"><span id="boot-state" hidden title="Monitor startup state"></span></span><span class="monitor-group"><label><button aria-label="Monitor faults" id="faults-menu" type="button" title="Choose a simulated monitor fault">…</button></label></span><span class="cell-radio" title="Cellular text messages only; local Wi-Fi traffic is separate"><span id="cell-direction" title="Messages sent and received by the monitor"></span><button id="cellular" type="button" aria-label="Cellular service" title="Click to disconnect or restore cellular service"><svg viewBox="-1 -3 38 34" aria-hidden="true"><path d="M18 7L9 28M18 7l9 21M13 21h10M15 16h6M18 7v21M10 3a10 10 0 0 0 0 12M26 3a10 10 0 0 1 0 12M6 0a15 15 0 0 0 0 18M30 0a15 15 0 0 1 0 18" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="2" fill="currentColor"/></svg></button><span id="cell-counts" title="All cellular SMS parts since monitor power-up">0 out · 0 in</span></span><button type="button" id="local-wifi" aria-label="Local Wi-Fi" title="Disable or enable local Wi-Fi; cellular messages use the separate tower"><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M3 10q13-12 26 0M8 15q8-8 16 0M12 20q4-4 8 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="25" r="2" fill="currentColor"/></svg></button></div></section><dialog id="installation-dialog" aria-labelledby="installation-title" aria-describedby="installation-description"><form method="dialog">
+<div class="dialog-head"><h2 id="installation-title"></h2></div><div class="config-body"><p id="installation-description"></p>
+<div id="installation-error" role="alert"></div>
+<div class="installation-actions"><button value="cancel" autofocus>Cancel</button><button id="confirm-installation" value="confirm"></button></div>
+</div></form></dialog></main></div></div>
+<script src="/simulator-ui.js"></script><script src="/station-parts.js"></script><script>
+const $=id=>document.getElementById(id);
+SimulatorUI.protectKeys();
+const embedded=new URLSearchParams(location.search).get('embedded')==='1';
+document.body.classList.toggle('embedded',embedded);
+// Keep command errors in the fixed title bar, never in the measured equipment pane.
+function stationNotice(message=''){const node=$('saved');node.textContent=message;node.title=message;if(embedded)parent.postMessage({type:'station-notice',message},'*')}
+const {floatFields,floatNames}=StationParts;
+let lifecycleRevision=0;let installationRevision=0;let installationControls=false;let panelName="";let lifecycle={station_power:true,monitor_power:true};let installed=true;let stationProfile='lake';
+let record=null,enabled=false,connected=false,busy=false,refreshing=false;
+// Size embedded controls by width so live alarm text cannot rescale a station.
+function fitSimulator(){
+  const panel=$('simulator-content'),stage=$('stage');
+  const available=Math.max(280,embedded?(window.sharedViewportWidth||innerWidth):(document.documentElement.clientWidth||innerWidth));
+  panel.classList.toggle('narrow',available<350);
+  const baseWidth=560,usable=available-2;
+  let scale=Math.max(.45,Math.min(1.2,usable/baseWidth));
+  const width=embedded?Math.max(baseWidth,usable/scale):baseWidth;
+  panel.style.width=width+'px';
+  if(!embedded)scale=Math.max(.45,Math.min(scale,innerHeight/panel.offsetHeight));
+  const height=Math.ceil(panel.offsetHeight*scale);
+  panel.style.transform='translateX('+Math.max(0,(innerWidth-width*scale)/2)+'px) scale('+scale+')';
+  stage.style.height=Math.max(innerHeight,height)+'px';
+  stage.style.minWidth=Math.ceil(width*scale)+'px';
+  if(embedded)parent.postMessage({type:'station-size',height,unscaledHeight:panel.offsetHeight,gridHeight:naturalGridHeight()},'*');
+}
+// Measure content independently of alignment height so resizing can reclaim unused space.
+function naturalGridHeight(){const grid=document.querySelector('.grid'),prior=grid.style.minHeight;grid.style.minHeight='0';const height=grid.offsetHeight;grid.style.minHeight=prior;return height}
+new ResizeObserver(fitSimulator).observe($('simulator-content'));addEventListener('resize',fitSimulator);
+// Show each float's position and count without using color to indicate position.
+function buildFloatTree(){
+  for(const [key,label,help] of floatFields){
+    const row=document.createElement('div');
+    row.className='row';
+    const count=document.createElement('span');
+    count.id=key+'-ons';
+    count.className='float-count';
+    count.dataset.stat='';
+    count.title='How many times the '+label+' water-level switch has risen to ON';
+    const button=document.createElement('button');
+    button.type='button';
+    button.id=key;
+    button.className='float-control';
+    button.setAttribute('role','switch');
+    button.setAttribute('aria-label',label);
+    button.setAttribute('aria-checked','false');
+    button.innerHTML=StationParts.float;
+    button.onclick=event=>changeFloatHold(floatNames[key],!event.shiftKey);
+    button.oncontextmenu=event=>{event.preventDefault();changeFloatHold(floatNames[key],false)};
+    const text=document.createElement('strong');
+    text.textContent=label;
+    text.title=help;
+    row.append(count,button,text);
+    $('floats').append(row);
+  }
+  $('reset-floats').onclick=()=>changeFloatHold(null);
+}
+
+let physical=null,faultState={};
+// Reuse one recognizable centrifugal-pump silhouette for motor feedback and panel requests.
+function pumpGraphic(){return StationParts.pump}
+
+// Overlay an injected-fault mark without changing component geometry or state color.
+function faultMark(node,on){node.classList.toggle('faulted',on)}
+// Open one anchored modeless menu; selecting a fault never pauses the simulation.
+function faultMenu(anchor,label,options,selected,save,showLabel=false){document.querySelector('.fault-menu')?.remove();const menu=document.createElement('div');menu.className='fault-menu';menu.setAttribute('role','menu');menu.setAttribute('aria-label',label);if(showLabel){const heading=document.createElement('strong');heading.className='fault-menu-title';heading.textContent=label;menu.append(heading)}for(const [value,text] of options){const button=document.createElement('button');button.type='button';button.textContent=(value===selected?'✓ ':'')+text;button.setAttribute('role','menuitem');button.onclick=async()=>{menu.remove();try{await save(value);await refresh()}catch(error){stationNotice(error.message)}};menu.append(button)}document.body.append(menu);const r=anchor.getBoundingClientRect();menu.style.left=Math.max(2,Math.min(innerWidth-menu.offsetWidth-2,r.left))+'px';menu.style.top=Math.max(2,Math.min(innerHeight-menu.offsetHeight-2,r.bottom))+'px'}
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.fault-menu')?.remove()});
+addEventListener('pointerdown',e=>{if(!e.target.closest('.fault-menu,.fault-choice,.motor,.component-fault,.switch.faulted,#faults-menu,#alternator-fault'))document.querySelector('.fault-menu')?.remove()});
+// Merge one station's fault edit with the latest shared simulator-only configuration.
+let faultWork=Promise.resolve();
+// Serialize edits and merge nested float settings against the most recent snapshot.
+function setFault(change){faultWork=faultWork.catch(()=>{}).then(async()=>{const state=await api('/api/simulation-control'),prior=state.faults?.[stationProfile]||{},delta=typeof change==='function'?change(prior):change;const next={...prior,...delta};if(delta.floats)next.floats={...prior.floats,...delta.floats};await api('/api/simulation-control',{faults:{...state.faults,[stationProfile]:next}});await refresh()});return faultWork}
+// Hold or release a float through the physical model, even with the clock paused.
+async function changeFloatHold(name,current=false){
+  if(busy)return;
+  busy=true;
+  draw();
+  try{
+    await api('/api/simulation-control',{float_hold:{prefix:stationProfile,name,current}});
+    while(refreshing)await new Promise(resolve=>setTimeout(resolve,20));
+  }catch(error){stationNotice(error.message)}
+  finally{busy=false;await refresh()}
+}
+// Normalize the earlier whole-outlet/no-flow fixtures to a displayed percentage.
+function outletBlockage(prior,key){return prior[key]==='no_flow'?100:prior[key+'_blockage']??(prior[key+'_blocked']?100:0)}
+// Toggle the motor independently, preserving its hydraulic restriction.
+function togglePhysicalPump(index){return setFault(prior=>{const key='pump'+index;return {[key]:prior[key]==='no_start'?'healthy':'no_start',[key+'_blockage']:outletBlockage(prior,key)}})}
+// Apply the selected pump's effective loss of flow capacity, without touching its motor or selector.
+function openOutletMenu(index,anchor){const key='pump'+index,options=[0,10,30,50,70,90,100].map(value=>[value,value+'%'+(value===0?' — Unblocked':value===100?' — Fully blocked':'')]);faultMenu(anchor,'Pump '+index+' — Outlet Blockage',options,outletBlockage(faultState,key),value=>setFault(prior=>({[key]:prior[key]==='no_flow'?'healthy':prior[key]||'healthy',[key+'_blockage']:value})),true)}
+document.querySelector('.relay-slot').innerHTML=StationParts.relay;
+buildFloatTree();
+for(let i=1;i<=2;i++){const group=document.createElement('div');group.className='physical-pump';const label=document.createElement('span');label.className='physical-pump-name';label.textContent='Pump '+i;const button=document.createElement('button');button.id='pump'+i+'_running';button.className='motor';button.type='button';button.setAttribute('aria-label','Physical Pump '+i);button.title='Actual pump in the tank. Click to fail or restore it; the panel switch is separate.';button.innerHTML='<span class="pump-image">'+pumpGraphic()+'</span>';button.onclick=()=>togglePhysicalPump(i);const pipe=button.querySelector('.pump-outlet');const hit=pipe.cloneNode();hit.classList.remove('pump-outlet');hit.classList.add('outlet-hit');hit.setAttribute('stroke-width','12');hit.setAttribute('stroke','transparent');hit.style.pointerEvents='stroke';pipe.before(hit);const outlet=document.createElementNS('http://www.w3.org/2000/svg','g');outlet.classList.add('outlet-control');outlet.style.cursor='pointer';outlet.append(hit,pipe,button.querySelector('.outlet-x'));button.querySelector('svg').append(outlet);outlet.onclick=event=>{event.stopPropagation();openOutletMenu(i,outlet)};const percent=document.createElementNS(outlet.namespaceURI,'text');percent.setAttribute('class','outlet-percent');percent.setAttribute('x','55');percent.setAttribute('y','7');percent.setAttribute('text-anchor','end');button.querySelector('svg').append(percent);const hint=document.createElementNS(outlet.namespaceURI,'title');hint.textContent='Choose this pump’s outlet blockage (effective flow loss)';outlet.append(hint);group.append(label,button);$('pumps').append(group)}
+
+// Use the existing simulation API; no monitor decisions are made by this page.
+async function api(path,payload){const response=await fetch(path,payload===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const body=await response.json();if(!response.ok)throw Error(body.error||'Request failed ('+response.status+')');return body}
+// Keep the one-shot watchdog action separate from persistent monitor/plant faults.
+const monitorFaults=[['reset','No Faults'],['input_module','Panel Unreadable'],['low_storage','Low Storage'],['low_memory','Low Memory'],['sms_failure','Cell Modem Fault'],['hot','High Temperature'],['malformed','Invalid Readings']];
+let selectedMonitorFault='reset';
+// Report the actual shared recovery decision, including a completed fast restart.
+function drawMonitorFault(){
+ const menu=$('faults-menu'),kind=lifecycle.last_recovery_kind,router=kind==='power_cycle';
+ let label=monitorFaults.find(item=>item[0]===selectedMonitorFault)?.[1]||'No Faults';
+ if(kind&&(selectedMonitorFault==='reset'||lifecycle.watchdog_booting))label=lifecycle.watchdog_booting?`WD: ${router?'Power cycle':'Monitor'} ${lifecycle.boot_seconds_remaining}s`:`Last: ${router?'Power cycle':'App only'}`;
+ menu.textContent=label+' ▾';
+ menu.title='Choose a simulated monitor fault. Software Stall skips the watchdog waiting period.'+(kind?` Last recovery: ${router?'full monitor power cycle':'monitor-only restart (automatic reset not permitted)'}.`: '');
+}
+$('faults-menu').onclick=()=>faultMenu($('faults-menu'),'Monitor faults',[...monitorFaults,...(lifecycle.watchdog_available?[['watchdog_stall','Software Stall (Watchdog)']]:[])],null,async name=>{
+ if(name==='watchdog_stall'){
+  lifecycleRevision++;
+  try{lifecycle=await api('/api/simulation',{watchdog_stall:true});drawReset();drawMonitorFault()}
+  finally{lifecycleRevision++}
+  return;
+ }
+ await api('/api/simulation',{acquisition_fault:name==='input_module'});await api('/api/simulation',{diagnostic_scenario:name==='input_module'?'reset':name});await refresh()
+});
+let cellular=true,wifi=true;
+$('local-wifi').onclick=async()=>{try{await api('/api/simulation',{wifi_available:!wifi});await refresh()}catch(error){stationNotice(error.message)}};
+$('cellular').onclick=async()=>{try{await api('/api/simulation',{cellular_available:!cellular});await refresh()}catch(error){stationNotice(error.message)}};
+const installationDialog=$('installation-dialog'),installationConfirm=$('confirm-installation');
+let desiredInstallation=null;
+$('monitor-installation').onclick=()=>{
+ desiredInstallation=!installed;
+ $('installation-title').textContent=desiredInstallation
+  ?`Install a factory-fresh monitor at the ${panelName} panel?`
+  :`Remove the monitor from the ${panelName} panel?`;
+ $('installation-description').textContent=desiredInstallation
+  ?'The simulation will continue. Open the new monitor’s Wi-Fi page or choose Initial Setup to get started.'
+  :'The panel and simulation will continue. If the monitors are paired, use Remove Pairing under Paired Monitor to end the pairing separately.';
+ installationConfirm.textContent=desiredInstallation?'Install new monitor':'Remove monitor';
+ $('installation-error').textContent='';
+ installationDialog.showModal();
+};
+installationConfirm.onclick=async event=>{
+ event.preventDefault();
+ installationConfirm.disabled=true;
+ installationRevision++;
+ try{
+  await api('/api/monitor-installation',{installed:desiredInstallation,confirmed:true});
+  installationDialog.close();
+  await refresh();
+ }catch(error){$('installation-error').textContent=error.message}
+ finally{installationConfirm.disabled=false}
+};
+// A/B are physical selector positions; failure injection does not change the selected setting.
+for(const button of document.querySelectorAll('[data-alternator]'))button.onclick=()=>setFault({alternator_mode:button.dataset.alternator});
+document.querySelector('.relay-knob').onclick=()=>setFault({alternator_mode:['A','ALTERNATE','B'][(['A','ALTERNATE','B'].indexOf(faultState.alternator_mode||'ALTERNATE')+1)%3]});
+// Keep independent power controls on the simulated hardware side of the boundary.
+let lifecycleWork=Promise.resolve();
+function powerAction(action,value){lifecycleWork=lifecycleWork.then(async()=>{try{lifecycleRevision++;const updated=await api('/api/simulation',{lifecycle:action,value});lifecycleRevision++;lifecycle=updated;draw();await refresh()}catch(e){stationNotice(e.message)}});return lifecycleWork}
+for(const button of document.querySelectorAll('[data-alarm-action]'))button.onclick=async()=>{try{await api('/api/simulation-control',{alarm_action:button.dataset.alarmAction});await refresh()}catch(error){stationNotice(error.message)}};
+$('cb4').onclick=()=>setFault(fault=>({cb4_open:!fault.cb4_open})).catch(error=>{stationNotice(error.message)});
+$('well-breaker').onclick=async()=>{
+  const button=$('well-breaker');
+  const on=!physical?.fresh_water_interlock?.breaker_on;
+  button.disabled=true;
+  try{
+    const state=await api('/api/simulation-control',{well_breaker_on:on});
+    physical=state.physical;
+    const interlock=physical?.fresh_water_interlock;
+    drawFreshWater(interlock);
+    stationNotice();
+    await refresh();
+  }catch(error){stationNotice(error.message)}
+  finally{button.disabled=false}
+};
+// Render both breaker positions without disabling an attempted reset.
+function drawFreshWater(interlock){
+  $('fresh-water-interlock').hidden=stationProfile!=='lake'||!interlock;
+  if(!interlock)return;
+  $('cb4').setAttribute('aria-checked',String(!interlock.cb4_open));
+  $('well-breaker').setAttribute('aria-checked',String(interlock.breaker_on));
+}
+$('station-power').onclick=()=>powerAction('station_power',!lifecycle.station_power);
+$('monitor-power').onclick=()=>powerAction('monitor_power',!lifecycle.monitor_power);
+$('monitor-reset').title='Hold to stop the monitor; release to reboot';
+let resetHeld=false;
+// A held button removes execution immediately; release begins a representative Linux boot.
+function releaseReset(){if(resetHeld){resetHeld=false;powerAction('reset_release',true)}}
+$('monitor-reset').onpointerdown=e=>{resetHeld=true;$('monitor-reset').setPointerCapture(e.pointerId);powerAction('reset_hold',true)};
+$('monitor-reset').onpointerup=$('monitor-reset').onpointercancel=releaseReset;
+$('monitor-reset').onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!resetHeld){e.preventDefault();resetHeld=true;powerAction('reset_hold',true)}};
+$('monitor-reset').onkeyup=releaseReset;addEventListener('blur',releaseReset);
+// Browser-only feedback: boot timing belongs to the simulator, while the green highlight lasts three real seconds.
+let lastMonitorStart=null,wasRebooting=false,resetReadyUntil=0,resetReadyTimer=null;
+function drawReset(){
+ const button=$('monitor-reset'),booting=!!lifecycle.rebooting;
+ const powered=installed&&lifecycle.supply_available!==false&&lifecycle.monitor_power!==false&&!lifecycle.held;
+ const started=Number.isFinite(lifecycle.started_at)?lifecycle.started_at:null;
+ if(powered&&!booting&&started!==null&&(wasRebooting||(lastMonitorStart!==null&&started!==lastMonitorStart))){
+  resetReadyUntil=performance.now()+3000;
+  clearTimeout(resetReadyTimer);resetReadyTimer=setTimeout(()=>{resetReadyUntil=0;drawReset()},3000);
+ }
+ if(started!==null)lastMonitorStart=started;
+ wasRebooting=booting;
+ if(!powered||booting){resetReadyUntil=0;clearTimeout(resetReadyTimer)}
+ const ready=powered&&!booting&&performance.now()<resetReadyUntil;
+ button.disabled=!installed||lifecycle.supply_available===false||lifecycle.monitor_power===false||booting;
+ button.classList.toggle('booting',booting);button.classList.toggle('ready',ready);button.classList.toggle('held',!!lifecycle.held);
+ button.setAttribute('aria-busy',String(booting));
+ const monitorOnly=lifecycle.boot_kind==='monitor';
+ button.setAttribute('aria-label',booting?(monitorOnly?'Monitor restarting':'Monitor rebooting'):ready?'Monitor restarted':'Reset monitor');
+ const powerOff=lifecycle.power_cycle_seconds_remaining||0;
+ button.title=booting?`${powerOff?'24 V loads off ('+powerOff+'s)':monitorOnly?'Monitor-only restart':lifecycle.boot_kind==='power_cycle'?'Full monitor boot':'Router reboot'}: ${lifecycle.boot_seconds_remaining??(monitorOnly?1:60)} seconds of simulator time remaining. The wait pauses with Clock.`:ready?'Monitor restarted':'Hold to stop the monitor; release to reboot';
+}
+// Input editing depends on the panel simulator, never on the inter-monitor link.
+function draw(){for(const [id,key] of [['station-power','station_power'],['monitor-power','monitor_power']]){const on=lifecycle[key]!==false;$(id).innerHTML='<svg viewBox="0 0 20 20" width="14" height="14" style="vertical-align:-2px" aria-hidden="true"><path d="M10 1v9M5 4a8 8 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>';$(id).title=(id==='station-power'?'Control Panel':'Monitor')+' power '+(on?'ON':'OFF');$(id).setAttribute('aria-label',$(id).title);$(id).style.background=on?'#16723c':'#b43232';$(id).style.color='white';$(id).setAttribute('aria-pressed',String(on))}$('monitor-power').disabled=!installed||lifecycle.supply_available===false;drawReset();$('boot-state').hidden=!(lifecycle.power_cycle_seconds_remaining>0);$('boot-state').textContent=lifecycle.power_cycle_seconds_remaining>0?'24 V off '+lifecycle.power_cycle_seconds_remaining+'s':'';const section=document.querySelector('section.toolbar');section.style.opacity='1';section.setAttribute('aria-label',installed?'Monitor':'Monitor not installed');section.classList.toggle('absent',!installed);$('monitor-installation').hidden=!installationControls||!connected;$('monitor-installation').textContent=installed?'Remove monitor…':'Install monitor…';$('cellular').setAttribute('aria-pressed',String(cellular));faultMark($('cellular'),!cellular);for(const button of document.querySelectorAll('[data-selector]'))button.disabled=button.disabled||!installed;const valid=enabled&&connected&&record?.ok===true;$('reset-floats').hidden=!busy&&!Object.values(faultState.floats||{}).some(value=>value!=null);$('reset-floats').setAttribute('aria-busy',String(busy));for(const [key,label,help] of floatFields){const button=$(key);const value=physical?.float_states?.[stationProfile]?.[floatNames[key]]??(valid&&record.inputs[key]===true);button.setAttribute('aria-checked',String(value));const held=faultState.floats?.[floatNames[key]]!=null;button.title=help+' · '+(held?'Click to release hold':'Click to hold here; right-click or Shift-click to flip and hold');$(key+'-ons').textContent=physical?.float_ons?.[stationProfile]?.[floatNames[key]]??0;button.disabled=!connected;faultMark(button,held)}for(let i=1;i<=2;i++){const button=$('pump'+i+'_running'),on=physical?.motors?.[stationProfile]?.[i-1]??false;button.setAttribute('aria-checked',String(on));button.dataset.state=on?'running':'stopped';faultMark(button,faultState['pump'+i]==='no_start');const blockage=outletBlockage(faultState,'pump'+i);button.classList.toggle('no-flow',blockage===100);button.classList.toggle('partial-flow',blockage>0&&blockage<100);button.querySelector('.outlet-percent').textContent=blockage+'%';button.querySelector('.outlet-control title').textContent='Outlet blockage: '+blockage+'%. Click to change effective flow loss.';button.setAttribute('aria-pressed',String(faultState['pump'+i]==='no_start'));button.disabled=!connected||busy}}
+// Preserve other physical inputs and show only errors, rather than routine save chatter.
+async function edit(payload){if(busy)return;busy=true;draw();try{record=await api('/api/simulation',payload);stationNotice()}catch(error){stationNotice(error.message)}finally{busy=false;await refresh()}}
+// Fixed-width count/arrow groups flash without changing text geometry.
+function showTraffic(value={}){if(embedded)parent.postMessage({type:'station-traffic',traffic:value,installed},'*');for(const [key,id] of [['sent','sent'],['received','received']]){const count=value[key]===null?'—':String(value[key]||0),label=$(id+'-count'),group=$(id+'-group');if(label.textContent!==count){label.textContent=count}group.title=(id==='sent'?'Sent attempts: ':'Received texts: ')+count}}
+async function refresh(){if(refreshing)return;refreshing=true;const installVersion=installationRevision,lifeVersion=lifecycleRevision;try{const sim=await api('/api/simulation');wifi=sim.wifi_available!==false;faultMark($('local-wifi'),!wifi);$('local-wifi').setAttribute('aria-pressed',String(wifi));document.getElementById('local-wifi').hidden=!sim.installed;if(lifeVersion===lifecycleRevision)lifecycle=sim.lifecycle||lifecycle;if(installVersion===installationRevision){installed=sim.installed!==false;installationControls=sim.installation_controls===true;panelName=sim.panel_profile==='sand_filter'?'Sand Filter':'Lift Station';$('monitor-title').textContent=sim.setup_required?'New Monitor · Setup Required':'Monitor';$('replacement-setup').hidden=!sim.replacement_setup;$('replacement-setup').textContent=sim.setup_required?'Initial Setup':'Monitor settings';}document.querySelector('#panel-logic h2').title='The actual control panel at '+panelName+'. Its switches operate the pumps.';$('system-name').textContent=panelName+' Simulator';document.title=$('system-name').textContent;cellular=sim.cellular_available!==false;const counts=sim.cellular_counts||{};$('cell-direction').innerHTML='<small>Direction</small><span>Out <b>'+String((counts.sent||0)%100000)+'</b></span><span>In <b>'+String((counts.received||0)%100000)+'</b></span>';$('cell-counts').innerHTML='<small>Category</small><span>Phones <b>'+String((counts.phones||0)%100000)+'</b></span>'+(sim.monitor_link?'<span>Link <b>'+String(Math.max(0,(counts.sent||0)+(counts.received||0)-(counts.phones||0))%100000)+'</b></span>':'');selectedMonitorFault=sim.selected_fault||'reset';drawMonitorFault();document.body.classList.toggle('sand-tint',sim.color==='sand');const meter=sim.panel_alarm;if(meter){meter.active=sim.record?.ok?sim.record.inputs?.panel_alarm:null;$('alarm-lamp').style.background=meter.active?'#c82929':'#aaa';$('alarm-lamp').style.color=meter.active?'white':'#333';$('alarm-lamp').title=meter.active===true?'Alarm ON':meter.active===false?'Alarm OFF':'Alarm reading unavailable';$('alarm-totals').textContent=meter.count?meter.count+' for '+meter.duration:'';$('alarm-totals').title='Alarm activations and cumulative time: '+($('alarm-totals').textContent||'none')}if(sim.panel_profile==='sand_filter'){$('alarm-lamp').textContent='High Water';$('alarm-lamp').style.background=sim.record.inputs?.high_water?'#c82929':'#aaa';$('alarm-lamp').title='Simulator-only High Water indication; no installed Sand Filter lamp. '+(sim.record.inputs?.high_water?'ON':'OFF')}const profile=sim.panel_profile==='sand_filter'?'sand':'lake';if(profile!==stationProfile){stationProfile=profile;labelPanelSwitches()}record=sim.record;enabled=sim.enabled;connected=true;draw();showTraffic(installed?sim.traffic:{sent:null,received:null,phones_sent:null});{const state=await api('/api/simulation-control'),fault=state.faults?.[stationProfile]||{};window.renderInputSource?.(state);physical=state.physical;faultState=fault;drawFreshWater(physical?.fresh_water_interlock);draw();const alarmBox=physical?.alarm_box;$('alarm-box').hidden=stationProfile!=='lake'||!alarmBox;if(stationProfile==='lake'&&alarmBox){for(const [key,label] of [['high','High'],['low','Low']]){const lamp=$(key+'-alarm-memory');lamp.textContent=key==='high'?'H':'L';lamp.style.background=alarmBox[key]?'#c82929':'transparent';lamp.style.color=alarmBox[key]?'white':''}const silence=document.querySelector('[data-alarm-action=silence]');silence.disabled=false;silence.title=alarmBox.horn?'Silence the Lakeside alarm horn; warning lamps remain on':alarmBox.silenced?'The horn is already silenced. Pressing again has no effect.':'The horn is inactive. Pressing Silence has no effect.'}if(physical?.panel_alarms){const alarm=physical.panel_alarms[stationProfile];$('alarm-lamp').style.background=alarm?'#c82929':'#aaa';$('alarm-lamp').style.color=alarm?'white':'#333'}drawSequence(state.physical?.sequence?.[stationProfile]);for(const select of document.querySelectorAll('[data-fault]'))if(document.activeElement!==select)select.value=String(fault[select.dataset.fault]??(select.dataset.fault==='alternator_stuck'?false:'healthy'))}}catch(error){connected=false;draw()}finally{refreshing=false;fitSimulator()}}
+for(const pump of ['pump1','pump2']){const box=document.createElement('div');box.className='pump-command';const label=document.createElement('label');label.dataset.number=pump.slice(-1);const select=document.createElement('select');for(const [value,text] of [['auto','AUTO'],['off','OFF'],['hand','MAN']])select.add(new Option(text,value));select.value='auto';select.dataset.mode=pump;select.onchange=()=>setFault({[pump+'_mode']:select.value});select.setAttribute('aria-label','Pump '+pump.slice(-1)+' panel switch');label.append(select);const icon=document.createElement('span');icon.id=pump+'-request';icon.className='request-pump';icon.title='Control panel request for this pump';icon.innerHTML=pumpGraphic();const totals=document.createElement('span');totals.id=pump+'-totals';totals.className='pump-totals';totals.dataset.stat='';totals.title='Panel meter: hours with the pump contactor energized and number of starts. This does not prove the pump is moving water.';totals.innerHTML=StationParts.meter;const pair=document.createElement('span');pair.className='meter-pair';pair.append(icon,totals);box.append(label,pair);$('pump-switches').append(box)}
+// Match the physical selector labels while keeping the existing mode values.
+function labelPanelSwitches(){
+  const manual=stationProfile==='lake'?'MAN':'HAND';
+  for(const select of document.querySelectorAll('[data-mode]')){
+    select.options[2].text=manual;
+    select.title='Physical pump switch: AUTO, OFF, '+manual;
+  }
+  const relay=stationProfile==='lake'?'ALTERNATING RELAY':'Alternator';
+  $('alternator').classList.toggle('lakeside-relay',stationProfile==='lake');
+  $('alternator').querySelector('.relay-title').textContent=relay;
+  $('alternator').title=relay+' · Select A, Alternate or B';
+  $('alternator').setAttribute('aria-label',relay+' selector');
+}
+labelPanelSwitches();
+// Paint modeled control state separately from float contacts and actual motor indications.
+function drawSequence(seq){if(!seq)return;const lamps=physical?.panel_lamps?.[stationProfile];$('demand-lamps').hidden=false;for(const key of ['lead','lag']){const lamp=$(key+'-demand');lamp.classList.toggle('on',Boolean(lamps?.[key]));lamp.title=(stationProfile==='sand'?'Simulator indication (no installed lamp). ':'')+(key==='lead'?'Lead: pumping is requested, including during a timed pause':'Lag: higher water is requesting additional pumping')}const waiting=['Idle','Power OFF'].includes(seq.phase),labels={'Dose Pause':'Dose pause','Lag Delay':'Lag delay','Lag Run':'Lag pumping'};$('sequence-icon').style.visibility='hidden';$('sequence-phase').textContent=waiting?'':labels[seq.phase]||seq.phase;$('sequence-time').textContent=waiting?'':seq.remaining_text||'';if(stationProfile==='lake'&&lamps?.pause_seconds!=null){$('sequence-phase').textContent='Dose pause';$('sequence-time').textContent=Math.ceil(lamps.pause_seconds/60)+' min'}for(let i=0;i<2;i++){const node=$('pump'+(i+1)+'-request'),on=lamps?.pumps?.[i];node.classList.add('run-lamp');node.classList.toggle('on',Boolean(on));node.replaceChildren();node.style.color='';node.title=(stationProfile==='sand'?'Simulator indication (no installed lamp). ':'')+'Blue Pump '+(i+1)+' run light: '+(on?'ON':'OFF')+'. Shows the contactor is energized, not proof the motor is running or water is moving.';node.setAttribute('aria-label',node.title)}for(let i=0;i<2;i++){const total=physical?.pump_totals?.[stationProfile]?.[i];if(total){StationParts.drawMeter($('pump'+(i+1)+'-totals'),total.runtime_seconds,total.cycles)}}for(const select of document.querySelectorAll('[data-mode]'))if(document.activeElement!==select)select.value=faultState[select.dataset.mode+'_mode']||(['off','hand'].includes(faultState[select.dataset.mode])?faultState[select.dataset.mode]:'auto');for(let i=1;i<=2;i++)$('pump'+i+'-request').classList.toggle('switched-off',false);const mode=seq.alternator_mode||'ALTERNATE';for(const button of document.querySelectorAll('[data-alternator]'))button.setAttribute('aria-pressed',String(button.dataset.alternator===mode));document.querySelector('.relay-handle').style.transform='rotate('+({A:-40,ALTERNATE:90,B:40}[mode])+'deg)';for(const led of document.querySelectorAll('[data-led]'))led.classList.toggle('on',seq.powered&&led.dataset.led===(seq.alternator_selected===1?'B':'A'))}
+SimulatorUI.poll(()=>{if(!busy)return refresh()},()=>!!window.limitedSimulationDisplay);
+addEventListener('message',event=>{if(event.source===parent&&event.data?.type==='align-station'){if(Number.isFinite(event.data.viewWidth))window.sharedViewportWidth=event.data.viewWidth;document.querySelector('.grid').style.minHeight=event.data.height+'px';fitSimulator();return}if(event.source===parent&&event.data?.type==='measure-station'){if(Number.isFinite(event.data.viewWidth))window.sharedViewportWidth=event.data.viewWidth;fitSimulator();return}if(event.source===parent&&event.data?.type==='simulation-display'){const changed=window.limitedSimulationDisplay!==event.data.limited;window.limitedSimulationDisplay=event.data.limited;document.querySelector('main')?.classList.toggle('fast-display',event.data.limited);if(changed)refresh()}});
+</script></body></html>

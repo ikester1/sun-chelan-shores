@@ -1,0 +1,68 @@
+{
+  "poll_seconds": 1,
+  "reader_timeout_seconds": 15,
+  "recipients": [],
+  "lag_window_seconds": 3600,
+  "lag_start_limit": 3,
+  "panel": {
+    "timer_tolerance_seconds": 10,
+    "response_grace_seconds": 5,
+    "float_sequence_grace_seconds": 2,
+    "assume_control_power_ok": true,
+    "assume_sand_filter_ok": true,
+    "pump_modes": {
+      "pump1": "auto",
+      "pump2": "auto"
+    }
+  },
+  "status_max_bytes": 4096,
+  "status_max_age_seconds": 5,
+  "retention": {
+    "events": 200,
+    "test_messages": 100
+  },
+  "lag_notify_after_seconds": 120,
+  "reminders": {
+    "critical_alarms": [
+      "high_water"
+    ],
+    "critical_intervals_seconds": [
+      900,
+      1800,
+      3600
+    ],
+    "warning_intervals_seconds": [
+      3600,
+      7200,
+      14400
+    ]
+  },
+  "subscriber_limit": 100,
+  "counter_snapshot_seconds": 43200,
+  "counter_snapshot_retry_seconds": 300,
+  "display_timezone": "America/Los_Angeles",
+  "system_name": "Septic System Monitor",
+  "station_role": "standalone",
+  "panel_profile": "lakeside",
+  "station_number": "",
+  "partner": {
+    "name": "Partner Monitor",
+    "number": "",
+    "interval_seconds": 7200,
+    "reply_seconds": 300
+  },
+  "sms_retry_seconds": [
+    30,
+    120,
+    600
+  ],
+  "pumping_watch": {
+    "enabled": true,
+    "demand_seconds": 86400,
+    "single_pump_lag_seconds": 7200,
+    "same_pump_seconds": 21600,
+    "same_pump_starts": 8
+  },
+  "site_name": "",
+  "local_wifi_enabled": false
+}

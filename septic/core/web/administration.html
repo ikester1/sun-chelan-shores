@@ -1,0 +1,586 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Septic Monitor</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;color:#193339;background:#f3f6f5;max-width:960px;margin:24px auto;padding:0 20px}h1{font-size:26px;margin:0 0 12px}h2{font-size:22px}h3{font-size:18px}h1,h2,h3{color:#125c61}section,.panel{background:white;border:1px solid #d2dfdc;border-radius:10px;padding:20px;margin:18px 0}nav{display:flex;gap:8px;flex-wrap:wrap}nav a,.button{display:inline-block;padding:8px 12px;color:#125c61;text-decoration:none;border-radius:6px}nav a[aria-current=page],.button{background:#dcede7}button,input,select,textarea{font:inherit;padding:9px;border:1px solid #8da9a2;border-radius:6px}button{cursor:pointer;background:#e4f3ee;margin:4px}button:disabled{cursor:default;opacity:.5}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #bc761d;outline-offset:2px}#diagnostic-findings p{padding:12px 16px;border-radius:8px}textarea{width:100%;min-height:100px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#f5f8f7;padding:12px}label{display:block;margin:12px 0}input{max-width:100%}.test,.warning{border:2px solid #bb7621;background:#fff6df}.error{color:#9b2727}details{margin:14px 0}summary{cursor:pointer;font-weight:600}small,.muted{color:#526763}.floats{display:flex;flex-wrap:wrap;gap:12px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #d2dfdc}th{font-size:14px}fieldset{border:0;padding:0;margin:0}.secondary{margin-top:24px;border-top:1px solid #ccdcd6;padding-top:12px;display:flex;gap:18px;flex-wrap:wrap}.secondary a{color:#526763}#notice:empty{display:none}#notice{background:#fff;padding:10px;position:sticky;top:0;z-index:2;white-space:pre-wrap}.table-scroll{overflow:auto}.subscriber-scroll{max-height:320px;overflow:auto;overscroll-behavior:contain}[hidden]{display:none!important}@media(max-width:600px){body{padding:0 12px;margin:12px auto}section{padding:14px}td,th{padding:7px;font-size:14px}nav a{padding:7px}}
+.diagnostic-readings{display:grid;grid-template-columns:minmax(160px,1fr) minmax(160px,1fr);gap:0;margin:0}.diagnostic-readings dt,.diagnostic-readings dd{margin:0;padding:8px;border-bottom:1px solid #d2dfdc;overflow-wrap:anywhere}.diagnostic-readings dt{font-weight:600}@media(max-width:480px){.diagnostic-readings{grid-template-columns:1fr}.diagnostic-readings dt{border:0;padding-bottom:0}}
+body{font:14px/1.42 system-ui,sans-serif;max-width:1060px;margin:12px auto;padding:0 16px}
+.monitor-header{background:#153642;border-radius:10px;padding:12px 16px;color:#fff}
+.monitor-header small{color:#c1dedc}
+.monitor-header h1{color:inherit;margin:0 0 6px;font-size:23px}
+.monitor-header nav{gap:4px}
+.monitor-header nav a{color:#deeeee;padding:5px 9px}
+.monitor-header nav a[aria-current=page]{color:#153642;background:#d9eeea}
+section,.panel{padding:14px;margin:9px 0}
+h2{margin:0 0 6px;font-size:19px}h3{font-size:15px;margin:9px 0 4px}
+p{margin:5px 0 8px}details,label{margin:7px 0}
+button,input,select,textarea{padding:5px 8px}
+td,th{padding:5px 8px}
+.secondary{margin-top:10px;padding-top:6px;gap:12px}
+.overview-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(13rem,1fr);gap:14px}
+.overview-actions{border-left:1px solid #d2dfdc;padding-left:12px;min-width:0}
+.quick-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.monitor-output{font:13px/1.38 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#eaf3f2;color:#17343e;border-left:3px solid #46817e;border-radius:4px;padding:8px 10px;margin:5px 0}
+@media(max-width:630px){.overview-grid{grid-template-columns:1fr;gap:5px}.overview-actions{border-left:0;border-top:1px solid #d2dfdc;padding:5px 0 0}}
+.monitor-header{padding:7px 12px}
+.monitor-header h1{font-size:20px;margin-bottom:3px}
+.monitor-header nav a{padding:3px 8px}
+section,.panel{padding:12px 13px;margin:9px 0}
+h2{font-size:17px;margin-bottom:3px}h3{margin:6px 0 3px}
+p{margin:3px 0 5px}details,label{margin:5px 0}
+td,th{padding:3px 7px}
+.monitor-output{font-size:12px;line-height:1.26;padding:6px 8px}
+@media(max-width:630px){
+  body{margin:6px auto;padding:0 8px}
+  .monitor-header nav a{padding:7px 8px}
+  section{overflow-x:auto}
+  input,select,textarea{max-width:100%;font-size:16px}
+  button,.button{min-height:40px}
+  .diagnostic-readings{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+#global-warning a{margin-inline-start:.4em}
+pre,.monitor-output,.message-heading,.wire summary{font-family:'DejaVu Sans Mono',Consolas,monospace;font-size:13px;line-height:1.33}#command,#service-text{font:14px/1.33 'DejaVu Sans Mono',Consolas,monospace}#actual{max-height:26rem;overflow:auto;overflow-anchor:none}button,a.button,a.action{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.25}#subscriber-list{max-height:40vh}
+
+/* Local phone access uses readable type; reports scroll instead of shrinking text. */
+body{font-size:17px}button,input,select,textarea{font-size:17px}
+pre,.monitor-output,.message-heading,.wire summary{font-size:16px;line-height:1.4}
+.task-group,#reading-timing,footer,footer a{font-size:15px}
+.service-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;line-height:1.3}.service-heading small{font-size:inherit}#missing-administrator{font-size:14px;color:#ffcf70}#assign-administrator{margin-left:5px;color:#d5f3fc;text-decoration:underline}
+#permission-dialog,#action-dialog{border:1px solid #8da9a2;border-radius:10px;padding:16px}#permission-dialog::backdrop,#action-dialog::backdrop{background:#15364266}#permission-warning{padding:8px;border-radius:5px}
+nav a{border:1px solid #648383}nav details{width:100%;color:#c1dedc}.setup-steps{padding-left:1.6em}.setup-steps li{padding:7px;margin:3px 0}.setup-steps li.next{background:#dceee8;border-left:4px solid #125c61}.setup-steps a{color:#125c61;font-weight:600}#action-dialog{width:min(390px,calc(100% - 24px))}
+[hidden]{display:none!important}
+body.guiding{max-width:29rem;padding:0 .65rem}
+.guiding .monitor-header nav,.guiding #missing-administrator,.guiding #restart-banner{display:none}
+.guiding .monitor-header h1{font-size:1.18rem;margin:.4rem 0 0}
+#guided{overflow-wrap:anywhere;line-height:1.45}
+#guided h2{font-size:1.25rem;margin-bottom:1rem}
+#guided input,#guided button,#view-system{box-sizing:border-box;display:block;width:100%;min-height:46px;margin:.45rem 0 .8rem;padding:.55rem;border-radius:7px}
+#guided button,#view-system{background:#075a49;color:white;border:1px solid #075a49;font-weight:600}
+#guided .secondary-choice{background:white;color:#075a49}
+#guided button:disabled{opacity:.6;cursor:wait}
+#guided-station{font-weight:600;color:#075a49}
+#guided a{overflow-wrap:anywhere}
+#service-stopped{border-left:3px solid #ae6c23;padding-left:.6rem}
+</style></head><body>
+<header class="monitor-header"><div class="service-heading"><span><small>Service access</small> · <a id="return-monitor" href="/wifi" style="color:inherit">Return to Monitor</a></span><span id="missing-administrator" hidden role="status"><strong id="missing-administrator-text">No text administrator</strong> <a id="assign-administrator" href="#subscriptions">Assign</a></span></div><h1 id="name">Septic System Monitor</h1>
+<nav aria-label="Service tasks">
+<a href="#overview">Current status</a><a href="#plumber">Plumber Visit</a><a href="#maintenance">Maintenance</a>
+<a href="#messages">Message the owners</a><a href="#subscriptions">Manage phones and administrators</a>
+<a href="#setup">Set up or replace this monitor</a>
+<details><summary>Service tools · software maintainers</summary><a href="#diagnostics">Service tools</a></details></nav></header>
+<p id="notice" role="status" aria-live="polite"></p>
+<div id="global-warning" class="panel warning" hidden role="status"></div>
+<div id="test-banner" class="panel test" hidden>Plumber visit. Monitoring is suspended until 8 PM.</div>
+<div id="restart-banner" class="panel warning" hidden>Settings saved. Restart monitoring to apply changes. <a href="#diagnostics">Service tools</a></div>
+<section data-page="overview"><div class="overview-grid"><div><h2>Current Status</h2><p id="quality">Connecting…</p><pre id="actual" class="monitor-output" aria-label="Current monitor status"></pre></div><aside class="overview-actions" aria-label="Monitor actions"><div id="partner-status" hidden><p id="partner-summary" class="monitor-output"></p><button id="partner-ping" aria-description="Check Link">Check Link</button></div>
+
+<div id="setup-prompt" class="panel warning" hidden><h3 id="setup-heading">Finish Initial Setup</h3><p id="setup-message"></p><a class="button" id="resume-setup" href="#setup">Continue Setup</a></div>
+<div id="relationship-prompt" class="panel warning" hidden><p id="relationship-message"></p><a class="button" href="#pairing">Add or Remove Monitor</a></div></aside></div></section>
+<section data-page="plumber" hidden><h2>Plumber Visit</h2>
+<p id="visit-summary" role="status"></p>
+<p>Record a visit you have already arranged. Septic warnings, problem recording and pump totals pause from 5 AM to 8 PM, Lake Chelan time. Panel controls keep operating. Monitoring resumes automatically at 8 PM.</p>
+<label>Visit date <input id="visit-day" type="date" required></label>
+<button id="schedule-visit">Schedule Monitoring Pause</button>
+<button id="cancel-visit" class="secondary-choice">Cancel Monitoring Pause</button></section>
+<section data-page="subscriber-test" hidden><h2>Text a Subscriber</h2>
+<div id="sms-task"><details id="sms-details"><summary aria-description="Expand or collapse Check Text Messages">Check Text Messages</summary>
+<label id="test-subscriber-label" hidden>Subscriber <select id="test-subscriber"></select></label>
+<button id="sms-test" aria-description="Send TEST Message to This Phone">Send TEST Message to This Phone</button><p>The phone will be asked to reply TEST within 5 minutes. It will receive an acknowledgment, and completion will appear below.</p><pre id="report" class="monitor-output" role="status">No message test run yet</pre></details></div></section>
+<section data-page="maintenance" hidden><h2>Maintenance</h2><details><summary aria-description="Expand or collapse Record Pump Switch Settings">Record Pump Switch Settings</summary><p>These settings tell the monitor which pumps are available. They do not operate the pumps. Match the physical panel switches.</p><div id="pump-modes"></div></details><details><summary aria-description="Expand or collapse Clear Past Problem Notices">Clear Past Problem Notices</summary><p>Use after reviewing past problems. Current warnings remain.</p><button id="clear-history" aria-description="Clear past problem notices while retaining current warnings and pump totals">Clear Past Problems</button></details></section>
+<section data-page="messages" hidden><h2>Message the owners</h2><p>For example: “Plumber here. I’m inspecting the system.”</p><textarea id="service-text" maxlength="1000" aria-label="Service message" placeholder="Type your message here" aria-description="Set Service message"></textarea><button id="send-service" aria-description="Send Message">Send Message</button></section><section data-page="subscriptions" hidden><h2>Manage phones and administrators</h2>
+<p id="subscription-authority"></p><h3>Subscribed Numbers</h3><div id="subscriber-list" class="phone-rows subscriber-scroll" tabindex="0" aria-label="Subscribed numbers"></div><details id="manage-subscriptions"><summary aria-description="Expand or collapse Manage Subscriptions">Manage Subscriptions</summary><label>Name or phone number <input id="subscriber-number" placeholder="Name or (206) 555-0101" aria-description="Phone number of the subscriber to manage"></label><label>New name (up to four words) <input id="subscriber-name" maxlength="40" placeholder="Mary Ann Smith" aria-description="Subscriber’s unique name, up to four words"></label><button data-subscription="SUBSCRIBE" aria-description="Add or Rename Number">Add or Rename Number</button><button data-subscription="UNSUBSCRIBE" aria-description="Remove Number">Remove Number</button><button data-subscription="UPDATES ON" aria-description="Routine UPDATES ON">Routine UPDATES ON</button><button data-subscription="UPDATES OFF" aria-description="Routine UPDATES OFF">Routine UPDATES OFF</button></details>
+<details id="administrator-permissions"><summary aria-description="Expand or collapse Administrator Permissions">Administrator Permissions</summary><p>Administrators can clear past notices and manage administrator permissions. This grants no equipment control. Only existing subscribed numbers can be designated.</p><label>Existing subscribed number <select id="admin-number" aria-description="Choose an existing subscriber whose administrator permission will change"></select></label><button data-admin="grant" aria-description="Grant Administrator Permission">Grant Administrator Permission</button><button data-admin="revoke" aria-description="Revoke Administrator Permission">Revoke Administrator Permission</button><p>If no administrators remain, appoint one here after Service Sign-In. Removing the last administrator requires confirmation and a site visit to appoint another.</p></details></section>
+<section data-page="setup" hidden>
+<div id="guided" hidden>
+<p id="guided-station"></p>
+<div id="choose-role" hidden>
+<h2>Where is this monitor installed?</h2>
+<label id="own-number-label">This monitor’s text number<input type="tel" id="own-number" autocomplete="off"></label>
+<button data-role="lakeside">Lift Station</button>
+<button data-role="sand_filter">Sand Filter</button>
+</div>
+<div id="choose-path" hidden>
+<h2 id="other-station"></h2>
+<button id="join-existing">Yes, connect to it</button>
+<button class="secondary-choice" id="install-first">No, this is the first monitor</button>
+</div>
+<form id="first-monitor" hidden>
+<h2>First administrator</h2>
+<p>This person will receive alerts and can approve a second monitor.</p>
+<label>Name<input id="first-name" maxlength="40" required autocomplete="name"></label>
+<label>Cellphone number<input id="first-number" type="tel" required autocomplete="tel"></label>
+<label>HOA or site name (optional)<input id="first-site" maxlength="60"></label>
+<button type="submit">Finish Setup</button>
+</form>
+<div id="join-monitor" hidden>
+<h2 id="join-heading"></h2>
+<p id="join-message" role="status"></p>
+<div id="join-controls"></div>
+</div>
+<div id="setup-done" hidden>
+<h2 id="setup-result"></h2>
+<p id="setup-summary"></p>
+<a class="button" id="view-system" href="/wifi">View System Status</a>
+</div>
+<p id="service-stopped" hidden>The monitor service is unavailable. Setup can continue when it is running.</p>
+<button id="setup-back" class="secondary-choice" hidden>Back</button>
+<p><a id="setup-tools" href="#diagnostics" hidden>Service tools</a></p>
+</div>
+<div id="configured" hidden>
+<h2>Monitor settings</h2>
+<p id="relationship-detail"></p>
+<p><a href="#identity">Station and site</a></p>
+<p><a href="#pairing">Add or Remove Monitor</a></p>
+<p><a id="installer-guide" href="/guides/monitor_service_guide.pdf">Monitor Installation &amp; Service Guide (PDF)</a></p>
+</div></section>
+<section data-page="identity" hidden><h2>Station and site</h2>
+<p id="fixed-station"></p><p>Choose the connected station once, at first setup. To use this monitor at another station, first take it out of service and reinitialize it.</p>
+<label>Station text number <input id="station-number" type="tel"></label><button id="save-partner">Save text number</button>
+<label>HOA or site name <input id="site-name" maxlength="60"></label><button id="save-name">Save site name</button>
+<p><a href="#setup">Return to setup</a></p></section>
+<section data-page="equipment" hidden><h2>Equipment settings</h2>
+<fieldset id="installation"><details><summary>Panel timing</summary><label>Pumping period (seconds) <input id="timer-on" type="number" min="1"></label><label>Waiting period (seconds) <input id="timer-off" type="number" min="1"></label></details>
+<label>Reset output active level <select id="power-cycle-active"><option value="">Disabled</option><option value="0">0 (measured active)</option><option value="1">1 (measured active)</option></select></label><p>Leave recovery disabled until the timer and output polarity have been verified on this installation.</p><button id="save-hardware">Save settings</button></fieldset><a href="#diagnostics">Service tools</a></section>
+<section data-page="diagnostics" hidden><h2>Service tools</h2><p><a href="#identity">Station and site</a> · <a href="#equipment">Panel timing and monitor power recovery</a> · <a href="#maintenance">Pump switches and history</a></p><a id="acceptance-guide" href="/guides/monitor_service_guide.pdf">Hardware acceptance guide</a>
+<details><summary>Monitoring service</summary><p>These operations affect monitoring only, not pump controls.</p><div id="lifecycle"><button data-operation="start">Start monitor</button><button data-operation="stop">Stop monitor</button><button data-operation="restart">Restart monitor</button></div><button id="reset-totals">Reset pump totals and past problems</button></details>
+<details><summary>Software checks</summary><button id="preflight">Check prerequisites</button><button id="unit-tests">Run internal software tests</button><pre id="setup-report">No checks run yet</pre><a id="maintainer-guide" href="/guides/software-maintainer-reference.pdf">Software Maintainer Reference (PDF)</a></details>
+<details><summary>Warning thresholds</summary><label>Long pump run warning after seconds <input id="long-run" type="number" min="1"></label><label>Uncleared lead demand warning after hours <input id="demand-hours" type="number" min="1" max="168" step="1"></label><label>Single-pump continuous lag warning after hours <input id="single-lag-hours" type="number" min="1" max="168" step="1"></label><button id="save-site">Save warning thresholds</button></details><h3>Diagnostics</h3><p>Check monitor health, cellular service and messages here. These checks never operate pumps.</p><button id="refresh-diagnostics" aria-description="Fetch current monitor health and diagnostic checks">Refresh Checks</button><button id="download-diagnostics" aria-description="Download a readable summary of monitor diagnostics">Download Diagnostic Summary</button><div id="diagnostic-findings" role="status"></div><pre id="sysinfo"></pre><details><summary aria-description="Expand or collapse More Diagnostic Readings">More Diagnostic Readings</summary><div id="diagnostic-details"></div></details><details id="maintainer-tools"><summary aria-description="Expand or collapse Advanced Software Troubleshooting">Advanced Software Troubleshooting</summary><p>For a software maintainer investigating a difficult problem. The full data download contains JSON.</p><button id="download-diagnostic-data" aria-description="Download full diagnostic data for a software maintainer">Download Full Diagnostic Data (JSON)</button></details><p><a id="native-settings" href="/" aria-description="Open Cellular Modem">Cellular Modem</a></p><p id="native-note">For SIM, antennas, cellular service and device recovery. Local web access does not prove cellular messaging works.</p></section>
+<dialog id="permission-dialog" aria-labelledby="permission-title" style="width:min(390px,calc(100% - 24px));max-height:85vh;overflow:auto"><h2 id="permission-title"></h2><p id="permission-person"></p><p id="permission-description"></p><p id="permission-warning" class="warning" role="alert" hidden></p><p id="permission-error" class="error" role="status"></p><div style="display:flex;justify-content:flex-end;gap:6px"><button id="permission-cancel" type="button" autofocus>Cancel</button><button id="permission-confirm" type="button">Confirm</button></div></dialog>
+<section data-page="pairing" hidden>
+<h2>Add or Remove Monitor</h2>
+<p id="monitor-setup-result" role="status"></p>
+<div id="add-monitor">
+<div id="join-input">
+<p>Enter the phone number of the monitor already in service.</p>
+<label for="monitor-number">Running monitor’s phone number</label>
+<input id="monitor-number" type="tel" placeholder="(206) 555-0180">
+<button id="monitor-connect">Connect</button></div>
+<details><summary>Bench Checks</summary>
+<button id="monitor-check">Check Readiness</button>
+<button id="monitor-self-text">Send Test Text to This Monitor</button>
+<p id="monitor-self-text-result" role="status"></p>
+</details>
+<div id="monitor-approve-panel" hidden>
+<p id="approval-explanation"></p>
+<p>The button below will open your text messaging app with the approval message ready to send.</p>
+<button id="monitor-approve">Prepare Approval Text</button>
+<details><summary>Use another administrator’s phone</summary><p id="approval-destination"></p><code id="monitor-approval-message"></code></details>
+</div>
+<p><a href="#setup">Return to setup</a></p>
+</div>
+<div id="remove-monitor">
+<button id="monitor-remove-partner" hidden>Remove Partner Monitor</button>
+<button id="monitor-remove-local" hidden>Take This Monitor Out of Service</button>
+<details id="monitor-simulation-faults" hidden><summary>Simulate Storage Damage</summary>
+<button data-key-damage="1">Damage One Key Copy</button>
+<button data-key-damage="2">Damage Both Key Copies</button>
+</details>
+</div>
+<!-- Keep existing list review available during a service migration. -->
+<!-- pairing-review -->
+<section id="pair-list-choice" hidden><h3>Choose the Subscriber List</h3>
+<pre id="pair-list-details"></pre>
+<button data-list-source="lakeside">Use Lift Station List</button>
+<button data-list-source="sand_filter">Use Sand Filter List</button>
+<button data-list-source="cancel">Cancel Pairing</button>
+</section></section><footer><span id="software-version"></span></footer>
+<dialog id="action-dialog" aria-labelledby="action-title"><h2 id="action-title">Confirm action</h2><p id="action-description"></p><div style="display:flex;justify-content:flex-end;gap:6px"><button id="action-cancel" autofocus>Cancel</button><button id="action-confirm">Confirm</button></div></dialog>
+
+
+<!-- subscriber-rows -->
+<script>
+const $=id=>document.getElementById(id);let csrf='',hardwareEditing=false,siteEditing=false,nameEditing=false,currentSettings={},currentSubscribers={},partnerEditing=false;
+// Format human phone labels without changing routing identifiers.
+function phoneLabel(value){return /^\+1\d{10}$/.test(value)?'('+value.slice(2,5)+') '+value.slice(5,8)+'-'+value.slice(8):value}
+// Apply phone formatting to readable replies while preserving structured identifiers.
+function displayText(value){return String(value).replace(/\((\+1\d{10})\)/g,(_,n)=>phoneLabel(n)).replace(/\+1\d{10}(?!\d)/g,n=>phoneLabel(n))}
+window.addEventListener('message',event=>{if(event.source!==parent)return;if(event.data==='monitor-web-refresh')refresh(false,true);if(event.data?.type==='monitor-web-visible')screenVisible=event.data.visible});
+const nativePage=location.pathname.startsWith('/module/');
+const endpoint=location.pathname.startsWith('/module/')?(location.pathname.endsWith('.cgi')?location.pathname:location.pathname.replace(/\/$/,'')+'/index.cgi')+'?api=1':'/api/service';
+if(nativePage)$('return-monitor').href='http://'+location.hostname+':__MONITOR_PORT__/';
+$('view-system').href=$('return-monitor').href;
+for(const link of document.querySelectorAll('a[href^="/guides/"]')){link.setAttribute('download','');link.textContent='Download '+link.textContent;link.ariaDescription=link.textContent}
+if(nativePage){for(const name of ['installer','maintainer'])$(name+'-guide').href=endpoint.split('?')[0]+'?guide='+name;$('acceptance-guide').href=$('installer-guide').href}
+// Send one token-protected operation through the shared management API.
+async function call(action,data={}){fetchState('fetching');try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,data,token:csrf})});const body=await response.json();if(!response.ok||body.error)throw Error(body.error||'Request failed');fetchState('updated');return body}catch(error){fetchState('failed');throw error}}
+// Keep in-progress form edits on the phone. The service owns station identity and enrollment.
+let step='', otherStation='', finishing=false;
+function needsSetup(settings){
+ return settings?.station_role==='standalone'||!!settings?.setup_pending;
+}
+// Reuse the same protected number, approval and SMS controls in setup and maintenance.
+function moveJoinControls(guided){
+ const parent=guided?$('join-controls'):$('add-monitor');
+ if($('join-input').parentElement===parent)return;
+ parent.prepend($('join-input'),$('monitor-approve-panel'));
+ $('join-input').hidden=false;
+}
+// Switch the visible question without resetting a partly typed answer.
+function showStep(next){
+ if(step!==next){
+  $('notice').textContent='';
+  window.scrollTo(0,0);
+ }
+ step=next;
+ for(const id of ['choose-role','choose-path','join-monitor','first-monitor','setup-done'])$(id).hidden=id!==step;
+ moveJoinControls(step==='join-monitor');
+ $('setup-back').hidden=step!=='first-monitor';
+ if(step==='join-monitor')showJoin();
+}
+// Use the invitation status to avoid duplicate requests or approvals.
+function showJoin(){
+ const waiting=setupState.joining||!!setupState.partner;
+ const approval=!!setupState.approval&&setupState.joining&&!setupState.approved;
+ $('join-input').hidden=waiting;
+ $('monitor-approve-panel').hidden=!approval;
+ $('setup-back').hidden=waiting||setupState.out_of_service;
+ liveText('join-heading',approval?otherStation+' found':'Connect to '+otherStation);
+ liveText('join-message',setupState.partner?'Waiting for the monitors to confirm the subscriber list.':
+    approval?'':setupState.message||'');
+}
+// Present only decisions still needed. Never infer success from role assignment or a saved partner alone.
+function renderGuided(body){
+ if(servicePage()!=='setup')return;
+ const settings=body.settings, link=body.status?.station_link;
+ const pending=needsSetup(settings);
+ const paired=body.setup?.relationship==='paired';
+ const guiding=pending||finishing||step==='join-monitor';
+ document.body.classList.toggle('guiding',guiding);
+ $('guided').hidden=!guiding;
+ $('configured').hidden=guiding;
+ if(!guiding)return;
+ const fresh=settings.station_role==='standalone';
+ const stopped=!body.monitor_setup&&!fresh;
+ const ready=!stopped&&!body.setup?.blockers?.length;
+ $('service-stopped').hidden=!stopped;
+ $('setup-tools').hidden=!stopped;
+ $('setup-tools').href='#diagnostics';
+ liveText('guided-station',fresh?'':settings.site_name||'');
+ if(fresh){
+  $('own-number-label').hidden=!!settings.station_number;
+  if(settings.station_number)$('own-number').value=settings.station_number;
+  return showStep('choose-role');
+ }
+ if(stopped)return showStep('');
+ otherStation=settings.station_role==='lakeside'?'Sand Filter':'Lift Station';
+ if(paired||step==='join-monitor'&&setupState.partner){
+  if(!paired||!link?.active||link.failed||!link.list_synchronized||settings.subscription_recovery){
+   showStep('join-monitor');
+   if(link?.failed||settings.subscription_recovery){
+    liveText('join-message','The connection needs attention. Setup will continue when communication and the phone list are available.');
+    $('setup-tools').hidden=false;
+   }
+   return;
+  }
+  finishing=true;
+ }
+ if(!pending&&finishing){
+  showStep('setup-done');
+  liveText('setup-result',paired?settings.system_name+' connected to '+otherStation+'.':settings.system_name+' setup complete.');
+  liveText('setup-summary',(paired?'Both monitors share the subscriber list and plumber schedule.':'The first administrator is subscribed.')+' '+(ready?(body.visit?.active?'Monitoring is suspended for a plumber visit.':'Monitoring is active.'):'Monitoring is unavailable. See Service tools.'));
+  $('setup-tools').hidden=ready;
+  $('view-system').hidden=!ready;
+  return;
+ }
+ if(!monitorNumberEdited&&body.suggested_peer&&!$('monitor-number').value)$('monitor-number').value=phoneLabel(body.suggested_peer);
+ liveText('other-station','Is there already a '+otherStation+' monitor?');
+ if(setupState.joining||setupState.out_of_service||step==='join-monitor')showStep('join-monitor');
+ else showStep(step==='first-monitor'?'first-monitor':'choose-path');
+}
+// Obtain a single deliberate station assignment and keep the same signed-in session across restart.
+for(const button of document.querySelectorAll('[data-role]'))button.onclick=async()=>{
+ if(!$('own-number').value.trim())return message(Error('Enter this monitor’s text number.'));
+ if(!await confirmAction('Set up this monitor at '+button.textContent+'? Changing stations later requires erasing setup.','Save station'))return;
+ const controls=document.querySelectorAll('[data-role]');
+ for(const choice of controls)choice.disabled=true;
+ try{
+  const result=await call('configure_new_monitor',{role:button.dataset.role,station_number:$('own-number').value});
+  await refresh();
+  if(result.start_failed)message(result.message);
+ }catch(error){message(error)}finally{for(const choice of controls)choice.disabled=false}
+};
+$('install-first').onclick=()=>showStep('first-monitor');
+$('join-existing').onclick=()=>showStep('join-monitor');
+$('setup-back').onclick=()=>showStep('choose-path');
+// First installation writes one administrator. A joining monitor inherits the existing list.
+$('first-monitor').onsubmit=async event=>{
+ event.preventDefault();
+ const button=event.submitter;button.disabled=true;
+ try{
+  await call('monitor_first',{name:$('first-name').value,number:$('first-number').value,site_name:$('first-site').value});
+  finishing=true;
+  await refresh();
+ }catch(error){message(error)}finally{button.disabled=false}
+};
+// Require an explicit in-page confirmation; cancel has no side effects.
+function confirmAction(description, label='Confirm'){
+ const dialog=$('action-dialog');$('action-description').textContent=description;$('action-confirm').textContent=label;
+ return new Promise(resolve=>{const finish=value=>{dialog.close();resolve(value)};$('action-confirm').onclick=()=>finish(true);$('action-cancel').onclick=()=>finish(false);dialog.oncancel=event=>{event.preventDefault();finish(false)};dialog.showModal()});
+}
+// Keep enrollment actions on the same service page and offer one explicit text approval.
+let setupState={}, setupBusy=false, monitorNumberEdited=false;
+$('monitor-number').oninput=()=>{monitorNumberEdited=true};
+function renderMonitorSetup(state){
+ setupState={...setupState,...state};
+ if(!('approval' in state)&&!state.joining)setupState.approval='';
+ liveText('approval-destination','Text this to '+phoneLabel(setupState.number||'')+'.');
+ liveText('monitor-setup-result',setupState.message||(setupState.partner?(setupState.active?'Connected to ':'Partner configured: ')+setupState.partner+'.':''));
+ $('add-monitor').hidden=Boolean(setupState.partner)&&!setupState.out_of_service;
+ $('monitor-remove-partner').hidden=!setupState.partner;
+ $('monitor-remove-local').hidden=setupState.out_of_service;
+ $('monitor-simulation-faults').hidden=currentSettings?.target!=='simulator'||!setupState.partner;
+ $('monitor-remove-local').textContent=setupState.partner?'Take This Monitor Out of Service':'Reinitialize This Monitor';
+ if(!monitorNumberEdited&&setupState.number)$('monitor-number').value=setupState.number;
+ $('monitor-approve-panel').hidden=!setupState.approval;
+ if(setupState.approval){
+  const local=setupState.role||setupState.own_name;
+  const existing=local==='Lift Station'?'Sand Filter':'Lift Station';
+  liveText('approval-explanation','A '+existing+' administrator can approve adding the '+local+' monitor.');
+ }
+ liveText('monitor-approval-message',setupState.approval?'MONITOR APPROVE '+setupState.approval:'');
+ if(servicePage()==='setup'&&step==='join-monitor')showJoin();
+ if(state.self_text)liveText('monitor-self-text-result',state.self_text.result||'');
+}
+async function updateMonitorSetup(){
+ if(!(location.hash==='#pairing'||(servicePage()==='setup'&&step==='join-monitor'))||!csrf||setupBusy||!screenVisible)return;
+ try{renderMonitorSetup(await call('monitor_setup_state'))}catch(error){message(error)}
+}
+async function setupAction(action,data={}){
+ if(setupBusy)return;
+ setupBusy=true;
+ try{renderMonitorSetup(await call(action,data))}
+ catch(error){message(error)}
+ finally{setupBusy=false}
+}
+$('monitor-connect').onclick=()=>setupAction('monitor_setup',{number:$('monitor-number').value,join:true});
+$('monitor-check').onclick=()=>setupAction('monitor_setup',{number:$('monitor-number').value,join:false});
+$('monitor-self-text').onclick=()=>setupAction('monitor_readiness');
+$('monitor-approve').onclick=()=>{
+ if(!setupState.approval)return;
+ const text='MONITOR APPROVE '+setupState.approval;
+ if(parent!==window)parent.postMessage({type:'monitor-approve-text',number:setupState.number,text},'*');
+ else location.href='sms:'+setupState.number+'?body='+encodeURIComponent(text);
+};
+for(const button of document.querySelectorAll('[data-key-damage]'))button.onclick=async()=>{
+ if(await confirmAction('Simulate damage to the saved pairing key?'))
+  setupAction('monitor_storage_fault',{copies:Number(button.dataset.keyDamage)});
+};
+for(const which of ['local','partner'])$('monitor-remove-'+which).onclick=async()=>{
+ const selected=which==='local'?setupState.own_name:setupState.partner;
+ const survivor=which==='local'?setupState.partner:setupState.own_name;
+ const consequence=survivor?' '+survivor+' will continue monitoring.':'';
+ if(await confirmAction('Take '+selected+' out of service and erase its setup?'+consequence,'Take out of service'))
+  setupAction('monitor_remove',{which,confirmed:true});
+};
+setInterval(updateMonitorSetup,1000);
+// Format prerequisite findings and corrective actions for the installer.
+function reportText(body){return body.checks?body.checks.map(c=>(c.passed?'PASS: ':c.required===false?'CHECK: ':'FAIL: ')+c.requirement+'\nFound: '+c.found+(c.resolution?'\nFix: '+c.resolution:'')).join('\n\n')+'\n\n'+(body.all_recorded_checks_passed?'Listed checks complete. Finish the installation acceptance record before handover.':'Commissioning/handover is not complete.')+'\n'+body.next_step:body.report||body.message||body.note||'Check completed. Review the listed results.'}
+// Show the latest operation result without inserting HTML.
+function message(error){$('notice').textContent=displayText(error);$('notice').className=error instanceof Error?'error':''}
+// Expose busy semantics without an indicator or changing page geometry.
+function fetchState(state){document.body.setAttribute('aria-busy',String(state==='fetching'))}
+let screenVisible=true,refreshing=false;
+// Preserve text node identity when repeated samples contain the same value.
+function liveText(id,value){const node=$(id),text=String(value??'');if(node.textContent!==text)node.textContent=text}
+// Derive the reminder only from protected service data, never public visitor state.
+function renderAdministratorReminder(body){
+ const unknown=!body.subscribers||body.settings?.subscription_recovery||body.status?.subscriber_recovery_pending||body.status?.storage_recovery||body.status?.station_link?.sync_problem;
+ const missing=unknown||!Object.values(body.subscribers).some(record=>record.administrator);
+ $('missing-administrator').hidden=!missing;
+ liveText('missing-administrator-text',unknown?'Administrator list unverified':'No text administrator');
+ liveText('assign-administrator',unknown||body.settings?.subscriptions_read_only?'Review':'Assign');
+ $('missing-administrator').dataset.empty=String(!Object.keys(body.subscribers||{}).length);
+}
+$('assign-administrator').onclick=()=>{
+ $('administrator-permissions').open=true;
+ if($('missing-administrator').dataset.empty==='true'){$('manage-subscriptions').open=true;$('subscriber-number').focus()}
+ else $('admin-number').focus();
+};
+// Periodic samples update only visible readings, never settings or selectable lists.
+async function renderLive(body){const page=servicePage(),state=body.status||{};
+ if(page==='overview'){renderSetupStatus(body);renderPartnerStatus(state);$('global-warning').hidden=!body.status_result?.attention;liveText('global-warning',body.status_result?.summary||'');liveText('actual',body.status_text||'Monitor stopped. Run prerequisite checks before starting.');liveText('quality',body.settings?.target==='advantech'&&!body.settings?.commissioning_enabled?'Setup only — monitoring not enabled':state.quality==='good'?'Current panel readings available':state.quality==='off'?'Monitor power is off':state.quality==='stopped'?'Monitoring is stopped':'Current readings unavailable');}
+ renderVisit(body);
+ if(page==='subscriber-test'){liveText('report',(body.communication_tests||[]).map(t=>displayText(t.destination)+': '+displayText(t.detail)+(t.next_step?'\n'+t.next_step:'')+(t.send_error?'\nSend detail: '+t.send_error:'')).join('\n\n')||'No message test run yet');}
+ if(page==='pairing')renderPairing(body);if(page==='setup')renderGuided(body);
+
+}
+// Poll only an open task containing live data or a pending operation.
+async function poll(){const page=servicePage();if(!document.hidden&&screenVisible&&(['overview','plumber','maintenance','subscriber-test','pairing','setup'].includes(page)))await refresh(true);setTimeout(poll,3000)}
+// Refresh live status while preserving unsaved form edits.
+async function refresh(background=false,requestStatus=false){if(refreshing)return;refreshing=true;fetchState('fetching');try{const r=await fetch(endpoint,{cache:'no-store'});const body=await r.json();if(body.error)throw Error(body.error);csrf=body.token;if(body.monitor_setup)renderMonitorSetup(body.monitor_setup);$('fixed-station').textContent=body.settings?.station_role==='standalone'?'':('Station: '+(body.settings?.station_role==='sand_filter'?'Sand Filter':'Lift Station'));if(requestStatus&&body.monitor_setup&&!needsSetup(body.settings)&&servicePage()==='overview'){body.status_result=await call('visitor_status');body.status_text=body.status_result.text}renderAdministratorReminder(body);currentSettings=body.settings;currentSubscribers=body.subscribers||{};if(background){await renderLive(body);return}renderWorkflow(body);syncHardware(body.settings);const state=body.status||{};renderPartnerStatus(state);if(!partnerEditing){$('station-number').value=phoneLabel(body.settings.station_number||'');}for(const button of document.querySelectorAll('[data-subscription],[data-admin]'))button.disabled=body.settings.subscriptions_read_only;$('software-version').textContent='Monitor Software '+(body.software_version||'unavailable');if(body.diagnostics)renderDiagnostics(body.diagnostics);PhoneRows.render($('subscriber-list'),Object.entries(body.subscribers||{}).map(([number,row])=>({phone:phoneLabel(number),name:row.name,status:row.periodic_status,administrator:row.administrator})),null,{tooltips:false});$('name').textContent=state.system_name||body.settings.system_name;$('quality').textContent=body.settings?.target==='advantech'&&!body.settings?.commissioning_enabled?'Setup only — monitoring not enabled':state.quality==='good'?'Current panel readings available':state.quality==='off'?'Monitor power is off':state.quality==='stopped'?'Monitoring is stopped':'Current readings unavailable';$('actual').textContent=body.status_text||'Monitor stopped. Run prerequisite checks before starting.';if(!nameEditing){$('site-name').value=body.settings.site_name||'';}for(const button of document.querySelectorAll('[data-operation]'))button.hidden=body.settings.target==='simulator'&&button.dataset.operation!=='restart';if(body.preflight)$('setup-report').textContent=reportText(body.preflight);fetchState('updated')}catch(e){fetchState('failed');message(e)}finally{refreshing=false;fetchState('idle')}}
+// Show the saved visit without overwriting an edit during automatic refresh.
+function renderVisit(body){
+ $('test-banner').hidden=!body.visit?.active;
+ liveText('visit-summary',body.visit?.message||'The monitor service is unavailable.');
+ $('cancel-visit').disabled=!body.visit?.date;
+ $('schedule-visit').disabled=!body.visit;
+}
+// Apply a calendar date or cancel through the protected action.
+async function changeVisit(cancel){
+ const input=$('visit-day');
+ if(!cancel&&!input.reportValidity())return;
+ try{
+  const result=await call('plumber',cancel?{argument:'CANCEL'}:{date:input.value});
+  input.value='';await refresh();message(result.message);
+ }catch(error){message(error)}
+}
+$('schedule-visit').onclick=()=>changeVisit(false);
+$('cancel-visit').onclick=()=>changeVisit(true);
+$('installation').oninput=()=>{hardwareEditing=true};
+// Fill hardware controls from saved settings unless they are being edited.
+function syncHardware(settings){
+ if(hardwareEditing)return;
+ $('timer-on').value=settings.panel.timer_on_seconds;$('timer-off').value=settings.panel.timer_off_seconds;
+ $('power-cycle-active').value=settings.power_cycle_output_active??'';
+}
+$('save-hardware').onclick=async()=>{try{
+ const value=$('power-cycle-active').value;
+ const result=await call('save_settings',{power_cycle_output_active:value===''?null:Number(value),panel:{timer_on_seconds:Number($('timer-on').value),timer_off_seconds:Number($('timer-off').value)}});
+ hardwareEditing=false;if(result.restart_required){const restarted=await call('lifecycle',{operation:'restart'});if(!restarted.passed)throw Error(restarted.report||'Restart failed')}
+ message('Equipment settings saved.');await refresh();
+}catch(e){message(e)}};
+$('save-name').onclick=async()=>{try{const result=await call('save_settings',{site_name:$('site-name').value});nameEditing=false;message('Site name saved');await refresh()}catch(e){message(e)}};
+for(const [id,action] of [['preflight','preflight'],['unit-tests','unit_tests']])$(id).onclick=async()=>{try{$('setup-report').textContent='Running…';$('setup-report').textContent=reportText(await call(action))}catch(e){message(e)}};
+// Only an explicit send uses the authenticated two-way test, including from Cellular Test.
+$('sms-test').onclick=async()=>{
+ const recipient=$('test-subscriber').value;if(!recipient)return message(Error('Choose a subscriber.'));
+ $('sms-test').disabled=true;
+ try{await call('sms_test',{recipient});await refresh()}
+ catch(error){message(error)}
+ finally{$('sms-test').disabled=false}
+};
+// Send directly to the current list without an intermediate preview step.
+$('send-service').onclick=async()=>{if(!await confirmAction('Send this text to all subscribed phones?','Send message'))return;const button=$('send-service');button.disabled=true;try{const result=await call('service_send',{message:$('service-text').value});$('service-text').value='';message('Message queued for '+result.recipients+' subscribers')}catch(e){message(e)}finally{button.disabled=false}};
+for(const button of document.querySelectorAll('[data-operation]'))button.onclick=async()=>{try{if(!await confirmAction(button.textContent+'? This affects only monitoring, never pump controls.'))return;const result=await call('lifecycle',{operation:button.dataset.operation});if(!result.passed)throw Error(result.report||'Monitor operation failed');message(result.report||'Monitor operation requested');setTimeout(refresh,1500)}catch(e){message(e)}};
+for(const button of document.querySelectorAll('[data-subscription]'))button.onclick=async()=>{try{const data={number:$('subscriber-number').value,name:$('subscriber-name').value,operation:button.dataset.subscription};let result=await call('subscription',data);if(result.confirmation_required){if(!await confirmAction(result.message+' Proceed?'))return;result=await call('subscription',{...data,confirmed:true})}message(result.message);await refresh()}catch(e){message(e)}};
+
+function servicePage(){
+ const requested=location.hash.slice(1);
+ return ['overview','plumber','maintenance','messages','subscriptions','setup','identity','equipment','diagnostics','pairing','subscriber-test'].includes(requested)?requested:'overview';
+}
+// Display one task page at a time; retain live warning/test banners everywhere.
+function showPage(){
+ $('notice').textContent='';const page=servicePage();
+ if(page!=='setup'){moveJoinControls(false);step='';finishing=false}
+ document.body.classList.toggle('guiding',page==='setup'&&(!currentSettings.station_role||needsSetup(currentSettings)));
+ const phoneTest=page==='subscriber-test';
+ const display=page;
+ $('test-subscriber-label').hidden=false;
+ if(phoneTest)$('sms-details').open=true;
+ $('return-monitor').hash=phoneTest?'link':'';
+ for(const section of document.querySelectorAll('[data-page]'))section.hidden=section.dataset.page!==display;
+ for(const link of document.querySelectorAll('nav a')){if(link.hash==='#'+page||link.hash==='#setup'&&['identity','equipment','pairing'].includes(page))link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}
+ document.title=($('name').textContent||'Monitor')+' — '+page;
+}
+window.addEventListener('hashchange',()=>{
+    showPage();refresh(false,true);
+    if (parent !== window) parent.postMessage('monitor-web-navigation', '*');
+});
+// Show complete service-only choices without replacing buttons or unsaved input on polls.
+function renderPairing(body){
+ const choices=body.pair_list_choices;$('pair-list-choice').hidden=!choices;
+ if(choices)liveText('pair-list-details',Object.entries(choices).map(([role,records])=>(role==='lakeside'?'Lift station':'Sand filter')+'\n'+Object.entries(records).map(([n,r])=>phoneLabel(n)+' — '+(r.name||'Unnamed')+' — Weekly '+(r.periodic_status?'ON':'OFF')+' — Administrator '+(r.administrator?'YES':'NO')).join('\n')).join('\n\n'));
+}
+// Keep partner diagnostics separate from installation completion and refresh their availability.
+function renderPartnerStatus(state){
+ const link=state.station_link;$('partner-status').hidden=!link?.number;
+ $('partner-ping').disabled=!link?.enabled;
+ liveText('partner-summary',link?.number?(link.enabled?link.ping_result||'Run Check Link for a new communication test':'Link check unavailable. Review monitor relationship in Setup.'):'');
+}
+// Present local setup and relationship recovery as different tasks.
+function renderSetupStatus(body){
+ const setup=body.setup||{complete:false,steps:[]},blockers=setup.blockers||[];
+ const blocked=blockers.length>0;
+ const pending=needsSetup(body.settings);
+ const title=blocked?'Monitoring unavailable':'Monitor setup';
+ $('setup-prompt').hidden=!pending&&setup.complete&&!blocked;
+ liveText('setup-heading',pending?'Finish Initial Setup':title);
+ $('resume-setup').href=pending?'#setup':'#diagnostics';
+ liveText('resume-setup',pending?'Continue Setup':'Service tools');
+ liveText('setup-message',pending?'Continue where you left off.':blocked?blockers[0].label+' — '+blockers[0].resolution:'Review setup.');
+ const relationships={
+  standalone:'No partner configured. A first monitor can operate independently; add the other monitor when it is installed.',
+  paired:'Partner configured. Link health and subscriber synchronization are checked separately; a restart or outage does not undo enrollment.',
+  pending:'Monitor enrollment or removal is in progress. Finish the relationship procedure.',
+  repair:'The saved monitor relationship or authentication needs service attention. Do not treat it as a new standalone installation.',
+  reinitialize:'This monitor is out of service. Complete reinitialization and enrollment.',
+  unavailable:'Relationship status unavailable while the monitor service is unavailable. Check readiness before adding a second monitor.'
+ };
+ const relationship=relationships[setup.relationship]||relationships.unavailable;
+ liveText('relationship-detail',relationship);liveText('relationship-message',relationship);
+ $('relationship-prompt').hidden=!['pending','repair','reinitialize'].includes(setup.relationship);
+}
+// Render protected equipment settings and current status.
+function renderWorkflow(body){
+ const modeRoot=$('pump-modes');if(!modeRoot.children.length){for(let number=1;number<=2;number++){const row=document.createElement('label'),select=document.createElement('select');row.append(document.createTextNode('Pump '+number+' '));select.id='pump-mode-'+number;select.ariaDescription='Record Pump '+number+' panel switch position; this does not operate the pump';for(const [value,label] of [['unknown','Not recorded'],['auto','AUTO'],['off','OFF'],['hand','MAN']]){const option=document.createElement('option');option.value=value;option.textContent=label;option.disabled=['unknown','hand'].includes(value);select.append(option)}select.onchange=async()=>{try{const result=await call('pump_mode',{pump:number,mode:select.value});message(result.message);await refresh()}catch(error){message(error);await refresh()}};row.append(select);modeRoot.append(row)}}for(let number=1;number<=2;number++)if(document.activeElement!==$('pump-mode-'+number))$('pump-mode-'+number).value=body.settings?.panel?.pump_modes?.['pump'+number]||'unknown';
+ const setup=body.setup||{complete:false,steps:[]},state=body.status||{},settings=body.settings||{};
+ renderSetupStatus(body);renderGuided(body);renderVisit(body);$('restart-banner').hidden=!body.restart_required;
+ const assessment=body.status_result||{};
+ $('global-warning').hidden=!assessment.attention;
+ $('global-warning').textContent=assessment.summary||'';
+ const checks=body.communication_tests||[];$('report').textContent=checks.length?checks.map(t=>displayText(t.destination)+': '+displayText(t.detail)+(t.next_step?'\n'+t.next_step:'')+(t.send_error?'\nSend detail: '+t.send_error:'')).join('\n\n'):'No message test run yet';
+ $('subscription-authority').textContent=settings.subscription_recovery?'Subscriber recovery is incomplete. Automatic repair is being attempted; arrange a monitor check if it persists.':settings.subscriptions_read_only?'Read-only copy. Manage subscriptions through '+(settings.partner?.name||'the paired monitor')+': '+phoneLabel(settings.partner?.number||'not configured'):'';
+ $('clear-history').disabled=!(body.status&&body.status.quality!=='stopped');
+ renderPairing(body);
+ const picker=$('test-subscriber'), chosen=picker.value;
+ const subscribers=Object.entries(body.subscribers||{});
+ picker.replaceChildren(new Option(subscribers.length?'Choose a subscriber':'No subscribers',''));
+ for(const [number,row] of subscribers)picker.add(new Option((row.name||'Unnamed')+' — '+phoneLabel(number),number));
+ if(subscribers.some(([number])=>number===chosen))picker.value=chosen;
+ const selection=$('admin-number').value;$('admin-number').replaceChildren();for(const [number,record] of Object.entries(body.subscribers||{})){const option=document.createElement('option');option.value=number;option.textContent=phoneLabel(number)+' — '+(record.name||'Unnamed')+(record.administrator?' — Administrator':'');$('admin-number').append(option)}if([...$('admin-number').options].some(o=>o.value===selection))$('admin-number').value=selection;
+}
+// Keep one explicit permission review in the page; the server rechecks the last-administrator safeguard.
+let permissionChange=null,permissionBusy=false;
+for(const button of document.querySelectorAll('[data-admin]'))button.onclick=()=>{
+ const number=$('admin-number').value;if(!number)return message(Error('Choose an existing subscribed number'));
+ const granted=button.dataset.admin==='grant';
+ permissionChange={number,granted,confirmed:false};
+ $('permission-title').textContent=(granted?'Grant':'Revoke')+' Administrator Permission?';
+ $('permission-person').textContent=(currentSubscribers[number]?.name||'Subscriber')+' — '+phoneLabel(number);
+ $('permission-description').textContent=granted?'Allow this subscriber to use administrator text commands?':'Remove this subscriber’s administrator permission? Their subscription will remain.';
+ $('permission-warning').hidden=true;$('permission-error').textContent='';
+ $('permission-confirm').textContent=granted?'Grant Permission':'Revoke Permission';
+ $('permission-dialog').showModal();
+};
+$('permission-cancel').onclick=()=>{if(!permissionBusy)$('permission-dialog').close()};
+$('permission-dialog').addEventListener('cancel',event=>{if(permissionBusy)event.preventDefault()});
+$('permission-dialog').addEventListener('close',()=>{if(!permissionBusy)permissionChange=null});
+$('permission-confirm').onclick=async()=>{
+ if(!permissionChange||permissionBusy)return;
+ permissionBusy=true;$('permission-confirm').disabled=true;$('permission-cancel').disabled=true;
+ try{
+  const result=await call('administrator',permissionChange);
+  if(result.confirmation_required){
+   $('permission-warning').textContent=result.message;$('permission-warning').hidden=false;
+   permissionChange.confirmed=true;$('permission-confirm').textContent='Revoke Last Administrator';
+   return;
+  }
+  $('permission-dialog').close();permissionChange=null;message(result.message);await refresh();
+ }catch(error){$('permission-error').textContent=String(error)}
+ finally{permissionBusy=false;$('permission-confirm').disabled=false;$('permission-cancel').disabled=false}
+};
+$('clear-history').onclick=async()=>{if(!await confirmAction('Clear past problem notices? Current warnings will remain.'))return;try{const result=await call('clear_history');message(result.message.split('\n')[0]);await refresh()}catch(e){message(e)}};
+// Keep frequently adjusted names separate from one-time hardware settings.
+$('save-site').onclick=async()=>{try{const result=await call('save_settings',{long_run_seconds:Number($('long-run').value),pumping_watch:{enabled:true,demand_seconds:Number($('demand-hours').value)*3600,single_pump_lag_seconds:Number($('single-lag-hours').value)*3600}});siteEditing=false;message(result.restart_required?'Saved. Restart monitoring to apply changes.':'Saved');await refresh()}catch(e){message(e)}};
+// Explain the actual state without dumping protocol/configuration objects.
+const originalSync=syncHardware;syncHardware=function(settings){originalSync(settings);if(siteEditing)return;if(document.activeElement!==$('long-run'))$('long-run').value=settings.long_run_seconds;if(document.activeElement!==$('demand-hours'))$('demand-hours').value=(settings.pumping_watch?.demand_seconds||86400)/3600;if(document.activeElement!==$('single-lag-hours'))$('single-lag-hours').value=(settings.pumping_watch?.single_pump_lag_seconds||7200)/3600;};
+$('site-name').oninput=()=>{nameEditing=true};
+for(const id of ['long-run','demand-hours','single-lag-hours'])$(id).oninput=()=>{siteEditing=true};
+let diagnosticReport=null;
+// Show common diagnostic findings and actions without interpreting hardware metrics in JavaScript.
+function renderDiagnostics(report){diagnosticReport=report;$('diagnostic-findings').replaceChildren();for(const item of report.findings||[]){const box=document.createElement('p');box.className='warning';box.textContent=item.message+'. '+item.action;$('diagnostic-findings').append(box)}$('sysinfo').textContent=report.sysinfo_text||report.note||'Open Refresh Checks for current diagnostics';$('diagnostic-details').replaceChildren();for(const group of report.sections||[]){const heading=document.createElement('h3');heading.textContent=group.title;const list=document.createElement('dl');list.className='diagnostic-readings';for(const [label,value] of group.rows){const term=document.createElement('dt'),detail=document.createElement('dd');term.textContent=label;term.ariaDescription=label;detail.textContent=value;detail.ariaDescription='Current '+label+' reading';list.append(term,detail)}$('diagnostic-details').append(heading,list)}}
+$('refresh-diagnostics').onclick=async()=>{try{renderDiagnostics(await call('diagnostics'))}catch(e){message(e)}};
+// Download a readable summary or explicitly requested deep diagnostic data.
+function downloadDiagnosticData(raw=false){if(!diagnosticReport)return message(Error('Refresh checks first'));const report=diagnosticReport;const text=raw?JSON.stringify(report,null,2):[report.sysinfo_text||report.note||'',...(report.findings||[]).map(item=>item.message+' — '+item.action),...(report.sections||[]).map(group=>group.title+'\n'+group.rows.map(([label,value])=>label+': '+value).join('\n'))].join('\n\n');const url=URL.createObjectURL(new Blob([text],{type:raw?'application/json':'text/plain'}));const link=document.createElement('a');link.href=url;link.download=raw?'monitor-diagnostic-data.json':'monitor-diagnostics.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('download-diagnostics').onclick=()=>downloadDiagnosticData();
+$('download-diagnostic-data').onclick=()=>downloadDiagnosticData(true);
+if(!nativePage){$('native-note').textContent='Cellular Modem opens the simulated router. Hardware checks remain unverified.'}
+$('partner-ping').onclick=async()=>{try{const r=await call('partner_ping');message(r.message);await refresh()}catch(e){message(e)}};
+for(const id of ['station-number'])$(id).oninput=()=>partnerEditing=true;
+$('save-partner').onclick=async()=>{try{await call('save_settings',{station_number:$('station-number').value});partnerEditing=false;message('Text number saved. Restarting monitoring to apply it.');await call('lifecycle',{operation:'restart'});await refresh()}catch(e){message(e)}};
+// Submit one whole-list choice through the same protected service endpoint.
+for(const button of document.querySelectorAll('[data-list-source]'))button.onclick=async()=>{if(button.dataset.listSource!=='cancel'&&!await confirmAction('Use this complete phone list for both monitors? Lists will not be merged.','Use this list'))return;button.disabled=true;try{message((await call('pair_choose_list',{source:button.dataset.listSource})).message);await refresh()}catch(error){message(error)}finally{button.disabled=false}};
+$('reset-totals').onclick=async()=>{try{const result=await call('reset_totals');if(!await confirmAction(result.message,'Reset totals'))return;message((await call('reset_totals',{confirmation:result.confirmation})).message);await refresh()}catch(e){message(e)}};
+showPage();
+for(const link of document.querySelectorAll('a[href="#overview"]'))link.addEventListener('click',()=>{if(location.hash==='#overview')refresh(false,true)});
+
+refresh(false,true);setTimeout(poll,3000);
+</script></body></html>

@@ -1,0 +1,92 @@
+# Sun Chelan Shores Plumber & Hydraulic Service Guide
+
+**Trade reference draft · November 9, 2026 · Lakeside and Sand Filter stations**
+
+The two stations operate in series. Trace the blue force main from Lakeside to the sand beds, then the purple discharge line to the drainfield. The routes are approximate and cannot establish excavation limits.
+
+[[SYSTEM_IMAGE]]
+
+## Flow Path
+
+Use S1 for flow, float order and geometry. S2 gives nominal panel timing. The drawings distinguish a request to run from evidence of water delivery.
+
+**Home grinder pumps → septic tanks on a common gravity manifold → Lakeside duplex pump chamber → four-cell intermittent sand filter → Sand Filter duplex pump chamber → pressure-distribution drainfield.**
+
+Four homes are connected. The original design allowed for five lots and 15 bedrooms at a peak design flow of 1,800 gal/day.
+
+## Service Access
+
+The Lakeside risers are in the asphalt between the middle homes. The cover nearest the lake serves the pump chamber. The HOA gives the landowner advance notice for access via the rough, gated road. Walk in during fire season. Sun Chelan Shores’ filter is uphill from the shared mounting panel. JROC’s is lower, near the panel.
+
+<!-- pagebreak -->
+# Lakeside Tanks and Force Main
+
+## Route and Static Lift
+
+The elevations below are approximate ground levels. Use their differences for a preliminary estimate of static lift. Operating head depends on liquid levels, discharge elevation, pipe inverts and friction losses.
+
+| Location | Orientation |
+| --- | --- |
+| Tank area and private drive | Ground elevation 1,120 ft. The main turns left from the tanks, follows the private drive to the first Sun Chelan Shores home and turns uphill. |
+| Lakeshore Road | Ground elevation 1,180 ft at the approach. The main runs about 200 ft along the lake side before crossing, then 1,600 ft on the other side. |
+| Final uphill turn | Ground elevation 1,250 ft. The line climbs to the sand filter area, at about 1,420 ft. |
+| Entire Lakeside force main | Nominal 3 in, about 2,600 ft total and 300 ft of static rise. |
+| Sand Filter to drainfield | Nominal 2 in, about 200 ft of run and 45 ft of rise. Drainfield ground elevation about 1,460 ft. |
+
+Sun Chelan Shores and the neighboring HOA (JROC) operate separate force mains in a common trench from the uphill turn off the drive to the sand beds. The HOAs coordinate work along this reach.
+
+## Chambers, Filter and Discharge Equipment
+
+| Asset | Site record |
+| --- | --- |
+| Septic tanks and pump chamber | Three nominal 1,500-gal septic tanks discharge by gravity through a common 4-in manifold to a nominal 1,500-gal dosing chamber. No inter-tank pumps. The four tanks lie under the turnaround in a row perpendicular to the lake. The chamber nearest the lake contains the pumps and float switches in a vault screened to protect the pumps from solids. Manifold elevations and available storage at a given level are unknown. |
+| Effluent filter | A 2001 record identifies a 4-in Orenco Biotube (A3). Cartridge length and quantity remain unverified. |
+| Duplex pumps | Two Orenco PF303012 pumps, 3 hp each, with PFL3030 liquid ends. |
+| Discharge valves | One check valve and one isolation gate valve per pump. A combined-discharge valve is under a separate cover near the pumps. The roadside valve is in a green-lidded box behind the Jersey barrier. |
+
+There are no additional documented check valves along the Lakeside main. At the estimated rise, a full line holds about 130 psi of static pressure at Lakeside, excluding friction and transients. The estimated full-line volume is about 1,000 US gal based on the run and nominal pipe size. Actual inside diameter and length remain unverified.
+
+The volume between alarm and first spill is unknown. The records lack measured Lakeside float trip heights, chamber dimensions, inlet invert and first spill elevation.
+
+<!-- pagebreak -->
+# Sand Filter and Drainfield
+
+## Treatment and Discharge Equipment
+
+A Hydrotek 4404 sequencing valve directs successive doses to four intermittent sand cells. Filtered effluent drains to the Sand Filter pump chamber. Two pumps lift it to the drainfield through a line fitted with a discharge check valve. The record lists Orenco PF20152. The likely catalog match is PF201512, 1.5 hp. Verify the installed motor nameplates before specifying replacements.
+
+Appendix A4 records the historical layout. The design shows a two-zone valve feeding a four-zone valve and Infiltrator chambers in 3-ft trenches. The sketch shows 25-ft lateral spacing and two fields of about 750 linear ft of trench each. Its loading calculation is internally inconsistent. This draft lacks an approved current manifold and lateral layout and hydraulic acceptance criteria.
+
+## Float Elevation Record
+
+<!-- tank-reference -->
+
+<!-- pagebreak -->
+# Hydraulic Interpretation and Records
+
+| Observation | Site-specific context |
+| --- | --- |
+| Drawdown before delivery | A partly drained force main must refill. A drop in the chamber level alone cannot establish the dose delivered to a sand cell. |
+| Run indication without delivery | A motor can draw current without moving water. Compare the chamber level with discharge at the receiving end. |
+| High liquid level in heavy rain | A storm drain near the Lakeside tanks feeds the system. Runoff has triggered warnings with one pump OFF. |
+| Shared well shutoff | Installation and acceptance are pending. Once commissioned, Lakeside high water trips the well breaker. Coordinate manual reset with the HOA after trip demand ends and normal use is authorized. |
+| Uneven cell loading | The distributing valve serves four cells in sequence. A4 shows the historical arrangement. |
+
+## Appendix A Index
+
+| Entry | Record |
+| --- | --- |
+| A1 | May 1996 Sand Filter float elevation sketch |
+| A2 | October 1996 Orenco float setting correspondence |
+| A3 | Orenco Biotube effluent filter sheet with installation annotation |
+| A4 | Sand filter and drainfield layout, date unverified |
+| F1 | Lakeside float wiring: ten direct panel leads, November 2026 |
+| F2 | Sand Filter float wiring |
+
+Float wiring and connections: F1–F2. These records do not supply measured trip elevations. The Electrical & Controller Reference Guide covers control circuits, timers and alternators.
+
+## Before leaving the site
+
+Record which pump ran, whether the level fell, which beds received water and any equipment left out of service. A run light or advancing hour meter cannot confirm flow. Verify delivery at the discharge end when feasible.
+
+Give the HOA a service report that identifies the checks completed, any continuing water-use restrictions and the work still required.

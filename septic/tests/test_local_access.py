@@ -1,0 +1,62 @@
+"""The visitor listener binds the sticker's fixed address; configuration only enables it."""
+
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from core.configuration import load
+from core.local_access import MONITOR_ADDRESS, MONITOR_PORT, MONITOR_URL
+
+
+class LocalAccessTests(unittest.TestCase):
+    def test_address_and_port_come_from_the_url(self):
+        self.assertEqual(f"http://{MONITOR_ADDRESS}:{MONITOR_PORT}/", MONITOR_URL)
+
+    def load_with(self, **settings):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "config.json"
+            template = json.loads(Path("targets/advantech/config.json").read_text())
+            path.write_text(json.dumps({**template, **settings}))
+            return load(path)
+
+    # An older address setting is converted only when it matches the sticker.
+    def test_legacy_address_setting(self):
+        config = self.load_with(local_wifi_address=MONITOR_ADDRESS)
+        self.assertIs(config["local_wifi_enabled"], True)
+        self.assertNotIn("local_wifi_address", config)
+        self.assertIs(self.load_with(local_wifi_address="")["local_wifi_enabled"], False)
+        self.assertIs(self.load_with()["local_wifi_enabled"], False)
+        with self.assertRaises(ValueError):
+            from core.configuration import upgrade_local_wifi
+
+            upgrade_local_wifi({"local_wifi_address": "192.168.2.1"})
+
+    # The adapter starts the listener on the fixed address only when enabled.
+    def test_adapter_uses_fixed_address(self):
+        from targets.advantech import adapter
+
+        with patch("targets.advantech.local_wifi.start_listener", return_value="close") as start:
+            engine = SimpleNamespace(c={"local_wifi_enabled": True})
+            self.assertEqual(adapter.start(engine, None, run_worker="worker"), "close")
+            start.assert_called_once_with(engine.c, MONITOR_ADDRESS, "worker")
+            start.reset_mock()
+            adapter.start(SimpleNamespace(c={"local_wifi_enabled": False}), None)()
+            start.assert_not_called()
+
+    def test_listener_binds_fixed_port(self):
+        from targets.advantech.local_wifi import start_listener
+
+        fake = SimpleNamespace(timeout=0, server_close=lambda: None)
+        with (
+            patch("targets.advantech.local_wifi.HTTPServer", return_value=fake) as server,
+            patch("targets.advantech.local_wifi.Thread"),
+        ):
+            start_listener({}, MONITOR_ADDRESS)
+        self.assertEqual(server.call_args.args[0], (MONITOR_ADDRESS, MONITOR_PORT))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,214 @@
+"""Small close-after-response server. Every socket yields to the station between chunks."""
+
+import gc
+import json
+import select
+import socket
+import time
+
+from fixture.targets.pico.storage import encode, read
+
+ASSETS = {
+    "/": ("index.html", "text/html"),
+    "/app.js": ("app.js", "text/javascript"),
+    "/station-parts.js": ("station-parts.js", "text/javascript"),
+    "/style.css": ("style.css", "text/css"),
+}
+
+
+def chunks(name):
+    """Serve only a listed asset, without reading the entire page into the heap."""
+    with open("web/" + name, "rb") as source:
+        while True:
+            data = source.read(2048)
+            if not data:
+                return
+            yield data
+
+
+def headers(raw, hosts):
+    """Validate the origin and bounded body before collecting a control request."""
+    lines = raw.decode().split("\r\n")
+    method, path, version = lines[0].split()
+    fields = {}
+    for line in lines[1:]:
+        key, value = line.split(":", 1)
+        key = key.strip().lower()
+        if key in fields:
+            raise ValueError()
+        fields[key] = value.strip()
+    host = fields.get("host", "").lower()
+    if host not in hosts or fields.get("origin", "http://" + host) != "http://" + host:
+        return 403, None, 0
+    size = int(fields.get("content-length", "0"))
+    if "transfer-encoding" in fields or size < 0 or version not in ("HTTP/1.0", "HTTP/1.1"):
+        raise ValueError()
+    if method == "GET" and not size and path != "/api/control":
+        return 200, path, 0
+    if method != "POST" or path != "/api/control":
+        return 404, None, 0
+    if (
+        not fields.get("origin")
+        or fields.get("content-type", "").split(";")[0] != "application/json"
+    ):
+        return 403, None, 0
+    if not 0 < size <= 8192:
+        return 413, None, 0
+    return 200, path, size
+
+
+def response(app, path, body):
+    """Allow only structured fixture actions. No terminal, input link or file service."""
+    if path in ASSETS:
+        name, mime = ASSETS[path]
+        return 200, mime, chunks(name)
+    if path == "/api/export":
+        return 200, "application/json", app.export()
+    status = 200
+    if path == "/api/state":
+        result = app.snapshot()
+    elif path == "/api/history":
+        result = app.history()
+    elif path == "/api/last":
+        result = read("last.json")
+    elif path == "/api/control":
+        result = json.loads(bytes(body))
+        status, result = app.control(result)
+    else:
+        status, result = 404, {"error": "Unknown fixture page."}
+    return status, "application/json", iter((encode(result),))
+
+
+class Client:
+    """Hold one small request or one streaming response per browser connection."""
+
+    def __init__(self, conn):
+        """Start reading without waiting for a browser to finish the request."""
+        self.conn = conn
+        conn.setblocking(False)
+        self.data = bytearray()
+        self.path = None
+        self.size = 0
+        self.output = None
+        self.block = b""
+        self.last = time.ticks_ms()
+
+    def reply(self, status, mime="application/json", output=None):
+        """Use HTTP close framing for flash downloads of unknown length."""
+        self.data = None
+        self.output = output if output is not None else iter((b'{"error":"Invalid request."}',))
+        self.block = (
+            "HTTP/1.0 %d %s\r\nContent-Type: %s; charset=utf-8\r\n"
+            "Connection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n"
+            "Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; "
+            "frame-ancestors 'none'; base-uri 'none'\r\n\r\n"
+            % (status, "OK" if status == 200 else "Error", mime)
+        ).encode()
+
+    def receive(self, app, hosts):
+        """Read at most one chunk, then admit a complete request on the owner loop."""
+        block = self.conn.read(1024)
+        if block is None:
+            return
+        if not block:
+            raise OSError()
+        self.last = time.ticks_ms()
+        self.data.extend(block)
+        if self.path is None:
+            end = bytes(self.data).find(b"\r\n\r\n")
+            if end > 4096:
+                self.reply(413)
+                return
+            if end < 0:
+                if len(self.data) > 4096:
+                    self.reply(413)
+                return
+            status, self.path, self.size = headers(self.data[:end], hosts)
+            if status != 200:
+                self.reply(status)
+                return
+            self.data = self.data[end + 4 :]
+        if len(self.data) >= self.size:
+            if len(self.data) != self.size:
+                raise ValueError()
+            self.reply(*response(app, self.path, self.data))
+
+    def send(self):
+        """Respect partial writes and stream small journal records in batches."""
+        if not self.block:
+            data = bytearray()
+            for _ in range(20):
+                try:
+                    data.extend(next(self.output))
+                except StopIteration:
+                    break
+                if len(data) >= 1536:
+                    break
+            if not data:
+                return False
+            self.block = data
+        sent = self.conn.write(self.block)
+        if sent:
+            self.block = self.block[sent:]
+            self.last = time.ticks_ms()
+        return True
+
+    def service(self, app, hosts):
+        """Drop a stalled or disconnected reader without touching the run."""
+        if time.ticks_diff(time.ticks_ms(), self.last) > 5000:
+            return False
+        if self.output is not None:
+            return self.send()
+        try:
+            self.receive(app, hosts)
+        except (ValueError, TypeError, UnicodeError, RuntimeError):
+            self.reply(400)
+        return True
+
+    def close(self):
+        """Close an unfinished history or static file along with its socket."""
+        self.conn.close()
+        if hasattr(self.output, "close"):
+            self.output.close()
+
+
+class Server:
+    """Bind to the station interface only, or to loopback for the Unix trial."""
+
+    def __init__(self, address, port, hosts):
+        """Keep a small backlog for simultaneous page asset requests."""
+        self.hosts = hosts
+        self.clients = []
+        self.listener = socket.socket()
+        try:
+            self.listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            self.listener.bind(
+                socket.getaddrinfo(address, port, socket.AF_INET, socket.SOCK_STREAM)[0][-1]
+            )
+            self.listener.listen(4)
+            self.listener.setblocking(False)
+            self.poll = select.poll()
+            self.poll.register(self.listener, select.POLLIN)
+        except BaseException:
+            self.listener.close()
+            raise
+
+    def service(self, app):
+        """Advance each browser at most one chunk per pass."""
+        if len(self.clients) < 4 and self.poll.poll(0):
+            conn, _ = self.listener.accept()
+            self.clients.append(Client(conn))
+        for client in self.clients[:]:
+            try:
+                if client.service(app, self.hosts):
+                    continue
+            except (OSError, MemoryError):
+                gc.collect()
+            client.close()
+            self.clients.remove(client)
+
+    def close(self):
+        """Release all connections when the interface loses its address."""
+        for client in self.clients:
+            client.close()
+        self.listener.close()

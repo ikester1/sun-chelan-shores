@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Open Simulator</title></head><body style="font:15px system-ui"><p id="message">Opening the simulator in your default browser…</p><button id="open">Open Simulator</button><script>
+// Launch only the system's configured browser; do not embed a second simulator here.
+async function openSimulator(){try{const response=await fetch('/api/open-browser',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!response.ok)throw Error('Could not open the default browser');document.getElementById('message').textContent='Simulator opened in your default browser'}catch(error){document.getElementById('message').textContent=error.message+'. You can copy http://localhost:8088/simulator into your browser.'}}
+document.getElementById('open').onclick=openSimulator;openSimulator();
+</script></body></html>

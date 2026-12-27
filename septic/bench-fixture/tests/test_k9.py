@@ -1,0 +1,315 @@
+"""Exercise the packaged Pico entry point against independent K.9 command expectations."""
+
+import json
+import os
+from pathlib import Path
+import runpy
+import sys
+from tempfile import TemporaryDirectory
+import time
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+
+from fixture.targets.pico import runtime
+from tests.test_planner import row
+from tests.test_targets import Clock, Pin
+from tools import build_appliance, build_pico, check_history, install_pico
+
+
+class K9Tests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        """Build each station from its reviewed drawings, without a device or network."""
+        cls.lake = build_appliance.bundle({"UTC"}, k9=True)
+        cls.sand = build_appliance.bundle({"UTC"}, sand=True, k9=True)
+        cls.trial = build_appliance.bundle({"UTC"})
+
+    def setUp(self):
+        """Replace board peripherals and keep all storage private to one boot test."""
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(temp.name)
+        self.clock = Clock()
+        self.pins = []
+        self.writes = []
+        self.machine = Mock()
+        self.machine.reset_cause.return_value = 1
+        self.machine.Pin = self.pin_type()
+        self.network = Mock()
+        self.network.WLAN.return_value.isconnected.return_value = False
+        for ctx in (
+            patch.dict(sys.modules, machine=self.machine, network=self.network),
+            patch.object(sys, "platform", "rp2"),
+            patch.object(os, "uname", return_value=SimpleNamespace(machine="Pico 2 W")),
+            patch.multiple(
+                time,
+                create=True,
+                ticks_ms=self.clock.ticks_ms,
+                ticks_diff=self.clock.ticks_diff,
+                ticks_add=self.clock.ticks_add,
+            ),
+        ):
+            ctx.start()
+            self.addCleanup(ctx.stop)
+
+    def pin_type(self):
+        """Observe real channel numbers, initial levels and each write separately."""
+        pins, writes = self.pins, self.writes
+
+        class Probe(Pin):
+            def __init__(self, number, mode, *, value):
+                """Capture the initial level before any command."""
+                super().__init__(number, mode, value=value)
+                pins.append(self)
+                writes.append((number, value))
+
+            def value(self, value):
+                """Record transitions even when no other channel changes."""
+                writes.append((self.number, value))
+                super().value(value)
+
+        return Probe
+
+    def word(self):
+        """Sample the twelve simulated lines independently of the command latch."""
+        return sum(p.state << p.number for p in self.pins)
+
+    def stage(self, files):
+        """Populate a private board filesystem with the selected image."""
+        for name, content in files.items():
+            path = Path(name)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+
+    def boot(self, files):
+        """Run the boot file from the appliance image using the test peripherals."""
+        self.stage(files)
+        runpy.run_path("main.py")
+
+    def test_disconnected_and_wrong_host(self):
+        """A default Pico or a K.9 image on the workstation must never open a pin."""
+        with patch.object(runtime, "serve") as serve:
+            self.boot(self.trial)
+            app = serve.call_args.args[0]
+            self.assertEqual(app.snapshot()["health"]["outputs"], "disconnected")
+            self.assertEqual(
+                app.control(dict(op="k9", revision=app.snapshot()["revision"]))[0], 400
+            )
+        with patch.object(sys, "platform", "linux"), self.assertRaises(ValueError):
+            self.boot(self.lake)
+        with (
+            patch.object(os, "uname", return_value=SimpleNamespace(machine="Pico W")),
+            self.assertRaises(ValueError),
+        ):
+            self.boot(self.lake)
+        self.assertEqual(self.pins, [])
+
+    def test_lakeside_without_wifi(self):
+        """Run L01 and interrupt the first motor without reopening the twelve lines."""
+
+        def offline(app, platform, trial):
+            """Use the real network retry loop and stop after the repaired pump starts."""
+            self.assertFalse(trial)
+            self.assertEqual(self.writes[:12], [(n, 0) for n in range(12)])
+            self.assertEqual(self.word(), 0x140)
+            request = dict(
+                op="begin",
+                rows=[row("pump1", "no_start", "after", 361, 15)],
+                flow="exercise",
+                revision=app.snapshot()["revision"],
+            )
+            self.assertEqual(app.control(request)[0], 200)
+            with patch.object(time, "sleep_ms", side_effect=wait, create=True):
+                serve(app, platform, trial)
+
+        def wait(ms):
+            """Check the independently calculated pump transitions in elapsed time."""
+            now = len(observed)
+            if now in (0, 315, 361, 376):
+                self.assertEqual(self.word(), {0: 0x140, 315: 0x15C, 361: 0x14C, 376: 0x15C}[now])
+            observed.append(self.word())
+            if now == 376:
+                raise KeyboardInterrupt
+            self.clock.wait(1000)
+
+        observed = []
+        serve = runtime.serve
+        with patch.object(runtime, "serve", side_effect=offline):
+            self.boot(self.lake)
+        self.assertEqual(len(observed), 377)
+        self.assertEqual(self.machine.WDT.return_value.feed.call_count, 376)
+        self.assertTrue(all(n < 9 for n, value in self.writes if value))
+        self.assertNotIn((6, 0), self.writes[12:-12])
+        self.assertEqual(self.word(), 0)
+
+    def test_sand_filter_delay(self):
+        """Check S04 through the K.9 image and a streamed history download."""
+
+        def run(app, platform, trial):
+            """Follow the primary and delayed requests through the real appliance loop."""
+            self.assertEqual(self.word(), 0x106)
+            rows = [row(part, "wet", duration=4000) for part in ("ro", "stop", "lead", "lag")]
+            request = dict(
+                op="begin", rows=rows, flow="normal", revision=app.snapshot()["revision"]
+            )
+            self.assertEqual(app.control(request)[0], 200)
+            for second, word in ((1, 0x37E), (541, 0x13E), (2161, 0x57E), (2401, 0x13E)):
+                while app.tank.second < second:
+                    self.clock.wait(1000)
+                    app.service()
+                self.assertEqual(self.word(), word)
+            capture = json.loads(b"".join(app.export()))
+            self.assertEqual(capture["state"]["health"]["outputs"], "K.9")
+            self.assertEqual(capture["records"][0][-1], "K.9")
+            self.assertIn(["word", 2161, 0x57E], capture["records"])
+
+        with patch.object(runtime, "serve", side_effect=run):
+            self.boot(self.sand)
+        self.assertNotIn((11, 1), self.writes)
+        self.assertEqual(self.word(), 0)
+
+    def test_invalid_image(self):
+        """A wrong station, short schedule or replay cannot emit even a standby command."""
+        for bad in (
+            {"station": "sandfilter"},
+            {"schedule_bytes": 0},
+            {"events": [[1, "mode", "heavy"]]},
+            {"plan": []},
+        ):
+            config = json.loads(self.lake["lakeside.json"])
+            files = dict(self.lake)
+            files["lakeside.json"] = json.dumps(dict(config, **bad)).encode()
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.boot(files)
+        self.assertFalse(any(value for _, value in self.writes))
+
+    def test_missing_history(self):
+        """A valid-looking download must still account for the outage and its recovery."""
+        plan = dict(
+            format="lakeside-plan-v2", flow="normal", rows=[row("power", "off", "after", 2, 2)]
+        )
+        outputs = runtime.k9_outputs("lakeside")
+        self.stage(self.lake)
+        app = runtime.Appliance(False, "test reset", outputs=outputs)
+        self.addCleanup(app.close)
+        app.synchronize(check_history.START, "UTC")
+        request = dict(plan, op="begin", revision=app.snapshot()["revision"])
+        self.assertEqual(app.control(request)[0], 200)
+        for _ in range(4):
+            self.clock.wait(1000)
+            app.service()
+        data = b"".join(app.export())
+        expected = [[0, 0x140], [2, 0], [4, 0x140]]
+        args = expected, plan, "lakeside", app.revision_id
+        with patch.object(check_history, "SPAN", 4):
+            check_history.check_export(data, *args)
+            for kind in ("word", "control", "plan", "clock", "Failure", "Experiment"):
+                capture = json.loads(data)
+                records = capture["records"]
+                records.remove(next(r for r in records if kind in r))
+                with self.subTest(kind=kind), self.assertRaises(ValueError):
+                    check_history.check_export(json.dumps(capture).encode(), *args)
+
+    def test_partial_startup_write(self):
+        """Even an error after driving GP6 must clear it before startup fails."""
+        original = self.machine.Pin.value
+
+        def fail(pin, value):
+            """Interrupt the second high command once."""
+            if value and pin.number == 8:
+                raise OSError("pin failed")
+            original(pin, value)
+
+        with (
+            patch.object(self.machine.Pin, "value", fail),
+            self.assertRaisesRegex(OSError, "pin failed"),
+        ):
+            self.boot(self.lake)
+        self.assertIn((6, 1), self.writes)
+        self.assertEqual(self.writes[-12:], [(n, 0) for n in range(12)])
+        self.assertEqual(self.word(), 0)
+
+    def test_failed_clear(self):
+        """A failed pin must not prevent clearing any of the remaining channels."""
+        outputs = runtime.k9_outputs("sandfilter")
+        outputs.write(0x57E)
+        self.pins[1].value = Mock(side_effect=OSError("stuck"))
+        with self.assertRaisesRegex(OSError, "stuck"):
+            outputs.clear()
+        self.assertEqual(self.word(), 2)
+
+    def test_interrupted_install(self):
+        """Reject the wrong station before retiring the old boot file. Leave no mixed boot."""
+        package = Path("test.zip")
+        build_pico.save(self.trial, package)
+        Path("main.py").write_bytes(self.lake["main.py"])
+
+        def interrupt(command, **kwargs):
+            """Run both USB checks on temporary files, then lose the transfer."""
+            exec(command[4], {})
+            if "cp" in command:
+                raise OSError("USB lost")
+
+        with patch.object(install_pico.subprocess, "run", interrupt), patch.object(time, "sleep"):
+            Path("sandfilter.json").touch()
+            with self.assertRaisesRegex(ValueError, "other station"):
+                install_pico.install("test", False, package)
+            self.assertTrue(Path("main.py").exists())
+            Path("sandfilter.json").unlink()
+            with self.assertRaisesRegex(OSError, "USB lost"):
+                install_pico.install("test", False, package)
+            self.assertFalse(Path("main.py").exists())
+            self.assertEqual(Path("main.previous").read_bytes(), self.lake["main.py"])
+
+    def test_prepare_bench(self):
+        """Disable only the tested station's disconnected startup. Never install code."""
+
+        def console(command, **kwargs):
+            """Run both board checks on the disposable filesystem."""
+            self.assertNotIn("cp", command)
+            exec(command[4], {})
+
+        self.stage(self.trial)
+        Path("wifi.json").write_bytes(b"{}")
+        Path("events-000000001").write_bytes(b"history")
+        with patch.object(install_pico.subprocess, "run", console), patch.object(time, "sleep"):
+            with self.assertRaisesRegex(ValueError, "other station"):
+                install_pico.prepare_bench("test", "sandfilter")
+            for wrong in (self.lake["main.py"], b"unrelated program"):
+                Path("main.py").write_bytes(wrong)
+                with self.assertRaisesRegex(ValueError, "disconnected startup"):
+                    install_pico.prepare_bench("test", "lakeside")
+                self.assertEqual(Path("main.py").read_bytes(), wrong)
+            Path("main.py").write_bytes(self.trial["main.py"])
+            install_pico.prepare_bench("test", "lakeside")
+        self.assertFalse(Path("main.py").exists())
+        self.assertEqual(Path("main.previous").read_bytes(), self.trial["main.py"])
+        self.assertEqual(Path("wifi.json").read_bytes(), b"{}")
+        self.assertEqual(Path("events-000000001").read_bytes(), b"history")
+
+    def test_installer_mode(self):
+        """Require both explicit choices and reject a changed package before USB access."""
+        package = Path("test.zip")
+        with patch.object(install_pico.subprocess, "run") as run, patch.object(time, "sleep"):
+            for files, mode in (
+                (self.trial, True),
+                (self.lake, False),
+                (self.sand, True),
+                (dict(self.lake, **{"web/app.js": b"changed"}), True),
+            ):
+                build_pico.save(files, package)
+                with self.assertRaises(ValueError):
+                    install_pico.install("test", False, package, k9=mode, station="lakeside")
+            run.assert_not_called()
+            build_pico.save(self.lake, package)
+            with (
+                patch.object(install_pico, "drawing_hashes", return_value=["changed"]),
+                self.assertRaisesRegex(ValueError, "Drawings changed"),
+            ):
+                install_pico.install("test", False, package, k9=True)
+            run.assert_not_called()
+            install_pico.install("test", False, package, k9=True, station="lakeside")
+            self.assertEqual(run.call_count, 2)
+            self.assertNotEqual(self.lake["revision.txt"], self.trial["revision.txt"])

@@ -1,0 +1,251 @@
+# Station monitor trials
+
+[Fixture overview](../README.md) · [Transfer plans and history](../docs/experiments.md) · [Independent inputs](../docs/lakeside-reference-cases.md)
+
+Choose the shorter High Water test to examine a single recovery decision.
+The 14-day trial combines several problems and checks how their warnings
+interact. Both plans are built into the Lakeside workstation page and
+installed on its Pico. Download the files below only if you need a separate
+copy. For a baseline without injected failures, see
+[Check normal operation](../docs/experiments.md#check-normal-operation).
+
+| Built-in plan | Purpose | Duration |
+| --- | --- | --- |
+| [14-day trial](lakeside-14-day.json) | Check missed starts, misleading readings, competing warnings, recovery and prolonged ineffective pumping. | 32 steps in 336 elapsed hours |
+| [High Water test](lakeside-high-water-return.json) | Can households be left with permission for essential use when the emergency returns? | Check at 66 minutes. Allow 8½ hours for the complete run. |
+
+## Qualification priorities
+
+Spend most of the available time on normal operation, individual failures
+and recovery. After one failure, follow the response through the next
+healthy pumping cycles. A single fault can produce several warnings.
+Check panel power loss with the monitor running separately from a shared
+outage that restarts the monitor and the station together.
+
+Keep the overlapping steps in the built-in plans as stress tests. Check
+for a missed STOP, contradictory advice or a premature all-clear. The
+frequency of faults in these plans says nothing about their likelihood
+in service.
+
+## Sand Filter and paired trials
+
+Use [Sand Filter's 14-day plan](sandfilter-14-day.json) on its workstation
+page or either Sand Filter Pico image. It runs **22 steps** at **Normal**
+inflow. It cannot be loaded at Lakeside.
+
+1. First run both stations with **Normal** inflow, no plan or manual
+   failures and both pumps in AUTO. Check ordinary starts, alternation,
+   drawdown and quiet operation. Allow time for filter drainage.
+2. For the paired fault trial use fresh stations and two configured,
+   powered [simulator monitors](../docs/experiments.md#watch-the-simulated-cellphone).
+   Choose **Both stations** and **Use fixture**. Confirm both source labels
+   and subscribe the simulated household to Lift Station.
+3. At real-time pace open both fixture tabs. On each select **Experiment**,
+   **Built-in plans**, **Load 14-day trial**. Review both drafts before
+   starting either. Press **Start experiment & inflow** in each tab, then
+   increase speed. Starting one plan resumes the clock. Allow for the
+   difference in start times. Check the two green running indicators.
+4. Record both histories and the cellphone conversation. Check each
+   station's time and DAS word against its own expected inputs.
+   A water restriction from either monitor can affect advice from both.
+
+| Elapsed hours | Sand Filter trial | What to check |
+| --- | --- | --- |
+| 0–36 | No faults | Quiet cycles and evenly alternating starts |
+| 36–68 | Missed start and a separate blockage | Distinguish motor current from water movement |
+| 68–72 | Held calls, failed TR1 then TR2, outage in the third nominal Lag window | Verify permission stayed on before crediting a timer test |
+| 88–123 | Both discharges blocked, brief false clearance, later High Water and R2 failure | Check overlapping warnings, return of High Water and recoveries in either order |
+| 144–288 | Permission, holding, timer, sensing, contactor and alternator faults | Check actual calls before attributing a failure to a motor |
+| 288–336 | Power interruption, recovery, final four-hour inlet pause | Retained water still drains. Check for stale messages and incomplete recovery |
+
+During hours 68–72 the real water level can fall below Redundant Off
+even though the higher contacts are held wet. Permission can drop before
+the delayed run. In that case record the cutoff and leave the missed timer
+check open. Use [S04–S06](../docs/sandfilter-reference-cases.md#s04--lag-through-a-complete-dose-and-pause)
+and [S12–S13](../docs/sandfilter-reference-cases.md#s12--missing-timer-and-holding-paths)
+for the controlled comparison. An injected failure alone proves no response.
+
+The filter model collects four-home water locally in 100-gallon batches.
+Each travels 30 minutes, then feeds one of four cells in rotation.
+About 90% drains in 140 minutes. These are model estimates. Accelerated
+inflow considers water already committed to the tank. Compare the
+[water balance](../docs/sandfilter-reference-cases.md#s02--local-deliveries-and-drainage)
+independently. No flow comes from the other fixture.
+
+For a repeatable, synchronized comparison from `septic/`, run
+`python3 -B bench-fixture/tools/check_paired.py normal` and repeat with
+`exercise` or `faults`. The [isolated test](../tools/check_paired.py)
+uses the same station models, fixed seeds 1 and 2, fresh monitors, a
+private test household and one observation per second for 14 days.
+It prints household messages for human review. It bypasses web publication
+and cellular transport. Live browser runs can differ with calendar,
+existing state and message delivery. No test result drives a fixture.
+
+### Check simultaneous warnings
+
+Hold High Water at one station and keep Lag active at the other. Check
+both directions with fresh partner readings. Compare each warning and
+reminder heading with its body. While STOP remains necessary, telling
+households to limit use or space out showers contradicts that instruction.
+Check the [separate recovery cases](../docs/sandfilter-reference-cases.md#overlapping-high-water)
+as well. Do not shorten the failures to avoid spills or confusing texts.
+
+## Start a trial
+
+1. Use an isolated Lift Station
+   test monitor with only lab recipients. These plans generate urgent texts.
+   Keep both pumps recorded AUTO. Leave service visits and manual faults off.
+2. For the reference run, start with panel power on, the alternator in ALTERNATE, both switches
+   in AUTO, water at 35 inches, **Normal** selected and **Inflow OFF**.
+   Record the time, fixture and monitor versions, active warnings and pump
+   totals. The reference starts with A selected for Pump 1. Existing
+   warnings can change which messages are due.
+3. In **Experiment**, tap **Built-in plans**, then **Load 14-day trial** or
+   **Load High Water test**. For a file you edited, use **Open file**. Check for
+   4 steps with **Heavy usage** or 32 steps with **Accelerated**. Tap
+   the red **Start experiment & inflow** button above the steps. If inflow
+   is already on, the button reads **Start experiment**. The plan and its
+   selected inflow start together. A paused workstation clock resumes.
+   Check that **Experiment running** and **Inflow ON** are green.
+4. Leave the settings alone. If you tap the inflow controls by accident,
+   choose **Keep inflow ON** or keep the current rate. You can close the
+   browser. Keep the fixture and monitor running. Avoid `STATUS CLEAR`,
+   manual repairs and resets.
+   The final pause ends automatically. The station resumes its previous
+   inflow setting and keeps running.
+
+The [Pico trial](../README.md#real-time-pico-trial) and default board package
+have disconnected outputs. They can rehearse the plan. To see texts now,
+use an updated [workstation fixture and simulator](../docs/experiments.md#watch-the-simulated-cellphone).
+Connect before starting. Real DAS experiments require the
+[bench checks](../pcb/assembly-and-test.md) and the
+[supervised K.9 image](../docs/experiments.md#supervised-k9-image). Never connect a trial
+to an operating station.
+
+## High Water returns
+
+Both motors draw current without delivering water. The simulated tank
+fills at 10 gallons per minute. With 35 gallons per inch, rising from
+35 to 53 inches takes 630 gallons. The High Water float then falsely reads
+dry for 90 seconds. Water stays high and the Lag request remains present.
+This isolates the response to a returning signal without a second float
+disagreement, power loss or an intervening all-clear.
+
+| Elapsed from start | Evidence with immediate inflow | What to check |
+| --- | --- | --- |
+| 31 min 30 sec | Lead rises. Motor current appears. | No assertion of successful discharge. |
+| 52 min 30 sec | Lag rises and stays on. | Check the first Lag stage after ten continuous observed minutes. |
+| 63 min | High Water and common alarm assert. | Immediate **STOP WATER USE**. |
+| 64 min 30 sec | High Water and common alarm disappear. Lag remains on. | STOP stays in effect. At 65 min 30 sec, any essentials-only advice fails the approved rule. |
+| 66 min | Both signals return. | **STOP WATER USE** must return immediately. Waiting for the next reminder fails this check. |
+| 90 min | Both pumps regain flow. Inflow pauses for seven hours. | Require observed drawdown and qualified recovery. Ending the injections alone proves nothing. |
+
+Check [reference case L04](../docs/lakeside-reference-cases.md#l04--high-water-and-falling-water)
+against the settled DAS bits. During this S2-only interval Pump 1 current,
+permission, power, demand and Lag give `0x156`. IN0 and IN7 add `0x081`.
+Look for **`0x1D7 → 0x156 → 0x1D7`**. The monitor sees those indications.
+It cannot see the injected fault or the actual depth.
+
+## 14-day schedule
+
+All times are elapsed hours from **Start experiment**. Four homes supply the
+tank. Faster filling applies only between healthy cycles. The exact pump
+calls depend on the local household schedule. The first day provides a
+healthy comparison. The last pause gives the station time to drain.
+
+| Hours | Rows | What the fixture does | What could go wrong in the monitor |
+| --- | --- | --- | --- |
+| 0–24 | None | Healthy operation. | False warnings, ordinary starts broadcast or incorrect totals. |
+| 24–43 | 1–2 | Pump 1 fails to start for 11 hours, then runs without delivery for eight. | A timer rest, the other pump or returning current closes a missed-start warning too soon. |
+| 48–72 | 3–4 | Lock the relay on B. Hide Pump 2 current for three hours while the motor can still pump. | Missed imbalance, a definite relay diagnosis or confusion between an observed start and actual pumping. |
+| 72–82 | 5–13 | Stop inflow. Open the unused R1 bridge. Pulse current switch 1 five times. Then compare a false 66-second indication with a real 66-second manual run. | A warning from an invisible fault, missed repeated starts, false claims about the cause, or an automatic dose counted without a request. |
+| 84–89 | 14–19 | Interrupt pumping permission briefly, then repeatedly. Lose panel power during the interruption. Hold Redundant Off dry. Open the timer output. | Confused power and permission messages, a false recovery across the outage or a missed continuing alarm. |
+| 88–116 | 20–24 | Both pumps lose delivery. At hour 104 hide High Water for 90 seconds. At 108 cut panel power for seven minutes. At 110 hide Lag for an hour. Restore Pump 1 delivery at 112 and Pump 2 at 116. | Missing or late escalation, stale essentials-only advice, or a claim that water fell when power disappeared. |
+| 116–126½ | 25–30 | Pause inflow for eight hours. Cut panel power after drawdown. Hold High Water wet twice, 90 seconds apart. Remove permission across the second clearance. Then stick the timer closed. | A premature all-clear, duplicate falling updates, missed contradictory readings or a claim based on the nominal timer alone. |
+| 132–324 | 31 | Pump 2 draws current without delivering water for eight uninterrupted days. | Failure to warn about sustained demand, unwarranted certainty about a blockage or stale advice after recovery. |
+| 324–336 | 32 | Observe both pumps for eight hours, then pause inflow for four hours. | Failure to recover after sufficient evidence, or a stale reminder after recovery. |
+
+For a repeatable comparison use the fresh workstation household schedule
+with seed 1 starting Monday, January 5, 2026 at 6 a.m. Pacific. Connecting
+to the simulator or starting on the Pico selects the station's current date
+and time. Check the actual input transitions before comparing results.
+In particular, check that High Water was already active at hour 104.
+If it was absent, use the shorter plan to test the recurrence separately.
+
+### Distinguish the two recovery checks
+
+Use the [terminal map](../docs/lakeside-reference-cases.md) and history to
+check both outcomes under the [approved water rules](../../docs/requirements/requirements.md#water-level-warnings-and-recovery).
+These are opportunities to check advice. The exact times depend on the run.
+
+- After delivery returns, look for High Water and Lag off with power and
+  permission present while IN2 still shows demand. The seeded workstation
+  trace had this combination from elapsed 112:25:31 to 118:10:38. That left
+  about five hours and 45 minutes between the two possible qualifications.
+  Check that the false drop at hour 104 never consumes the later opportunity
+  for an essentials-only update. Check other restrictions before judging it.
+- After the second forced High Water signal, look for permission returning
+  with High Water, Lag and IN2 already off. In the same trace that happened
+  at 122:39:00. Both intervals can finish together. Check for one qualified
+  recovery without an intermediate text.
+
+Compare the observed transitions each time. A command alone cannot show
+what a physical monitor observed.
+
+## Judge the evidence
+
+### Separate replies from automatic texts
+
+For physical trials, verify the [Test Recorder](../docs/experiments.md#test-recorder)
+before starting. Keep both sides of the iPhone conversation with timestamps
+and the station name for [read-only requests](../../docs/requirements/requirements.md#subscriber-commands).
+Check each reply against the request and the conditions at the
+time. A [progress message](../../docs/requirements/requirements.md#slow-request-progress-notice)
+can precede the final reply.
+
+For each expected warning, reminder or recovery, record the first
+qualifying input, expected advice and recipients, actual text and arrival
+time. Check for unwanted messages during healthy periods too. For example,
+when High Water returns, a `STATUS` reply saying **STOP WATER USE** does
+not establish that subscribers received the renewed warning. Mark an
+ambiguous text **inconclusive**. Record changes such as `TEXTS OFF` or
+`STATUS CLEAR` separately because they can change what is due next.
+
+### Check timing and delivery
+
+- Preserve **History → Download history**, the separate DAS readings if
+  available, the monitor log and the received texts with timestamps.
+  Save evidence around hours 85, 105, 124 and 336 if practical. The
+  workstation [history export](../docs/experiments.md#plan-a-trial) is bounded. The Pico rotates older history.
+  Capture any discrepancy before clearing anything. No check-in is required
+  for the plan to advance.
+- Compare the fixture command, what the monitor actually acquired, available
+  evidence of submission and when the phone received it. `LOG` lists problems.
+  The monitor keeps no [per-household delivery history](../../docs/requirements/requirements.md#lakeside-homeowner-delivery-requirements).
+  If a text is missing, distinguish a missed notification on that phone
+  from a proven monitor failure. Measure warning
+  delay from the first qualifying monitored reading. Separate the
+  [notification wait](../../docs/requirements/requirements.md#household-notification-timing)
+  from transport delay. Mark missing observations
+  or unexercised cases **inconclusive**. A brief pulse may fall between polls.
+- Apply the independent [water rules](../../docs/requirements/requirements.md#water-level-warnings-and-recovery).
+  Check for premature relief at hour 104 and between forced High Water
+  readings near hour 122. Neither 90-second gap permits easing STOP.
+  Check both Lag stages at 10 and 20 continuous minutes when High Water
+  has not superseded them. A water all-clear needs five consecutive valid
+  powered minutes of Stop-supported clearance. An outage breaks that interval.
+  Check [permission recovery](../../docs/requirements/requirements.md#lakeside-permission-and-independent-alarm-bus--november-30-2026)
+  separately. A power-restored text alone cannot end a water emergency.
+- Use [pump response and recovery](../../docs/requirements/requirements.md#qualified-pump-concerns-and-notification-relay)
+  and [frequent starts](../../docs/requirements/requirements.md#frequent-pump-starts)
+  to evaluate what the monitor could see. Compare recorded current starts,
+  contactor starts and delivered water separately. The two 66-second cases
+  can produce identical inputs. A diagnosis distinguishing them would need
+  other evidence. The eight-day failure does not by itself guarantee the
+  [maintenance advisory](../../docs/requirements/requirements.md#observable-conflicts-and-stop-anchored-maintenance).
+- The fixture can model an overflow during the long blockage. It resets its
+  simulated well breaker when the trip signal drops, replenishing the reserve.
+  This is a [fixture convention](../docs/appliance-requirements.md#faults-and-recovery).
+  There is no spill input. The workstation reports [K3 trip voltage on IN9](../docs/lakeside-reference-cases.md#commissioned-workstation-input).
+  Both Lakeside Pico images keep IN9 low. Neither Lakeside plan
+  qualifies physical shutdown, spill detection or the Sand Filter monitor.

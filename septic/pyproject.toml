@@ -1,0 +1,14 @@
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+include = ["*.py", "*.pyi", "start_simulator", "stop_simulator"]
+extend-exclude = ["build", "dist", ".local", "docs/engineering/test-results"]
+
+[tool.ruff.lint]
+select = ["F", "E9", "B", "RUF100", "FA102"]
+
+[tool.ruff.lint.per-file-ignores]
+# Only router sources and their bundled checks must import on Python 3.9.
+"!**/{core/**,targets/advantech/**,targets/__init__.py,tests/__init__.py,tests/test_router_units.py,tools/build_metadata.py}" = ["FA102"]
+# The independent fixture has its own core directory.
+"**/bench-fixture/**" = ["FA102"]

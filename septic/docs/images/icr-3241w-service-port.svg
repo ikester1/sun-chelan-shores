@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="852" height="420" viewBox="0 0 852 420" role="img">
+  <title>ICR-3241W service connection</title>
+  <desc>Front panel detail. The arrow marks ETH0, the Ethernet socket beside the green two-pin PWR connector. ETH1 is farther from PWR.</desc>
+  <defs>
+    <!-- One RJ45 socket, viewed from the cable end with the latch at the top. -->
+    <g id="ethernet">
+      <rect width="204" height="181" rx="6" fill="#dce5e9" stroke="#152e43" stroke-width="5"/>
+      <path d="M7 174V7H197" fill="none" stroke="#fff" stroke-width="6"/>
+      <path d="M197 8V174H7" fill="none" stroke="#8298a9" stroke-width="6"/>
+      <path d="M20 155V60H55V42H73V22H131V42H149V60H184V155Z"
+            fill="#0d1e2b" stroke="#435869" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M22 63L39 82V134L22 152Z M182 63L165 82V134L182 152Z" fill="#2b4050"/>
+      <path d="M22 152L39 130H165L182 152Z" fill="#465c6a"/>
+      <path d="M46 114V145 M62 114V145 M78 114V145 M94 114V145
+               M110 114V145 M126 114V145 M142 114V145 M158 114V145"
+            fill="none" stroke="#edc579" stroke-width="7"/>
+      <g stroke="#364958" stroke-width="4">
+        <rect x="15" y="16" width="34" height="30" rx="4" fill="#d5bd64"/>
+        <rect x="155" y="16" width="34" height="30" rx="4" fill="#87b994"/>
+      </g>
+    </g>
+    <g id="pin">
+      <path d="M-22 -42H22V-15H15V-6H22V42H-22V-6H-15V-15H-22Z" fill="#153e36"/>
+      <rect x="-6" y="-7" width="12" height="18" rx="2" fill="#d9dfca"/>
+    </g>
+  </defs>
+  <rect width="852" height="420" fill="white"/>
+  <!-- Only the portion of the faceplate needed to locate the service socket. -->
+  <rect x="3" y="70" width="846" height="328" rx="12" fill="#174e78" stroke="#133853" stroke-width="6"/>
+  <path d="M12 81H840" stroke="#36709b" stroke-width="6"/>
+  <path d="M12 387H840" stroke="#123c5d" stroke-width="6"/>
+  <g transform="translate(190 218)">
+    <path d="M-124 -45H-65V-62H65V-45H124V48H65V62H-65V48H-124Z"
+          fill="#9dd68b" stroke="#123d3f" stroke-width="5" stroke-linejoin="round"/>
+    <g fill="#244e43" stroke="#c5ebb0" stroke-width="4">
+      <circle cx="-94" r="14"/>
+      <circle cx="94" r="14"/>
+    </g>
+    <use xlink:href="#pin" x="-29"/>
+    <use xlink:href="#pin" x="29"/>
+  </g>
+  <use xlink:href="#ethernet" x="370" y="119"/>
+  <use xlink:href="#ethernet" x="579" y="119"/>
+  <!-- Mark the socket by shape as well as color for a monochrome print. -->
+  <rect x="363" y="112" width="218" height="255" rx="15"
+        fill="none" stroke="#ffda78" stroke-width="10"/>
+  <path d="M454 10H490V52H518L472 99L426 52H454Z"
+        fill="#ffda78" stroke="#142f42" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Draw the printed legends as strokes so every PDF renderer aligns them. -->
+  <g fill="none" stroke="#fff" stroke-width="5.5" stroke-linejoin="round">
+    <g transform="translate(150 320)" aria-label="PWR">
+      <path d="M0 27V0H11A8 8 0 0 1 11 16H0 M26 0L32 27L40 6L48 27L54 0
+               M62 27V0H73A8 8 0 0 1 73 16H62 M72 16L82 27"/>
+    </g>
+    <g transform="translate(422 320)" aria-label="ETH0">
+      <path id="eth" d="M18 0H0V27H18 M0 13H16 M24 0H46 M35 0V27 M53 0V27 M53 13H72 M72 0V27"/>
+      <rect x="81" width="18" height="27" rx="8"/>
+    </g>
+    <g transform="translate(631 320)" aria-label="ETH1">
+      <use xlink:href="#eth"/>
+      <path d="M82 7L91 0V27 M82 27H100"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,1477 @@
+{
+  "version": 1,
+  "scope": "Current septic guide review scope; requirements, code/tests and hardware records retain their separate authority.",
+  "guide_sources": [
+    "docs/sources/hoa-system-operating-manual.md",
+    "docs/sources/guest-handout.md",
+    "docs/sources/notebook/monitor.txt",
+    "docs/sources/notebook/monitor_service.txt",
+    "docs/sources/notebook/plumber.txt",
+    "docs/sources/notebook/electrical.txt",
+    "docs/sources/software-maintainer-reference.md"
+  ],
+  "topics": [
+    {
+      "id": "calendar-pumping-and-health",
+      "inputs": [
+        "core/pumping_activity.py",
+        "core/counter_snapshots.py",
+        "core/monitoring_engine.py",
+        "core/sms_text.py",
+        "core/system_information.py",
+        "core/administration.py",
+        "core/web/visitor.html",
+        "core/intervals.py",
+        "tools/guide_examples.py"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Reading STATUS DETAILS"
+        },
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Using Wi-Fi at the Equipment"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Reboot a Monitor"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Helping a visiting plumber"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Local Access and Diagnostics"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Durable and Volatile State"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Compact Status and Phone Identity"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Cellphone Wording Ownership"
+        }
+      ],
+      "tests": [
+        "tests/test_pumping_activity.py",
+        "tests/test_counter_snapshots.py",
+        "tests/test_system_information.py",
+        "tests/test_interactive_pair.py"
+      ]
+    },
+    {
+      "id": "monitor-power-cycle",
+      "inputs": [
+        "core/power_cycle.py",
+        "core/service_control.py",
+        "core/panel_input_reader.py",
+        "targets/advantech/adapter.py",
+        "targets/simulator/interactive_pair.py",
+        "docs/engineering/monitor-schematic/common-monitor.kicad_sch",
+        "docs/engineering/dc-power-supply-comparison.md",
+        "docs/engineering/monitor-schematic/README.md",
+        "docs/engineering/hardware-bring-up.md",
+        "PARTS.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Administrator Reference"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Equipment and Connections"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Reboot a Monitor"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Separate Supplies"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Local Access and Diagnostics"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Stalls and Recovery"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Architecture and Reset"
+        }
+      ],
+      "tests": [
+        "tests/test_power_cycle.py",
+        "tests/test_interactive_pair.py",
+        "tests/test_router_units.py",
+        "tests/test_kicad_portability.py"
+      ]
+    },
+    {
+      "id": "subscriptions-and-public-requests",
+      "inputs": [
+        "core/subscriptions.py",
+        "core/sms_commands.py",
+        "docs/sources/notebook/monitor.txt",
+        "docs/sources/notebook/monitor_service.txt",
+        "docs/sources/software-maintainer-reference.md",
+        "docs/requirements/requirements.md",
+        "docs/decisions/decisions.md",
+        "docs/architecture.md",
+        "docs/deployment.md",
+        "docs/engineering/hardware-bring-up.md",
+        "PARTS.md",
+        "core/manual_reboot.py",
+        "core/station_link.py",
+        "core/self_text.py"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Getting Started"
+        },
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Reading STATUS DETAILS"
+        },
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Administrator Reference"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Initial Setup"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Subscription Authority"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Local Access and Diagnostics"
+        }
+      ],
+      "tests": [
+        "tests/test_subscriptions.py",
+        "tests/test_administrator_permissions.py",
+        "tests/test_guide_contracts.py",
+        "tests/test_status_presentation.py",
+        "tests/test_manual_reboot.py",
+        "tests/test_station_link.py",
+        "tests/test_weekly_concerns.py"
+      ]
+    },
+    {
+      "id": "permissions-pairing-and-service",
+      "inputs": [
+        "core/administration.py",
+        "core/pairing.py",
+        "core/web/*.html",
+        "docs/requirements/requirements.md",
+        "core/configuration.py",
+        "core/web/visitor.html",
+        "core/web/administration.html",
+        "targets/advantech/config.json",
+        "docs/decisions/decisions.md",
+        "docs/architecture.md",
+        "docs/deployment.md",
+        "docs/engineering/hardware-bring-up.md",
+        "PARTS.md",
+        "core/setup_status.py",
+        "core/monitor_setup.py",
+        "core/phone_list_recovery.py",
+        "core/service_requests.py",
+        "core/durable_records.py",
+        "core/identity_recovery.py",
+        "core/inter_monitor_protocol.py"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Administrator Reference"
+        },
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Adding Sand Filter Monitoring"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Initial Setup"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Install the Monitor Package"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Set Up or Replace This Monitor"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Helping a visiting plumber"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Local Access and Diagnostics"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "User-Facing Contracts"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Installation Names and Controller Roles"
+        }
+      ],
+      "tests": [
+        "tests/test_pairing.py",
+        "tests/test_web_pages.py",
+        "tests/test_simple_delivery.py",
+        "tests/test_message_presentation.py",
+        "tools/check_browser.py",
+        "tests/test_service_requests.py",
+        "tests/test_router_units.py",
+        "tests/test_subscriber_policy.py",
+        "tests/test_enrollment_policy.py",
+        "tests/test_startup_recovery.py"
+      ]
+    },
+    {
+      "id": "partner-warnings-and-diagnostics",
+      "inputs": [
+        "core/station_link.py",
+        "core/self_text.py",
+        "docs/engineering/partner-recovery.md",
+        "docs/requirements/requirements.md",
+        "docs/decisions/decisions.md",
+        "docs/architecture.md",
+        "docs/deployment.md",
+        "docs/engineering/hardware-bring-up.md",
+        "PARTS.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Adding Sand Filter Monitoring"
+        },
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "If the Monitor Is Having Trouble"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Diagnose a Problem"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Subscription Authority"
+        }
+      ],
+      "tests": [
+        "tests/test_station_link.py",
+        "tests/test_router_units.py",
+        "tests/test_status_presentation.py"
+      ]
+    },
+    {
+      "id": "panel-alarms-and-physical-equipment",
+      "inputs": [
+        "core/sms_text.py",
+        "core/panel_logic.py",
+        "core/sand_filter_logic.py",
+        "core/visits.py",
+        "core/defaults.json",
+        "hardware/*.md",
+        "docs/engineering/*schematic/*.kicad_sch",
+        "core/pumping_watch.py",
+        "core/monitoring_engine.py",
+        "core/homeowner_status.py",
+        "docs/requirements/requirements.md",
+        "docs/decisions/decisions.md",
+        "docs/architecture.md",
+        "docs/deployment.md",
+        "docs/engineering/hardware-bring-up.md",
+        "PARTS.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "When a Warning Arrives"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Plumber Visits"
+        },
+        {
+          "path": "docs/sources/hoa-system-operating-manual.md",
+          "section": "Alarms & Pump Switches"
+        },
+        {
+          "path": "docs/sources/hoa-system-operating-manual.md",
+          "section": "Lakeside Panel Lights"
+        },
+        {
+          "path": "docs/sources/guest-handout.md",
+          "section": "What should I do?"
+        },
+        {
+          "path": "docs/sources/notebook/plumber.txt",
+          "section": "Lakeside Tanks and Force Main"
+        },
+        {
+          "path": "docs/sources/notebook/electrical.txt",
+          "section": "Lakeside Control Panel"
+        },
+        {
+          "path": "docs/sources/notebook/electrical.txt",
+          "section": "Sand Filter Control Panel"
+        }
+      ],
+      "tests": [
+        "tests/test_sms_text.py",
+        "tests/test_panel_logic.py",
+        "tests/test_lag_advisories.py",
+        "tests/test_normal_level_recovery.py"
+      ]
+    },
+    {
+      "id": "simulator-startup-reset-and-ui",
+      "inputs": [
+        "targets/simulator/physical_system.py",
+        "targets/simulator/interactive_pair.py",
+        "targets/simulator/scheduler.py",
+        "targets/simulator/introduction.py",
+        "targets/simulator/simulation_clock.py",
+        "targets/simulator/web/*",
+        "targets/simulator/windows/*.py",
+        "targets/simulator/windows/setup.iss",
+        "docs/decisions/decisions.md",
+        "targets/simulator/introduction_preview.py",
+        "targets/simulator/web_content.py",
+        "targets/simulator/web_server.py"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Architecture and Reset"
+        }
+      ],
+      "tests": [
+        "tests/test_simulator.py",
+        "tests/test_interactive_pair.py",
+        "tests/test_simulator_schedule.py",
+        "tests/test_introduction.py",
+        "tests/test_revision_physical_display.py",
+        "tests/test_message_presentation.py",
+        "tools/check_browser.py"
+      ]
+    },
+    {
+      "id": "guide-build-and-delivery",
+      "inputs": [
+        "tools/build_homeowner_guide.py",
+        "tools/guide_fingerprints.py",
+        "tools/package.py",
+        "tools/watch_docs.py",
+        "targets/simulator/windows/build.py",
+        "docs/guides/pdf-style.ini",
+        "tools/guide_examples.py",
+        "tools/check_guide_contracts.py",
+        "docs/sources/notebook/build_notebook.py",
+        "docs/documentation-impact.json"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Sun Chelan Shores Monitor User Guide"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Sun Chelan Shores Monitor Installation & Service Guide"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Documentation Set"
+        }
+      ],
+      "tests": [
+        "tests/test_guide_contracts.py",
+        "tests/test_guide_build.py",
+        "tests/test_packaging.py"
+      ]
+    },
+    {
+      "id": "notification-episodes-and-recovery",
+      "inputs": [
+        "core/alert_episodes.py",
+        "core/household_notifications.py",
+        "core/monitoring_engine.py",
+        "core/alarm_reminders.py",
+        "core/sms_queues.py",
+        "docs/requirements/requirements.md",
+        "docs/decisions/decisions.md",
+        "docs/architecture.md",
+        "docs/deployment.md",
+        "docs/engineering/hardware-bring-up.md",
+        "PARTS.md",
+        "core/counter_snapshots.py",
+        "core/software_starts.py",
+        "core/service_control.py"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "When a Warning Arrives"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Durable and Volatile State"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Equipment Commissioning"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Time Sources"
+        }
+      ],
+      "tests": [
+        "tests/test_alert_episodes.py",
+        "tests/test_household_notifications.py",
+        "tests/test_homeowner_experience.py",
+        "tests/test_reminders.py",
+        "tests/test_startup_recovery.py"
+      ]
+    },
+    {
+      "id": "corrupt-subscriber-and-pairing-recovery",
+      "inputs": [
+        "core/subscriptions.py",
+        "core/pairing.py",
+        "core/phone_list_recovery.py",
+        "docs/requirements/requirements.md",
+        "docs/decisions/decisions.md",
+        "docs/architecture.md",
+        "docs/deployment.md",
+        "docs/engineering/hardware-bring-up.md",
+        "PARTS.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "If the Monitor Is Having Trouble"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Set Up or Replace This Monitor"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Durable and Volatile State"
+        }
+      ],
+      "tests": [
+        "tests/test_corrupt_storage.py",
+        "tests/test_subscriptions.py",
+        "tests/test_pairing.py"
+      ]
+    },
+    {
+      "id": "subscriber-batches-and-failure-notices",
+      "inputs": [
+        "core/sms_queues.py",
+        "core/station_link.py",
+        "core/alert_episodes.py",
+        "tests/test_simple_delivery.py",
+        "docs/requirements/requirements.md",
+        "docs/decisions/decisions.md",
+        "docs/architecture.md",
+        "docs/deployment.md",
+        "docs/engineering/hardware-bring-up.md",
+        "PARTS.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Administrator Reference"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Diagnose a Problem"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Subscriber Message Delivery"
+        }
+      ],
+      "tests": [
+        "tests/test_simple_delivery.py",
+        "tests/test_messaging.py",
+        "tests/test_inter_monitor_protocol.py"
+      ]
+    },
+    {
+      "id": "cellphone-wording-ownership",
+      "inputs": [
+        "core/sms_text.py",
+        "core/sms_commands.py",
+        "core/subscriptions.py",
+        "core/communication_tests.py",
+        "core/pairing.py",
+        "core/system_information.py",
+        "tools/preview_messages.py",
+        "tools/check_message_ownership.py",
+        "docs/requirements/requirements.md",
+        "docs/decisions/decisions.md",
+        "docs/architecture.md",
+        "docs/deployment.md",
+        "docs/engineering/hardware-bring-up.md",
+        "PARTS.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Checking the System"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Local Access and Diagnostics"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Cellphone Wording Ownership"
+        }
+      ],
+      "tests": [
+        "tests/test_message_ownership.py",
+        "tests/test_system_information.py",
+        "tests/test_communication_tests.py",
+        "tests/test_administrator_permissions.py"
+      ]
+    },
+    {
+      "id": "notification-relay-and-pump-concerns",
+      "inputs": [
+        "core/monitoring_engine.py",
+        "core/problem_details.py",
+        "core/sms_text.py",
+        "core/station_link.py",
+        "core/inter_monitor_protocol.py",
+        "core/pumping_watch.py",
+        "core/system_information.py",
+        "core/homeowner_status.py",
+        "docs/requirements/requirements.md",
+        "docs/decisions/decisions.md",
+        "docs/architecture.md",
+        "docs/deployment.md",
+        "docs/engineering/hardware-bring-up.md",
+        "PARTS.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Administrator Reference"
+        },
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "After Checking a Pump Problem"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Reminder Suppression and Recovery"
+        },
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "When a Warning Arrives"
+        },
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Adding Sand Filter Monitoring"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Diagnose a Problem"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Pump Response and Requested Diagnostics"
+        }
+      ],
+      "tests": [
+        "tests/test_notification_relay.py",
+        "tests/test_pump_update.py",
+        "tests/test_status_clear.py",
+        "tests/test_inter_monitor_protocol.py",
+        "tests/test_measured_controller_flow.py"
+      ]
+    },
+    {
+      "id": "shared-status-conditions-and-partial-readings",
+      "inputs": [
+        "core/homeowner_status.py",
+        "core/sms_text.py",
+        "tools/guide_examples.py",
+        "docs/requirements/requirements.md",
+        "docs/decisions/decisions.md",
+        "docs/architecture.md",
+        "docs/deployment.md",
+        "docs/engineering/hardware-bring-up.md",
+        "PARTS.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Checking the System"
+        },
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Adding Sand Filter Monitoring"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "User-Facing Contracts"
+        }
+      ],
+      "tests": [
+        "tests/test_status_presentation.py",
+        "tests/test_homeowner_experience.py",
+        "tests/test_notification_relay.py",
+        "tests/test_message_ownership.py",
+        "tests/test_status_delivery.py",
+        "tests/test_guide_contracts.py"
+      ]
+    },
+    {
+      "id": "panel-observability-and-maintenance",
+      "inputs": [
+        "core/panel_inputs.py",
+        "core/pumping_watch.py",
+        "core/monitoring_engine.py",
+        "targets/simulator/physical_system.py",
+        "core/web/visitor.html",
+        "core/sms_text.py",
+        "core/web/administration.html",
+        "core/web/phone_rows.html",
+        "targets/simulator/simulation_clock.py",
+        "targets/simulator/web/simulator.html",
+        "docs/requirements/requirements.md",
+        "docs/decisions/decisions.md",
+        "docs/architecture.md",
+        "docs/deployment.md",
+        "docs/engineering/hardware-bring-up.md",
+        "PARTS.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "When a Warning Arrives"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Local Access and Diagnostics"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Helping a visiting plumber"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Controller Signals"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Panel Observation and Maintenance Watch"
+        }
+      ],
+      "tests": [
+        "tests/test_panel_observation_and_maintenance.py",
+        "tools/check_web_refresh.py",
+        "tests/test_float_observability.py",
+        "tests/test_weekly_concerns.py",
+        "tools/check_browser.py"
+      ]
+    },
+    {
+      "id": "reminder-fatigue",
+      "inputs": [
+        "core/alarm_reminders.py",
+        "core/alert_episodes.py",
+        "core/inter_monitor_protocol.py",
+        "core/station_link.py",
+        "core/homeowner_status.py",
+        "core/sms_text.py",
+        "docs/requirements/requirements.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Coordinate with the Other Homes"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Reminder Suppression and Recovery"
+        }
+      ],
+      "tests": [
+        "tests/test_handling.py",
+        "tests/test_reminders.py",
+        "tests/test_alert_episodes.py",
+        "tests/test_inter_monitor_protocol.py"
+      ]
+    },
+    {
+      "id": "compact-command-help-and-handoff",
+      "inputs": [
+        "core/sms_commands.py",
+        "core/subscriptions.py",
+        "core/sms_text.py",
+        "targets/simulator/web/introduction.js",
+        "targets/simulator/web/phone.html"
+      ],
+      "tests": [
+        "tests/test_subscriptions.py",
+        "tests/test_handling.py",
+        "tests/test_guide_contracts.py"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Getting Started"
+        },
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Coordinate with the Other Homes"
+        }
+      ]
+    },
+    {
+      "id": "slow-request-progress-and-link-controls",
+      "inputs": [
+        "core/request_progress.py",
+        "core/homeowner_status.py",
+        "core/station_link.py",
+        "targets/simulator/adapter.py",
+        "targets/simulator/exchange_view.py",
+        "targets/simulator/web/exchange.html"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Checking the System"
+        },
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Adding Sand Filter Monitoring"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Diagnose a Problem"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Slow Request Progress"
+        }
+      ],
+      "tests": [
+        "tests/test_request_progress.py",
+        "tests/test_link_conditions.py",
+        "tests/test_exchange_view.py",
+        "tools/check_browser.py",
+        "tests/test_message_presentation.py"
+      ]
+    },
+    {
+      "id": "shared-text-web-status",
+      "inputs": [
+        "core/homeowner_status.py",
+        "core/administration.py",
+        "core/web/*.html",
+        "core/web_pages.py",
+        "targets/advantech/local_wifi.py",
+        "targets/advantech/adapter.py",
+        "targets/simulator/web_content.py",
+        "targets/simulator/web_server.py",
+        "targets/simulator/service_access.py"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Using Wi-Fi at the Equipment"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Local Access and Diagnostics"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Shared Text and Web Status"
+        }
+      ],
+      "tests": [
+        "tests/test_simulator.py",
+        "tests/test_web_status_parity.py",
+        "tests/test_web_access.py",
+        "tests/test_status_delivery.py",
+        "tests/test_web_pages.py"
+      ]
+    },
+    {
+      "id": "subscriber-privacy-list-and-service-confirmation",
+      "inputs": [
+        "core/administration.py",
+        "core/sms_text.py",
+        "core/system_information.py",
+        "core/web/*.html",
+        "targets/advantech/local_wifi.py",
+        "targets/advantech/adapter.py",
+        "targets/simulator/web_content.py",
+        "targets/simulator/web_server.py"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Getting Started"
+        },
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Using Wi-Fi at the Equipment"
+        },
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Administrator Reference"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Install the Monitor Package"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Helping a visiting plumber"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Subscriber Presentation and Float Record Sources"
+        }
+      ],
+      "tests": [
+        "tests/test_simulator.py",
+        "tests/test_subscriber_presentation.py",
+        "tests/test_web_access.py",
+        "tests/test_subscriptions.py"
+      ]
+    },
+    {
+      "id": "controller-operating-states",
+      "inputs": [
+        "docs/requirements/electrical-instruction-and-failure-analysis.md",
+        "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+        "docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch",
+        "tools/electrical/lakeside.py",
+        "tools/electrical/sandfilter.py",
+        "tools/electrical/operating.py",
+        "tools/electrical/sequence_pdf.py",
+        "tools/electrical/lakeside_report.py",
+        "tools/electrical/sandfilter_report.py",
+        "docs/sources/notebook/build_notebook.py",
+        "tools/electrical/connectivity.py",
+        "tools/build_service_set.py",
+        "tools/generate_pickoff_schedule.py",
+        "docs/engineering/monitor-schematic/common-monitor.kicad_sch",
+        "docs/engineering/fieldwork/mountainside-monitor-wiring-worklist.md",
+        "docs/engineering/fieldwork/lakeside-monitor-wiring-worklist.md",
+        "docs/engineering/panel-monitor-interconnect.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/electrical.txt",
+          "section": "Equipment and Drawings"
+        },
+        {
+          "path": "docs/sources/notebook/electrical.txt",
+          "section": "Interpreting Panel Indications"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Separate Supplies"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Controller Signals"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Input Module Link"
+        }
+      ],
+      "tests": [
+        "tests/test_electrical_operation.py",
+        "tests/test_pickoff_schedule.py",
+        "tests/test_field_document_terminals.py"
+      ]
+    },
+    {
+      "id": "current-float-wiring-records",
+      "inputs": [
+        "tools/build_float_records.py",
+        "docs/engineering/service-drawings/float-records/records.json",
+        "docs/engineering/references/historical-system/SandDFilterFloats.jpg",
+        "docs/sources/notebook/build_notebook.py",
+        "PARTS.md",
+        "docs/engineering/lakeside-float-wiring.md",
+        "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/plumber.txt",
+          "section": "Hydraulic Interpretation and Records"
+        },
+        {
+          "path": "docs/sources/notebook/electrical.txt",
+          "section": "Equipment and Drawings"
+        }
+      ],
+      "tests": [
+        "tests/test_float_records.py"
+      ]
+    },
+    {
+      "id": "lakeside-fresh-water-interlock",
+      "inputs": [
+        "../docs/field-guides/well-pump-interlock.md",
+        "hardware/README.md",
+        "core/panel_inputs.py",
+        "core/setup_status.py",
+        "core/monitoring_engine.py",
+        "core/sms_text.py",
+        "targets/simulator/physical_system.py",
+        "targets/simulator/simulation_clock.py",
+        "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+        "docs/engineering/fieldwork/lakeside-monitor-wiring-worklist.md",
+        "docs/engineering/hardware-bring-up.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "When a Warning Arrives"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Equipment and Connections"
+        },
+        {
+          "path": "docs/sources/guest-handout.md",
+          "section": "Why has the tap water stopped?"
+        },
+        {
+          "path": "docs/sources/hoa-system-operating-manual.md",
+          "section": "If Tap Water Stops Unexpectedly"
+        },
+        {
+          "path": "docs/sources/hoa-system-operating-manual.md",
+          "section": "Arrange an Annual Professional Inspection"
+        },
+        {
+          "path": "docs/sources/notebook/plumber.txt",
+          "section": "Hydraulic Interpretation and Records"
+        },
+        {
+          "path": "docs/sources/notebook/electrical.txt",
+          "section": "Lakeside Control Panel"
+        }
+      ],
+      "tests": [
+        "tests/test_interactive_pair.py",
+        "tests/test_status_presentation.py",
+        "tests/test_electrical_connectivity.py",
+        "tools/check_introduction.py"
+      ]
+    },
+    {
+      "id": "recent-problem-details",
+      "inputs": [
+        "core/problem_details.py",
+        "core/sms_text.py",
+        "core/monitoring_engine.py",
+        "core/homeowner_status.py",
+        "core/station_link.py",
+        "core/sms_commands.py",
+        "core/sms_queues.py",
+        "core/self_text.py",
+        "core/panel_input_reader.py",
+        "targets/advantech/adapter.py",
+        "docs/engineering/panel-sensing-capability-review.md",
+        "docs/engineering/inter-monitor-protocol.md",
+        "docs/engineering/cellphone-message-presentation.md",
+        "docs/requirements/requirements.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor.txt",
+          "section": "Getting Started"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Local Access and Diagnostics"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Pump Response and Requested Diagnostics"
+        }
+      ],
+      "tests": [
+        "tests/test_problem_details.py",
+        "tests/test_problem_history.py",
+        "tests/test_monitor_problem_history.py",
+        "tests/test_auto_supply.py",
+        "tests/test_station_link.py"
+      ]
+    },
+    {
+      "id": "v3-router-app",
+      "inputs": [
+        "targets/advantech/etc/*",
+        "targets/advantech/www/index.cgi",
+        "targets/advantech/zoneinfo/*",
+        "targets/advantech/zoneinfo/America/*",
+        "targets/advantech/serial_port.py",
+        "targets/advantech/bindings.py",
+        "targets/advantech/adapter.py",
+        "core/diagnostics.py",
+        "core/panel_input_reader.py",
+        "tools/package.py",
+        "docs/engineering/advantech-sms-integration.md",
+        "targets/advantech/README.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Install the Monitor Package"
+        },
+        {
+          "path": "docs/sources/notebook/monitor_service.txt",
+          "section": "Software Update or Rollback"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Native Input Path"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Packages and Revisions"
+        }
+      ],
+      "tests": [
+        "tests/test_router_app.py",
+        "tests/test_advantech_paths.py",
+        "tests/test_packaging.py"
+      ]
+    },
+    {
+      "id": "runtime-ownership",
+      "inputs": [
+        "core/runtime_session.py",
+        "core/monitor_service.py",
+        "core/configuration.py",
+        "core/durable_records.py",
+        "core/stall_watch.py",
+        "core/sms_queues.py",
+        "core/target_protocol.py",
+        "core/build_target.py",
+        "targets/*/bindings.py",
+        "targets/simulator/interactive_pair.py",
+        "core/service_requests.py",
+        "core/monitoring_engine.py",
+        "core/pairing.py",
+        "core/system_information.py",
+        "docs/architecture.md",
+        "docs/engineering/stall-safeguards.md"
+      ],
+      "guides": [
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Where Code Belongs"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Native Input Path"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Durable and Volatile State"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Stalls and Recovery"
+        },
+        {
+          "path": "docs/sources/software-maintainer-reference.md",
+          "section": "Packages and Revisions"
+        }
+      ],
+      "tests": [
+        "tests/test_threading_stop.py",
+        "tests/test_startup_recovery.py",
+        "tests/test_pairing.py",
+        "tests/test_volatile_status.py",
+        "tests/test_service_requests.py",
+        "tests/test_stall_watch.py",
+        "tests/test_interactive_pair.py",
+        "tests/test_system_information.py",
+        "tests/test_target_protocol.py",
+        "tests/test_packaging.py"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "current-partner-notice-policy",
+      "path": "docs/sources/software-maintainer-reference.md",
+      "section": "Subscription Authority",
+      "require": [
+        "one direct warning",
+        "surviving monitor",
+        "communication-restored notice",
+        "manual PING does not broadcast"
+      ],
+      "forbid": [
+        "Link.only trouble appears.*rather than generating",
+        "do not push separate messages"
+      ]
+    },
+    {
+      "id": "service-only-pairing",
+      "path": "docs/sources/software-maintainer-reference.md",
+      "section": "User-Facing Contracts",
+      "require": [
+        "Pairing changes require service sign-in",
+        "SMS administrator permission does not grant installation access"
+      ],
+      "forbid": [
+        "Administrative actions include[^.]*and pairing"
+      ]
+    },
+    {
+      "id": "current-simulator-startup",
+      "path": "docs/sources/software-maintainer-reference.md",
+      "section": "Architecture and Reset",
+      "require": [
+        "Choose Homes.*four occupied homes.*clock paused",
+        "explicit replay"
+      ],
+      "forbid": [
+        "startup selects Seasonal",
+        "Seasonal / All Seasons"
+      ]
+    },
+    {
+      "id": "requirements-reject-sms-pairing",
+      "path": "docs/requirements/requirements.md",
+      "section": "Two Stations and Protocol",
+      "require": [
+        "authenticated local web service access",
+        "SMS pairing changes are not permitted"
+      ],
+      "forbid": [
+        "SMS-only setup"
+      ]
+    },
+    {
+      "id": "decisions-match-current-startup",
+      "path": "docs/decisions/decisions.md",
+      "section": "Simulator Layout",
+      "require": [
+        "local Wi-Fi",
+        "Choose Homes.*four occupied homes.*clock paused"
+      ],
+      "forbid": [
+        "Ethernet Setup",
+        "Seasonal / All Seasons"
+      ]
+    },
+    {
+      "id": "extra-pumping-recovery",
+      "path": "docs/sources/notebook/monitor.txt",
+      "section": "When a Warning Arrives",
+      "require": [
+        "\\[\\[SMS:EXTRA PUMPING\\]\\]",
+        "LIMIT WATER USE",
+        "STOP WATER USE",
+        "only as needed",
+        "The monitor checks the level automatically",
+        "Wait for a text saying you can use water normally again",
+        "earlier water-use advice"
+      ],
+      "forbid": [
+        "Ordinary lead pumping may continue",
+        "all-clear as soon as Lag clears"
+      ]
+    },
+    {
+      "id": "lakeside-long-run-wording",
+      "path": "docs/sources/software-maintainer-reference.md",
+      "section": "Extra-Pumping Advisory Lifecycle",
+      "require": [
+        "continuous-run limit is 60 minutes"
+      ],
+      "forbid": [
+        "continuous-run limit is 30 minutes"
+      ]
+    },
+    {
+      "id": "status-overview-not-bare-reassurance",
+      "path": "docs/sources/notebook/monitor.txt",
+      "section": "Checking the System",
+      "require": [
+        "\\[\\[SMS:STATUS STANDALONE\\]\\]",
+        "pump activity",
+        "one recent problem from the past week",
+        "The monitor checks whether a pump is using electricity. It cannot tell how much water moved.",
+        "\\[\\[SMS:PUMP UPDATE\\]\\]",
+        "keep following the warning until it ends"
+      ],
+      "forbid": [
+        "a healthy STATUS simply says",
+        "Reading ages stay in STATUS DETAILS"
+      ]
+    },
+    {
+      "id": "weekly-update-brief",
+      "path": "docs/sources/notebook/monitor.txt",
+      "section": "Getting Started",
+      "require": [
+        "weekly update",
+        "brief weekly check-in",
+        "`STATUS`"
+      ],
+      "forbid": [
+        "same report as requested STATUS",
+        "prefaced .Routine update"
+      ]
+    },
+    {
+      "id": "measured-controller-requests",
+      "path": "docs/sources/notebook/monitor_service.txt",
+      "section": "Controller Signals",
+      "require": [
+        "IR3 latched",
+        "S1",
+        "R4 pin 8",
+        "IR4 NC",
+        "intrinsically safe"
+      ],
+      "forbid": [
+        "Lead \\(LLD\\)",
+        "Stop \\(LST\\)"
+      ]
+    },
+    {
+      "id": "partial-status-explains-available-readings",
+      "path": "docs/sources/notebook/monitor.txt",
+      "section": "Adding Sand Filter Monitoring",
+      "require": [
+        "`STATUS` directly to Sand Filter",
+        "A reply from one station does not establish conditions at the other",
+        "water-use restrictions",
+        "\\[\\[SMS:STATUS NORMAL\\]\\]"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "weekly-local-ten-new-default",
+      "path": "docs/sources/notebook/monitor.txt",
+      "section": "Getting Started",
+      "require": [
+        "Weekly updates start ON",
+        "Wednesday at 10 AM, Pacific time",
+        "brief current-condition summary"
+      ],
+      "forbid": [
+        "8 AM",
+        "start OFF",
+        "one-word"
+      ]
+    },
+    {
+      "id": "service-only-first-admin",
+      "path": "docs/sources/notebook/monitor.txt",
+      "section": "Administrator Reference",
+      "require": [
+        "first administrator must be appointed on site",
+        "last administrator",
+        "site visit",
+        "UNSUBSCRIBE",
+        "STOP"
+      ],
+      "forbid": [
+        "a subscriber can grant permission",
+        "only one subscriber.*grants permission"
+      ]
+    },
+    {
+      "id": "coordination-reader-contract",
+      "path": "docs/sources/notebook/monitor.txt",
+      "section": "Coordinate with the Other Homes",
+      "require": [
+        "group chat",
+        "shutoff signal has ended",
+        "well breaker box"
+      ],
+      "forbid": [
+        "HANDLING",
+        "all messages stop"
+      ]
+    },
+    {
+      "id": "separate-admin-removal",
+      "path": "docs/sources/notebook/monitor.txt",
+      "section": "Administrator Reference",
+      "require": [
+        "`REMOVE\\s+[^`\\n]+`",
+        "Use `UNSUBSCRIBE` for yourself"
+      ],
+      "forbid": [
+        "`UNSUBSCRIBE[ \\t]+[^`\\n]+`"
+      ]
+    },
+    {
+      "id": "confirmed-monitor-reboot",
+      "path": "docs/sources/notebook/monitor_service.txt",
+      "section": "Reboot a Monitor",
+      "require": [
+        "REBOOT CONFIRM",
+        "REBOOT restarts the router and input module",
+        "scheduled annual timer exercise"
+      ]
+    },
+    {
+      "id": "request-progress-guidance",
+      "path": "docs/sources/notebook/monitor.txt",
+      "section": "Checking the System",
+      "require": [
+        "Allow up to 30 seconds",
+        "use the result if a progress notice arrives afterward"
+      ]
+    },
+    {
+      "id": "evidence-qualified-recovery",
+      "path": "docs/sources/software-maintainer-reference.md",
+      "section": "Extra-Pumping Advisory Lifecycle",
+      "require": [
+        "10 minutes.*20; Sand Filter.*30 and 45 minutes",
+        "five valid minutes",
+        "Supply/read failures reset timing"
+      ],
+      "forbid": [
+        "the monitor reads.*(Lakeside|Lift Station) Stop"
+      ]
+    },
+    {
+      "id": "service-privacy",
+      "path": "docs/sources/notebook/monitor_service.txt",
+      "section": "Local Access and Diagnostics",
+      "require": [
+        "Subscriber numbers require Service Sign-In",
+        "local station and text number on the first row",
+        "configured partner and its number appear below",
+        "Guide downloads are public"
+      ],
+      "forbid": [
+        "[Bb]ackup download is available to anyone",
+        "[Aa]nyone.*backup"
+      ]
+    },
+    {
+      "id": "reminder-technical-timing",
+      "path": "docs/sources/software-maintainer-reference.md",
+      "section": "Reminder Suppression and Recovery",
+      "require": [
+        "four hours",
+        "22:00–07:00",
+        "three unchanged",
+        "bypasses quiet hours and the cap"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "standalone-guide-scope",
+      "path": "docs/sources/notebook/monitor.txt",
+      "section": "Sun Chelan Shores Monitor User Guide",
+      "require": [
+        "On its own it does not watch the mountainside Sand Filter",
+        "\\[\\[CONTACT_LAKESIDE\\]\\]"
+      ],
+      "forbid": [
+        "\\[\\[CONTACT_SAND_FILTER\\]\\]",
+        "\\[\\[SMS:STATUS NORMAL\\]\\]"
+      ]
+    },
+    {
+      "id": "new-router-commissioning",
+      "path": "docs/sources/notebook/monitor_service.txt",
+      "section": "Sun Chelan Shores Monitor Installation & Service Guide",
+      "require": [
+        "Prepare a New Router",
+        "RS-485 serial-device path",
+        "before enabling a native monitor",
+        "ICR-3241W",
+        "full Python 3",
+        "built-in Wi-Fi",
+        "pduSMS"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "new-router-installation",
+      "path": "docs/sources/notebook/monitor_service.txt",
+      "section": "Install the Monitor Package",
+      "require": [
+        "septic_monitor\\.v3\\.tgz",
+        "/opt/septic_monitor/etc/check",
+        "/opt/septic_monitor/etc/tests",
+        "Enable remote control via SMS",
+        "Authorized Number",
+        "do not guess or edit acquisition mappings",
+        "authenticated|Service Sign-In"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "health-activity-evidence",
+      "path": "docs/sources/notebook/monitor_service.txt",
+      "section": "Local Access and Diagnostics",
+      "require": [
+        "regular and extra pumping",
+        "Storage and Pump Totals",
+        "Tank and Controller",
+        "5 seconds",
+        "45 seconds"
+      ],
+      "forbid": [
+        "STATUS DETAILS. for detailed readings, Starts"
+      ]
+    }
+  ],
+  "shared_inputs": [
+    "../style_guide.md",
+    "../docs/authority.md",
+    "../AGENTS.md",
+    "../tools/guides/build_guides.py",
+    "../docs/audience-profile.md"
+  ],
+  "system_guide_sources": [
+    "docs/sources/hoa-system-operating-manual.md",
+    "docs/sources/guest-handout.md",
+    "docs/sources/notebook/plumber.txt",
+    "docs/sources/notebook/electrical.txt"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "scope": "Current float wiring references. Electrical connections follow the KiCad schematics. No measured float heights or field-wire lengths are supplied.",
+  "stations": [
+    {
+      "key": "lakeside",
+      "title": "Lakeside Float Wiring",
+      "attribution": "Sun Chelan Shores \u2014 Lakeside field wiring.",
+      "notes": [
+        "Wire numbers are labeled at both ends.",
+        "Three separate leads numbered 56 terminate together at IR3 L on three spade lugs.",
+        "Float leads and sensing terminals are intrinsically safe. Keep monitor connections off these circuits.",
+        "NO = normally open; NC = normally closed. Relative float heights only; no trip elevations or wire lengths are specified."
+      ],
+      "schematic": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
+      "presentation": [
+        [
+          "High Water",
+          "1",
+          "High Water Alarm"
+        ],
+        [
+          "Lag",
+          "2",
+          "Lag Pump On"
+        ],
+        [
+          "Lead",
+          "3",
+          "Lead Pump On"
+        ],
+        [
+          "Stop / Pumps Off",
+          "4",
+          "Pumps Off"
+        ],
+        [
+          "Redundant Off / Low Level",
+          "5",
+          "Redundant Off & Low Level Alarm"
+        ]
+      ]
+    },
+    {
+      "key": "sandfilter",
+      "title": "Sand Filter Float Wiring",
+      "attribution": "Sun Chelan Shores \u2014 Sand Filter controller wiring.",
+      "notes": [
+        "Connection labels and wire markings follow the KiCad schematic. L1 is the fused control supply.",
+        "NO = normally open; NC = normally closed. Relative float heights only; no trip elevations or wire lengths are specified.",
+        "The Sand Filter float circuit carries 120 VAC and is not intrinsically safe. No site hazardous-area classification is established."
+      ],
+      "schematic": "docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch",
+      "presentation": [
+        [
+          "High Water",
+          "A",
+          "High Water Alarm"
+        ],
+        [
+          "Lag",
+          "A",
+          "Lag Pump On"
+        ],
+        [
+          "Lead",
+          "A",
+          "Lead Pump On"
+        ],
+        [
+          "Stop / Pumps Off",
+          "A",
+          "Pumps Off"
+        ],
+        [
+          "Redundant Off / Low Level",
+          "R",
+          "Redundant Off & Low Level Alarm"
+        ]
+      ]
+    }
+  ]
+}

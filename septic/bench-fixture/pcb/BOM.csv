@@ -1,0 +1,40 @@
+Status,Qty,Buy Qty,References,Value,Manufacturer,MPN,Package,DigiKey Part Number,Listed Stock,Unit USD,Extended USD,Notes,Source
+Fit,1,1,U2,Pico 2 WH,Raspberry Pi,SC1634,2 x 20 headers,2648-SC1634-ND,3846,8,8.00,Headered Wi-Fi controller soldered directly to board,https://www.digikey.com/en/products/detail/raspberry-pi/SC1634/26241087
+Fit,2,2,U3 U4,ULN2003AN,Texas Instruments,ULN2003AN,DIP-16,296-1979-5-ND,13399,1.13,2.26,Six relay sinks per driver,https://www.digikey.com/en/products/detail/texas-instruments/ULN2003AN/277624
+Fit,1,1,U8,LM393P,Texas Instruments,LM393P,DIP-8,296-1398-5-ND,4887,0.53,0.53,A trips on HV. B times overload retries. Both pull EN low.,https://www.digikey.com/en/products/detail/texas-instruments/LM393P/277045
+Fit,1,1,U10,LM385BZ-1.2,Texas Instruments,LM385BZ-1.2/NOPB,TO-92 formed 2.54 mm,LM385BZ-1.2NS/NOPB-ND,5791,1.27,1.27,"1.235 V reference. Flat face toward J8 and J1. Left to right from above with J1 at top, pad 1 RET, 2 REF, 3 open.",https://www.digikey.com/en/products/detail/texas-instruments/LM385BZ-1-2-NOPB/32493
+Fit,1,1,U11,MIC2545A-1YN,Microchip Technology,MIC2545A-1YN,DIP-8,576-4313-ND,29,6.07,6.07,Active-high enable. Join both IN pins and both OUT pins.,https://www.digikey.com/en/products/detail/microchip-technology/MIC2545A-1YN/3879237
+Fit,12,12,K1 K2 K3 K4 K5 K6 K7 K8 K9 K10 K11 K12,AQY284EH,Panasonic,AQY284EH,DIP-4,255-2696-ND,297,1.76,21.12,Normally open 400 V photorelay. Use the through-hole version. Stock observed by owner on 2026-12-21.,https://www.digikey.com/en/products/detail/panasonic-industry/AQY284EH/646355
+Fit,1,1,F1,F 1 A,Littelfuse,0251001.MXL,Axial PICO II,F2313-ND,14430,1.24,1.24,Backup fuse for the dedicated 5 V adapter,https://www.digikey.com/en/products/detail/littelfuse-inc/0251001-MXL/700718
+Fit,1,1,Q5,SUP70101EL-GE3,Vishay Siliconix,SUP70101EL-GE3,TO-220 G D S,SUP70101EL-GE3-ND,16740,4.98,4.98,"Reverse polarity. Drain and tab to fuse, source to protected 5 V, gate to RET. Use 1.35 mm finished holes.",https://www.digikey.com/en/products/detail/vishay-siliconix/SUP70101EL-GE3/7622840
+Fit,1,1,R10,620,Yageo,MFR-25FRF52-620R,Axial 0.25 W 1%,13-MFR-25FRF52-620RCT-ND,2235,0.10,0.10,Discharge C11 through the U11 fault pin.,https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-620R/9139099
+Fit,2,2,R29 R30,100k,Yageo,MFR-25FRF52-100K,Axial 0.25 W 1%,13-MFR-25FRF52-100KCT-ND,167588,0.11,0.22,HV divider upper arm. Use two specified resistors in series.,https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-100K/14630
+Fit,1,1,R31,1k82,Yageo,MFR-25FRF52-1K82,Axial 0.25 W 1%,13-MFR-25FRF52-1K82CT-ND,12467,0.10,0.10,HV divider lower arm,https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-1K82/14916
+Fit,1,1,R50,243,Yageo,MFR-25FRF52-243R,Axial 0.25 W 1%,13-MFR-25FRF52-243RCT-ND,89,0.10,0.10,Program U11 current limit to nominal 947 mA,https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-243R/14832
+Fit,2,2,R51 R52,47k5,Yageo,MF0207FTE52-47K5,Axial 0.6 W 1%,13-MF0207FTE52-47K5CT-ND,4278,0.10,0.20,Rail discharge,https://www.digikey.com/en/products/detail/yageo/MF0207FTE52-47K5/9125801
+Fit,12,12,R59 R60 R61 R62 R63 R64 R65 R66 R67 R68 R69 R70,390,Yageo,MFR-25FRF52-390R,Axial 0.25 W 1%,13-MFR-25FRF52-390RCT-ND,754,0.044,0.53,"Individual photorelay emitter, 5–10 mA target",https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-390R/9139009
+Fit,12,12,R71 R72 R73 R74 R75 R76 R77 R78 R79 R80 R81 R82,15k 2W,Yageo,FMP200JR-52-15K,Axial 2 W 5%,15KZCT-ND,14758,0.132,1.58,Flameproof individual channel ballast,https://www.digikey.com/en/products/detail/yageo/FMP200JR-52-15K/2058654
+Fit,3,3,C1 C3 C5,22u,Panasonic,ECE-A1EKA220,Radial 25 V electrolytic,P814-ND,28882,0.27,0.81,Bulk bypass. Observe polarity.,https://www.digikey.com/en/products/detail/panasonic-industry/ECE-A1EKA220/6921
+Fit,4,4,C2 C6 C20 C24,100n,TDK,FG28X7R1H104KNT06,Radial 50 V,445-173588-1-ND,72061,0.25,1.00,Local bypass,https://www.digikey.com/en/products/detail/tdk/FG28X7R1H104KNT06/5803202
+Fit,1,1,C18,1n,Vishay,K102K15X7RF5TL2,Radial 50 V,BC1072CT-ND,18834,0.26,0.26,Voltage sense filter,https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K102K15X7RF5TL2/286694
+Fit,1,1,C11,1u,TDK,FG28X5R1H105KRT00,Radial 50 V,445-180206-ND,14999,0.31,0.31,Overload retry timing,https://www.digikey.com/en/products/detail/tdk/FG28X5R1H105KRT00/7384818
+Spare,1,1,,2.2u,TDK,FG24X7R1H225KRT00,Radial 50 V X7R 10% 5 mm,445-181260-ND,995,0.54,0.54,Keep off board. Fit 1 µF at C11. Reserve this alternative for startup testing only.,https://www.digikey.com/en/products/detail/tdk/FG24X7R1H225KRT00/7326743
+Stock,1,0,D2,1N5819,BOJACK,1N5819,Axial DO-41,,,,,Pico VSYS feed. Cathode to VSYS. Check kit markings.,
+Stock,3,0,R15 R37 R49,10k,ELEGOO,Kit 10k,Axial 0.25 W 1%,,,,,"Enable pull-up, reference bias and VIN discharge. Check kit.",
+Stock,1,0,R14,470k,ELEGOO,Kit 470k,Axial 0.25 W 1%,,,,,Recharge timing capacitor from P5. Check kit.,
+Stock,1,0,R16,100k,ELEGOO,Kit 100k,Axial 0.25 W 1%,,,,,Retry sense input. Check kit.,
+Stock,1,0,R17,470k,ELEGOO,Kit 470k,Axial 0.25 W 1%,,,,,Positive feedback for overload retry. Check kit.,
+Pad,1,,J1,5 V BOOST,PCB,PTH,2 solder pads,,,,,"Dedicated isolated 5 V DC / 2 A adapter. Pad 1 positive, pad 2 RET. Restrain the cord.",
+Pad,1,,J2,DAS 3 PADS,PCB,PTH,4 solder pads,,,,,Direct wire termination with mechanical strain relief,
+Pad,1,,J3,DAS 2 PADS,PCB,PTH,4 solder pads,,,,,Direct wire termination with mechanical strain relief,
+Pad,1,,J4,DAS 1 PADS,PCB,PTH,4 solder pads,,,,,Direct wire termination with mechanical strain relief,
+Pad,1,,J6,DAS 4 PADS,PCB,PTH,2 solder pads,,,,,Direct wire termination with mechanical strain relief,
+Pad,1,,J5,BOOST IN PADS,PCB,PTH,2 solder pads,,,,,"Booster input. Pad 1 to VIN and SHDN at the module, pad 2 to RET.",
+Pad,1,,J7,BOOST OUT PADS,PCB,PTH,2 solder pads,,,,,"Booster output. Pad 1 HV positive, pad 2 RET. Set 125 V DC.",
+Pad,1,,J8,5 V LOGIC,PCB,PTH,2 solder pads,,,,,"Separate isolated 5 V DC charger rated at least 1 A. Pad 1 positive, pad 2 DGND.",
+Pad,7,,TP1 TP2 TP3 TP4 TP5 TP6 TP7,Guarded test points,PCB,PTH,Plated test pad,,,,,Guarded measurement only,
+Supply,1,1,,5 V DC / 2 A,Phihong USA,PYA10A050200,US Class II wall adapter,993-PYA10A050200-ND,89,5.70,5.70,Dedicated isolated J1 supply. Solder the low-voltage leads with strain relief. Verify polarity before connection.,https://www.digikey.com/en/products/detail/phihong-usa/PYA10A050200/26223703
+Equipment,1,,,5 V DC / 1 A min,Owner supply,TBD,Isolated USB charger,,,,,"Required at J8 for the relay LEDs and standalone Pico. Confirm isolation, polarity and loaded voltage.",
+Received,1,,,Adjustable HV booster,Omnixie,NCH6300HV,Off-board module,,,,,Owner confirmed receipt. Use supplied terminals. Set 125 V DC at J7. Verify markings and ventilation.,https://omnixie.com/products/nch6300hv-nixie-hv-power-module
+Harness,1,,,"DC supply leads, booster leads and DAS harness",Owner build,,22 AWG stranded 300 V minimum,,,,,"Check lengths, terminations and sleeving. Restrain cables at enclosure. Isolate the returns. Keep wires clear of antenna and slots.",
+Hold,1,,,Vented insulated enclosure and barriers,,,TBD,,,,,Use compact nylon M3 hardware. Guard terminals and harness at both ends. Check fit and ventilation.,

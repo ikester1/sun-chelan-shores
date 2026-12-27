@@ -1,0 +1,102 @@
+# Sun Chelan Shores Electrical & Controller Reference Guide
+
+**Lakeside and Sand Filter stations**
+
+The stations share a hydraulic route but have independent controls. A Lakeside indication cannot establish conditions at the Sand Filter. Qualified service personnel should verify supply and protection at each panel.
+
+[[SYSTEM_IMAGE]]
+
+<!-- pagebreak -->
+# Equipment and Drawings
+
+## 1. Equipment Location and Electrical Boundaries
+
+D1 and D2 trace AUTO operation with Pump 1 initially assigned Lead. Compare the same level between Stop and Lead as the water rises and falls. The latch explains why the pump request can differ. Each High Water view is a separate case. S1 gives timing and indications.
+
+Blue marks the liquid level. Solid red paths and arrows trace modeled AC power. Red lamp and horn symbols indicate power at those devices. Dashed red lines trace closed Lakeside sensing paths. Red outlines mark actuated relays and contactors, powered timers and the powered alternator. A powered timer can be in its rest interval.
+
+Shaded circles mark proposed monitor connections. Verify installation on site.
+
+| Site | Equipment and access |
+| --- | --- |
+| Lakeside | Modified Orenco DAX-2 in the wooden enclosure at the shared parking area. A separate enclosure contains the pump meters, run lights and alarm controls. |
+| Sand Filter | Pump control panel near the dosing chamber, with a separate low- and high-level alarm relay enclosure. Access is through the private gated uphill road. The HOA coordinates advance notice to the landowner. |
+| Neighboring homeowners association (JROC) | Separate system. The abandoned inter-station cable carried conductors for both systems. JROC conductors are outside the Sun Chelan Shores interface. |
+
+Pump selector OFF changes the request. It cannot isolate a circuit or establish absence of voltage. Account for separate sources and legacy conductors shown on the drawings. A reported disconnection alone cannot establish a conductor’s present condition.
+
+## 2. Drawing Register and Field Redlines
+
+| Drawing or evidence | Status |
+| --- | --- |
+| A1 · Lakeside DAX-2, rev. 1H | Controller wiring. Gray symbols identify components in the separate meter and alarm enclosure. |
+| A2 · Lakeside float wiring | Pictorial wiring, conductor references and installed contact types. |
+| A3 and A4 · Lakeside photographs | DAX-2 panel and separate meter and alarm enclosure. |
+| B1 · Sand Filter installed controller | Current reference. Trace drawn junctions. Repeated color labels do not identify shared nodes. |
+| B2 · Sand Filter float wiring | Pictorial wiring, conductor references and installed contact types. |
+| B3 and B4 · Sand Filter photographs | Pump control panel and separate alarm relay enclosure. |
+
+Compare A1 and B1 with field wiring. Record discrepancies by date, enclosure, sheet and terminal.
+
+<!-- pagebreak -->
+# Lakeside Control Panel
+
+## Power, Sequencing and Alarms
+
+| Function | Drawing or equipment evidence |
+| --- | --- |
+| Motor circuits | Two Orenco PF303012 pumps, 3 hp, 230 VAC single phase, 16.8 A max; Franklin 2823028110 motor control boxes, Schneider DPE38 contactors and Siemens 5SX22 D32 breakers. |
+| Control supply | DAX-2 control circuit, 5 A glass control fuse. |
+| Float interfaces | Four Gems/Warrick 27A1E0 modules: IR1 High Water, IR2 Lag, IR3 Lead/Stop latch, IR4 Redundant Off. |
+| Logic relays | Carlo Gavazzi RCI002A120V or equivalent 8-pin DPDT, 120 VAC coil and matching pinout. R1 is a passive plug bridging 1–3 and 6–8; other pins open. |
+| Lead and lag timing | Macromatic TR-6512U (ON first), ARP43S S1 timed Lead and S2 untimed Lag. A selects Pump 1, B Pump 2, ALTERNATE changes lead each run. Both can run on simultaneous demand. See S1. |
+| Selectors | AUTO follows demand; OFF removes pump request; MAN bypasses timer. Low-level protection affects AUTO and MAN. |
+| Alarms | AR1–AR3 latch indicators. R3 high and R4 low feed common alarm; the horn follows via the RH1B-UVA120 Silence relay. See A1/A4. |
+
+The DAX-2 door carries green LEAD and amber LAG. Demand can remain latched during a timer rest. The separate cabinet houses the blue run lights, elapsed-time meters and red alarms. AL2 indicates High Level and AL3 Redundant Off/Low Level. DT1 is an unnumbered screw terminal. The SR holding contact uses terminals 9–5. The Horn Silence button uses 9–14.
+
+## Shared Well Interlock
+
+Installation and field acceptance are pending. The proposed K3 circuit trips the well pump breaker on Lakeside high water independently of horn silence. After commissioning, manual reset requires both an end to trip demand and authorization for normal use. See the well interlock field record for the supplementary circuit and checks. A1 documents the controller. Interlock terminations remain unverified.
+
+## Float Conductors
+
+Use A2 to identify the installed floats, contact types, parts, conductors and terminals.
+
+A missing R1 plug or open 6–8 bridge can block pumping and a new High Water indication even with fused control power present. The 1–3 bridge has no drawn effect. Opening Stop releases the IR3 latch.
+
+<!-- pagebreak -->
+# Sand Filter Control Panel
+
+## Power, Sequencing and Alarms
+
+| Function | Drawing or equipment evidence |
+| --- | --- |
+| Motor circuits | Two Orenco PF20152 pumps (catalog match PF201512: 1.5 hp, 230 VAC single phase, 60 Hz, 12.6 A max). PARTS reports Schneider DPE18 contactors; B1 shows AB A18. Confirm identity. Two AB 140-MN-1600 Series C manual starters marked 14 A. Verify nameplates and ratings. |
+| Control supply | Separate 30 A two-pole motor and 15 A control supplies as drawn. Control indications can remain active without motor power. |
+| Float interfaces | Five reported normally open SJE Rhombus 1002193 floats; wet Redundant Off permission, downstream Stop supply, latched Lead and conditional Lag. |
+| Logic relays | Siemens 3TX7112-1LF13, Carlo Gavazzi RCI002A120V or equivalent 8-pin DPDT, 120 VAC coil and matching pinout. |
+| Lead and lag timing | Two AB 700-FSM timers, repeat-cycle timer, DPDT Lead-Latch and ARP43S alternating relay. See S1. |
+| Alarm and permission | R2 follows High Water; R1 follows Redundant Off if High Water is clear. Either feeds Stop chain. R1 terminal 1 and the abandoned interstation cable are open. No audible alarm. |
+| Run indication | Meter wire 25 Blue (Pump 1), 26 Red (Pump 2) via contactor auxiliary contacts. Manual-starter auxiliary 14 is unwired; starter interlock note has no drawn coil connection. |
+
+The meter records contactor time. An open starter can interrupt motor power while the meter continues to advance. Verify motor current and water delivery separately. See B1.
+
+## Float Conductors
+
+Use B2 for float contact types, wire numbers, colors and nets. Trace connections on B1. See the Plumber & Hydraulic Service Guide for elevations.
+
+## High Water During a Lag Delay
+
+In D2.8 the water reaches High Water during the delay shown in D2.6, before the run in D2.7. Permission transfers from R1 to R2. Stop must still close to supply the Lead and Lag circuits, and both timers remain in effect.
+
+# Interpreting Panel Indications
+
+| Observation | What to check |
+| --- | --- |
+| Lead demand with both pumps off | The Lead latch can hold through a timer rest. Compare the elapsed time and the timer output with the station timing on the preceding page. |
+| Run light or elapsed-time meter active | The auxiliary contact follows the contactor. A lost motor supply or an open Sand Filter starter can leave this indication on. Check motor current and delivered flow separately. |
+| High Water at Lakeside | IR1 actuates R3. The common alarm light and horn operate, and AR2 latches the High Level light. Both pumps can run during a Lead dose with Lag calling. See D1.6 in the Electrical & Controller Reference Guide. |
+| High Water at Sand Filter | R2 maintains automatic permission. Both pumps can remain off during the Lag delay. There is no local horn. Check the water level, timer phase and actual delivery. See D2.8 in the Electrical & Controller Reference Guide. |
+| Lakeside horn quiet during an alarm | Silence stops the horn. The alarm remains active until its cause clears. The silence relay rearms when the common alarm feed drops. |
+| Lakeside alarm light still on after recovery | A latched indicator retains the event. Verify the initiating condition has cleared before resetting the corresponding lamp. Check that the indication clears. |

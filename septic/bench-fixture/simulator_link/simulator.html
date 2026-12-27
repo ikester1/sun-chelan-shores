@@ -1,0 +1,40 @@
+<style>
+body.fixture-on .grid{filter:grayscale(1);opacity:.29;pointer-events:none}
+body.fixture-on main{position:relative}
+#fixture-reading{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);min-width:72%;padding:16px 18px;background:#f8fffd;border:1px solid #72ada3;border-radius:8px;box-shadow:0 3px 12px #19333922;text-align:center;font-size:14px}
+#fixture-reading strong{display:block;color:#086858;font-size:16px;margin-bottom:6px}
+#fixture-reading small{display:block;color:#466270;margin-top:6px}
+#fixture-reading.lost{background:#fff4e8;border-color:#b24b21}
+#fixture-reading.lost strong{color:#902e14}
+body.fixture-on #monitor-installation,body.fixture-on #faults-menu{display:none!important}
+</style>
+<div id="fixture-reading" hidden><strong></strong><span></span><small></small></div>
+<script>
+// Suppress simulated local controls even in a separately opened station tab.
+function renderInputSource(state){
+ const f=state.fixture;
+ const active=!!f?.connected, lift=stationProfile==='lake', card=$('fixture-reading');
+ document.body.classList.toggle('fixture-on',active);
+ document.querySelector('.grid').inert=active;
+ card.hidden=!active;
+ if(!active)return;
+ card.classList.toggle('lost',!!f.error);
+ const site=f.stations[lift?'lakeside':'sand_filter'];
+ const name=lift?'Lakeside':'Sand Filter';
+ card.querySelector('strong').textContent=f.error?'Fixture link interrupted · Clock paused':
+   site?'Controlled by '+name+' fixture':name+' · Local model';
+ if(!site){
+  card.querySelector('span').textContent='The local model supplies this monitor. The fixture sets the pace.';
+  card.querySelector('small').textContent='Local controls disabled while linked';
+  return;
+ }
+ const word='0x'+site.applied.toString(16).toUpperCase().padStart(3,'0');
+ const pumps=site.running.map((on,i)=>'P'+(i+1)+(on?' on':' off')).join(' · ');
+ const mode=site.mode==='standby'?'Inflow off':site.inflow_paused?'Inflow paused':
+   site.mode==='exercise'?'Accelerated':site.mode==='heavy'?'Heavy usage':'Normal inflow';
+ card.querySelector('span').textContent=(f.error?'Last reading · ':'')+mode+' · '+site.level+' in · '+(site.power?pumps:'Power off');
+ const failures=site.faults===1?'1 active failure':site.faults+' active failures';
+ card.querySelector('small').textContent=failures+' · DAS '+word+' · Local controls disabled';
+}
+// Read physical simulation state only; monitor responses belong on the phone and exchange.
+</script>

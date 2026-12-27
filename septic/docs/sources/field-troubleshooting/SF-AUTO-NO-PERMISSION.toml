@@ -1,0 +1,78 @@
+station = "sandfilter"
+title = "Sand Filter · Neither pump takes an automatic dose"
+equipment = ["sf_alarm_relays", "sf_logic", "sf_timer"]
+measurements = ["sf_permission"]
+
+[trials]
+normal = ""
+low_relay = "R1.no-actuation"
+stop_switch = "F4:1-2.open"
+
+[[events]]
+name = "standby"
+second = 0
+redundant_off_wet = true
+stop_wet = false
+lead_wet = false
+
+[[events]]
+name = "demand"
+second = 20
+stop_wet = true
+lead_wet = true
+
+[[events]]
+name = "low water"
+second = 30
+redundant_off_wet = false
+stop_wet = false
+lead_wet = false
+
+[[observations]]
+trial = "normal"
+event = "demand"
+signal = "IN8"
+expect = true
+label = "Automatic feed before Stop"
+
+[[observations]]
+trial = "normal"
+event = "low water"
+signal = "IN8"
+expect = false
+label = "Automatic feed at low water"
+
+[[observations]]
+trial = "low_relay"
+event = "demand"
+signal = "IN8"
+expect = false
+label = "Automatic feed if R1 fails to actuate"
+
+[[observations]]
+trial = "stop_switch"
+event = "demand"
+signal = "IN8"
+expect = true
+label = "Feed before a failed-open Stop"
+
+[[observations]]
+trial = "stop_switch"
+event = "demand"
+signal = "IN3"
+expect = false
+label = "Supply after a failed-open Stop"
+
+[photo]
+path = "docs/engineering/references/sand-filter-panel/sand-filter-alarm-relay-enclosure.jpg"
+crop = [0.15, 0.31, 0.83, 0.68]
+marks = [[0.32, 0.515, "A"], [0.546, 0.515, "A"]]
+caption = "A · LL / HL relays R1 and R2. Match socket wiring tags before assigning either position."
+
+[schematic]
+probes = [{ref = "R1", pin = "6"}, {ref = "R1", pin = "7"}, {ref = "R1", pin = "8"}, {ref = "R2", pin = "1"}, {ref = "R2", pin = "4"}]
+crop = [47, 38, 91, 91]
+states = [
+  {trial = "normal", event = "demand", caption = "Expected · R2 idle path supplies R1"},
+  {trial = "low_relay", event = "demand", caption = "R1 fails to actuate · IN8 loses feed"}
+]

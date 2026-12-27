@@ -1,0 +1,161 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Text Messages Between Stations</title><style>*{box-sizing:border-box}[hidden]{display:none!important}body{font:clamp(11px,calc(10px + .2vw),14px)/1.3 system-ui;margin:0;padding:4px;background:#f3f6f5;color:#193339;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:4px}header{display:flex;align-items:center;gap:6px;flex-shrink:0}h1{font-size:16px;margin:0 auto 0 0}button{font:inherit;padding:3px 9px;border:1px solid #afc6c6;border-radius:4px;background:white;cursor:pointer}button:focus-visible,summary:focus-visible{outline:3px solid #d89822}#notice{margin:0;color:#8a4a17;font-size:11px}#notice:empty{display:none}#timeline{flex:1;min-height:0;overflow:auto;background:white;border:1px solid #d2dfdc}details.group,.event{border-bottom:1px solid #d2dfdc;border-left:4px solid var(--station,#809291)}summary{cursor:pointer;padding:5px}time{font-variant-numeric:tabular-nums;color:#52656b;margin:0;white-space:nowrap;min-width:0}.steps{padding:0 7px 4px 14px}.step,.event{padding:4px 6px;background:var(--tint);margin:2px 0}.lake{--station:#173b67;--tint:#f1f5fa}.sand{--station:#008b85;--tint:#eff8f7}.incomplete{margin-left:8px;color:#8a4a17}.embedded h1{display:block}.embedded header{justify-content:flex-end}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font:11px ui-monospace,monospace}table{border-collapse:collapse;width:100%;table-layout:fixed}td{padding:2px 4px;border-bottom:1px solid #d2dfdc;overflow-wrap:anywhere}td:first-child{width:42%}.wire summary{font-size:11px}.wire{margin:3px 0} .wire summary{font:11px ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text}.message-label{font-size:11px;padding-top:3px}.invalid{color:#9d2929;font-weight:600}.conditions{display:flex;flex-wrap:wrap;gap:10px;font-size:11px}.conditions label{display:inline-flex;gap:4px;align-items:center}.conditions input[type=range]{width:85px}.conditions fieldset{border:0;padding:0;margin:0}.conditions legend{font-size:11px}header{flex-wrap:wrap}h1{font-size:14px}#directions{flex-shrink:0}.conditions label{margin-right:8px}.conditions fieldset{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.conditions legend{display:block;float:left;width:100%}.conditions label{height:22px;margin:0}.conditions input{margin:0}button:disabled{cursor:not-allowed}.conditions{gap:6px;margin-left:auto}.conditions fieldset{display:grid;grid-template-columns:1fr;border:1px solid #c8d5d5;padding:0 5px;gap:0}.conditions legend{float:none;width:auto;padding:0 3px}.conditions label{height:20px}.conditions input[type=checkbox]{width:13px}.conditions label:last-child{border-top:1px solid #e2e8e8}header{align-items:start}h1{padding-top:3px}header{display:grid;grid-template-columns:1fr auto 1fr auto auto;align-items:start}h1{grid-column:1}#directions{grid-column:2;margin:0;justify-content:center}#pause{grid-column:4}#clear{grid-column:5}header{grid-template-columns:1fr auto 1fr}.display-actions{grid-column:3;justify-self:end;display:flex;gap:6px}@media(max-width:800px){header{grid-template-columns:1fr auto}.display-actions{grid-column:2}#directions{grid-column:1/-1;grid-row:2;justify-self:center}}.message-heading{display:grid;grid-template-columns:13ch 4ch 9ch 2ch 11ch;gap:5px;align-items:center;font-size:11px;font-variant-numeric:tabular-nums}.message-heading .left{text-align:right}.message-heading .delta{text-align:right;color:#52656b}.message-heading .arrow{font-weight:bold;text-align:center;color:var(--station)}.wire{margin-left:12px}.wire table,.wire>div{margin-left:12px;width:calc(100% - 12px)}td:first-child{padding-left:12px}.lake-name{color:#173b67}.sand-name{color:#008b85}.step,.event{background:white}.conditions fieldset{padding:0;border:0;display:flex;flex-direction:column;gap:3px;align-items:stretch}.link-direction{display:grid;grid-template-columns:8ch 48px 9ch;align-items:center;gap:2px;width:202px;height:40px;padding:1px 4px;font-size:11px;background:white;border:1px solid #b3c7c9}.link-symbol{display:flex;flex-direction:column;align-items:center;width:48px;height:36px}.link-symbol b{font:bold 27px/25px system-ui;color:var(--station)}.link-symbol small{font:bold 9px/10px system-ui;white-space:nowrap;height:10px}.link-direction.blocked{background:#fff0f0;border-color:#c72525}.link-direction.blocked b,.link-direction.blocked small{color:#bd2027}.link-direction.blocked b{font-size:35px}.conditions label.corruption{border:0;justify-content:center;gap:5px;height:20px}.corruption output{width:4ch;text-align:right;font-variant-numeric:tabular-nums}.conditions{align-items:start}.link-direction:disabled{opacity:.5}.message-heading .left,.message-heading .sand-name{font-weight:600}.link-direction.blocked .link-symbol b{position:relative;color:var(--station);font-size:27px}.link-direction.blocked .link-symbol b:after{content:'×';position:absolute;inset:-2px -3px 0;color:#bd2027;font:bold 35px/25px system-ui;text-shadow:0 0 1px white}.link-direction[data-direction=right] .lake-name,.link-direction[data-direction=left] .sand-name{font-weight:750}#directions fieldset{border:1px solid color-mix(in srgb,var(--station) 25%,white);border-radius:4px;padding:3px 4px;background:var(--tint)}#directions .lake{--tint:#edf2f8}#directions .sand{--tint:#edf7f5}.link-direction{border:0;background:transparent}.link-direction span.lake-name,.link-direction span.sand-name{color:var(--station)}.group>summary,.group>summary time,.group>summary .delta,.group>summary .left,.group>summary .right{color:var(--station)}.step{background:white}.message-label{color:var(--station)}#directions{gap:5px}.conditions label.corruption{padding:0 2px}.message-heading{grid-template-columns:13ch 4ch 9ch 2ch 11ch}.event{color:var(--station)}
+.display-actions{grid-row:1}header h1,#directions{grid-row:1}@media(max-width:800px){#directions{grid-row:2}}.message-heading{grid-template-columns:13ch 4ch 9ch 2ch 11ch minmax(11ch,1fr)}.message-type{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}.system-info-heading{font-weight:bold;padding:5px 8px 2px}html{height:100%}body{overflow:hidden}#timeline{flex:1 1 0;margin:0;width:100%;overscroll-behavior:contain}summary{padding:2px 4px}.step,.event{padding:2px 4px;margin:1px 0}.steps{padding-bottom:2px}#directions fieldset{padding:1px 3px}.link-direction{height:24px;min-height:24px;padding:0 2px}.link-symbol{height:22px}.conditions label.corruption{padding:0 2px;line-height:16px}.corruption input{height:14px;margin:0}.decoded-payload{padding-left:14px}.decoded-selectable{cursor:pointer}.decoded-selectable:hover{background:#edf3f8}mark{background:#ffe28a;color:#193339}.display-actions{gap:3px}header{gap:4px}.link-direction{height:34px;min-height:34px;grid-template-columns:1fr 35px 1fr;align-items:center}.station-stack{display:flex;flex-direction:column;align-items:center;gap:0}.station-stack small{font:9px/10px ui-monospace,monospace;width:5ch;text-align:center}.link-symbol{align-self:center}#directions fieldset{padding:1px 4px;min-width:230px}#directions{align-items:start;gap:18px}.message-heading{white-space:nowrap;min-width:calc(50ch + 35px)}.message-heading time{width:auto}
+pre,.monitor-output,.message-heading,.wire summary{font-family:'DejaVu Sans Mono',Consolas,monospace;font-size:13px;line-height:1.33}header h1{flex:1 0 100%;font-size:12px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.conditions fieldset{flex-wrap:nowrap}.conditions input[type=range]{width:55px}.conditions output{min-width:3ch;font-variant-numeric:tabular-nums}.conditions label{font-size:10px;gap:2px}#directions fieldset{display:grid;grid-template-columns:repeat(3,auto);column-gap:5px;row-gap:0}#directions .link-direction{grid-column:1/-1;width:100%}#directions label,#directions label.corruption{border:0;height:18px;font-size:9px;justify-content:center;gap:2px;padding:0}#directions input[type=range]{width:38px;min-width:24px;height:14px}#directions output{min-width:3ch;font-size:9px}.embedded:not(.pairing-review) header h1{display:none}
+/* Two compact rows replace the separate fault sliders without increasing strip height. */
+#directions fieldset{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:22px 16px 16px;gap:0;padding:0 4px;min-width:260px}
+#directions .link-direction{height:22px;min-height:22px;padding:0;width:100%}
+#directions .station-stack{min-width:0;overflow:hidden}#directions .station-stack>span{font-size:10px;line-height:11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#directions .station-stack small{font-size:9px;line-height:9px}
+#directions .effects-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:18px;align-items:center;min-width:0}
+#directions label{height:16px;font-size:10px;line-height:13px;justify-content:initial}
+#directions .delay-control{display:grid;grid-template-columns:auto minmax(24px,1fr) 5ch;gap:4px}
+#directions .percentage-control{display:grid;grid-template-columns:auto minmax(24px,1fr) 5ch;gap:4px}
+#directions input[type=range]{width:100%;min-width:24px;height:14px;margin:0}
+#directions output{min-width:5ch;font-size:10px;white-space:nowrap;text-align:right}
+#directions .corrupt-button{font-size:10px;line-height:12px;height:16px;padding:0 7px;white-space:nowrap}
+#directions .corrupt-button[aria-pressed=true]{background:#ffe3a2;border-color:#af7517;color:#533800}
+</style><header><h1>Text Messages Between Stations</h1><div id="directions" class="conditions"></div><div class="display-actions"><button id="pause" style="background:#16723c;color:white" title="Pause or resume live updates to this list">Live</button><button id="collapse-all" title="Collapse all expanded message details">Collapse All</button><button id="clear" title="Erase the displayed message list">Clear</button></div></header><p id="notice" role="status"></p><div id="timeline"></div><script src="/simulator-ui.js"></script><script>
+const $=id=>document.getElementById(id);
+SimulatorUI.protectKeys();
+const reviewingPairing=new URLSearchParams(location.search).get('review')==='pairing';
+if(reviewingPairing){
+ document.body.classList.add('pairing-review');
+ document.querySelector('header h1').textContent='Pairing canceled';
+ $('directions').hidden=true;
+ $('pause').hidden=true;
+ $('clear').hidden=true;
+}
+
+document.body.classList.toggle('embedded',new URLSearchParams(location.search).get('embedded')==='1');
+let limited=false,manualLive=false;
+let paused=false,busy=false,last=null,selecting=false;
+const expanded=new Set(),hidden=new Map(),clearedSteps=new Map();
+// Selection owns the current DOM until it collapses; a live poll must never steal it.
+function selectionActive(){const s=getSelection();return selecting||s&&!s.isCollapsed&&($('timeline').contains(s.anchorNode)||$('timeline').contains(s.focusNode))}
+$('timeline').addEventListener('pointerdown',()=>{selecting=true});
+addEventListener('pointerup',()=>{selecting=false});addEventListener('pointercancel',()=>{selecting=false});
+// Decode field/value data for inspection without raw JSON in the normal display.
+function rows(value,path='',result=[]){if(result.length>=250)return result;if(value&&typeof value==='object'){for(const [key,item] of Object.entries(value))rows(item,path?path+'.'+key:key,result)}else result.push([path,String(value)]);return result}
+// Use short contextual names while retaining readable labels for unknown fields.
+function fieldLabel(path){const names={starts:'starts',observed_runtime_seconds:'runtime (sec)',current_observed_run_seconds:'current run (sec)',running:'running',revision:'Phone List Fingerprint',previous_revision:'Previous Phone List Fingerprint',schemas:'Supported Message Formats',quality:'Readings',monitor_mode:'Monitor mode',input_age_seconds:'Reading age (sec)',generated_at:'Reading time',counter_snapshot:'Pump totals',totals_started_at:'Totals began',last_abnormal:'Most recent problem',high_water_condition:'High water',software_restarts:'Software restarts',unexpected_messages:'Unexpected msgs',uptime:'Uptime (sec)',version:'Software version',registered:'Cellular registered',sysinfo:'System information',status:'',pumps:'',pump1:'Pump 1',pump2:'Pump 2'};return path.split('.').map(k=>names[k]??k.replaceAll('_',' ')).filter(Boolean).join(' ')}
+// Render nested decoded values as indented field/value rows.
+function table(value,label,highlight=null){const t=document.createElement('table');t.setAttribute('aria-label',label);let systemHeading=false;for(const [path,itemText] of rows(value)){const system=path==='sysinfo'||path.startsWith('sysinfo.');if(system&&!systemHeading){const heading=t.insertRow().insertCell();heading.colSpan=2;heading.className='system-info-heading';heading.textContent='System Information';systemHeading=true}const row=t.insertRow();row.insertCell().textContent=fieldLabel(system?path.replace(/^sysinfo\.?/,''):path);row.insertCell().textContent=itemText;if(highlight){row.classList.add('decoded-selectable');row.title='Highlight this field in the transmitted text';row.onclick=event=>{event.stopPropagation();highlight(path)}}row.cells[0].style.paddingLeft=(system?20:8)+Math.max(0,path.split('.').length-3)*8+'px'}return t}
+// Schema labels describe the wire, not an invented PING/automatic-check distinction.
+function kind(step,item){const k=step.decoded?.kind;if(k){if(k.startsWith('pair_')){const request=['pair_offer','pair_activate','pair_finish','pair_prepare_change','pair_apply_change','pair_detach','pair_resume_request'].includes(k);return 'Pairing'+(request?' request':['pair_ready','pair_activated','pair_finished','pair_busy','pair_error','pair_change_ready','pair_changed','pair_detached'].includes(k)?' response':'')}return ({status:'Status request',ack:'Status response',event:step.decoded.alarm_event?'Warning':'Service',list:'Phone list'}[k]||k)}return item?.valid?({A:'Status request',B:'Status response',C:'Warning/service',D:'Phone list'}[item.schema]||'Pairing'):'Unknown'}
+// Each exact character line is its own disclosure; preserve multipart boundaries.
+// Replace a prior selection so only the newly selected field is highlighted.
+function clearWireHighlights(){for(const summary of document.querySelectorAll('summary[data-wire]')){summary.textContent=summary.dataset.wire;summary.removeAttribute('title')}}
+// Highlight an exact header range or the containing payload; compression has no field-level character map.
+function highlightWire(summary,start,end){const text=summary.dataset.wire;summary.replaceChildren(document.createTextNode(text.slice(0,start)));const mark=document.createElement('mark');mark.textContent=text.slice(start,end);summary.append(mark,document.createTextNode(text.slice(end)));summary.title=start===12?'Containing encoded payload; compressed fields do not map to individual characters':'Encoded header field'}
+// Each part exposes only its own frame data; whole-transfer decoding requires all contributing parts open.
+function message(step,item,key,onToggle){const wrap=document.createElement('div');const label=document.createElement('div');label.title='Message part, size and validation result';label.className='message-label'+(item.valid?'':' invalid');label.textContent=kind(step,item)+' · Part '+(item.part||'?')+'/'+(item.count||'?')+' · '+item.characters+'/160 characters · '+(item.valid?'Valid':'INVALID: '+item.error);wrap.append(label);const d=document.createElement('details');d.className='wire';d.open=expanded.has(key);d.ontoggle=()=>{if(d.open)expanded.add(key);else expanded.delete(key);onToggle()};const summary=document.createElement('summary');summary.textContent=item.text;summary.dataset.wire=item.text;summary.title="Expand to inspect the transmitted text and frame fields";d.append(summary);d.append(table({Schema:item.schema||'Unknown','Transfer ID':item.transfer_wire||item.transfer||'Unknown',Part:item.part?item.part+' of '+item.count:'Unknown',Validation:item.valid?'Valid':item.error},'Decoded frame fields',path=>{clearWireHighlights();const range=(item.text.startsWith('@')?{Schema:[1,2],'Transfer ID':[2,6],Part:[6,10],Validation:[10,12]}[path]:null)||[0,item.text.length];highlightWire(summary,...range)}));wrap.append(d);return wrap}
+// Display combined decoding once, using only parts that the viewer has expanded.
+function payloadView(row,step){const box=row.querySelector('.decoded-payload'),wires=[...row.querySelectorAll('details.wire')];box.replaceChildren();if(!wires.some(d=>d.open))return;if(!wires.every(d=>d.open)){box.textContent='Expand all parts to decode the combined payload';return}if(!step.decoded){box.textContent='Complete payload unavailable or invalid';return}box.append(table(step.decoded,'Decoded message fields',path=>{clearWireHighlights();for(const wire of wires){const summary=wire.querySelector('summary');highlightWire(summary,path==='kind'?1:12,path==='kind'?2:summary.dataset.wire.length)}}))}
+// Fit elapsed differences in four columns using one unit and no decimals.
+function deltaText(seconds){if(seconds==null)return '';for(const [size,unit] of [[604800,'w'],[86400,'d'],[3600,'h'],[60,'m'],[1,'s']])if(seconds>=size||size===1)return (seconds/size>=100?'>99':'+'+Math.floor(seconds/size))+unit}
+// Reuse unchanged groups, and defer all replacement while the user selects text.
+function render(body,readVersions){if(!reviewingPairing)directions(body.directions||[],readVersions);if(selectionActive())return;const list=$('timeline'),old=new Map([...list.children].map(n=>[n.dataset.key,n]));const values=[];for(const g of body.groups){if(hidden.get(g.id)===JSON.stringify(g))continue;const steps=g.steps.map(s=>({...s,transmissions:s.transmissions.slice(clearedSteps.get(g.id+'|'+s.monitor+'|'+s.time)||0)})).filter(s=>s.transmissions.length);for(const step of steps)values.push({...g,id:g.id+'|'+step.monitor+'|'+step.time,time:step.time,direction:step.monitor+' → '+(body.directions||[]).find(d=>d.name!==step.monitor)?.name,color:step.color,steps:[step],type:'group'})}for(const e of body.events||[]){if(e.kind==='monitor_exchange'&&!/Invalid|timed out|Retry|failed/i.test(e.detail))continue;values.push({...e,type:'event'})}values.sort((a,b)=>b.time-a.time);const chronological=values.filter(v=>v.type==='group').slice().reverse();for(let i=0;i<chronological.length;i++)chronological[i].delta=i?Math.max(0,chronological[i].time-chronological[i-1].time):null;const keep=new Set();for(const value of values){const key=value.type==='group'?value.id:JSON.stringify([value.monitor,value.id,value.time,value.detail]);if(value.type==='event'&&hidden.has(key))continue;keep.add(key);const signature=JSON.stringify(value);let node=old.get(key);if(!node||node.dataset.signature!==signature){const replacement=document.createElement(value.type==='group'?'details':'div');replacement.dataset.key=key;replacement.dataset.signature=signature;replacement.className=(value.type==='group'?'group ':'event ')+value.color;if(value.type==='group'){replacement.open=expanded.has(key);replacement.ontoggle=()=>{if(replacement.open)expanded.add(key);else expanded.delete(key)};const title=document.createElement('summary');title.className='message-heading';title.title='Expand to inspect the message and its parts';const stamp=document.createElement('time');stamp.title='Simulated time of the exchange';stamp.textContent=new Date(value.time*1000).toLocaleDateString('en-US',{weekday:'short'})+' '+new Date(value.time*1000).toLocaleTimeString('en-GB');const delta=document.createElement('span');delta.title='Elapsed simulated time since the previous exchange';delta.className='delta';delta.textContent=deltaText(value.delta);const left=document.createElement('span');left.title='Lakeside station';left.className='left';left.textContent='Lakeside';const arrow=document.createElement('span');arrow.title='Direction of this message';arrow.className='arrow';arrow.textContent=value.color==='lake'?'→':'←';const right=document.createElement('span');right.title='Sand Filter station';right.className='right';right.textContent='Sand Filter';const type=document.createElement('span');type.title='Message type';type.className='message-type';const step=value.steps[0],part=step.transmissions?.[0],count=part?.valid?part.count:undefined;type.textContent=kind(step,part)+(count>1?' · '+count+' parts':'');title.append(stamp,delta,left,arrow,right,type);replacement.append(title);const steps=document.createElement('div');steps.className='steps';for(const step of value.steps){const row=document.createElement('div');row.className='step '+step.color;for(const [i,item] of (step.transmissions||[]).entries())row.append(message(step,item,key+':'+step.monitor+':'+step.time+':'+i,()=>payloadView(row,step)));const payload=document.createElement('div');payload.className='decoded-payload';row.append(payload);payloadView(row,step);steps.append(row)}replacement.append(steps)}else replacement.textContent=value.monitor+' · '+value.detail;if(node)node.replaceWith(replacement);node=replacement}list.append(node)}for(const [key,node] of old)if(!keep.has(key))node.remove();$('notice').textContent=reviewingPairing
+ ?(body.groups.length?'':'No pairing packets were retained for this attempt.')
+ :([...directionWrites.values()].find(record=>record.error)?.error||(!body.peer_available?'Other simulator unavailable':''));$('directions').hidden=reviewingPairing}
+// Each outgoing direction owns its desired and acknowledged settings, independent of DOM rebuilds.
+const directionWrites=new Map();
+function directionRecord(number,conditions){
+ if(!directionWrites.has(number))directionWrites.set(number,{version:0,pending:false,queued:null,values:conditions,confirmed:conditions,error:''});
+ return directionWrites.get(number);
+}
+// Paint server-confirmed or newer locally requested settings; do not interrupt a slider drag.
+function paintControls(f,record){
+ if(!f)return;
+ const c=record.values,button=f.querySelector('.link-direction');
+ paintDirection(button,c.blocked,f.classList.contains('lake'));
+ f.querySelector('.corrupt-button').setAttribute('aria-pressed',String(c.corrupt));
+ for(const [input,output,key,suffix] of [['.part-delay','.delay-output','delay_seconds',' sec'],['.message-percent','.percent-output','percent','%']]){
+  const control=f.querySelector(input);
+  if(!control.dataset.editing){control.value=c[key];f.querySelector(output).textContent=c[key]+suffix}
+ }
+ if(record.pending)f.dataset.pending='yes';else delete f.dataset.pending;
+}
+// Send at most one complete-setting POST per direction; newer edits replace only the queued intent.
+async function saveDirection(number,field,value){
+ const record=directionWrites.get(number);
+ record.values={...record.values,[field]:value};record.queued=record.values;record.version++;record.error='';
+ const group=()=>[...$('directions').children].find(f=>f.dataset.number===number);
+ if(record.pending){paintControls(group(),record);return}
+ record.pending=true;paintControls(group(),record);
+ while(record.queued){
+  const requested=record.queued;record.queued=null;
+  try{
+   const response=await fetch('/api/simulation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({direction:number,...requested})});
+   const acknowledged=await response.json();
+   if(!response.ok)throw Error(acknowledged.error||'Link setting unavailable');
+   record.confirmed=acknowledged;record.error='';
+  }catch(error){record.error='Could not confirm link setting: '+error.message;$('notice').textContent=record.error}
+  // A read started during this write may still contain its predecessor, even after acknowledgement.
+  record.version++;
+  if(!record.queued)record.values=record.confirmed;
+ }
+ record.pending=false;paintControls(group(),record);
+ if(!record.error&&$('notice').textContent.startsWith('Could not confirm link setting:'))$('notice').textContent=[...directionWrites.values()].find(r=>r.error)?.error||'';
+}
+// One shared control group replaces duplicate controls in station panes.
+function directions(items,readVersions){
+ const ordered=[...items].sort((a,b)=>(a.color==='lake'?-1:1)-(b.color==='lake'?-1:1));
+ const title='Text Messages Between '+ordered.map(d=>d.name).join(' and ');
+ document.querySelector('header h1').textContent=title;document.title=title;document.querySelector('header h1').title=title;
+ const host=$('directions'),lake=ordered[0],sand=ordered[1];
+ const key=JSON.stringify(items.map(d=>[d.number,d.name]));
+ if(host.dataset.key!==key){
+  host.replaceChildren();
+  for(const d of items){
+   const f=document.createElement('fieldset');f.dataset.number=d.number;f.className=d.color;f.title='Message traffic from '+d.name;
+   const button=document.createElement('button');button.type='button';button.className='link-direction';
+   button.title='Block or restore messages sent from '+d.name;button.setAttribute('aria-label',d.name+' outgoing link blocked');button.setAttribute('aria-pressed','false');
+   button.innerHTML='<span class="station-stack"><span class="lake-name"></span><small class="lake-count"></small></span><span class="link-symbol"><b></b><small></small></span><span class="station-stack"><span class="sand-name"></span><small class="sand-count"></small></span>';
+   button.querySelector('.lake-name').textContent=lake?.name||'';button.querySelector('.sand-name').textContent=sand?.name||'';
+   for(const count of button.querySelectorAll('.lake-count,.sand-count'))count.title='Messages sent or received at this station';
+   const delay=document.createElement('input'),percent=document.createElement('input');delay.type=percent.type='range';delay.min=percent.min=0;delay.max=45;percent.max=100;delay.step=percent.step=1;
+   delay.value=0;percent.value=100;delay.className='part-delay';percent.className='message-percent';
+   delay.title='Delay independently selected SMS parts by this many simulator seconds';percent.title='Percentage of individual SMS parts selected independently for delay and corruption';
+   delay.setAttribute('aria-label',d.name+' outgoing delay seconds');percent.setAttribute('aria-label',d.name+' outgoing affected message percentage');
+   const delayOut=document.createElement('output'),percentOut=document.createElement('output');delayOut.className='delay-output';percentOut.className='percent-output';
+   const delayLabel=document.createElement('label'),percentLabel=document.createElement('label');delayLabel.className='delay-control';percentLabel.className='percentage-control';
+   delayLabel.append('Delay',delay,delayOut);percentLabel.append('% Messages',percent,percentOut);
+   const corrupt=document.createElement('button');corrupt.type='button';corrupt.className='corrupt-button';corrupt.textContent='Corrupt';corrupt.setAttribute('aria-pressed','false');corrupt.setAttribute('aria-label',d.name+' outgoing corruption');corrupt.title='Enable or disable corruption of independently selected SMS parts';
+   const effects=document.createElement('div');effects.className='effects-row';effects.append(delayLabel,corrupt);
+   delay.oninput=()=>{delay.dataset.editing='yes';delayOut.textContent=delay.value+' sec'};
+   percent.oninput=()=>{percent.dataset.editing='yes';percentOut.textContent=percent.value+'%'};
+   button.onclick=()=>saveDirection(d.number,'blocked',!directionWrites.get(d.number).values.blocked);
+   corrupt.onclick=()=>saveDirection(d.number,'corrupt',!directionWrites.get(d.number).values.corrupt);
+   delay.onchange=()=>{delete delay.dataset.editing;saveDirection(d.number,'delay_seconds',Number(delay.value))};
+   percent.onchange=()=>{delete percent.dataset.editing;saveDirection(d.number,'percent',Number(percent.value))};
+   for(const control of [delay,percent])control.onblur=()=>{if(control.dataset.editing){delete control.dataset.editing;paintControls(f,directionWrites.get(d.number))}};
+   f.append(button,effects,percentLabel);host.append(f);
+  }
+  host.dataset.key=key;
+ }
+ for(const d of items){
+  const f=[...host.children].find(n=>n.dataset.number===d.number);if(!f)continue;
+  for(const control of f.querySelectorAll('input,button'))control.disabled=items.some(v=>v.installed===false);
+  const peer=items.find(v=>v.number!==d.number),outgoing=d.number===lake?.number;
+  f.querySelector('.lake-count').textContent=String(((outgoing?d.traffic?.sent:peer?.traffic?.received)||0)%100000);
+  f.querySelector('.sand-count').textContent=String(((outgoing?peer?.traffic?.received:d.traffic?.sent)||0)%100000);
+  const record=directionRecord(d.number,d.conditions);
+  if(!record.pending&&(readVersions.get(d.number)??0)===record.version){
+   record.values=record.confirmed=d.conditions;record.error='';
+  }
+  paintControls(f,record);
+ }
+ for(const [number,record] of directionWrites)if(!record.pending&&!items.some(d=>d.number===number))directionWrites.delete(number);
+}
+// Make blocked directions unmistakable without moving station identities or neighboring controls.
+function paintDirection(button,blocked,outgoing){button.setAttribute('aria-pressed',String(blocked));button.classList.toggle('blocked',blocked);button.dataset.direction=outgoing?'right':'left';button.querySelector('b').textContent=outgoing?'→':'←';button.querySelector('.link-symbol small').textContent=''}
+// Refresh only the live bounded observation ring; no archive/file machinery.
+async function refresh(){if(paused||busy||(!reviewingPairing&&limited&&!manualLive))return;busy=true;const readVersions=new Map([...directionWrites].map(([number,record])=>[number,record.version]));try{const response=await fetch(reviewingPairing?'/api/pairing-review':'/api/exchanges');if(!response.ok)throw Error('Link view unavailable');const body=await response.json();last=body;render(body,readVersions)}catch(error){$('notice').textContent=error.message}finally{busy=false}}
+// Enforced freezing overrides the button appearance without changing the user's choice.
+function displayControl(){const stopped=paused||(limited&&!manualLive),button=$('pause');button.disabled=false;button.style.background=stopped?'#b43232':'#16723c';button.setAttribute('aria-pressed',String(!stopped));button.title=stopped?'New messages are hidden. Click to show them again.':'Show new messages as they arrive.'}
+$('pause').onclick=()=>{if(limited&&!manualLive){manualLive=true;paused=false}else paused=!paused;displayControl();if(!paused)refresh()};
+// Collapse presentation state without clearing history or changing whether updates are live.
+$('collapse-all').onclick=()=>{expanded.clear();for(const d of $('timeline').querySelectorAll('details[open]'))d.open=false};
+$('clear').onclick=()=>{for(const g of last?.groups||[]){hidden.set(g.id,JSON.stringify(g));for(const s of g.steps)clearedSteps.set(g.id+'|'+s.monitor+'|'+s.time,s.transmissions.length)};for(const node of $('timeline').children)if(!hidden.has(node.dataset.key))hidden.set(node.dataset.key,'event');$('timeline').replaceChildren()};
+addEventListener('message',event=>{if(event.source===parent&&event.data?.type==='simulation-display'){const wasLimited=limited;limited=event.data.limited;if(!wasLimited&&limited){manualLive=false;paused=false}displayControl();if(wasLimited&&!limited)refresh()}});
+displayControl();SimulatorUI.poll(refresh,()=>limited);
+</script></html>

@@ -1,0 +1,36 @@
+{
+  "reader_timeout_seconds": 3,
+  "reader_command": [
+    "python3",
+    "-m",
+    "core.panel_input_reader",
+    "--config",
+    "targets/simulator/mountainside-config.json"
+  ],
+  "web": {
+    "host": "127.0.0.1",
+    "port": 8089
+  },
+  "panel": {
+    "dose_opportunity_seconds": 3900
+  },
+  "volatile_directory": "/dev/shm/septic-monitor-mountainside-local",
+  "subscriptions_file": "~/.local/share/septic-monitor/mountainside/subscriptions.txt",
+  "target": "simulator",
+  "counter_snapshot_directory": "~/.local/share/septic-monitor/mountainside/counters",
+  "system_name": "Sand Filter",
+  "station_role": "sand_filter",
+  "panel_profile": "sand_filter",
+  "station_number": "+12065550181",
+  "simulator_partner_port": 8088,
+  "partner": {
+    "name": "Lift Station",
+    "number": "+12065550180"
+  },
+  "simulator_peer_number": "+12065550180",
+  "simulator_peer_name": "Lakeside",
+  "site_name": "Sun Chelan Shores",
+  "reader": {
+    "input_file": "targets/simulator/mountainside-inputs.json"
+  }
+}

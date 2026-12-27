@@ -1,0 +1,1 @@
+(sym_lib_table (lib (name "DAS_Fixture") (type "KiCad") (uri "${KIPRJMOD}/DAS_Fixture.kicad_sym") (options "") (descr "DAS fixture symbols")))

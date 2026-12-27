@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cell Phone Simulator</title>
+<style>
+#settings-dialog .card>input{width:100%;font:inherit;padding:10px;border:1px solid #afc5cb;border-radius:6px;margin:8px 0}#settings-dialog .card>button{margin-top:8px}
+
+.statusbar{flex-wrap:wrap}.statusbar #clock{flex:1 0 100%}.statusbar .show-controls{flex:1}
+
+*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#17333e;font:16px 'Segoe UI',system-ui,sans-serif}header{padding:24px max(22px,calc((100vw - 1060px)/2));background:#102e3b;color:white}header small{color:#9ed8d0;letter-spacing:.15em}h1{font-size:28px;margin:9px 0}header a{color:#a3e5de;font-size:14px}main{max-width:1104px;padding:30px 22px;margin:auto;display:grid;grid-template-columns:1fr 410px;gap:48px;align-items:start}h2{font-size:23px;margin:10px 0}p{color:#58707c;line-height:1.65}.card{background:white;border:1px solid #d7e2e6;padding:22px;border-radius:12px;margin:20px 0}label{display:block;font-weight:600;margin:0 0 10px}select,button{appearance:none;background-clip:padding-box;box-shadow:none;font:inherit;cursor:pointer;border-radius:8px;border:1px solid #afc5cb;padding:11px 14px;color:#173e49;background:white}select{width:100%;min-width:0}button:hover{background:#e6f3f1}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #db9b2b;outline-offset:3px}.detail{font-size:13px;margin:12px 0 0;line-height:1.5}.badge{display:inline-block;background:#def1eb;color:#135f50;padding:5px 10px;border-radius:20px;font-size:12px}.badge.offline{background:#fff0dc;color:#8a4a17}.phone{width:100%;max-width:410px;height:750px;background:#f6f7fa;border:9px solid #18333f;border-radius:42px;overflow:hidden;box-shadow:0 20px 55px #12374720;display:flex;flex-direction:column}.statusbar{display:flex;justify-content:space-between;padding:14px 23px 6px;font-size:12px;font-weight:650;background:white}.notch{width:82px;height:15px;background:#18333f;border-radius:15px;margin:-3px auto 0}.phone-number{flex-shrink:0;background:#def1eb;color:#123f36;padding:12px 18px;border-bottom:1px solid #b7d8cf}.phone-number span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.phone-number strong{display:block;font-size:22px;line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.phone-head{display:flex;align-items:center;gap:12px;padding:14px 18px;background:white;border-bottom:1px solid #e1e7eb}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#d7ece8;color:#0a6860;font-weight:700}.phone-head strong{display:block;font-size:16px}.phone-head small{display:block;color:#72838b;margin-top:3px;font-size:11px}.messages{flex:1;min-height:0;overflow:auto;padding:16px 13px;scroll-behavior:smooth}.entry{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 16px}.entry.sent{align-items:flex-end}.bubble{white-space:pre-wrap;overflow-wrap:anywhere;max-width:92%;border-radius:18px 18px 18px 5px;padding:12px 14px;background:#e5eaf0;color:#223c49}.sent .bubble{background:#096d65;color:white;border-radius:18px 18px 5px 18px}.timestamp{font-size:10px;color:#75868f;margin:5px 4px}.empty{padding:90px 15px;text-align:center;color:#70838d;font-size:14px;line-height:1.6}.compose{padding:13px;background:white;border-top:1px solid #e0e7eb}.compose-inner{display:flex;gap:10px;align-items:center}.compose-text{flex:1;border:1px solid #cedade;padding:11px 14px;border-radius:24px;font:inherit;font-size:14px;color:#4b6471;min-width:0;width:0}.compose button{background:#096d65;border:0;color:white;font-size:13px;border-radius:24px;padding:13px 16px}.phone-foot{font-size:10px;text-align:center;color:#74858e;margin:9px 0 0}.notice{min-height:20px;font-size:13px;color:#416a65;line-height:1.5}.phone-link{display:block;text-align:center;font-size:12px;color:#537783;margin-top:15px}.actions{display:flex;gap:10px;flex-wrap:wrap}.note{border-left:3px solid #75b9ad;padding-left:15px}.warning{color:#925324}
+/* Let the conversation fill the window, with controls and messages scrolling
+   independently. Keep the phone number and composer outside the message scroller. */
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;font-size:clamp(16px,1.05vw,18px)}
+/* CSS pixels respect Windows display scaling and browser zoom. Raise small
+   labels as well as SMS text; larger screens do not need tiny phone typography. */
+p{line-height:1.5;color:#405c68}
+.detail,.notice{font-size:14px}
+.badge{font-size:13px}
+header small{font-size:13px}
+header a{font-size:16px}
+.phone-number span{font-size:12px}
+.phone-number strong{font-size:clamp(22px,1.7vw,28px)}
+.phone-head strong{font-size:18px}
+.phone-head small{font-size:13px;color:#4c6470}
+.bubble{max-width:min(94%,65ch)}
+.timestamp{font-size:12px;color:#4d6570}
+.empty{font-size:16px;padding:clamp(24px,8vh,90px) 15px;color:#4d6570}
+.compose-text,.compose button{font-size:16px;min-height:44px}
+.phone-foot{font-size:12px;color:#4d6570}
+.phone-link{font-size:14px}
+select,button,.actions input{min-height:44px}
+input:focus-visible{outline:3px solid #db9b2b;outline-offset:3px}
+.simulator-help{margin-top:16px}
+.simulator-help summary{cursor:pointer;color:#173e49;font-size:14px;line-height:1.5}
+.simulator-help summary:focus-visible{outline:3px solid #db9b2b;outline-offset:3px}
+.reading-settings{display:flex;align-items:center;gap:12px;margin-top:16px}
+.reading-settings label{margin:0;flex:1;font-size:14px}
+.reading-settings select{width:auto;max-width:60%;font-size:16px;padding:8px 10px}
+header{flex-shrink:0;padding:18px max(22px,calc((100vw - 1396px)/2))}
+main{width:100%;max-width:1440px;flex:1;min-height:0;padding:20px 22px;
+ grid-template-columns:minmax(280px,400px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:stretch}
+.settings{min-width:0;overflow:auto;padding-right:4px}
+.handset{min-width:0;min-height:0;display:flex;flex-direction:column}
+.phone{max-width:none;height:auto;min-height:320px;flex:1}
+.statusbar,.phone-number,.phone-head,.compose,.phone-link{flex-shrink:0}
+.phone-head>div{min-width:0}
+.phone-head strong{overflow-wrap:anywhere}
+.actions input{flex:1 1 150px;min-width:0;max-width:100%;font:inherit;
+ border:1px solid #afc5cb;border-radius:8px;padding:11px 14px}
+/* Narrow windows put the conversation first; settings remain reachable below.
+   A minimum phone height keeps the composer usable in short/landscape windows. */
+@media(max-width:760px){
+ body{height:auto;min-height:100vh;min-height:100dvh}
+ header{padding:16px 20px}h1{font-size:25px}
+ main{display:flex;flex-direction:column;align-items:stretch;gap:20px;padding:14px;flex:none}
+ .handset{order:-1;width:100%}
+ .phone{height:calc(100vh - 200px);height:calc(100dvh - 200px);min-height:380px;flex:none;border-width:6px;border-radius:30px}
+ .settings{width:100%;overflow:visible;padding-right:0}
+ .card{margin:14px 0}.intro{margin-top:0}
+}
+
+[hidden]{display:none!important}
+.phone-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;flex-shrink:0}
+.phone-tools button{font-size:14px;padding:8px 12px}
+.clear-screen{margin-left:auto;flex-shrink:0;font-size:13px;padding:7px 10px;min-height:36px}
+.show-controls{font-size:12px;min-height:28px;padding:4px 8px;white-space:nowrap}
+/* This view is local to the URL/window, so one compact phone does not change
+   other phones. Keep a restoration button and connection failures on the phone. */
+body.phone-only{height:100vh;height:100dvh;overflow:hidden;font-size:16px}
+.phone-only header,.phone-only .settings,.phone-only .phone-tools,.phone-only .phone-link{display:none}
+.phone-only main{position:relative;overflow:hidden;display:flex;flex:1;max-width:none;min-height:0;padding:2px;gap:0}
+/* Keep a consistent phone shape and scale its complete contents together.
+   The main panel clips only the unscaled layout box, not the fitted phone. */
+.phone-only .handset{position:absolute;left:50%;top:50%;width:393px;height:852px;min-height:0;order:0;
+ transform:translate(-50%,-50%) scale(var(--phone-scale,1));transform-origin:center}
+.phone-only .phone{height:100%;flex:1;min-height:0;border-width:8px;border-radius:36px}
+.phone-only .phone-number strong{font-size:24px}
+.phone-only .notch{display:none}
+.phone-only .statusbar{padding:10px 14px;align-items:center;gap:8px}
+.compact-notice{display:none;font-size:13px;color:#925324;margin:6px 0 0}
+.compact-notice:not(:empty){display:block}
+/* A dedicated movement strip stays outside the scaled handset. */
+.window-handle{display:none}
+.phone-only .window-handle{display:flex;align-items:center;gap:8px;height:24px;flex-shrink:0;background:#18333f;color:white;padding:0 8px}
+.window-grip{flex:1;align-self:stretch;display:flex;align-items:center;cursor:move;user-select:none;touch-action:none;font-size:13px;font-weight:600}
+.window-handle button{font-size:12px;padding:3px 7px;background:#244a59;border-color:#73909c;color:white;white-space:nowrap}
+:root{--lake:#173b67;--lake-tint:#f1f5fa;--sand:#008b85;--sand-tint:#eff8f7}.lake{--station:var(--lake);--station-tint:var(--lake-tint)}.sand{--station:var(--sand);--station-tint:var(--sand-tint)}
+/* Compact chrome leaves the conversation as the dominant part of the handset. */
+.phone-number{padding:5px 12px}.phone-number span{display:none}.phone-number strong,.phone-only .phone-number strong{font-size:19px;line-height:1.3}
+.phone-head{padding:5px 10px;gap:6px}.avatar,.phone-head small{display:none}.phone-head strong{font-size:15px}
+.phone-only .statusbar{padding:4px 10px}.statusbar{padding:6px 12px}
+.messages{padding:8px}.entry{margin-bottom:9px}.bubble{padding:7px 9px;max-width:97%}.entry{margin-bottom:7px}
+.entry:not(.sent) .bubble{background:var(--station-tint,#e5eaf0);border-left:3px solid var(--station,#75868f)}
+.timestamp{font-size:10px;margin:3px}.compose{padding:7px}.compose-inner{gap:5px}.compose button{padding:8px 10px}
+.phone-foot{display:none}.phone-only .phone-head{border-bottom:1px solid #e1e7eb}
+
+#settings-dialog{width:min(520px,95vw);max-height:90dvh;border:1px solid #b8cbd0;border-radius:12px;padding:16px;color:#193339}#settings-dialog::backdrop{background:#12334366}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}#settings-dialog .settings{display:block!important;overflow:auto;padding:0}#settings-dialog .settings>h2,#settings-dialog .settings>p,#settings-dialog .simulator-help,#settings-dialog .phone-tools,#settings-dialog .settings .detail,#settings-dialog .settings .badge,#settings-dialog .settings .card>p{display:none}#settings-dialog .card{padding:12px;margin:12px 0}#settings-dialog .settings .notice{display:block}main{display:flex;justify-content:center}.handset{width:100%;max-width:660px}body.phone-only .handset{max-width:none}.phone-number select{width:100%;background:transparent;border:0;padding:2px;font-size:18px;font-weight:650}.phone-only .phone-number select{font-size:17px}.statusbar #clock{font-size:11px;white-space:nowrap}.statusbar .notch{display:none}#compact-window{display:none!important}
+.dialog-head{background:#102e3b;color:white;margin:-16px -16px 12px;padding:8px 12px}.dialog-head button{padding:3px 9px}#phone-apps{display:flex;gap:4px;padding:4px 8px;flex:none;border-bottom:1px solid #dbe3e8}
+#phone-apps button{flex:1;padding:4px 8px}
+#phone-apps button[aria-pressed=true]{color:white;background:#245573}
+#message-app,#wifi-app{display:flex;flex:1;min-height:0;flex-direction:column}
+#message-app[hidden],#wifi-app[hidden]{display:none}
+#wifi-toolbar{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:4px 8px;flex:none;font-size:12px}
+#wifi-toolbar button{padding:3px 6px;font-size:12px}
+#wifi-notice{margin:6px 8px}
+#wifi-page{display:block;flex:1;width:100%;min-height:0;border:0}
+.bubble,.phone-only .bubble{max-width:88%;border-radius:17px}
+.entry:not(.sent) .bubble{border-left:0;background:var(--station-tint,#e9e9eb);color:#17242b;border-bottom-left-radius:5px}
+.entry.sent .bubble{background:#248445;color:#fff;border-bottom-right-radius:5px}
+/* The only message-font rule. Size and spacing: docs/engineering/simulator-introduction.md, Phone readability. */
+.bubble,.phone-only .bubble{font:16px/1.2 'DejaVu Sans Mono',Consolas,monospace}#command,#service-text{font:14px/1.33 'DejaVu Sans Mono',Consolas,monospace}/* Fixed iPhone-style arrow; state changes never resize the composer. */
+.compose #send{flex:0 0 40px;width:40px;min-width:40px;height:32px;min-height:32px;padding:4px 8px;border-radius:999px;background:#007aff;color:white;display:grid;place-items:center}
+.compose #send:hover{background:#0068d9}.compose #send:disabled{background:#b8c1cc;opacity:1;cursor:default}.compose #send svg{width:22px;height:22px;pointer-events:none}
+#own-number{display:block;white-space:normal;overflow-wrap:anywhere}#own-tag{font-size:12px;overflow-wrap:anywhere}
+.introduction-phone :is(.window-handle,#phone-apps,.statusbar button,.compose,.phone-number){display:none!important}
+#settings-dialog[open]{display:flex;flex-direction:column;padding:12px;box-sizing:border-box;width:min(470px,calc(100vw - 12px));max-height:calc(100dvh - 16px)}#settings-dialog .dialog-head{flex:none;margin:-12px -12px 6px;padding:8px 12px}#settings-content{min-height:0;display:flex;flex-direction:column;overflow:hidden}#settings-dialog .settings{display:flex!important;flex-direction:column;min-height:0;width:100%;padding:0;overflow:hidden}#settings-dialog .identity{display:grid;grid-template-columns:14ch minmax(0,1fr);gap:6px;flex:none;margin:0 0 6px;padding:5px 6px;background:#e9f1f0;font:13px ui-monospace,Consolas,monospace}#current-tag-fact{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#phone-choices{max-height:45dvh;min-height:50px;flex:1}#settings-dialog .notice{flex:none;font-size:12px;min-height:0;margin:4px 0}#settings-dialog .notice:empty{display:none} .phone-picker-footer{flex:none;padding-top:8px;border-top:1px solid #c8d8d7}.picker-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center}.picker-actions button{padding:6px 5px;font-size:12px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.picker-actions #choose-arbitrary{margin-right:0}#arbitrary-choice label{font-size:12px;margin:0 0 3px}#arbitrary-choice input{font:14px ui-monospace,monospace;padding:6px;margin-bottom:7px}#wifi-refresh{min-width:42px!important;width:42px!important;flex:0 0 42px!important;font-size:25px!important;line-height:1!important;padding:3px!important}#wifi-refresh svg{width:24px;height:24px;vertical-align:middle}
+#arbitrary-choice{padding:5px 0}#arbitrary-choice label{font-size:12px;margin:0 0 3px}#arbitrary-choice input{width:100%;font:inherit;padding:6px;border:1px solid #afc5cb;border-radius:5px}.phone-picker-footer .picker-actions{justify-content:flex-end}.phone-picker-footer{padding-top:4px}#phone-choices{margin-top:0}/* Incoming station identity stays legible without relying on color alone. */
+.entry.lake .bubble{color:#173b67;background:#e0eaf7}.entry.sand .bubble{color:#075b56;background:#d9eeea}
+.entry.lake{color:#173b67}.entry.sand{color:#075b56}.entry.lake .timestamp,.entry.sand .timestamp{color:inherit}
+/* Simulator controls are outside the physical-phone border in both apps. */
+#phone-controls{flex:none;border:1px solid #9bb0c2;border-radius:10px;background:#dce6ef;padding:5px 7px;margin-bottom:7px;color:#203e53}
+#phone-controls .phone-number{display:flex;gap:8px;align-items:baseline;justify-content:center;background:none;border:0;padding:0 2px 4px}
+#phone-controls #own-number{font:13px ui-monospace,monospace;white-space:nowrap}#phone-controls #own-tag{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#phone-controls #phone-apps{padding:5px 0 0;border:0;gap:5px}#phone-controls button{min-height:28px;font-size:12px;padding:4px 7px}
+
+.phone-only .phone{height:852px;flex:none;min-height:0}.introduction-phone #phone-controls{display:none}
+/* Readable handset text takes priority over squeezing more lines onto one screen. */
+.timestamp{font-size:13px}.statusbar #clock{font-size:13px}.phone-head strong{font-size:17px}
+.compose-text{font-size:18px}.compose label{font-size:15px!important}.compose select{font-size:15px!important}
+#phone-controls button{font-size:15px;min-height:32px}#phone-controls #own-number,#phone-controls #own-tag{font-size:15px}
+#wifi-toolbar,#wifi-toolbar button{font-size:15px}.window-grip{font-size:15px}
+#settings-dialog .identity,#settings-dialog .notice,#arbitrary-choice label,.picker-actions button{font-size:15px}
+#settings-dialog .phone-row{font-size:15px!important}#settings-dialog .phone-row>span:last-child{font-size:13px}
+/* Three simulator controls; message updates never move the user's reading position. */
+#phone-controls #phone-apps{display:flex;align-items:center;gap:9px;padding-top:3px}
+#phone-apps button{flex:0 0 34px;width:34px;height:34px;padding:0!important;border:0;border-radius:8px;background:transparent}
+#phone-apps button svg{display:block;width:32px;height:32px;pointer-events:none}
+#phone-apps button[aria-pressed=true]{outline:2px solid #496e90;outline-offset:2px;background:transparent}
+#phone-apps #show-controls{margin-left:auto}
+.bubble,.phone-only .bubble{padding:9px 11px}
+.entry{margin-bottom:10px}.timestamp{margin-top:3px;font-size:12px}.messages{scroll-behavior:auto}
+/* Keep the simulator number on the controls row and use all handset height for its conversation. */
+#phone-controls #phone-apps{padding-top:0;gap:7px}
+#phone-controls #phone-identity{flex:1;min-width:0;justify-content:center;align-items:center;padding:0;overflow:hidden}
+#phone-controls #own-number{font-size:24px;line-height:1.1;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#phone-apps #show-controls{margin-left:0}
+.phone-head,.statusbar{display:none!important}
+/* Tour artwork fits its host to the handset aspect ratio: no letterbox panels. */
+body.introduction-phone{background:transparent}
+.introduction-phone .phone{box-shadow:0 8px 18px #102e3b30}
+.introduction-phone main{padding:0}
+</style><link rel="stylesheet" href="/simulator-dialogs.css"></head><body>
+<div class="window-handle"><div id="window-grip" class="window-grip" title="Drag a popup window here. In a browser tab, use the native title bar.">⠿ Move window</div></div>
+<header><small>MONITOR / DEVELOPMENT</small><h1>SMS phone simulator</h1><a href="/simulator" title="Open ← Float and pump controls">← Float and pump controls</a> · <a href="/admin" title="Open Monitor settings and tests">Monitor settings and tests</a></header>
+<main>
+<section class="settings"><p id="permission" hidden></p><span id="connection" hidden></span><p id="retention" hidden></p><div id="phone-choices" class="phone-rows" aria-label="Choose a registered phone"></div><p class="notice" id="notice" role="status" aria-live="polite"></p></section>
+<section class="handset" aria-label="Simulated cellphone"><aside id="phone-controls" aria-label="Cellphone simulator controls"><nav id="phone-apps" aria-label="Cellphone simulator controls"><button id="open-messages" type="button" aria-label="Messages" aria-pressed="true" title="Read the text messages this phone has exchanged with the monitor"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#30c95a"/><path d="M7 9h18v12H14l-6 4 1-5H7z" fill="white"/></svg></button><button id="open-wifi" type="button" aria-label="Wi-Fi browser" aria-pressed="false" title="Try the monitor’s on-site web pages over simulated Wi-Fi"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="white"/><circle cx="16" cy="16" r="13" fill="#168ee8"/><path d="M21 9l-3 10-8 4 4-10z" fill="white"/><path d="M21 9l-3 10-4-6z" fill="#f0525d"/></svg></button><span class="phone-number" id="phone-identity"><strong id="own-number" title="Current assigned phone number"></strong></span><button id="show-controls" type="button" hidden aria-label="Settings" title="Choose this virtual phone’s number and subscription identity"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#30c95a"/><path d="M10 7l5 5-3 3c2 3 3 4 6 5l3-3 5 5c-5 9-23-8-16-15z" fill="white"/></svg></button></nav></aside><div class="phone"><div id="message-app"><div id="messages" class="messages" role="log" aria-label="SMS conversation" aria-live="polite" title="Messages sent and received by this virtual phone; newest at the bottom"></div><div class="compose"><label for="station-destination" style="font-size:12px;margin:0 0 6px">To: <select id="station-destination" style="width:auto;max-width:85%;padding:4px;font-size:13px" title="Choose which station receives the message"></select></label><div class="compose-inner"><input id="command" class="compose-text" aria-label="Outgoing command" value="STATUS" autocomplete="off" title="Enter sends and clears the message. Send keeps it here."><button id="send" disabled title="Send keeps the message here. Enter sends and clears it." aria-label="Send STATUS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="phone-foot">Text HELP for assistance.</p><p id="compact-notice" class="compact-notice" role="status" aria-live="polite"></p></div></div><section id="wifi-app" aria-label="Phone browser" hidden><div id="wifi-toolbar"><button id="wifi-back" type="button" disabled title="Return to the previous monitor web page">‹ Back</button><button id="wifi-refresh" type="button" aria-label="Refresh" title="Refresh the current web page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M20 12a8 8 0 1 0-2 6M20 7v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="wifi-station" title="Selected monitor Wi-Fi">Monitor Wi-Fi</span><button id="wifi-disconnect" type="button" title="Disconnect local Wi-Fi and return to Messages">Disconnect</button></div><p id="wifi-notice" role="status" hidden></p><iframe id="wifi-page" title="Selected monitor web interface"></iframe></section></div><a class="phone-link" href="/status.txt" title="Open View the SMS status text file ↗">View the SMS status text file ↗</a></section>
+</main>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-head"><strong id="settings-title">This Phone Number</strong></div><p id="current-subscription" style="font-size:14px;margin:4px 0 8px;overflow-wrap:anywhere" title="Current subscription name"></p><div id="settings-content"></div><div class="phone-picker-footer"><div id="arbitrary-choice"><label for="current-number">Or use another number</label><input id="current-number" placeholder="10-digit phone number" title="Enter a valid number without subscribing it"></div><div class="picker-actions"><button id="cancel-phone" title="Close without changing this phone">Cancel</button><button id="apply-phone" title="Apply the selected number to this virtual phone">Apply</button></div></div></dialog>
+<!-- subscriber-rows -->
+<script src="/simulator-ui.js"></script><script>
+// Incoming messages come only from the monitor's bounded TEST_ONLY ring. Never
+// synthesize an alarm from the UI's own float values: the monitor must generate it.
+const $=id=>document.getElementById(id);
+const launchParams=new URLSearchParams(location.search);
+// Format human phone labels without changing routing identifiers.
+function phoneLabel(value){return /^\+1\d{10}$/.test(value)?'('+value.slice(2,5)+') '+value.slice(5,8)+'-'+value.slice(8):value}
+const wifiPage=$('wifi-page');
+let wifiSession=0,wifiLoads=0,wifiOpening=false;
+let savedMessageScroll=0;
+function showPhoneApp(browser){
+ const messages=$('messages'),wasBrowsing=$('message-app').hidden;
+ if(browser&&!wasBrowsing){
+  savedMessageScroll=messages.scrollTop;
+ }
+ $('message-app').hidden=browser;
+ if(!browser&&wasBrowsing)messages.scrollTop=phoneBusy()?savedMessageScroll:messages.scrollHeight;
+ $('wifi-app').hidden=!browser;
+ wifiPage.contentWindow.postMessage({type:'monitor-web-visible',visible:browser},'*');
+ $('open-messages').setAttribute('aria-pressed',!browser);
+ $('open-wifi').setAttribute('aria-pressed',browser);
+}
+$('open-messages').onclick=()=>showPhoneApp(false);
+wifiPage.addEventListener('load',()=>{
+ if(!wifiPage.hasAttribute('src'))return;
+ wifiPage.contentWindow.postMessage({type:'monitor-web-visible',visible:!$('wifi-app').hidden},'*');
+ wifiLoads++;
+ $('wifi-back').disabled=wifiLoads<2;
+});
+window.addEventListener('message',event=>{
+ if(event.source===wifiPage.contentWindow && event.data?.type==='monitor-approve-text' &&
+    wifiPage.hasAttribute('src') && event.origin===new URL(wifiPage.src).origin){
+  const {number,text}=event.data;
+  if(!/^MONITOR APPROVE [0-9A-F]{16}$/.test(text)||!(inbox?.monitors||[]).some(m=>m.number===number))return;
+  destinationNumber=number;
+  $('station-destination').value=number;
+  $('command').value=text;
+  $('command').oninput();
+  showPhoneApp(false);
+  $('command').focus();
+  return;
+ }
+ if(event.source===wifiPage.contentWindow && event.data==='monitor-web-navigation'){
+  wifiLoads++;
+  $('wifi-back').disabled=false;
+ }
+});
+$('wifi-back').onclick=()=>{
+ if(wifiLoads<2)return;
+ // Browser history includes navigation inside the embedded phone screen.
+ wifiLoads-=2;
+ $('wifi-back').disabled=wifiLoads<1;
+ history.back();
+};
+// Reload the current page inside the selected station browser.
+$('wifi-refresh').onclick=()=>{wifiPage.contentWindow.postMessage('monitor-web-refresh','*')};
+$('wifi-disconnect').onclick=()=>{
+ wifiSession++;
+ wifiOpening=false;
+ wifiLoads=0;
+ wifiPage.removeAttribute('src');
+ $('wifi-back').disabled=true;
+ showPhoneApp(false);
+ $('open-messages').focus();
+};
+$('open-wifi').onclick=async()=>{
+ showPhoneApp(true);
+ if(wifiPage.hasAttribute('src')||wifiOpening)return;
+ const session=wifiSession,notice=$('wifi-notice');
+ wifiOpening=true;
+ notice.hidden=false;
+ notice.textContent='Joining monitor Wi-Fi…';
+ try{
+  const monitor=(inbox?.monitors||[]).find(m=>m.number===destinationNumber);
+  if(!monitor?.port)throw Error('Selected monitor unavailable.');
+  const destination=new URL('/wifi',location.href);destination.port=monitor.port;
+  $('wifi-station').textContent=monitor.color==='sand'?'Sand Filter':'Lift Station';
+  wifiPage.title=monitor.name+' monitor on iPhone';
+  if(session!==wifiSession)return;
+  wifiPage.src=destination.href;
+  notice.hidden=true;
+ }catch(error){
+  if(session===wifiSession)notice.textContent=error.message;
+ }finally{
+  if(session===wifiSession)wifiOpening=false;
+ }
+};
+let destinationNumber='';
+$('station-destination').onchange=()=>{destinationNumber=$('station-destination').value;const connectedWifi=wifiPage.hasAttribute('src')||wifiOpening;if(connectedWifi)$('wifi-disconnect').click();$('command').focus()};
+function fitPhone(){
+ if(!document.body.classList.contains('phone-only'))return;
+ const panel=document.querySelector('main'),phone=document.querySelector('.handset');
+ // Fit the control panel and fixed-proportion phone inside the unchanged browser window.
+ const height=852+(document.querySelector('#phone-controls')?.offsetHeight||0)+(launchParams.get('introduction')==='1'?0:7),width=393;
+ phone.style.width=width+'px';
+ const scale=Math.max(0,Math.min((panel.clientWidth-4)/width,(panel.clientHeight-4)/height));
+ phone.style.height=height+'px';
+ panel.style.setProperty('--phone-scale',scale);
+
+}
+const phoneFitObserver=new ResizeObserver(fitPhone);
+phoneFitObserver.observe(document.querySelector('main'));
+phoneFitObserver.observe($('phone-controls'));
+function phoneOnly(enabled,updateUrl=true){
+ document.body.classList.toggle('phone-only',enabled);
+ document.body.classList.toggle('popup-window',document.body.classList.contains('phone-only'));
+ $('show-controls').hidden=false;
+
+ fitPhone();
+ if(updateUrl){
+  const url=new URL(location.href);
+  if(enabled)url.searchParams.set('view','phone');else url.searchParams.delete('view');
+  if(recipient)url.searchParams.set('phone',recipient);
+  history.replaceState(null,'',url);
+  $('show-controls').focus();
+ }
+}
+// iPhone 15 Pro display: 1179 x 2556 pixels, represented at 393 x 852 CSS pixels.
+// https://support.apple.com/en-us/111831 . Physical size depends on display scaling.
+// The browser may refuse resizeTo in ordinary tabs or embedded browser panels.
+function compactWindowSize(){
+ return SimulatorUI.phoneWindowSize({
+  handsetHeight:(()=>{const value=Number(launchParams.get('handset_height'));return Number.isFinite(value)&&value>=200&&value<=2000?value:852*.7})(),
+  handleHeight:document.querySelector('.window-handle').offsetHeight,
+  controlsHeight:document.querySelector('#phone-controls')?.offsetHeight||0
+ });
+}
+function resizePhoneWindow(){
+ const size=compactWindowSize();
+ try{window.resizeTo(size.width,size.height)}catch(error){/* View still fits in place. */}
+}
+phoneOnly(launchParams.get('view')==='phone',false);
+let windowDrag=null,moveFrame=0;
+// Move a script-created window using screen coordinates, independent of phone scale.
+function movePhoneWindow(){
+ moveFrame=0;
+ if(!windowDrag)return;
+ try{window.moveTo(windowDrag.left+windowDrag.dx,windowDrag.top+windowDrag.dy)}catch(error){/* Show the browser fallback when dragging ends. */}
+}
+// Capture the mouse so dragging continues beyond the narrow movement strip.
+$('window-grip').onpointerdown=event=>{
+ if(event.button!==0||!event.isPrimary||!document.body.classList.contains('phone-only'))return;
+ event.preventDefault();
+ windowDrag={pointer:event.pointerId,x:event.screenX,y:event.screenY,left:window.screenX,top:window.screenY,dx:0,dy:0};
+ event.currentTarget.setPointerCapture(event.pointerId);
+};
+// Coalesce movement requests to one per rendered frame; never resize while dragging.
+$('window-grip').onpointermove=event=>{
+ if(!windowDrag||event.pointerId!==windowDrag.pointer)return;
+ windowDrag.dx=event.screenX-windowDrag.x;windowDrag.dy=event.screenY-windowDrag.y;
+ if(!moveFrame)moveFrame=requestAnimationFrame(movePhoneWindow);
+};
+// Explain the fallback if the browser refused to move an ordinary tab or app window.
+function finishWindowDrag(event){
+ if(!windowDrag||event.pointerId!==windowDrag.pointer)return;
+ if(moveFrame)cancelAnimationFrame(moveFrame);
+ movePhoneWindow();
+ const drag=windowDrag;windowDrag=null;
+ if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
+ setTimeout(()=>{
+  if(Math.hypot(drag.dx,drag.dy)>8&&window.screenX===drag.left&&window.screenY===drag.top)
+   $('compact-notice').textContent='Movement blocked by browser. Use the window title bar, or press Alt+Space, then M.';
+ },200);
+}
+$('window-grip').onpointerup=finishWindowDrag;
+$('window-grip').onpointercancel=finishWindowDrag;
+$('window-grip').onlostpointercapture=finishWindowDrag;
+// Settings change this window only; new phones are opened by the dashboard.
+$('settings-content').append(document.querySelector('.settings'));
+let pendingPhone='',arbitraryPhone=false;
+// Opening and cancellation never change identity, subscriptions or conversations.
+$('show-controls').onclick=()=>{pendingPhone=recipient;arbitraryPhone=false;$('current-number').value='';$('notice').textContent='';updatePhones();$('settings-dialog').showModal()};
+$('cancel-phone').onclick=()=>{$('settings-dialog').close()};
+$('settings-dialog').addEventListener('cancel',()=>{pendingPhone='';arbitraryPhone=false});
+$('current-number').oninput=()=>{arbitraryPhone=true;updatePhoneSelection()};
+if(document.body.classList.contains('phone-only'))requestAnimationFrame(resizePhoneWindow);
+const requestedPhone=launchParams.get('phone')||'';
+let inbox=null,recipient=/^\+[1-9][0-9]{6,14}$/.test(requestedPhone)||requestedPhone==='TEST_RECIPIENT'?requestedPhone:'',session=null,signature='',connected=false,polling=false,sending=false;
+// Always use responsive automatic typography, including browsers with older preferences.
+try{localStorage.removeItem('septic-message-size')}catch(error){}
+document.documentElement.style.removeProperty('--message-size');
+// Embedded/private browsers may deny storage. Phone controls must still work.
+function savedPhones(){try{const value=JSON.parse(localStorage.getItem('septic-phones')||'[]');return Array.isArray(value)?value.filter(n=>typeof n==='string').slice(0,100):[]}catch(error){return []}}
+let phones=savedPhones();
+if(recipient&&!phones.includes(recipient))phones.push(recipient);
+// Keep saved and registered choices available without overriding a dialog edit.
+const phoneWindowId=launchParams.get('lease')||SimulatorUI.phoneLeaseId();
+// Publish only this window's current number; leases tolerate closed/crashed browser windows.
+function phoneLease(){try{localStorage.setItem('septic-phone-'+phoneWindowId,JSON.stringify({number:recipient,at:Date.now()}))}catch(e){}}
+const phoneLeaseTimer=setInterval(phoneLease,2000);addEventListener('simulator-stopped',()=>clearInterval(phoneLeaseTimer));addEventListener('pagehide',()=>localStorage.removeItem('septic-phone-'+phoneWindowId));
+// Refresh registered choices without changing this window's assigned identity.
+function updatePhones(){
+ phoneLease();const registered=[...new Set(inbox?.subscribers||[])];
+ if(!recipient)recipient=inbox?.recipients?.[0]||phones[0]||'';
+ const rows=registered.map(number=>({number,phone:phoneLabel(number),name:inbox?.subscriber_names?.[number]||'',administrator:!!inbox?.subscriber_administrators?.[number]}));
+ PhoneRows.render($('phone-choices'),rows,row=>{pendingPhone=row.number;arbitraryPhone=false;$('current-number').value='';$('notice').textContent='';updatePhoneSelection()});
+ updatePhoneSelection();controls();render();
+}
+// Highlight only a staged choice; applying is a separate deliberate action.
+function updatePhoneSelection(){for(const row of $('phone-choices').querySelectorAll('button'))row.setAttribute('aria-pressed',String(!arbitraryPhone&&row.dataset.number===pendingPhone));$('apply-phone').disabled=sending||!connected||(!arbitraryPhone&&!(inbox?.subscribers||[]).includes(pendingPhone))}
+
+let displayOrder=0;
+// Only a solicited reply overrides the short reading cooldown; alarms still preserve reading.
+const replyFollows=new Map();
+function expectReply(phone,station){const key=phone+"|"+station;replyFollows.delete(key);replyFollows.set(key,{phone,station,after:displayOrder,until:Date.now()+120000});while(replyFollows.size>20)replyFollows.delete(replyFollows.keys().next().value);return key}
+function replyArrived(items){let found=false;for(const [key,request] of replyFollows){if(request.until<Date.now()){replyFollows.delete(key);continue}if(request.phone!==recipient)continue;if(items.some(m=>!m.sent&&m.display_order>request.after&&(!m.sender_number||m.sender_number===request.station)&&(request.expected?m.message===request.expected:m.kind==='normal'))){replyFollows.delete(key);found=true}}return found}
+
+let outgoing=[],hiddenThrough={},receivedArchive=new Map(),receivedCapacity=0; // Conversations remain bounded in RAM; only simulated phone identities are saved in this browser.
+async function api(path,payload){const r=await fetch(path,payload===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const body=await r.json();if(!r.ok)throw Error(body.error||'Request failed ('+r.status+')');return body}
+function controls(){if(!connected)$('compact-notice').textContent='Disconnected — messages may be out of date';else if($('compact-notice').textContent.startsWith('Disconnected'))$('compact-notice').textContent='';const allowed=connected&&inbox&&!!recipient&&!!destinationNumber;$('send').disabled=!allowed||sending;$('command').disabled=!allowed||sending;$('permission').textContent=!connected?'Waiting for monitor connection.':allowed?((inbox.subscribers.includes(recipient)?'Alerts enabled. ':'Alerts disabled. ')+'Any phone can send STATUS, HELP, SUBSCRIBE a one-word name, UNSUBSCRIBE or LIST.'):!destinationNumber?'No monitors are installed.':'Add or select a phone.';$('own-number').textContent=phoneLabel(recipient)||'No number assigned';const tag=inbox?.subscriber_names?.[recipient]||(inbox?.subscribers?.includes(recipient)?'Unnamed subscriber':'Not subscribed');$('own-number').title=phoneLabel(recipient)+' — '+tag;$('current-subscription').textContent=tag;}
+let phoneInteractionUntil=0,phonePointerDown=false;
+// Protect scrolling and text selection only while the physical phone is being used.
+const physicalPhone=document.querySelector('.phone');
+function phoneInteraction(){phoneInteractionUntil=Date.now()+4000}
+physicalPhone.addEventListener('pointerdown',()=>{phonePointerDown=true;phoneInteraction()});
+addEventListener('pointerup',()=>{if(phonePointerDown){phonePointerDown=false;phoneInteraction()}});
+for(const event of ['pointercancel','blur'])addEventListener(event,()=>{phonePointerDown=false});
+for(const event of ['wheel','touchmove','keydown'])physicalPhone.addEventListener(event,phoneInteraction,{passive:true});
+// Leave browser-selected message text untouched until selection ends.
+function phoneSelectedText(){const selection=getSelection();return !!(selection&&!selection.isCollapsed&&physicalPhone.contains(selection.anchorNode))}
+// Treat the short quiet interval after physical interaction as continued reading.
+function phoneBusy(){return phonePointerDown||Date.now()<phoneInteractionUntil||phoneSelectedText()}
+let introductionHandoff=launchParams.get('introduction_handoff')==='1';
+// Embedded orientation uses the same inbox and hides only simulator controls.
+const introductionPhone=launchParams.get('introduction')==='1';
+document.body.classList.toggle('introduction-phone',introductionPhone);
+function render(){if(!inbox||phonePointerDown||phoneSelectedText())return;const hidden=hiddenThrough[recipient]||new Set();const incoming=inbox.messages.filter(m=>m.recipient===recipient&&!hidden.has(m.id)).map(m=>({...m,sent:false}));const items=[...incoming,...outgoing.filter(m=>m.recipient===recipient)].sort((a,b)=>a.display_order-b.display_order);const next=JSON.stringify([session,recipient,items]);if(next===signature)return;signature=next;const box=$('messages');const scroll=box.scrollTop;const anchor=[...box.children].find(e=>e.getBoundingClientRect().bottom>box.getBoundingClientRect().top);const anchorId=anchor?.dataset.message;const anchorY=anchor?.offsetTop;const follow=replyArrived(items);const held=(!follow&&phoneBusy())||!$('wifi-app').hidden;box.replaceChildren();if(!items.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='No messages on this screen yet.\nTrigger an alarm or send STATUS.';box.append(empty)}for(const m of items){const entry=document.createElement('div');entry.dataset.message=String(m.id);entry.className='entry'+(m.sent?' sent':' '+(m.color==='sand'?'sand':'lake'));const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=m.message;bubble.title=(m.sent?'Sent message to ':'Received message from ')+(m.sent?(m.destination_name||'Monitor'):(m.sender_name||'Monitor')); const time=document.createElement('div');time.className='timestamp';time.textContent=(m.sent?'To '+(m.destination_name||'Monitor')+' · ':'From '+(m.sender_name||'Monitor')+' · ')+new Date(m.time*1000).toLocaleString(undefined,{timeZone:inbox?.simulation_clock?.timezone});time.title='Simulated message date and time';entry.append(bubble,time);box.append(entry)}if(held){const current=[...box.children].find(e=>e.dataset.message===anchorId);box.scrollTop=current&&anchorY!==undefined?scroll+current.offsetTop-anchorY:scroll}else box.scrollTop=box.scrollHeight;}
+// Keep already delivered texts visible when the other simulator host is unreachable.
+function retainReceived(body){receivedCapacity=Math.max(receivedCapacity,Math.min(200,body.capacity||100));for(const item of [...body.messages].sort((a,b)=>a.time-b.time||String(a.id).localeCompare(String(b.id),undefined,{numeric:true}))){const previous=receivedArchive.get(item.id);receivedArchive.set(item.id,{...item,display_order:previous?.display_order??++displayOrder})}const items=[...receivedArchive.values()].sort((a,b)=>b.time-a.time||String(b.id).localeCompare(String(a.id)));receivedArchive=new Map(items.slice(0,receivedCapacity).map(item=>[item.id,item]));body.messages=[...receivedArchive.values()];body.capacity=receivedCapacity}
+// Keep open selectors stable during background inbox refreshes.
+function renderDestinations(body){const destination=$('station-destination');const key=JSON.stringify(body.monitors||[]);if(destination.dataset.options!==key){destination.replaceChildren();for(const monitor of body.monitors||[]){if(!monitor.number)continue;const option=document.createElement('option');option.value=monitor.number;option.textContent=monitor.name;destination.append(option)}destination.dataset.options=key}if(![...destination.options].some(o=>o.value===destinationNumber))destinationNumber=(body.monitors||[]).find(m=>m.color==='lake'&&m.number)?.number||destination.options[0]?.value||'';destination.value=destinationNumber;destination.disabled=!destination.options.length}
+async function refresh(){if(SimulatorUI.isStopped||polling)return;polling=true;try{const body=await api('/api/phone');if(body.sms_mode!=='TEST_ONLY')throw Error('Unexpected transport mode');if(session!==body.session_id){if(session!==null)$('notice').textContent='Monitor restarted. A new RAM-only conversation session has begun.';session=body.session_id;outgoing=[];displayOrder=0;replyFollows.clear();hiddenThrough={};receivedArchive.clear();$('messages').replaceChildren();signature=''}retainReceived(body);inbox=body;renderDestinations(body);updatePhones();connected=true;$('connection').textContent='Receiving test messages';$('connection').className='badge';$('retention').textContent='Monitor buffer: latest '+body.capacity+' test messages across all recipients. '+body.discarded+' older records discarded. Restarts reset the buffer.';controls();render();if(introductionHandoff){introductionHandoff=false;const url=new URL(location.href);url.searchParams.delete('introduction_handoff');history.replaceState(null,'',url);clearPhoneScreen()}}catch(error){connected=false;$('connection').textContent='Disconnected';$('connection').className='badge offline';$('notice').textContent='Cannot receive messages: '+error.message+'. The conversation below may be out of date.';controls()}finally{polling=false}}
+// Switch identity from either the handset dropdown or Settings.
+function switchPhone(value){recipient=value;phoneLease();const url=new URL(location.href);url.searchParams.set('phone',value);history.replaceState(null,'',url);signature='';controls();render();$('messages').scrollTop=$('messages').scrollHeight}
+function clearPhoneScreen(){
+ if(!inbox||!recipient)return;
+ // This is only a local display cursor, never an SMS command or monitor reset.
+ // Use cached messages so the screen can also be cleared while disconnected.
+ hiddenThrough[recipient]=new Set(inbox.messages.filter(m=>m.recipient===recipient).map(m=>m.id));
+ outgoing=outgoing.filter(m=>m.recipient!==recipient);signature='';render();
+ $('notice').textContent='Phone screen cleared. Monitor records and alarms were not changed.';
+ $('compact-notice').textContent=connected?'Screen cleared.':'Screen cleared; disconnected.';
+}
+// Enter clears only after acceptance; the Send button intentionally retains the draft.
+async function sendCommand(clearAfter=false){if(sending||!connected||!destinationNumber)return;const sender=recipient;const message=$('command').value.trim();if(!message)return;const sentAt=inbox?.simulation_clock?.now||Date.now()/1000;$('compact-notice').textContent='';const order=++displayOrder;const followKey=expectReply(sender,destinationNumber);sending=true;controls();try{const result=await api('/api/sms/message',{sender,message,destination:destinationNumber});const request=replyFollows.get(followKey);if(request&&result.message)request.expected=result.message;if(result.status==='NOT_DELIVERED'){replyFollows.delete(followKey);$('compact-notice').textContent='Simulator could not deliver this text to the selected monitor.';return}if(clearAfter){$('command').value='';$('command').oninput()}outgoing.push({id:Date.now(),display_order:order,time:sentAt,recipient:sender,message,destination_name:$('station-destination').selectedOptions[0]?.textContent,sent:true});outgoing=outgoing.slice(-20);$('notice').textContent='';signature='';await refresh();$('messages').scrollTop=$('messages').scrollHeight}catch(error){replyFollows.delete(followKey);$('notice').textContent='Message failed: '+error.message;$('compact-notice').textContent='Message failed: '+error.message}finally{sending=false;controls();$('command').focus()}}
+$('send').onclick=()=>sendCommand(false);
+$('command').oninput=()=>{const command=$('command').value.trim().toUpperCase().split(/\s+/,1)[0],label=['STATUS','HELP','SUBSCRIBE','UNSUBSCRIBE','LIST'].includes(command)?'Send '+command:'Send message';$('send').setAttribute('aria-label',label)};
+$('command').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!$('send').disabled)sendCommand(true)}};
+// Resolve and remember an identity without subscribing it or changing other windows.
+async function assignPhone(value){try{const result=await api('/api/resolve-phone?value='+encodeURIComponent(value));if(!phones.includes(result.number))phones.push(result.number);phones=phones.slice(-100);try{localStorage.setItem('septic-phones',JSON.stringify(phones))}catch(error){}switchPhone(result.number);$('settings-dialog').close()}catch(error){$('notice').textContent=error.message}}
+$('apply-phone').onclick=()=>{if(arbitraryPhone)return assignPhone($('current-number').value);if((inbox?.subscribers||[]).includes(pendingPhone))assignPhone(pendingPhone);else $('notice').textContent='Choose a currently registered phone'};
+$('current-number').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('apply-phone').click()}};
+window.addEventListener('storage',e=>{if(e.key==='septic-phones'){phones=savedPhones();updatePhones()}});
+SimulatorUI.poll(refresh,()=>!!inbox?.simulation_clock?.limited_display);
+// Move simulator settings by their title bar without affecting handset/window sizing.
+{const dialog=$('settings-dialog'),bar=dialog.querySelector('.dialog-head');let drag=null;bar.style.cursor='move';bar.style.touchAction='none';addEventListener('resize',()=>{if(dialog.open&&dialog.style.left){dialog.style.left=Math.max(4,Math.min(parseFloat(dialog.style.left),innerWidth-dialog.offsetWidth-4))+'px';dialog.style.top=Math.max(4,Math.min(parseFloat(dialog.style.top),innerHeight-dialog.offsetHeight-4))+'px'}});bar.onpointerdown=e=>{if(e.target.closest('button'))return;const rect=dialog.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,left:rect.left,top:rect.top};bar.setPointerCapture(e.pointerId)};bar.onpointermove=e=>{if(!drag)return;dialog.style.margin='0';dialog.style.position='fixed';dialog.style.left=Math.max(4,Math.min(innerWidth-dialog.offsetWidth-4,drag.left+e.clientX-drag.x))+'px';dialog.style.top=Math.max(4,Math.min(innerHeight-dialog.offsetHeight-4,drag.top+e.clientY-drag.y))+'px'};bar.onpointerup=bar.onpointercancel=()=>{drag=null}}
+</script></body></html>

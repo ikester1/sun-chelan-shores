@@ -1,0 +1,19 @@
+# Identical bytes in every checkout (Linux, WSL or Windows), regardless of core.autocrlf.
+# Build, publication and fixture checks hash source files, so text is always LF.
+* text=auto eol=lf
+
+# Hash-tracked or Windows-native files keep their committed bytes exactly (no conversion).
+*.kicad_sch -text
+*.kicad_pro -text
+*.kicad_sym -text
+*.url -text
+*.cmd -text
+
+# Binary content.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.odt binary
+*.zip binary
+*.exe binary

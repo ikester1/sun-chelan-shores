@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="495" viewBox="0 0 1000 495" role="img">
+  <title>A sand bed in section, its collection pipe, the second pumping station and the drainfield.</title>
+  <rect width="1000" height="495" rx="18" fill="#f0f6f5"/>
+  <g font-family="sans-serif" font-size="21" fill="#19343f">
+    <defs>
+      <g id="grain" fill="#ba935d">
+        <circle r="3"/><circle cx="27" cy="15" r="2"/><circle cx="62" cy="-4" r="3"/><circle cx="87" cy="16" r="2"/>
+      </g>
+      <g id="sand-row">
+        <use href="#grain"/><use href="#grain" x="116"/><use href="#grain" x="232"/>
+      </g>
+      <g id="flow" stroke="#146d95" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 0v46m-10-11 10 11 10-11"/>
+      </g>
+      <g id="drop" fill="#287fa3"><path d="M0-11Q-14 7 0 9Q14 7 0-11Z"/></g>
+    </defs>
+    <path d="M0 134h565q50 0 91-33l40-27h304v341H0Z" fill="#e4cfaa"/>
+    <path d="M0 131h565q50 0 91-33l40-27h304" fill="none" stroke="#719871" stroke-width="8"/>
+    <path d="M41 139v255h368V139" fill="#fff7e5" stroke="#7c6d55" stroke-width="8"/>
+    <path d="M45 202h360v138H45Z" fill="#f5d797"/>
+    <use href="#sand-row" x="64" y="218"/><use href="#sand-row" x="74" y="255"/><use href="#sand-row" x="64" y="290"/><use href="#sand-row" x="79" y="319"/>
+    <path d="M13 96h53v53h310" fill="none" stroke="#146d95" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M17 83l21 13-21 13" stroke="#146d95" stroke-width="7" stroke-linejoin="round" fill="none"/>
+    <g>
+      <use href="#drop" x="89" y="180"/><use href="#drop" x="159" y="180"/><use href="#drop" x="229" y="180"/><use href="#drop" x="299" y="180"/><use href="#drop" x="369" y="180"/>
+      <use href="#flow" x="96" y="244"/><use href="#flow" x="353" y="244"/>
+    </g>
+    <rect x="448" y="175" width="182" height="220" rx="14" stroke="#506d79" stroke-width="9" fill="#fffefa"/>
+    <path d="M452 310h174v71q0 9-9 9H461q-9 0-9-9Z" fill="#95d2df"/>
+    <path d="M71 359H468" stroke="#287fa3" stroke-width="12"/>
+    <path d="M416 347l21 12-21 12" stroke="#287fa3" stroke-width="7" stroke-linejoin="round" fill="none"/>
+    <path d="M506 368V238h70v130m-35-130V206h137V130h277" fill="none" stroke="#785194" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M665 173l13-21 13 21" fill="none" stroke="#785194" stroke-width="7" stroke-linejoin="round"/>
+    <g fill="#214656"><rect x="487" y="326" width="38" height="57" rx="8"/><rect x="557" y="326" width="38" height="57" rx="8"/></g>
+    <g fill="#785194">
+      <use href="#drop" x="750" y="163"/><use href="#drop" x="833" y="163"/><use href="#drop" x="916" y="163"/>
+      <use href="#flow" x="750" y="194"/><use href="#flow" x="833" y="194"/><use href="#flow" x="916" y="194"/>
+    </g>
+    <g text-anchor="middle" font-weight="bold" font-size="23">
+      <text text-anchor="middle" x="224" y="43" fill="#155e8c">One of four sand beds</text>
+      <text text-anchor="middle" x="223" y="273">Sand</text>
+      <text text-anchor="middle" x="542" y="43" fill="#14656a">Pump tank</text>
+      <text text-anchor="middle" x="839" y="43" fill="#694582">Drainfield</text>
+      <text text-anchor="middle" x="835" y="299">Soil</text>
+    </g>
+    <g text-anchor="middle" font-size="20">
+      <text text-anchor="middle" x="206" y="449">Water filters down through sand.</text>
+      <text text-anchor="middle" x="206" y="475">A pipe collects it below.</text>
+      <text text-anchor="middle" x="537" y="449">Two pumps take turns</text>
+      <text text-anchor="middle" x="537" y="475">lifting it uphill.</text>
+      <text text-anchor="middle" x="838" y="449">Buried pipes spread</text>
+      <text text-anchor="middle" x="838" y="475">the water through soil.</text>
+    </g>
+  </g>
+</svg>

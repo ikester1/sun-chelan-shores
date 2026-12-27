@@ -1,0 +1,54 @@
+/* Common simulator dialogs: only presentation, never service or native pages. */
+dialog:is(#system-dialog,#pump-dialog,#state-dialog,#simulator-guides,#settings-dialog,#installation-dialog) {
+  --dialog-ink: #17384a;
+  --dialog-line: #c0d3dc;
+  color: var(--dialog-ink);
+  background: linear-gradient(155deg, #ffffff, #eef5f6);
+  border: 1px solid var(--dialog-line);
+  border-radius: 14px;
+  box-shadow: 0 20px 55px #102e3b45;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 20px);
+}
+dialog:is(#system-dialog,#pump-dialog,#state-dialog,#simulator-guides,#settings-dialog,#installation-dialog)::backdrop { background: #152e426e; }
+dialog .config-heading, dialog .guides-head, dialog .dialog-head {
+  flex: none; display: flex; align-items: center; gap: 9px; justify-content: space-between;
+  color: white; background: linear-gradient(115deg, #173b67, #197f80);
+  padding: 12px 16px; border-bottom: 1px solid #174b60; margin: 0;
+}
+dialog .config-heading h2, dialog .guides-head h2, dialog .dialog-head h2,
+dialog .dialog-head strong { font-size: 17px; font-weight: 650; margin: 0; flex: 1; }
+dialog .guides-head p { color: #e1f4f5; margin: 3px 0 0; font-size: 12px; }
+dialog button { border: 1px solid #b3cbd1; border-radius: 7px; background: #fff;
+  color: var(--dialog-ink); padding: 6px 11px; font-weight: 600; }
+dialog button:hover:not(:disabled) { background: #e3f0f0; border-color: #579392; }
+dialog button:focus-visible, dialog a:focus-visible { outline: 3px solid #d99b44; outline-offset: 2px; }
+dialog button:disabled { opacity: .48; cursor: not-allowed; }
+dialog .config-heading button, dialog .guides-head button { color: white; background: #ffffff19; border-color: #ffffff65; }
+dialog .config-heading button:hover, dialog .guides-head button:hover { background: #ffffff35; }
+dialog .config-body { padding: 14px 16px; overflow: auto; min-height: 0; }
+#system-dialog, #pump-dialog, #state-dialog, #simulator-guides, #installation-dialog { padding: 0; }
+#state-dialog { width: min(440px, calc(100vw - 16px)); }
+#state-dialog .config-body { padding: 8px 16px 14px; }
+#state-dialog label { padding: 10px; margin: 7px 0; border: 1px solid #ccdde2; border-radius: 8px; background: #ffffffb0; }
+#state-dialog small { color: #526a77; font-size: 12px; }
+#state-apply:not(:disabled), #apply-phone, #confirm-installation { background: #176f70; color: white; border-color: #176f70; }
+#state-apply:not(:disabled):hover, #apply-phone:hover, #confirm-installation:hover { background: #10595b; }
+#simulator-guides { width: min(620px, calc(100vw - 16px)); }
+#simulator-guides[open] { display: flex; flex-direction: column; overflow: hidden; }
+.guides-head { cursor: move; touch-action: none; }
+.guides-body { display: grid; gap: 14px; }
+.guide-group { display: grid; gap: 6px; }
+.guide-group h3 { margin: 0; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: #376372; }
+.guide-card { display: block; width: 100%; text-align: left; text-decoration: none; padding: 9px 13px;
+  border: 1px solid #cadce0; border-radius: 8px; color: #183648; background: #ffffffc9; }
+.guide-card:hover { background: #e5f3f2; border-color: #579392; }
+.guide-card strong { display: block; font-size: 14px; }
+.guide-card small { display: block; font-size: 12px; color: #4f6975; margin-top: 2px; font-weight: 400; }
+#settings-dialog .dialog-head { margin: -12px -12px 8px; }
+dialog#installation-dialog { max-width: min(370px, 85vw); }
+#installation-dialog form { margin: 0; }
+@media (max-width: 440px) {
+  dialog .config-heading, dialog .guides-head, dialog .dialog-head { padding: 10px 12px; }
+  dialog .config-body { padding: 10px 12px; }
+}

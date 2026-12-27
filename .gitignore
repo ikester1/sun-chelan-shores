@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+*.lock
+*.tmp
+*.tar.gz
+*.tgz
+/build/
+/dist/
+/.local/
+.venv/
+.ruff_cache/
+.pytest_cache/
+.env
+*.log
+
+# Downloaded installation state is operational data, not project source.
+monitor-saved-state*.zip
+*-monitor-backup_*.zip
+
+# Mutable simulator acquisition state; generated from the simulator panel model.
+/septic/targets/simulator/inputs.json
+/septic/targets/simulator/mountainside-inputs.json

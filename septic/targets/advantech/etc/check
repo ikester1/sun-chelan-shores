@@ -1,0 +1,6 @@
+#!/bin/sh
+# Explain missing Python modules before attempting to import the monitor.
+# The required list lives only in core/diagnostics.py (REQUIRED_MODULES).
+BASE=/opt/septic_monitor
+"$BASE/etc/run" -m core.diagnostics --modules-only || exit 1
+exec "$BASE/etc/run" -m core.diagnostics --config /var/data/septic-monitor/config.json

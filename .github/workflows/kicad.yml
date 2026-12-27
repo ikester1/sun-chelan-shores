@@ -1,0 +1,112 @@
+name: KiCad portability
+# On request, repeat the local electrical checks with a clean Windows installation.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-cad:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - name: Preserve source bytes for fingerprints
+        id: checkout_settings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
+        id: checkout
+      - name: Install pinned official KiCad in the disposable runner
+        id: install_kicad
+        shell: pwsh
+        run: |
+          $url = 'https://github.com/KiCad/kicad-source-mirror/releases/download/10.0.6/kicad-10.0.6-x86_64.exe'
+          $expected = '9e24dc47119f7c472128c2f293c5e3f35569274a44c905e60a7514d47c16ce48'
+          $installer = Join-Path $env:RUNNER_TEMP 'kicad-10.0.6-x86_64.exe'
+          Invoke-WebRequest $url -OutFile $installer
+          if ((Get-FileHash $installer -Algorithm SHA256).Hash.ToLower() -ne $expected) { throw 'KiCad installer checksum mismatch' }
+          $reports = Join-Path $env:GITHUB_WORKSPACE 'septic/build/kicad-install'
+          New-Item -ItemType Directory -Force $reports | Out-Null
+          $cli = Join-Path $env:ProgramFiles 'KiCad/10.0/bin/kicad-cli.exe'
+          @("Runner: $env:ImageOS $env:ImageVersion", "Installer: $url", "SHA256: $expected", "Existing CLI: $(Test-Path $cli)") | Set-Content (Join-Path $reports 'installation.txt')
+          # NsisMultiUser requires an explicit scope in silent mode (666660 otherwise).
+          $process = Start-Process $installer -ArgumentList '/S /allusers' -Wait -PassThru -RedirectStandardOutput (Join-Path $reports 'stdout.txt') -RedirectStandardError (Join-Path $reports 'stderr.txt')
+          $exitCode = $process.ExitCode
+          "Installer exit code: $exitCode; CLI present afterward: $(Test-Path $cli)" | Tee-Object -FilePath (Join-Path $reports 'installation.txt') -Append
+          if (Test-Path $cli) { & $cli version 2>&1 | Tee-Object -FilePath (Join-Path $reports 'installation.txt') -Append }
+          if ($exitCode -ne 0) { throw "KiCad installer failed with exit code $exitCode; see installation diagnostics" }
+          if (-not (Test-Path $cli)) { throw 'Installer returned success but kicad-cli.exe is absent' }
+      - name: Isolated exports, netlists and ERC baseline comparison
+        id: cad_exports
+        shell: pwsh
+        run: |
+          $cli = Join-Path $env:ProgramFiles 'KiCad/10.0/bin/kicad-cli.exe'
+          $table = Join-Path $env:ProgramFiles 'KiCad/10.0/share/kicad/template/sym-lib-table'
+          Push-Location septic
+          python -m tools.electrical.verify --cli $cli --stock-table $table --output build/kicad-check 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:RUNNER_TEMP 'cad-check.log')
+          $result = $LASTEXITCODE
+          Pop-Location
+          if ($result) { throw 'Isolated KiCad validation failed' }
+      - name: Preserve review reports and drawings
+        id: review_artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7 (Node 24)
+        with:
+          name: kicad-portability-reports
+          path: |
+            septic/build/kicad-check/
+            septic/build/kicad-install/
+          if-no-files-found: warn
+      - name: Explain the failure on the run page
+        if: ${{ failure() }}
+        shell: pwsh
+        run: |
+          $steps = [ordered]@{
+            'Configure Git checkout' = '${{ steps.checkout_settings.outcome }}'
+            'Check out the repository' = '${{ steps.checkout.outcome }}'
+            'Install KiCad' = '${{ steps.install_kicad.outcome }}'
+            'Export drawings and check connectivity and electrical rules' = '${{ steps.cad_exports.outcome }}'
+            'Upload review files' = '${{ steps.review_artifacts.outcome }}'
+          }
+          $failed = @($steps.Keys | Where-Object { $steps[$_] -eq 'failure' })
+          $passed = @($steps.Keys | Where-Object { $steps[$_] -eq 'success' })
+          $skipped = @($steps.Keys | Where-Object { $steps[$_] -eq 'skipped' })
+          if ($failed.Count -eq 0) {
+            $failed = @('A GitHub runner step failed. Open the job log for details.')
+          }
+          $runUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          $cadLog = Join-Path $env:RUNNER_TEMP 'cad-check.log'
+          & {
+            '## Why this run failed'
+            ''
+            '**Failed**'
+            $failed | ForEach-Object { "- $_" }
+            if ($passed.Count) {
+              ''
+              '**Passed**'
+              $passed | ForEach-Object { "- $_" }
+            }
+            if ($skipped.Count) {
+              ''
+              '**Skipped**'
+              $skipped | ForEach-Object { "- $_" }
+            }
+            ''
+            '**What to do next**'
+            if ('${{ steps.cad_exports.outcome }}' -eq 'failure') {
+              "- Review the drawing and available netlist or electrical-rule report in [the run artifacts]($runUrl#artifacts) before accepting a baseline change."
+              if (Test-Path $cadLog) {
+                ''
+                Get-Content $cadLog -Tail 4 | ForEach-Object { "    $_" }
+              }
+            } else {
+              "- Open the failed step log. If installation diagnostics were uploaded, they are in [the run artifacts]($runUrl#artifacts)."
+            }
+            if ('${{ steps.review_artifacts.outcome }}' -eq 'failure') {
+              '- Open the artifact upload step to see why the review files were unavailable.'
+            }
+          } >> $env:GITHUB_STEP_SUMMARY
+          Write-Output '::error title=KiCad portability failed::Open the run summary for the failed step, checks that passed, and next action.'
+          exit 0

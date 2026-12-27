@@ -1,0 +1,79 @@
+station = "lakeside"
+title = "Lakeside · LEAD is on and both pumps are stopped"
+equipment = ["lk_timer", "lk_alternator", "lk_warrick"]
+measurements = ["lk_timer"]
+
+[trials]
+normal = ""
+ir3_open = "IR3.no-actuation"
+
+[[events]]
+name = "standby"
+second = 0
+redundant_off_wet = true
+stop_wet = false
+lead_wet = false
+
+[[events]]
+name = "dose"
+second = 20
+stop_wet = true
+lead_wet = true
+
+[[events]]
+name = "rest"
+second = 290
+lead_wet = false
+
+[[events]]
+name = "next dose"
+second = 3620
+
+[[observations]]
+trial = "normal"
+event = "dose"
+signal = "IN3"
+expect = true
+label = "S1 request during first dose"
+
+[[observations]]
+trial = "normal"
+event = "rest"
+signal = "IN2"
+expect = true
+label = "LEAD demand during rest"
+
+[[observations]]
+trial = "normal"
+event = "rest"
+signal = "IN4"
+expect = false
+label = "Pump 1 current during rest"
+
+[[observations]]
+trial = "normal"
+event = "next dose"
+signal = "IN5"
+expect = true
+label = "Pump 2 current at next dose"
+
+[[observations]]
+trial = "ir3_open"
+event = "dose"
+signal = "IN2"
+expect = false
+label = "LEAD demand if IR3 fails to actuate"
+
+[photo]
+path = "docs/engineering/references/lakeside-panel/lakeside-dax2-panel-interior.jpeg"
+crop = [0.0, 0.16, 1.0, 0.79]
+marks = [[0.42, 0.27, "A"], [0.38, 0.53, "B"], [0.06, 0.70, "C"]]
+caption = "A · Time_Delay_Relay timer   B · Alternating_Relay   C · AUTO / OFF / MAN switches"
+
+[schematic]
+probes = [{ref = "Time_Delay_Relay", pin = "1"}, {ref = "Time_Delay_Relay", pin = "2"}, {ref = "Time_Delay_Relay", pin = "7"}]
+crop = [155, 28, 217, 62]
+states = [
+  {trial = "normal", event = "dose", caption = "Dose · timer output 1 feeds S1"},
+  {trial = "normal", event = "rest", caption = "Rest · demand remains, S1 opens"}
+]

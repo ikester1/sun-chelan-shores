@@ -1,0 +1,36 @@
+{
+  "reader_timeout_seconds": 3,
+  "recipients": [
+    "TEST_RECIPIENT"
+  ],
+  "system_name": "Lift Station",
+  "station_role": "lakeside",
+  "panel_profile": "lakeside",
+  "station_number": "+12065550180",
+  "partner": {
+    "name": "Sand Filter",
+    "number": "+12065550181"
+  },
+  "site_name": "Sun Chelan Shores",
+  "reader_command": [
+    "python3",
+    "-m",
+    "core.panel_input_reader",
+    "--config",
+    "targets/simulator/config.json"
+  ],
+  "web": {
+    "host": "127.0.0.1",
+    "port": 8088
+  },
+  "volatile_directory": "/dev/shm/septic-monitor-local",
+  "subscriptions_file": "~/.local/share/septic-monitor/subscriptions.txt",
+  "target": "simulator",
+  "counter_snapshot_directory": "~/.local/share/septic-monitor/counters",
+  "simulator_partner_port": 8089,
+  "simulator_peer_number": "+12065550181",
+  "simulator_peer_name": "Sand Filter",
+  "reader": {
+    "input_file": "targets/simulator/inputs.json"
+  }
+}

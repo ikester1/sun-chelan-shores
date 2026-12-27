@@ -1,0 +1,28 @@
+{
+  "format": "sandfilter-plan-v1",
+  "flow": "normal",
+  "rows": [
+    {"part": "pump2", "fault": "no_start", "when": "after", "value": 129600, "duration": 43200},
+    {"part": "pump1", "fault": "no_flow", "when": "after", "value": 187200, "duration": 28800},
+    {"part": "lag", "fault": "wet", "when": "after", "value": 244800, "duration": 14400},
+    {"part": "lead", "fault": "wet", "when": "after", "value": 244800, "duration": 14400},
+    {"part": "stop", "fault": "wet", "when": "after", "value": 244800, "duration": 14400},
+    {"part": "tr1", "fault": "open", "when": "after", "value": 244800, "duration": 3600},
+    {"part": "tr2", "fault": "open", "when": "after", "value": 248400, "duration": 3600},
+    {"part": "power", "fault": "off", "when": "after", "value": 254220, "duration": 30},
+    {"part": "pump1", "fault": "no_flow", "when": "after", "value": 316800, "duration": 86400},
+    {"part": "pump2", "fault": "no_flow", "when": "after", "value": 316800, "duration": 93600},
+    {"part": "high", "fault": "dry", "when": "after", "value": 396000, "duration": 90},
+    {"part": "high", "fault": "wet", "when": "after", "value": 439500, "duration": 1800},
+    {"part": "r2", "fault": "open68", "when": "after", "value": 439800, "duration": 180},
+    {"part": "r1", "fault": "open68", "when": "after", "value": 518400, "duration": 660},
+    {"part": "r3", "fault": "open", "when": "after", "value": 561600, "duration": 43200},
+    {"part": "timer", "fault": "open", "when": "after", "value": 648000, "duration": 28800},
+    {"part": "cs1", "fault": "closed", "when": "after", "value": 727200, "duration": 90},
+    {"part": "cs2", "fault": "open", "when": "after", "value": 777600, "duration": 43200},
+    {"part": "contactor1", "fault": "open", "when": "after", "value": 864000, "duration": 43200},
+    {"part": "alternator", "fault": "a", "when": "after", "value": 950400, "duration": 43200},
+    {"part": "power", "fault": "off", "when": "after", "value": 1036800, "duration": 420},
+    {"part": "inflow", "fault": "pause", "when": "after", "value": 1195200, "duration": 14400}
+  ]
+}

@@ -1,0 +1,108 @@
+"""Build a disconnected station appliance or a separate Pico 2 W K.9 image."""
+
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import struct
+import sys
+from zoneinfo import ZoneInfo, available_timezones
+
+ROOT = Path(__file__).resolve().parents[1]
+if __name__ == "__main__":
+    sys.path[:0] = [str(ROOT), str(ROOT.parent)]
+
+from fixture.web import planner_page
+from tools.appliance_image import image_path, revision, startup
+from tools.build_pico import prepare, save
+from tools.fixture_inputs import profile
+from tools.sandfilter_inputs import profile as sand_profile
+
+
+def transitions(name: str) -> list:
+    """Reduce the host IANA rules to dated offset and label changes through 2037."""
+    zone = ZoneInfo(name)
+
+    def reading(stamp):
+        """Read both fields so label-only changes also survive."""
+        dt = datetime.fromtimestamp(stamp, timezone.utc).astimezone(zone)
+        return int(dt.utcoffset().total_seconds()), dt.tzname()
+
+    start, end = 1735689600, 2145916800
+    rows = [[start, *reading(start)]]
+    while start < end:
+        finish = min(start + 7 * 86400, end)
+        current = reading(finish)
+        if list(current) != rows[-1][1:]:
+            lo, hi = start, finish
+            while hi - lo > 1:
+                mid = (lo + hi) // 2
+                if reading(mid) == current:
+                    hi = mid
+                else:
+                    lo = mid
+            rows.append([hi, *current])
+        start = finish
+    return rows
+
+
+def calendars(names) -> dict:
+    """Share identical rules and let the Pico load just one zone at a time."""
+    index, data, seen = [], bytearray(), {}
+    for name in sorted(names):
+        rule = json.dumps(transitions(name), separators=(",", ":")).encode() + b"\n"
+        if rule not in seen:
+            seen[rule] = len(data)
+            data.extend(rule)
+        index.append(f"{name} {seen[rule]}\n")
+    return {"zones.txt": "".join(index).encode(), "rules.txt": bytes(data)}
+
+
+def day_index(schedule: bytes) -> bytes:
+    """Locate each day in the packed schedule without scanning whole weeks at boot."""
+    index, second, target = bytearray(), 0, 0
+    for pos in range(0, len(schedule), 4):
+        length = struct.unpack_from("<H", schedule, pos)[0]
+        if second + length > target:
+            index.extend(struct.pack("<II", pos, target - second))
+            target += 86400
+        second += length
+    return bytes(index)
+
+
+def bundle(names=None, *, sand: bool = False, k9: bool = False) -> dict:
+    """Start with the drawing-checked package and add only appliance code and web assets."""
+    source = sand_profile() if sand else profile()
+    files = prepare(source, {"seed": 2 if sand else 1, "events": []})
+    files["days.bin"] = day_index(files["households.bin"])
+    files.update(calendars(available_timezones() - {"localtime"} if names is None else names))
+    for path in [
+        ROOT / "fixture/core/view.py",
+        *sorted((ROOT / "fixture/targets/pico").glob("*.py")),
+    ]:
+        files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
+    files["web/index.html"] = planner_page(sand=sand)
+    for name in ("style.css", "app.js"):
+        files["web/" + name] = (ROOT / "fixture/web" / name).read_bytes()
+    files["web/station-parts.js"] = (
+        ROOT.parent / "targets/simulator/web/station-parts.js"
+    ).read_bytes()
+    files["main.py"] = startup(source.station_type.name, k9)
+    files["revision.txt"] = revision(files)
+    return files
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument(
+        "--sandfilter", action="store_true", help="Build the independent Sand Filter appliance"
+    )
+    parser.add_argument(
+        "--k9-outputs", action="store_true", help="Separate image for supervised K.9 GPIO tests"
+    )
+    args = parser.parse_args()
+    files = bundle(sand=args.sandfilter, k9=args.k9_outputs)
+    output = image_path("sandfilter" if args.sandfilter else "lakeside", args.k9_outputs)
+    save(files, output)
+    mode = "K.9 outputs enabled on boot." if args.k9_outputs else "Outputs disconnected."
+    print(mode, sum(map(len, files.values())), "bytes in", output)

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="354" viewBox="0 0 1000 354" role="img">
+  <title>Landmarks on Lakeshore Road. A roadside barrier and valve box, then the separate gate to the uphill access road.</title>
+  <rect width="1000" height="354" rx="18" fill="#f0f6f5"/>
+  <g font-family="Arial, sans-serif" font-size="21" fill="#19343f">
+    <path d="M500 30v289" stroke="#c8d8d8" stroke-width="3"/>
+    <g fill="#14656a" font-weight="bold" font-size="24">
+      <text x="28" y="46">Beside the pipe</text>
+      <text x="530" y="46">On the way to the sand beds</text>
+    </g>
+    <path d="M20 208L270 119 474 161V237L285 290 20 262Z" fill="#dadfc6"/>
+    <path d="M48 222l269-46 128 34-282 60Z" fill="#b3c4c2"/>
+    <path d="M21 236l221-56 129 38-237 66Z" fill="#819194"/>
+    <path d="M53 232l14-22 9-57 34-8 16 51 13 15v41l-89 17Z" fill="#dfe5e4" stroke="#64757b" stroke-width="3"/>
+    <path d="M110 145l218-51 14 47 18 20v34l-221 57v-41l-13-15Z" fill="#97a7a9" stroke="#64757b" stroke-width="3"/>
+    <path d="M76 153l34-8 218-51-34 6Z" fill="#fff" stroke="#64757b" stroke-width="3"/>
+    <path d="M126 196l216-55m-203 70 221-50" stroke="#c9d2d0" stroke-width="3"/>
+    <path d="M350 121l75-13 34 11v12l-77 15-32-14Z" fill="#558561" stroke="#234e41" stroke-width="3"/>
+    <path d="M350 121l75-13 34 11-77 15Z" fill="#7eb57d" stroke="#234e41" stroke-width="3"/>
+    <path d="M401 105V81H274" fill="none" stroke="#2a565a" stroke-width="2"/>
+    <text x="30" y="89">Green lid behind barrier</text>
+    <path d="M532 184l154-86 266 41 23 124H521Z" fill="#cedec1"/>
+    <path d="M597 266q205-123 162-188h65q103 103 57 188Z" fill="#dfc6a1"/>
+    <path d="M600 118v129m311-129v129" fill="none" stroke="#315254" stroke-width="15"/>
+    <g stroke="#385861" fill="none" stroke-width="9" stroke-linejoin="round">
+      <path d="M612 140h284v64H612Zm0 64 142-64 142 64"/>
+    </g>
+    <path d="M874 181v-17q0-25 20-25t20 25v17" stroke="#244653" stroke-width="8" fill="none"/>
+    <rect x="864" y="173" width="60" height="43" rx="7" fill="#e9ac35" stroke="#775523" stroke-width="3"/>
+    <g font-size="21" fill="#19343f">
+      <text x="28" y="324">Concrete barrier and valve box</text>
+      <text x="530" y="324">Gated road with a combination lock</text>
+    </g>
+  </g>
+</svg>

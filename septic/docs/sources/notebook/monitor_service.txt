@@ -1,0 +1,202 @@
+# Sun Chelan Shores Monitor Installation & Service Guide
+
+Each monitor observes one controller and can operate independently. The controller retains pump control. The planned well interlock is a separate circuit.
+
+**Installation hold.** The circuit and pickoffs are proposed. Verify protection, the RS-485 serial-device path and the wiring procedure before enabling a native monitor. Record acceptance in `septic/docs/engineering/hardware-bring-up.md`.
+
+Verify K3 trip voltage (IN9), shared neutral and breaker operation before enabling Lakeside's fresh water alerts and reduced reminders.
+
+## Equipment and Connections
+
+Use schematic A1 with the station’s Monitor Installation Field Worksheet and Electrical & Controller Reference Guide. Match each shaded pickoff to its worksheet entry.
+
+| Equipment | Purpose |
+| --- | --- |
+| Advantech ICR-3241W | Cellular service, built-in Wi-Fi and monitor software. |
+| ICP DAS M-7058D-16 | RS-485 input module in the controller enclosure. |
+| Phoenix Contact 1399933 | PS1. UNO2, 24 VDC, 2.5 A, Class 2. Check protection first. |
+| Omron H3DT-N1 | K1. AC/DC24-240, E3, ten seconds. Disable reset until tested. |
+
+[[CONNECTION]]
+
+## Prepare a New Router
+
+1. Record the exact hardware revision and firmware. Confirm [T-Mobile US support](https://icr.advantech.com/docs/firmware/by-model/download.html) before updating firmware. A date code alone cannot establish compatibility.
+2. With power off, fit the approved cellular pair to ANT and DIV, the Wi-Fi pair to WiFi1 and WiFi2, and the active SMS-capable Mini-SIM.
+3. Connect locally and set the router administrator password (Service Password). Keep it in the HOA service records. Verify registration and the station number.
+4. Install full Python 3 and pduSMS from the [v3 Router Apps catalog](https://icr.advantech.com/products/software/router-apps/category/v3). Check CPython 3.9 or later, required modules, Unicode and time zone data.
+
+<!-- pagebreak -->
+
+# Power and Signal Wiring
+
+## Separate Supplies
+
+Each monitor requires a dedicated hardwired 120 VAC supply. Identify the purple MONITOR POWER breaker. Verify supply, L1 and neutral polarity, protection, isolation and grounding. Either the controller or the monitor can remain energized when the other is off. The enclosure has no local power switch.
+
+| Station | Monitor supply |
+| --- | --- |
+| Lakeside | Keep CB5 (4 A C-curve) OFF and disconnected at the interlock visit. It is below Phoenix Contact’s 6 A recommendation. Resolve protection before connecting the monitor. |
+| Sand Filter | Dedicated monitor breaker, separate from the pump and control breakers. Confirm its rating and location. Leave the existing receptacle in place. The monitor does not use it. |
+
+During a timed reset, PS1 and K1 remain powered. When the trigger ends, the Omron opens the 24 VDC supply to the router and input module for ten seconds. A router reboot alone leaves the module powered. The router case shares DC negative. Verify bonding, polarity, leakage and backfeed.
+
+## Controller Signals
+
+Never tap or load intrinsically safe float circuits. Verify the local control neutral and compatibility of the shared sensing return IN.COM1. Keep it separate from protective earth and DC return. IN.COM2 is unused.
+
+**Lakeside** uses ten inputs, IN0–IN9. IR3 latched demand differs from raw float position. IN3 senses S1, IN6 fused control power at R4 pin 8 and IN8 the IR4 NC output. There is no tap at R1:8 upstream of IR4. IN7 senses the alarm before silence. CS1 and CS2 report motor current at IN4 and IN5. IN9 senses switched voltage at K3 terminal 5. Verify breaker operation separately. Native IN9 acquisition awaits field verification.
+
+**Sand Filter** uses IN0–IN10. Check IN8 before Stop with Redundant Off and High Water separately. Opening Stop removes downstream supply and releases the Lead latch. IN5 is untimed Lag. IN9 and IN10 read S1 and S2. CS1 and CS2 outputs at IN6 and IN7 follow motor current. Lost supply can mask demand. Confirm valid supplies and latch release before declaring recovery at either station.
+
+Verify each ACSN100-AE-F around one motor conductor downstream of protection and switching. Its output switches protected local control voltage. Check fit, temperature, voltage range and operation at the small input load. Compare OFF and ON readings with measured current.
+
+## Input Module Link
+
+M12 carries 24 VDC and RS-485 only. Pin 5 has no qualified module endpoint. The four-core cable cannot carry an extra insulated reference. Resolve the serial reference and shield before connection.
+
+Modbus RTU uses unit 1, function 2, address 0, count 16, 9600 baud, no parity and one stop bit. Verify the router serial device. A successful read establishes communication. After wiring or assignment changes, verify each channel in **Health → Tank and Controller** and record results on the worksheet.
+
+<!-- pagebreak -->
+
+# Router Configuration and Software
+
+## Network and Clock
+
+Use the [configuration instructions](https://icr.advantech.com/docs/manuals/6.6.2/icr-3200/configuration.html) for the installed firmware. Verify each setting on the router and enter the results in the hardware checklist.
+
+| Setting | Required configuration |
+| --- | --- |
+| Router LAN | 192.168.1.1/24. Use only the router’s DHCP server. |
+| Built-in Wi-Fi | Set the country. Bridge the open **Septic Monitor** network to ETH0. Keep station networks separate and protect router administration. |
+| Cellular IP traffic | Deny Mobile WAN IP traffic in both directions, IPv4 and IPv6, except outbound UDP 123 to configured NTP servers and stateful replies. Review any needed DNS exception. SMS must continue to work. |
+| Remote services | Disable cellular-side web/SSH, cloud management, dynamic DNS, automatic update checks and WAN ping restart. No public port forwarding or client Internet transit. Updates are local. |
+| Clock | America/Los_Angeles; verify NTP, DST, RTC retention and calendar time after restart. |
+
+Check reception with the enclosure closed. Commission the fixed address before enabling `local_wifi_enabled` and restarting monitoring. Local HTTP port 8080 serves visitors. Protected settings require the authenticated HTTPS router application. Check the site name, both sticker QR codes and offline access on a phone.
+
+## Install the Monitor Package
+
+1. Obtain the compatible `septic_monitor.v3.tgz` from the project maintainer or build it from the infrastructure checkout with `make package` in `septic/`. Match the package and schematic to the installed equipment. Update both monitors together so they check recovery texts the same way.
+2. Upload the package in **Customization → Router Apps**. The application resides in `/opt/septic_monitor`. Settings and persistent data reside in `/var/data/septic-monitor`.
+3. Run `/opt/septic_monitor/etc/check` and `/opt/septic_monitor/etc/tests` locally. Resolve each required failure. Check Python, Pacific time, pduSMS, authentication and storage. The release must supply the verified serial device. Disable other users of that port and do not guess or edit acquisition mappings in the field.
+4. Open **Customization → Router Apps → Septic System Monitor** or `/module/septic_monitor/index.cgi` at the router's configured HTTPS address. Service Sign-In uses its administrator credentials. Confirm that anonymous visitors cannot change protected settings or see subscriber numbers.
+
+Under **Services → SMS**, select **Enable remote control via SMS** for the receive hook. Leave **Authorized Number(s)** empty. Never enter `*` or subscriber numbers. If the router requires a number, stop and consult the maintainer. Verify an unlisted phone can text the monitor without controlling the router.
+
+<!-- pagebreak -->
+
+# Monitor Installation
+
+## Initial Setup
+
+Join **Septic Monitor** Wi-Fi and open the monitor page. **Connected via Wi-Fi** confirms local access. Select **Set Up This Monitor** and sign in. Supply its text number if prompted. Match **Lift Station** or **Sand Filter** to the panel and confirm once. Resume interrupted work with **Continue Setup**.
+
+**First monitor.** Choose **No, this is the first monitor**. Enter the first administrator’s name and cellphone number. The site name is optional. **Finish Setup** subscribes that phone and grants administrator permission.
+
+**Second monitor.** Choose **Yes, connect to it** and follow the steps below. The new monitor inherits the site and subscriber list. Apply later site name changes to both.
+
+## Check Readiness in the Lab
+
+On an assigned monitor, **Add or Remove Monitor → Bench Checks** offers **Send Test Text to This Monitor** and **Check Readiness**. The latter uses the other number without pairing or changing subscribers.
+
+## Add a Monitor in the Field
+
+1. Enter the running monitor’s number and choose **Connect**. Wait for the station name.
+2. **Prepare Approval Text** opens a draft in the messaging app. A registered administrator of the running monitor reviews and sends the `MONITOR APPROVE` text. **Use another administrator’s phone** shows the number and message.
+3. Wait for connection confirmation and a matching subscriber list. Lift Station manages membership thereafter. If the request expires, check the number and cellular service before retrying.
+
+## Equipment Commissioning
+
+Before installation, verify unattended recovery from 120 VAC dips and outages on a protected bench. Monitoring starts with the first administrator or partner. Schedule a visit before testing. Check the approved breaker, 24 V at both loads, clock and acquisition. Record worksheet results.
+
+Verify actual inputs against the drawing and indicators. Check each pump separately against measured current. CS1 and CS2 feed Lift Station IN4/IN5 or Sand Filter IN6/IN7. Lamps and meters alone cannot confirm current or flow.
+
+Use **Cellular Test → Text a Subscriber** with a real phone. Reply TEST and check the acknowledgment. In **Service tools → Panel timing and monitor power recovery**, leave reset disabled until the timer and output polarity have been measured and qualified. A router reboot alone cannot prove a full power cycle.
+
+High Water triggers STOP immediately. High Water and untimed Lag must both stay off for five powered minutes to ease STOP. If either station still requires STOP, check the other station’s warnings, reminders and recovery texts. The heading and advice must agree. Allow 30 seconds for qualified pump or control warnings and 60 for recoveries. Check LOG for brief faults.
+
+## Handover
+
+Confirm switch positions, secured cover, fresh readings, STATUS and local access. Verify administrator access. Give the HOA the numbers and User Guide. Transfer drawings and credentials securely.
+
+<!-- pagebreak -->
+
+# Inspection & Troubleshooting
+
+## Local Access and Diagnostics
+
+Join **Septic Monitor** and open http://192.168.1.1:8080/. Check the local station and text number on the first row and check that the configured partner and its number appear below. Guide downloads are public. Subscriber numbers require Service Sign-In. **System Status** covers the system. **Health** shows local diagnostics. **Cellular Test** checks the partner link when paired. **Test Loopback** texts the local monitor. After Service Sign-In, **Text a Subscriber** offers the list. Ask the recipient to reply TEST within five minutes. **Settings** leads to protected setup. **Cellular Modem** opens the vendor interface.
+
+Text `HELP LOG` for examples. `LOG` gives the newest septic and monitor problems at each station. Use S for septic or M for monitor. `LOG S 3 5` selects septic entries 3 through 5, newest first. Use -1 for the oldest or ALL for the full list. Administrators can text LOG CLEAR; active warnings and totals stay intact. Up to 50 of each kind per station, lost on restart. Clues refer to equipment, not confirmed failures. Text `STATUS DETAILS` for each station’s regular and extra pumping today, this month and this year. Each count needs a controller request and motor current. Sand Filter Lag can clear before extra pumping starts. At Lift Station both can run together. If a start was missed, “at least” gives the observed time. Panel meters follow contactors. Verify delivery separately.
+
+Check `STATUS` for automatic texts marked OFF. An administrator can send `TEXTS OFF` to the affected monitor to stop repeated texts, including high water warnings. Monitoring and commands continue. After service, send `TEXTS ON` to the same number and check `STATUS`. A restart leaves the setting unchanged.
+
+Lift Station normally sends both stations’ warnings. Sand Filter sends its own after rejection or 60 seconds without acknowledgment. Acceptance means queued. Verify delivery on a subscriber phone. When STOP applies, Lift Station suppresses any pending LIMIT text from Sand Filter.
+
+Check the pump and controls after four starts in ten minutes or 50 in 24 hours. A gap in readings or a plumber visit interrupts the count.
+
+**PUMP CHECK** flags eight or more starts on one pump over at least six hours with no current detected on the other and both recorded AUTO. Check selectors, alternating relay and the idle motor’s current switch. This alone does not restrict water use. Record a verified OFF setting at the affected station.
+
+In **Health**, **Storage and Pump Totals** shows Starts, Runtime and Average per start. **Tank and Controller** shows signals. STATUS DETAILS includes them for a suspected or active problem. A cycle can remain ACTIVE through a rest. Health retains both reading ages. Summaries show ages above 5 seconds for septic readings or 45 seconds for diagnostics.
+
+## Plumber Visits
+
+1. Arrange the visit first. Set the monitoring pause under **Plumber Visit** after Service Sign-In or have an administrator text PLUMBER Nov 3 to either monitor. A new date replaces the previous visit. Text PLUMBER to check the date and confirmation at both stations.
+2. The list gets notices at 6 PM the previous evening and 9 AM that day. A late booking sends a prompt notice and keeps any upcoming 9 AM reminder. From 5 AM to 8 PM Lake Chelan time, septic warnings, problem recording and pump accounting pause. Check operation, alarms and delivery at the equipment. Panel controls and protection still operate.
+3. Monitoring resumes at 8 PM or on PLUMBER CANCEL. Check STATUS after fresh readings. STATUS identifies unresolved warnings during the pause. Earlier restrictions still apply until cleared.
+
+<!-- pagebreak -->
+
+# Diagnose a Problem
+
+| Observation | First checks |
+| --- | --- |
+| Panel readings missing | Check DAS power and acquisition prerequisites and RS-485 link; do not interpret missing inputs as normal. |
+| Pump or panel warning | **PUMP UPDATE** tells you which pumps started. Check that the water level falls. If power readings disagree, compare the panel and input readings. A maintenance advisory can persist through normal rests. Check the named pump and discharge even at normal levels. |
+| No partner reply | Check each station's power and cellular service separately. The outage text includes the other station’s number when available for a direct STATUS request. PING checks the link only; a monitor cannot announce its own power loss. |
+| Text replies missing | Confirm SIM, antenna, registration, correct number and a complete two-way TEST. **Cellular Test → Test Loopback** checks the local modem path only. Check sending failures/queues in Service tools. |
+| Monitor program not ready | Run `/opt/septic_monitor/etc/init status` and check the RAM service log. If settings are busy, wait for the update to finish and reload. Check panel readings and texts separately. |
+
+After inspection, an administrator can text `STATUS CLEAR` to the affected station. Review the reply and check `LOG` for entries marked “Cleared by administrator.” The web button **Clear Past Problems** removes past notices only. Follow water-use instructions until the monitor updates them. With one pump OFF, the other pump can restore normal use automatically after lowering the level.
+
+## Reboot a Monitor
+
+An SMS administrator may send `REBOOT` to the affected station and reply using the displayed confirmation code (`REBOOT CONFIRM` followed by the code). Acknowledgment precedes the restart request; it is not a completion report. Wait for return and request STATUS. An orderly reboot saves the latest counts first. A power failure can lose activity since the last successful save, normally up to 12 hours. Investigate repeated restarts. The firmware watchdog can still restart the router after the automatic software limit is reached. Once the timer is qualified, REBOOT restarts the router and input module. Wi-Fi returns with the router. The scheduled annual timer exercise is December 3 Lakeside and December 10 Sand Filter, during 4–5 AM local time when quiet. No completion text is sent.
+
+## Helping a visiting plumber
+
+For paired stations, confirm the appointment at both. Scan **Join Wi-Fi** and **Open Monitor** on site. Compare **Health → Tank and Controller** with the panel and actual discharge. A meter records contactor time. The monitor detects motor current. Neither establishes flow. To check remotely, obtain the numbers from the HOA and text `STATUS` or `HELP` to Lift Station first, then Sand Filter if needed.
+
+## If the Password Is Forgotten
+
+Consult the service record and backup custodian. An alternate router administrator or existing service key may allow recovery. Otherwise consult the model/firmware-specific configuration reset and restoration procedure; a reset affects modem settings, not septic controls. Do not use emergency reset for ordinary password recovery: it can erase installed apps and user data. Retain the router configuration backup and factory-label credentials separately from the monitor.
+
+<!-- pagebreak -->
+
+# Replacement and Recovery
+
+## Set Up or Replace This Monitor
+
+Prepare the replacement as a new router. Keep retired equipment disconnected. For a paired installation, enroll with the surviving monitor to recover subscribers, update preferences and administrator permissions. If two valid lists differ, choose one complete list. Never merge them. For a standalone replacement, use the first-monitor procedure and restore membership from current service records. The monitor offers no backup download or ZIP restore.
+
+Settings can recover automatically from a verified copy. Compare them with the actual switches and review outstanding faults. **Not recorded** leaves the setting unknown, even if the pump was previously in AUTO. Storage failure can erase history and totals. Unrecoverable totals restart at zero with the earlier period marked unavailable.
+
+## Remove and Reinitialize a Monitor
+
+In protected setup, open **Add or Remove Monitor** and select the unit to retire. The remaining monitor keeps its settings and subscribers. Wait for **Shutdown and erasure confirmed**. If unconfirmed, the retired unit may still send messages; if necessary turn off only its monitor power and complete local erasure through Service Sign-In. Reinitialize before reusing a unit at another station. Erasure removes the selected unit's setup, subscribers and history.
+
+## Software Update or Rollback
+
+Before updating, retain the current package, back up installation data outside the application directory and record the software, router hardware and firmware versions. After local installation, verify readiness, acquisition and two-way texting. To roll back, reinstall the earlier compatible package, retain compatible installation files and repeat the checks. An actual-hardware drill remains pending.
+
+## Service Credentials
+
+The **Service Password** is the cellular modem’s administrator password. Subscribers don’t need it for text messages. Keep this record private, with a second copy held by the backup custodian. Leave the issued electronic template blank.
+
+| Station | Username | Service Password | Date |
+| --- | --- | --- | --- |
+| Lift Station | __________ | ____________________ | __________ |
+| Sand Filter | __________ | ____________________ | __________ |
+
+For prerequisites, firmware-specific findings and current acceptance evidence, use `septic/docs/deployment.md`, `septic/targets/advantech/README.md` and the hardware checklist. Software source, architecture and developer instructions are in the Software Maintainer Reference and repository.

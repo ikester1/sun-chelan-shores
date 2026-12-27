@@ -1,0 +1,79 @@
+<style>
+#lift-source{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 12px;background:#f7fafb;border-bottom:1px solid #bdced4;font-size:13px}
+#lift-source strong{color:#173b67}
+#lift-source button{font-weight:600;min-height:30px}
+#lift-source a{color:#075c62;font-weight:600}
+#source-readings{flex:1}
+#source-warning{color:#922e1d;font-weight:600}
+.fixture-on #lift-source{background:#d6f2eb;border-left:5px solid #087567}
+.fixture-on #lift-source strong{color:#035c54}
+.fixture-on #water-view,.fixture-on #preview-link,.fixture-on #simulator-defaults{display:none!important}
+.fixture-on #lift-source.lost{background:#fff0de;border-color:#b83d1c}
+#fixture-choice{font:inherit;min-height:30px}
+.fixture-lake .lake .pane-bar,.fixture-sand .sand .pane-bar{background:#d6f2eb;border-left-color:#087567}
+</style>
+<section id="lift-source" hidden aria-label="Monitor input source">
+<strong id="source-name">Lift Station inputs · Simulator</strong>
+<span id="source-readings"></span>
+<span id="source-warning" role="alert"></span>
+<a id="open-fixture" hidden target="_blank" rel="noopener">Open fixture ↗</a>
+<a id="open-sand" hidden target="_blank" rel="noopener">Sand Filter ↗</a>
+<select id="fixture-choice" aria-label="Station inputs from fixture">
+<option value="lakeside">Lakeside only</option>
+<option value="sand_filter">Sand Filter only</option>
+<option value="both">Both stations</option>
+</select>
+<button id="switch-source" type="button">Use fixture</button>
+</section>
+<script>
+// Keep the selected input and clock owner visible independently of the browser doing the driving.
+let sourceRevision=-1, sourceBusy=false;
+function renderInputSource(state){
+ const f=state.fixture;
+ $('lift-source').hidden=!f;
+ if(!f)return;
+ const remote=f.connected;
+ if(sourceRevision!==f.revision){
+  sourceRevision=f.revision;
+  $('source-warning').textContent='';
+  if(remote)for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+ }
+ document.body.classList.toggle('fixture-on',remote);
+ $('lift-source').classList.toggle('lost',!!f.error);
+ $('water-view').inert=remote;
+ const both=f.selection==='both', sand=f.selection==='sand_filter';
+ document.body.classList.toggle('fixture-lake',remote&&!sand);
+ document.body.classList.toggle('fixture-sand',remote&&(sand||both));
+ $('source-name').textContent=!remote?'Station inputs · Simulator':both?'Both fixtures · Shared clock':
+   sand?'Sand Filter fixture · Lift local':'Lakeside fixture · Sand Filter local';
+ $('fixture-choice').hidden=remote;
+ $('switch-source').textContent=remote?'Return to simulator':'Use fixture';
+ $('switch-source').title=remote?'Resume local inputs and leave the clock paused. The fixture keeps running.':'Set the fixture to simulator time, then follow its readings and pace.';
+ $('open-fixture').hidden=!remote;
+ $('open-sand').hidden=!remote||!both;
+ if(remote){
+  const root='http://localhost:'+f.port+'/';
+  $('open-fixture').href=root+(sand?'sandfilter/':'');
+  $('open-fixture').textContent=both?'Lakeside ↗':'Open fixture ↗';
+  $('open-sand').href=root+'sandfilter/';
+  $('source-warning').textContent=f.error?'Monitor time paused. '+f.error:'';
+  const lag=f.lag?' · Monitor catching up ('+f.lag+' s behind)':'';
+  $('source-readings').textContent=clockText(state.now,state.timezone)+(f.speed?'':' · Paused')+lag;
+ }else $('source-readings').textContent='Local hydraulics and clock';
+}
+document.getElementById('switch-source').onclick=async()=>{
+ if(sourceBusy||!clockState?.fixture)return;
+ sourceBusy=true;
+ $('switch-source').disabled=true;
+ try{
+  const result=await fetch('/api/fixture',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({connect:!clockState.fixture.connected,station:$('fixture-choice').value,revision:sourceRevision})});
+  const value=await result.json();
+  if(!result.ok)throw Error(value.error);
+  clockState.fixture=value;
+  renderInputSource(clockState);
+  await simulationControl();
+ }catch(error){$('source-warning').textContent=error.message}
+ finally{sourceBusy=false;$('switch-source').disabled=false}
+};
+</script>

@@ -1,0 +1,7 @@
+{
+  "seed": 1,
+  "events": [
+    [0, "mode", "exercise"],
+    [361, "fail", "pump1", "no_start", 15]
+  ]
+}

@@ -1,0 +1,377 @@
+{
+  "sha256": "d31a36d80e452089a1531e1877d70bbf124ec2ab76ea8ab4b6dbf749b521f748",
+  "data": {
+    "format": 1,
+    "days": 60,
+    "homes": 4,
+    "software": "1.202",
+    "model_sha256": "36ea4cdce8d2a7d43a610c25b34ddc4010d35a8b253b57f19aa3602daa5f885d",
+    "wall": 1783126836.0,
+    "settings": {
+      "homes": 4,
+      "family_people": 4,
+      "guest_probability": 50,
+      "gallons_per_person_day": 60,
+      "warm_weekday": 50,
+      "warm_weekend": 85,
+      "shoulder_weekday": 15,
+      "shoulder_weekend": 50,
+      "cold_weekday": 5,
+      "cold_weekend": 15,
+      "lake_on_seconds": 270,
+      "lake_off_seconds": 3330,
+      "sand_on_seconds": 540,
+      "sand_off_seconds": 3060,
+      "sand_lag_delay_seconds": 1620,
+      "sand_lag_shot_seconds": 240,
+      "filter_delay_minutes": 140,
+      "filter_transit_minutes": 30,
+      "filter_cell_capacity": 560,
+      "lake_leak_position": 50,
+      "lake_leak_inches_day": 120,
+      "lake_float_differential_inches": 3,
+      "lake_gallons_per_inch": 35,
+      "lake_depth_inches": 61,
+      "lake_backup_inches": 56,
+      "lake_ro_inches": 33,
+      "lake_stop_inches": 38,
+      "lake_lead_inches": 44,
+      "lake_lag_inches": 50,
+      "lake_high_inches": 53,
+      "lake_pipe_id_inches": 3.068,
+      "lake_pipe_feet": 2600,
+      "lake_rise_feet": 294,
+      "lake_distribution_head_feet": 20,
+      "sand_float_differential_inches": 3,
+      "sand_gallons_per_inch": 35,
+      "sand_depth_inches": 61,
+      "sand_backup_inches": 56,
+      "sand_ro_inches": 33,
+      "sand_stop_inches": 38,
+      "sand_lead_inches": 44,
+      "sand_lag_inches": 47,
+      "sand_high_inches": 50,
+      "sand_pipe_id_inches": 2.067,
+      "sand_pipe_feet": 200,
+      "sand_rise_feet": 44,
+      "sand_distribution_head_feet": 20,
+      "lake_curve": [
+        [
+          0,
+          522
+        ],
+        [
+          5,
+          520
+        ],
+        [
+          10,
+          500
+        ],
+        [
+          15,
+          473
+        ],
+        [
+          20,
+          425
+        ],
+        [
+          25,
+          347
+        ],
+        [
+          30,
+          271
+        ],
+        [
+          35,
+          198
+        ],
+        [
+          40,
+          70
+        ]
+      ],
+      "sand_curve": [
+        [
+          0,
+          338
+        ],
+        [
+          5,
+          322
+        ],
+        [
+          10,
+          310
+        ],
+        [
+          15,
+          283
+        ],
+        [
+          20,
+          231
+        ],
+        [
+          25,
+          162
+        ],
+        [
+          30,
+          94
+        ]
+      ]
+    },
+    "physical": {
+      "fresh_water_interlock": {
+        "cb4_open": false,
+        "trip_voltage": false,
+        "breaker_on": true,
+        "breaker_tripped": false,
+        "reserve_gallons": 130.0,
+        "water_dry": false
+      },
+      "alarm_box": {
+        "high": false,
+        "low": false,
+        "horn": false,
+        "silenced": false
+      },
+      "filter_capacity": 560,
+      "filter_overflow": {
+        "count": 0,
+        "seconds": 0.0,
+        "gallons": 0.0,
+        "active": false,
+        "duration": "<1 sec"
+      },
+      "valve_stuck": false,
+      "float_ons": {
+        "lake": {
+          "ro": 1,
+          "stop": 121,
+          "lead": 164,
+          "lag": 0,
+          "high": 0
+        },
+        "sand": {
+          "ro": 1,
+          "stop": 201,
+          "lead": 201,
+          "lag": 0,
+          "high": 0
+        }
+      },
+      "pump_totals": {
+        "lake": [
+          {
+            "cycles": 383,
+            "runtime_seconds": 96133.0,
+            "runtime": "1 day"
+          },
+          {
+            "cycles": 383,
+            "runtime_seconds": 96945.0,
+            "runtime": "1 day"
+          }
+        ],
+        "sand": [
+          {
+            "cycles": 201,
+            "runtime_seconds": 108540.64831829071,
+            "runtime": "1 day"
+          },
+          {
+            "cycles": 201,
+            "runtime_seconds": 59817.0,
+            "runtime": "16 hr"
+          }
+        ]
+      },
+      "motors": {
+        "lake": [
+          false,
+          true
+        ],
+        "sand": [
+          false,
+          false
+        ]
+      },
+      "panel_alarms": {
+        "lake": false,
+        "sand": false
+      },
+      "float_states": {
+        "lake": {
+          "ro": true,
+          "stop": true,
+          "lead": true,
+          "lag": false,
+          "high": false
+        },
+        "sand": {
+          "ro": true,
+          "stop": false,
+          "lead": false,
+          "lag": false,
+          "high": false
+        }
+      },
+      "sequence": {
+        "lake": {
+          "remaining_text": "4 min",
+          "phase": "Dosing",
+          "remaining": 246,
+          "requests": [
+            false,
+            true
+          ],
+          "automatic_requests": [
+            false,
+            true
+          ],
+          "alternator_selected": 1,
+          "powered": true,
+          "alternator_mode": "ALTERNATE"
+        },
+        "sand": {
+          "remaining_text": "",
+          "phase": "Idle",
+          "remaining": null,
+          "requests": [
+            false,
+            false
+          ],
+          "automatic_requests": [
+            false,
+            false
+          ],
+          "alternator_selected": 0,
+          "powered": true,
+          "alternator_mode": "ALTERNATE"
+        }
+      },
+      "occupied_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "occupied_homes": 4,
+      "generated_gallons": 86642.9,
+      "discharged_gallons": 84178.8,
+      "filter_gallons": 12.4,
+      "lake_gallons": 1581.7606667766015,
+      "sand_gallons": 1252.3858473171563,
+      "lake_level_inches": 45.19,
+      "sand_level_inches": 35.78,
+      "lake_single_pump_gpm": 26.9,
+      "sand_single_pump_gpm": 30.0,
+      "lake_backup": false,
+      "sand_backup": false,
+      "overflow_gallons": 0.0,
+      "float_heights": {
+        "lake": {
+          "ro": 33,
+          "stop": 38,
+          "lead": 44,
+          "lag": 50,
+          "high": 53
+        },
+        "sand": {
+          "ro": 33,
+          "stop": 38,
+          "lead": 44,
+          "lag": 47,
+          "high": 50
+        }
+      },
+      "float_falling_heights": {
+        "lake": {
+          "ro": 30,
+          "stop": 35,
+          "lead": 41,
+          "lag": 47,
+          "high": 50
+        },
+        "sand": {
+          "ro": 30,
+          "stop": 35,
+          "lead": 41,
+          "lag": 44,
+          "high": 47
+        }
+      },
+      "lake_power": true,
+      "sand_power": true,
+      "lake_cycles": 766,
+      "sand_cycles": 402,
+      "lake_pumped_gallons": 86755.58847561768,
+      "receiving_cell": 2,
+      "leak_position": 50,
+      "pipe_capacity_gallons": 998.488888358303,
+      "pipe_gallons": 998.488888358303,
+      "pipe_fill": 1.0,
+      "leaked_gallons": 2037.746576150058,
+      "delivered_gallons": 84218.59745528168,
+      "filter_cells": [
+        3.934381065273934,
+        5.785527527234532,
+        0.7180904277893682,
+        1.949459599055205
+      ],
+      "active_cell": 2,
+      "lake_depth_inches": 61,
+      "sand_depth_inches": 61,
+      "lake_flowing": true,
+      "sand_flowing": false,
+      "panel_lamps": {
+        "lake": {
+          "lead": true,
+          "lag": false,
+          "pumps": [
+            false,
+            true
+          ],
+          "pause_seconds": null
+        },
+        "sand": {
+          "lead": false,
+          "lag": false,
+          "pumps": [
+            false,
+            false
+          ],
+          "pause_seconds": null
+        }
+      }
+    },
+    "stations": [
+      {
+        "name": "Lift Station",
+        "counters": "eyJjcmMzMiI6ImUzMDA2YjI2IiwicGF5bG9hZCI6eyJhY3Rpdml0eSI6bnVsbCwiaW50ZXJ2YWxfc2Vjb25kcyI6NDMyMDAsInBhbmVsX2FsYXJtIjp7ImNvdW50IjowLCJzZWNvbmRzIjowLjB9LCJwZXJpb2RpY19zdGF0dXMiOnsiYWN0aXZpdHkiOmZhbHNlLCJjaGVja2VkX2RhdGUiOm51bGx9LCJzYXZlZF9hdCI6MTc4MzEyNjgzNi4wLCJzZXF1ZW5jZSI6MSwidG90YWxzIjp7InB1bXAxIjp7Im9ic2VydmVkX3J1bnRpbWVfc2Vjb25kcyI6OTU3NDkuMCwic3RhcnRzIjozODJ9LCJwdW1wMiI6eyJvYnNlcnZlZF9ydW50aW1lX3NlY29uZHMiOjk2NTYyLjAsInN0YXJ0cyI6MzgzfX0sInRvdGFsc19pbmNvbXBsZXRlIjpmYWxzZSwidG90YWxzX3N0YXJ0ZWRfYXQiOjE3Nzc5NDI4MDAuMCwidmVyc2lvbiI6Nn19CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==",
+        "messages": [
+          {
+            "id": 2,
+            "time": 1783126825.0,
+            "recipient": "+12065550101",
+            "message": "Sun Chelan Shores Weekly Update\nNORMAL\n  Everything looks good at both stations.",
+            "status": "TEST_ONLY",
+            "kind": "operational",
+            "send_attempts": 1,
+            "last_attempt_at": 1783126825.0,
+            "last_part_submitted_at": 1783126825.0
+          }
+        ]
+      },
+      {
+        "name": "Sand Filter",
+        "counters": "eyJjcmMzMiI6IjQ5NzBhYjVkIiwicGF5bG9hZCI6eyJhY3Rpdml0eSI6bnVsbCwiaW50ZXJ2YWxfc2Vjb25kcyI6NDMyMDAsInBhbmVsX2FsYXJtIjp7ImNvdW50IjowLCJzZWNvbmRzIjowLjB9LCJwZXJpb2RpY19zdGF0dXMiOnsiYWN0aXZpdHkiOmZhbHNlLCJjaGVja2VkX2RhdGUiOm51bGx9LCJzYXZlZF9hdCI6MTc4MzEyNjgzNi4wLCJzZXF1ZW5jZSI6MSwidG90YWxzIjp7InB1bXAxIjp7Im9ic2VydmVkX3J1bnRpbWVfc2Vjb25kcyI6MTA4MzM5LjAsInN0YXJ0cyI6MjAxfSwicHVtcDIiOnsib2JzZXJ2ZWRfcnVudGltZV9zZWNvbmRzIjo1OTYxNi4wLCJzdGFydHMiOjIwMX19LCJ0b3RhbHNfaW5jb21wbGV0ZSI6ZmFsc2UsInRvdGFsc19zdGFydGVkX2F0IjoxNzc3OTQyODAwLjAsInZlcnNpb24iOjZ9fQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==",
+        "messages": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Stop this project's simulator backends, leaving browser windows and saved data alone."""
+
+import argparse
+import os
+from pathlib import Path
+import signal
+import sys
+import time
+from core.linux_storage import lock_file
+
+ROOT = Path(__file__).resolve().parent
+
+
+# Match only the interactive launcher child. Private test hosts belong to their callers.
+def running():
+    found = []
+    for path in Path("/proc").glob("[0-9]*/cmdline"):
+        try:
+            args = path.read_bytes().rstrip(b"\0").split(b"\0")
+            if len(args) != 3 or not os.path.basename(args[0]).startswith(b"python"):
+                continue
+            if args[1:] != [os.fsencode(ROOT / "start_simulator"), b"--backend"]:
+                continue
+            if (path.parent / "cwd").resolve() != ROOT:
+                continue
+            if (path.parent / "stat").read_text().split()[2] == "Z":
+                continue
+            found.append(int(path.parent.name))
+        except OSError:
+            continue
+    return found
+
+
+# Stop only reverified project backends and wait for orderly counter saving.
+def stop_existing(pids):
+    for pid in pids:
+        if pid in running():
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+    deadline = time.monotonic() + 25
+    while time.monotonic() < deadline:
+        if not set(pids).intersection(running()):
+            return
+        time.sleep(0.1)
+    raise RuntimeError("Existing backend did not stop; inspect its log before retrying")
+
+
+# Serialize standalone stops against launcher checks, approval and startup.
+def main(arguments=None):
+    argparse.ArgumentParser(description=__doc__).parse_args(arguments)
+    with lock_file("/tmp/septic-monitor-launch.lock", blocking=False):
+        pids = running()
+        if not pids:
+            print("ALREADY_STOPPED: No simulator backend is running")
+            return 0
+        stop_existing(pids)
+        if running():
+            raise RuntimeError("A simulator backend is still running")
+        print("STOPPED: " + ", ".join(map(str, pids)))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, RuntimeError) as exc:
+        print("FAILED: " + str(exc), file=sys.stderr)
+        sys.exit(1)

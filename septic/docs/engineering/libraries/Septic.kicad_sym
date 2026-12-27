@@ -1,0 +1,4392 @@
+(kicad_symbol_lib
+  (version 20251024)
+  (generator "kicad_symbol_editor")
+  (generator_version "10.0")
+  (symbol "A-B SPST Timing Relay"
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "R"
+      (at -2.54 5.08 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "A-B SPST Timing Relay"
+      (at 0 2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "A-B SPST Timing Relay_0_0"
+      (polyline
+        (pts
+          (xy 3.81 -2.54)
+          (xy 0 -2.54)
+          (xy 0.635 -3.175)
+          (xy 1.27 -2.54))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (text "(L)"
+        (at -8.128 -16.51 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (text "(N)"
+        (at 5.588 -16.51 0)
+        (effects
+          (font
+            (size 1.27 1.27)))))
+    (symbol "A-B SPST Timing Relay_0_1"
+      (rectangle
+        (start -6.35 0)
+        (end 3.81 -17.78)
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type background)))
+      (polyline
+        (pts
+          (xy -6.35 -11.43)
+          (xy -3.175 -11.43))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -6.35 -15.24)
+          (xy -3.175 -15.24))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -6.096 -5.0292)
+          (xy 1.3716 -3.556))
+        (stroke
+          (width 0.508)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -3.175 -10.16)
+        (end 0.635 -16.6116)
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -1.905 -7.62)
+          (xy -1.905 -4.445))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (arc
+        (start 0 -7.3661)
+        (mid -1.27 -7.8921)
+        (end -2.54 -7.3661)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -0.635 -7.62)
+          (xy -0.635 -3.81))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 0.254 -9.652)
+        (end -2.6924 -10.0584)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 0.635 -16.51)
+        (end -3.175 -15.24)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy 3.81 -6.35)
+          (xy 0 -6.35)
+          (xy 0.635 -5.715)
+          (xy 1.27 -6.35))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 3.81 -15.24)
+          (xy 0.635 -15.24))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none))))
+    (symbol "A-B SPST Timing Relay_1_1"
+      (pin passive line
+        (at -10.16 -5.08 0)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "15"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -2.54 180)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "16"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -6.35 180)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "18"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -10.16 -15.24 0)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "A1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -15.24 180)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "A2"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -10.16 -11.43 0)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "B1"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "ARP43S"
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "ARP"
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "ARP43S"
+      (at 0 2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "ARP43S_0_1"
+      (rectangle
+        (start -5.08 -1.27)
+        (end 5.08 -21.59)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type background))))
+    (symbol "ARP43S_1_1"
+      (pin input line
+        (at 7.62 -3.81 180)
+        (length 2.54)
+        (name "S1"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin input line
+        (at 7.62 -11.43 180)
+        (length 2.54)
+        (name "S2"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin input line
+        (at 7.62 -19.05 180)
+        (length 2.54)
+        (name "L1"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "3"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin input line
+        (at -7.62 -19.05 0)
+        (length 2.54)
+        (name "N"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "6"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin input line
+        (at -7.62 -11.43 0)
+        (length 2.54)
+        (name "LB"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "7"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin input line
+        (at -7.62 -3.81 0)
+        (length 2.54)
+        (name "LA"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "8"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Contactor_Coil"
+    (pin_numbers
+      (hide yes))
+    (pin_names
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "M"
+      (at 0 2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Contactor_Coil_1"
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Contactor_Coil_0_1"
+      (circle
+        (center 0 -3.81)
+        (radius 2.54)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type background))))
+    (symbol "Contactor_Coil_1_1"
+      (pin passive line
+        (at -5.08 -3.81 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 5.08 -3.81 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Contactor_Coil__cached_variant_2"
+    (pin_numbers
+      (hide yes))
+    (pin_names
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "M"
+      (at 0 2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Contactor_Coil"
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Contactor_Coil__cached_variant_2_0_1"
+      (circle
+        (center 0 -3.81)
+        (radius 2.54)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type background))))
+    (symbol "Contactor_Coil__cached_variant_2_1_1"
+      (pin passive line
+        (at -5.08 -3.81 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 5.08 -3.81 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Contacts"
+    (pin_numbers
+      (hide yes))
+    (pin_names
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "Contactor"
+      (at 0 -16.51 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Contacts_1"
+      (at 0 -19.05 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 1.27 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 1.27 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Contacts_0_1"
+      (rectangle
+        (start -7.62 2.54)
+        (end 7.62 -2.54)
+        (stroke
+          (width 0.127)
+          (type default))
+        (fill
+          (type background)))
+      (polyline
+        (pts
+          (xy -6.35 1.27)
+          (xy -3.81 1.27))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -6.35 -1.27)
+          (xy -3.81 -1.27))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -1.27 1.27)
+          (xy 1.27 1.27))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -1.27 -1.27)
+          (xy 1.27 -1.27))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 3.81 1.27)
+          (xy 6.35 1.27))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 3.81 -1.27)
+          (xy 6.35 -1.27))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none))))
+    (symbol "Contacts_1_1"
+      (pin power_in line
+        (at 5.08 3.81 270)
+        (length 2.54)
+        (name "13NO"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin power_in line
+        (at -5.08 3.81 270)
+        (length 2.54)
+        (name "1L1"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1L1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin power_out line
+        (at -5.08 -3.81 90)
+        (length 2.54)
+        (name "2T1"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2T1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin power_in line
+        (at 0 3.81 270)
+        (length 2.54)
+        (name "3L2"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "3L2"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin power_out line
+        (at 0 -3.81 90)
+        (length 2.54)
+        (name "4T2"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "4T2"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin power_out line
+        (at 5.08 -3.81 90)
+        (length 2.54)
+        (name "14NO"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "14NO"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "IS_27A1E0"
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "IR4"
+      (at -1.27 -2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "IS_27A1E0"
+      (at -1.27 -5.08 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "IS_27A1E0_0_1"
+      (rectangle
+        (start -10.16 -3.81)
+        (end 6.35 -21.59)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type background)))
+      (polyline
+        (pts
+          (xy -4.826 -12.954)
+          (xy -1.016 -12.954)
+          (xy -1.016 -12.446))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -4.318 -8.382)
+          (xy -2.54 -8.382))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -4.318 -9.398)
+          (xy -2.54 -9.398))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -3.302 -8.382)
+          (xy -3.302 -7.62))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -3.302 -9.398)
+          (xy -3.302 -10.287)
+          (xy -4.826 -10.287))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -2.159 -11.43)
+          (xy -0.254 -11.43))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -2.159 -12.446)
+          (xy -0.254 -12.446))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -1.778 -11.049)
+          (xy -0.254 -12.954))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -1.016 -11.43)
+          (xy -1.016 -11.43))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -1.016 -11.43)
+          (xy -1.016 -7.62)
+          (xy -4.826 -7.62))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none))))
+    (symbol "IS_27A1E0_1_1"
+      (pin input line
+        (at -11.43 -7.62 0)
+        (length 2.54)
+        (name "C"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin input line
+        (at -11.43 -10.16 0)
+        (length 2.54)
+        (name "NO"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin input line
+        (at -11.43 -12.7 0)
+        (length 2.54)
+        (name "NC"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin power_in line
+        (at -11.43 -15.24 0)
+        (length 2.54)
+        (name "AC"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin power_in line
+        (at -11.43 -17.78 0)
+        (length 2.54)
+        (name "AC"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin unspecified line
+        (at -11.43 -20.32 0)
+        (length 2.54)
+        (name "G"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin input line
+        (at 7.62 -7.62 180)
+        (length 2.54)
+        (name "G"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin input line
+        (at 7.62 -12.7 180)
+        (length 2.54)
+        (name "L"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin input line
+        (at 7.62 -15.24 180)
+        (length 2.54)
+        (name "H"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin input line
+        (at 7.62 -20.32 180)
+        (length 2.54)
+        (name "G"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Meter"
+    (pin_numbers
+      (hide yes))
+    (pin_names
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "M"
+      (at 0 2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Meter_1"
+      (at 0 1.27 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 1.27 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 1.27 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Meter_0_1"
+      (rectangle
+        (start -6.35 0)
+        (end 6.35 -8.89)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type background)))
+      (rectangle
+        (start -5.08 -1.27)
+        (end -2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -5.08 -1.27)
+        (end 5.08 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -5.08 -5.08)
+        (end -2.54 -7.62)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -5.08 -5.08)
+        (end 5.08 -7.62)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -2.54 -1.27)
+        (end 0 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -2.54 -5.08)
+        (end 0 -7.62)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 0 -1.27)
+        (end 2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 0 -5.08)
+        (end 2.54 -7.62)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none))))
+    (symbol "Meter_1_1"
+      (pin passive line
+        (at -8.89 -3.81 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 8.89 -3.81 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Meter__cached_variant_2"
+    (pin_numbers
+      (hide yes))
+    (pin_names
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "M"
+      (at 0 2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Meter"
+      (at 0 1.27 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 1.27 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 1.27 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Meter__cached_variant_2_0_1"
+      (rectangle
+        (start -6.35 0)
+        (end 6.35 -8.89)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type background)))
+      (rectangle
+        (start -5.08 -1.27)
+        (end -2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -5.08 -1.27)
+        (end 5.08 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -5.08 -5.08)
+        (end -2.54 -7.62)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -5.08 -5.08)
+        (end 5.08 -7.62)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -2.54 -1.27)
+        (end 0 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -2.54 -5.08)
+        (end 0 -7.62)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 0 -1.27)
+        (end 2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 0 -5.08)
+        (end 2.54 -7.62)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none))))
+    (symbol "Meter__cached_variant_2_1_1"
+      (pin passive line
+        (at -8.89 -3.81 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 8.89 -3.81 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Motor Starter"
+    (pin_numbers
+      (hide yes))
+    (pin_names
+      (offset 0))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "MS?"
+      (at 0 1.27 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Motor Starter_1"
+      (at 0 -1.27 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Motor Starter_0_1"
+      (rectangle
+        (start -10.16 -13.97)
+        (end 10.16 -19.05)
+        (stroke
+          (width 0.127)
+          (type default))
+        (fill
+          (type background)))
+      (polyline
+        (pts
+          (xy -8.89 -15.24)
+          (xy -6.35 -15.24))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -8.89 -17.78)
+          (xy -6.35 -17.78))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -3.81 -15.24)
+          (xy -1.27 -15.24))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -3.81 -17.78)
+          (xy -1.27 -17.78))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 1.27 -15.24)
+          (xy 3.81 -15.24))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 1.27 -17.78)
+          (xy 3.81 -17.78))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 6.35 -15.24)
+          (xy 8.89 -15.24))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 6.35 -17.78)
+          (xy 8.89 -17.78))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none))))
+    (symbol "Motor Starter_1_1"
+      (pin power_in line
+        (at -7.62 -10.16 270)
+        (length 5.08)
+        (name "L1"
+          (effects
+            (font
+              (size 0.635 0.635))))
+        (number "1"
+          (effects
+            (font
+              (size 0.635 0.635)))))
+      (pin power_out line
+        (at -7.62 -22.86 90)
+        (length 5.08)
+        (name "T1"
+          (effects
+            (font
+              (size 0.635 0.635))))
+        (number "2"
+          (effects
+            (font
+              (size 0.635 0.635)))))
+      (pin power_in line
+        (at -2.54 -10.16 270)
+        (length 5.08)
+        (name "L2"
+          (effects
+            (font
+              (size 0.635 0.635))))
+        (number "3"
+          (effects
+            (font
+              (size 0.635 0.635)))))
+      (pin power_out line
+        (at -2.54 -22.86 90)
+        (length 5.08)
+        (name "T2"
+          (effects
+            (font
+              (size 0.635 0.635))))
+        (number "4"
+          (effects
+            (font
+              (size 0.635 0.635)))))
+      (pin power_in line
+        (at 2.54 -10.16 270)
+        (length 5.08)
+        (name "L3"
+          (effects
+            (font
+              (size 0.635 0.635))))
+        (number "5"
+          (effects
+            (font
+              (size 0.635 0.635)))))
+      (pin power_out line
+        (at 2.54 -22.86 90)
+        (length 5.08)
+        (name "T3"
+          (effects
+            (font
+              (size 0.635 0.635))))
+        (number "6"
+          (effects
+            (font
+              (size 0.635 0.635)))))
+      (pin power_in line
+        (at 7.62 -10.16 270)
+        (length 5.08)
+        (name "NO"
+          (effects
+            (font
+              (size 0.635 0.635))))
+        (number "13"
+          (effects
+            (font
+              (size 0.635 0.635)))))
+      (pin power_out line
+        (at 7.62 -22.86 90)
+        (length 5.08)
+        (name ""
+          (effects
+            (font
+              (size 0.635 0.635))))
+        (number "14"
+          (effects
+            (font
+              (size 0.635 0.635))))))
+    (embedded_fonts no))
+  (symbol "Octal Relay"
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "R"
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Octal Relay"
+      (at 0 -2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Octal Relay_0_0"
+      (polyline
+        (pts
+          (xy 5.08 -5.08)
+          (xy 1.27 -5.08)
+          (xy 1.905 -5.715)
+          (xy 2.54 -5.08))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy 5.08 -12.7)
+          (xy 1.27 -12.7)
+          (xy 1.905 -13.335)
+          (xy 2.54 -12.7))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline))))
+    (symbol "Octal Relay_0_1"
+      (rectangle
+        (start -5.08 -3.81)
+        (end 5.08 -24.13)
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type background)))
+      (polyline
+        (pts
+          (xy -5.08 -21.59)
+          (xy -1.905 -21.59))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -4.826 -7.5692)
+          (xy 2.6416 -6.096))
+        (stroke
+          (width 0.508)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -4.826 -15.1892)
+          (xy 2.6416 -13.716))
+        (stroke
+          (width 0.508)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -1.905 -18.415)
+        (end 1.8796 -22.9616)
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -1.8288 -22.0472)
+          (xy 1.905 -19.05))
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 1.4732 -17.9832)
+        (end -1.4732 -18.3896)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 5.08 -8.89)
+          (xy 1.27 -8.89)
+          (xy 1.905 -8.255)
+          (xy 2.54 -8.89))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy 5.08 -16.51)
+          (xy 1.27 -16.51)
+          (xy 1.905 -15.875)
+          (xy 2.54 -16.51))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy 5.08 -21.59)
+          (xy 1.905 -21.59))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none))))
+    (symbol "Octal Relay_1_1"
+      (pin passive line
+        (at -7.62 -7.62 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -21.59 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -8.89 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "3"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -5.08 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "4"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -12.7 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "5"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -16.51 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "6"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -7.62 -21.59 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "7"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -7.62 -15.24 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "8"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no)
+)
+  (symbol "Octal Relay 2"
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "R"
+      (at 0 2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Octal Relay 2"
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Octal Relay 2_0_0"
+      (polyline
+        (pts
+          (xy -5.08 -5.08)
+          (xy -1.27 -5.08)
+          (xy -1.905 -5.715)
+          (xy -2.54 -5.08))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy 5.08 -12.7)
+          (xy 1.27 -12.7)
+          (xy 1.905 -13.335)
+          (xy 2.54 -12.7))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline))))
+    (symbol "Octal Relay 2_0_1"
+      (polyline
+        (pts
+          (xy -5.08 -8.89)
+          (xy -1.27 -8.89)
+          (xy -1.905 -8.255)
+          (xy -2.54 -8.89))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy -5.08 -21.59)
+          (xy -1.905 -21.59))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -5.08 -24.13)
+        (end 5.08 -3.81)
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type background)))
+      (polyline
+        (pts
+          (xy -4.826 -15.1892)
+          (xy 2.6416 -13.716))
+        (stroke
+          (width 0.508)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -1.905 -18.415)
+        (end 1.8796 -22.9616)
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -1.8288 -22.0472)
+          (xy 1.905 -19.05))
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 1.4732 -17.9832)
+        (end -1.4732 -18.3896)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 4.826 -7.5692)
+          (xy -2.6416 -6.096))
+        (stroke
+          (width 0.508)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 5.08 -16.51)
+          (xy 1.27 -16.51)
+          (xy 1.905 -15.875)
+          (xy 2.54 -16.51))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy 5.08 -21.59)
+          (xy 1.905 -21.59))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none))))
+    (symbol "Octal Relay 2_1_1"
+      (pin passive line
+        (at 7.62 -7.62 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -21.59 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -7.62 -8.89 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "3"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -7.62 -5.08 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "4"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -12.7 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "5"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -16.51 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "6"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -7.62 -21.59 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "7"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -7.62 -15.24 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "8"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no)
+)
+  (symbol "Octal Socket"
+    (pin_names
+      (offset 0)
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "Socket"
+      (at 0 -12.7 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Octal Socket"
+      (at 0 13.97 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 13.97 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 13.97 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Octal Socket_0_0"
+      (rectangle
+        (start -0.635 -2.667)
+        (end 0.635 -3.937)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (circle
+        (center 0 0)
+        (radius 2.6941)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (text "6"
+        (at -7.62 3.175 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (text "7"
+        (at -7.62 -3.175 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (text "5"
+        (at -2.54 3.175 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (text "8"
+        (at -2.54 -3.175 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (text "4"
+        (at 2.54 3.175 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (text "1"
+        (at 2.54 -3.175 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (text "3"
+        (at 7.62 3.175 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (text "2"
+        (at 7.62 -3.175 0)
+        (effects
+          (font
+            (size 1.27 1.27)))))
+    (symbol "Octal Socket_0_1"
+      (rectangle
+        (start -10.16 7.62)
+        (end 10.16 -7.62)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type background)))
+      (polyline
+        (pts
+          (xy -8.255 5.08)
+          (xy -6.9342 6.1722))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -8.255 -4.826)
+          (xy -6.9342 -5.9182))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center -7.5946 5.6134)
+        (radius 0.898)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center -7.5946 -5.3594)
+        (radius 0.898)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -3.175 5.08)
+          (xy -1.8542 6.1722))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -3.175 -4.826)
+          (xy -1.8542 -5.9182))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center -2.5146 5.6134)
+        (radius 0.898)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center -2.5146 -5.3594)
+        (radius 0.898)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 1.905 5.08)
+          (xy 3.2258 6.1722))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 1.905 -4.826)
+          (xy 3.2258 -5.9182))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center 2.5654 5.6134)
+        (radius 0.898)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center 2.5654 -5.3594)
+        (radius 0.898)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 6.985 5.08)
+          (xy 8.3058 6.1722))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 6.985 -4.826)
+          (xy 8.3058 -5.9182))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center 7.6454 5.6134)
+        (radius 0.898)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center 7.6454 -5.3594)
+        (radius 0.898)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none))))
+    (symbol "Octal Socket_1_1"
+      (pin bidirectional line
+        (at 2.54 -10.16 90)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin bidirectional line
+        (at 7.62 -10.16 90)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin bidirectional line
+        (at 7.62 10.414 270)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "3"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin bidirectional line
+        (at 2.54 10.414 270)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "4"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin bidirectional line
+        (at -2.54 10.414 270)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "5"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin bidirectional line
+        (at -7.62 10.414 270)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "6"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin bidirectional line
+        (at -7.62 -10.16 90)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "7"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin bidirectional line
+        (at -2.54 -10.16 90)
+        (length 3.81)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "8"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Pump"
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "P?"
+      (at 0 -18.415 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Pump_1"
+      (at 0.635 -16.51 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Pump_0_1"
+      (rectangle
+        (start -1.27 -5.08)
+        (end 2.54 -15.24)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type background))))
+    (symbol "Pump_1_1"
+      (pin power_in line
+        (at 0 -2.54 270)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin power_in line
+        (at 1.27 -2.54 270)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Pump__cached_variant_2"
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "P?"
+      (at 0 -18.415 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Pump"
+      (at 0.635 -16.51 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Pump__cached_variant_2_0_1"
+      (rectangle
+        (start -1.27 -5.08)
+        (end 2.54 -15.24)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type background))))
+    (symbol "Pump__cached_variant_2_1_1"
+      (pin power_in line
+        (at 0 -2.54 270)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin power_in line
+        (at 1.27 -2.54 270)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Pump Up Float"
+    (pin_numbers
+      (hide yes))
+    (pin_names
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "F?"
+      (at -0.5715 0.5375 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Pump Up Float"
+      (at 0 -7.62 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Pump Up Float_0_1"
+      (rectangle
+        (start -2.54 -2.54)
+        (end -3.81 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (rectangle
+        (start -2.54 -3.81)
+        (end -2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -2.54 -3.81)
+        (end -2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -2.54 -3.81)
+          (xy 3.175 -2.2352))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center 0.7366 -4.6736)
+        (radius 0.5236)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy 0.7874 -4.6736)
+          (xy 0.8382 -2.9464))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 2.54 -2.54)
+        (end 3.81 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline))))
+    (symbol "Pump Up Float_1_1"
+      (pin unspecified line
+        (at 5.08 -2.54 180)
+        (length 2.54)
+        (name "1"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin unspecified line
+        (at -5.08 -2.54 0)
+        (length 2.54)
+        (name "2"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Pump_Down_Float"
+    (pin_numbers
+      (hide yes))
+    (pin_names
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "F?"
+      (at -0.5715 0.5375 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "High Water Float"
+      (at 0 -7.62 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Pump_Down_Float_0_1"
+      (rectangle
+        (start -2.54 -2.54)
+        (end -3.81 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (rectangle
+        (start -2.54 -3.81)
+        (end -2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -2.54 -3.81)
+        (end -2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -2.54 -3.81)
+          (xy 3.81 -5.08))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center 1.27 -6.35)
+        (radius 0.5236)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy 1.3208 -6.35)
+          (xy 1.3716 -4.6228))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 2.54 -2.54)
+        (end 3.81 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline))))
+    (symbol "Pump_Down_Float_1_1"
+      (pin unspecified line
+        (at 5.08 -2.54 180)
+        (length 2.54)
+        (name "1"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin unspecified line
+        (at -5.08 -2.54 0)
+        (length 2.54)
+        (name "2"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Pump_Down_Float__cached_variant_2"
+    (pin_numbers
+      (hide yes))
+    (pin_names
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "F?"
+      (at -0.5715 0.5375 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Pump_Down_Float_2"
+      (at 0 -7.62 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Pump_Down_Float__cached_variant_2_0_1"
+      (rectangle
+        (start -2.54 -2.54)
+        (end -3.81 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (rectangle
+        (start -2.54 -3.81)
+        (end -2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -2.54 -3.81)
+        (end -2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -2.54 -3.81)
+          (xy 3.81 -5.08))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center 1.27 -6.35)
+        (radius 0.5236)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy 1.3208 -6.35)
+          (xy 1.3716 -4.6228))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 2.54 -2.54)
+        (end 3.81 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline))))
+    (symbol "Pump_Down_Float__cached_variant_2_1_1"
+      (pin unspecified line
+        (at 5.08 -2.54 180)
+        (length 2.54)
+        (name "1"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin unspecified line
+        (at -5.08 -2.54 0)
+        (length 2.54)
+        (name "2"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Pump_Down_Float__cached_variant_3"
+    (pin_numbers
+      (hide yes))
+    (pin_names
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "F?"
+      (at -0.5715 0.5375 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Pump_Down_Float_3"
+      (at 0 -7.62 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Pump_Down_Float__cached_variant_3_0_1"
+      (rectangle
+        (start -2.54 -2.54)
+        (end -3.81 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (rectangle
+        (start -2.54 -3.81)
+        (end -2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -2.54 -3.81)
+        (end -2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -2.54 -3.81)
+          (xy 3.81 -5.08))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center 1.27 -6.35)
+        (radius 0.5236)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy 1.3208 -6.35)
+          (xy 1.3716 -4.6228))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 2.54 -2.54)
+        (end 3.81 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline))))
+    (symbol "Pump_Down_Float__cached_variant_3_1_1"
+      (pin unspecified line
+        (at 5.08 -2.54 180)
+        (length 2.54)
+        (name "1"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin unspecified line
+        (at -5.08 -2.54 0)
+        (length 2.54)
+        (name "2"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Pump_Down_Float__cached_variant_4"
+    (pin_numbers
+      (hide yes))
+    (pin_names
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "F?"
+      (at -0.5715 0.5375 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Pump_Down_Float_1"
+      (at 0 -7.62 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Pump_Down_Float__cached_variant_4_0_1"
+      (rectangle
+        (start -2.54 -2.54)
+        (end -3.81 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (rectangle
+        (start -2.54 -3.81)
+        (end -2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -2.54 -3.81)
+        (end -2.54 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -2.54 -3.81)
+          (xy 3.81 -5.08))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center 1.27 -6.35)
+        (radius 0.5236)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy 1.3208 -6.35)
+          (xy 1.3716 -4.6228))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 2.54 -2.54)
+        (end 3.81 -3.81)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline))))
+    (symbol "Pump_Down_Float__cached_variant_4_1_1"
+      (pin unspecified line
+        (at 5.08 -2.54 180)
+        (length 2.54)
+        (name "1"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin unspecified line
+        (at -5.08 -2.54 0)
+        (length 2.54)
+        (name "2"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "RH1B-UVA120"
+    (pin_names
+      (offset 0)
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "R"
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "RH1B-UVA120"
+      (at 0 -2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "RH1B-UVA120_0_0"
+      (polyline
+        (pts
+          (xy -3.81 -6.35)
+          (xy -5.08 -6.35))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -3.81 -6.35)
+          (xy -2.54 -6.35)
+          (xy -3.175 -6.985)
+          (xy -3.81 -6.35))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy -3.81 -11.43)
+          (xy -5.08 -11.43))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none))))
+    (symbol "RH1B-UVA120_0_1"
+      (polyline
+        (pts
+          (xy -5.08 -19.05)
+          (xy -1.905 -19.05))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -5.08 -24.13)
+        (end 5.08 -3.81)
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type background)))
+      (polyline
+        (pts
+          (xy -3.81 -11.43)
+          (xy -2.54 -11.43))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -2.54 -11.43)
+          (xy -3.175 -10.795)
+          (xy -3.81 -11.43))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -1.905 -22.225)
+        (end 1.905 -15.875)
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 0 -9.525)
+          (xy 0 -8.89))
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 0 -10.795)
+          (xy 0 -10.16))
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 0 -12.065)
+          (xy 0 -11.43))
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 0 -13.335)
+          (xy 0 -12.7))
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 0 -13.335)
+          (xy 0 -12.7))
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 0 -14.605)
+          (xy 0 -13.97))
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 0 -15.875)
+          (xy 0 -15.24))
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 1.905 -21.59)
+          (xy -1.905 -16.51))
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 2.54 -8.89)
+          (xy -3.81 -7.239))
+        (stroke
+          (width 0.508)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 2.54 -8.89)
+          (xy 5.08 -8.89))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 5.08 -19.05)
+          (xy 1.905 -19.05))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none))))
+    (symbol "RH1B-UVA120_1_1"
+      (pin passive line
+        (at -7.62 -6.35 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -7.62 -11.43 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "5"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -8.89 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "9"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -19.05 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "13"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -7.62 -19.05 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "14"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no)
+)
+  (symbol "Screw Terminal"
+    (pin_numbers
+      (hide yes))
+    (pin_names
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "T?"
+      (at 0 3.81 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Screw Terminal"
+      (at 0 -3.81 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Screw Terminal_1_1"
+      (rectangle
+        (start -1.27 1.27)
+        (end 1.27 -1.27)
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type background)))
+      (polyline
+        (pts
+          (xy -0.5334 0.3302)
+          (xy 0.3302 -0.508))
+        (stroke
+          (width 0.1524)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -0.3556 0.508)
+          (xy 0.508 -0.3302))
+        (stroke
+          (width 0.1524)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center 0 0)
+        (radius 0.635)
+        (stroke
+          (width 0.1524)
+          (type default))
+        (fill
+          (type none)))
+      (pin passive line
+        (at -2.54 0 0)
+        (length 1.27)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 2.54 0 180)
+        (length 1.27)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number ""
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Time Delay Relay 2"
+    (pin_names
+      (offset 0))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "TDR"
+      (at 0 11.43 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Time Delay Relay 2"
+      (at 0 -12.7 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Time Delay Relay 2_0_0"
+      (polyline
+        (pts
+          (xy 5.08 7.62)
+          (xy 1.27 7.62)
+          (xy 1.905 6.985)
+          (xy 2.54 7.62))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline)))
+      (polyline
+        (pts
+          (xy 5.08 0)
+          (xy 1.27 0)
+          (xy 1.905 -0.635)
+          (xy 2.54 0))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type outline))))
+    (symbol "Time Delay Relay 2_0_1"
+      (rectangle
+        (start -5.08 8.89)
+        (end 5.08 -11.43)
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type background)))
+      (polyline
+        (pts
+          (xy -5.08 -8.89)
+          (xy -1.905 -8.89))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -4.826 5.1308)
+          (xy 2.6416 6.604))
+        (stroke
+          (width 0.508)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -4.826 -2.4892)
+          (xy 2.6416 -1.016))
+        (stroke
+          (width 0.508)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start -1.905 -5.715)
+        (end 1.8796 -10.2616)
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -1.8288 -9.3472)
+          (xy 1.905 -6.35))
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type none)))
+      (rectangle
+        (start 1.4732 -5.2832)
+        (end -1.4732 -5.6896)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 5.08 3.81)
+          (xy 1.27 3.81)
+          (xy 1.905 4.445)
+          (xy 2.54 3.81))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 5.08 -3.81)
+          (xy 1.27 -3.81)
+          (xy 1.905 -3.175)
+          (xy 2.54 -3.81))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 5.08 -8.89)
+          (xy 1.905 -8.89))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none))))
+    (symbol "Time Delay Relay 2_1_1"
+      (pin passive line
+        (at -7.62 -2.54 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -8.89 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -3.81 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "3"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 0 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "4"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 7.62 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "5"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 3.81 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "6"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -7.62 -8.89 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "7"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -7.62 5.08 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "8"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+  (symbol "Horn Silence 9-14"
+    (pin_numbers
+      (hide no))
+    (pin_names
+      (offset 1.016)
+      (hide yes))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "SW"
+      (at 1.27 2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "SW_Push"
+      (at 0 -1.524 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 5.08 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 5.08 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" "Push button switch, generic, two pins"
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "ki_keywords" "switch normally-open pushbutton push-button"
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Horn Silence 9-14_0_1"
+      (circle
+        (center -2.032 0)
+        (radius 0.508)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 0 1.27)
+          (xy 0 3.048))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (circle
+        (center 2.032 0)
+        (radius 0.508)
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy 2.54 1.27)
+          (xy -2.54 1.27))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (pin passive line
+        (at -5.08 0 0)
+        (length 2.54)
+        (name "9"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "9"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 5.08 0 180)
+        (length 2.54)
+        (name "14"
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "14"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no)
+)(symbol "Passive Octal Jumper Plug"
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (in_pos_files yes)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "R"
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "Passive Octal Jumper Plug"
+      (at 0 -2.54 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Datasheet" ""
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Description" "Passive octal plug substituted for a relay. Internal bridges 1–3 and 6–8."
+      (at 0 0 0)
+      (show_name no)
+      (do_not_autoplace no)
+      (hide yes)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (symbol "Passive Octal Jumper Plug_0_0")
+    (symbol "Passive Octal Jumper Plug_0_1"
+      (rectangle
+        (start -5.08 -3.81)
+        (end 5.08 -24.13)
+        (stroke
+          (width 0.254)
+          (type default))
+        (fill
+          (type background)))
+      (polyline
+        (pts
+          (xy -5.08 -7.62)
+          (xy 5.08 -8.89))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none)))
+      (polyline
+        (pts
+          (xy -5.08 -15.24)
+          (xy 5.08 -16.51))
+        (stroke
+          (width 0)
+          (type default))
+        (fill
+          (type none))))
+    (symbol "Passive Octal Jumper Plug_1_1"
+      (pin passive line
+        (at -7.62 -7.62 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "1"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -21.59 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "2"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -8.89 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "3"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -5.08 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "4"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -12.7 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "5"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at 7.62 -16.51 180)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "6"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -7.62 -21.59 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "7"
+          (effects
+            (font
+              (size 1.27 1.27)))))
+      (pin passive line
+        (at -7.62 -15.24 0)
+        (length 2.54)
+        (name ""
+          (effects
+            (font
+              (size 1.27 1.27))))
+        (number "8"
+          (effects
+            (font
+              (size 1.27 1.27))))))
+    (embedded_fonts no))
+
+  (symbol "Monitor_Pickoff" (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) (exclude_from_sim yes) (in_bom no) (on_board no) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no)
+(property "Reference" "IN" (at 2.54 0 0) (effects (font (size 1.27 1.27) (bold yes)) (justify left)))
+(property "Value" "Monitor_Pickoff" (at 2.54 1.27 0) (hide yes) (effects (font (size 0.9 0.9)) (justify left)))
+(property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "Proposed monitor observation; no controller interconnection" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(symbol "Monitor_Pickoff_0_1" (circle (center 0 0) (radius 1.05) (stroke (width 0.16) (type solid) (color 102 125 139 1)) (fill (type color) (color 167 187 198 1))))
+(symbol "Monitor_Pickoff_1_1" (pin passive line (at 0 0 0) (length 0) (name "Sense" (effects (font (size 1 1)))) (number "1" (effects (font (size 1 1)))))))
+  (symbol "Phoenix_Contact_UNO2_1399933" (pin_names (offset .95)) (exclude_from_sim yes) (in_bom yes) (on_board no) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "PS" (at 0 18.288 0) (effects (font (size 1.6 1.6) (bold yes)))) (property "Value" "Phoenix_Contact_UNO2_1399933" (at 0 -18.288 0) (effects (font (size 1.5 1.5)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6)))) (property "Datasheet" "https://www.phoenixcontact.com/en-us/products/power-supply-unit-uno2-ps-1ac-24dc-60w-pt-1399933" (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6)))) (property "Description" "Phoenix Contact UNO2-PS/1AC/24DC/60W/PT (1399933), 24 VDC 2.5 A, UL 1310 Class 2, push-in." (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6)))) (symbol "Phoenix_Contact_UNO2_1399933_0_1" (rectangle (start -17.78 15.24) (end 17.78 -15.24) (stroke (width 0.28) (type solid) (color 75 95 105 1)) (fill (type none))) (text "UNO2   24 VDC   2.5 A" (at 0 -3.81 0) (effects (font (size 1.36 1.36))))) (symbol "Phoenix_Contact_UNO2_1399933_1_1" (pin passive line (at -22.86 5.08 0) (length 5.08) (name "L" (effects (font (size 1.5 1.5)))) (number "1.1" (effects (font (size 1.1 1.1))))) (pin passive line (at -22.86 -5.08 0) (length 5.08) (name "N" (effects (font (size 1.5 1.5)))) (number "1.2" (effects (font (size 1.1 1.1))))) (pin passive line (at 22.86 5.08 180) (length 5.08) (name "+" (effects (font (size 1.5 1.5)))) (number "2.1" (effects (font (size 1.1 1.1))))) (pin passive line (at 22.86 0 180) (length 5.08) (name "+" (effects (font (size 1.5 1.5)))) (number "2.2" (effects (font (size 1.1 1.1))))) (pin passive line (at 22.86 -7.62 180) (length 5.08) (name "-" (effects (font (size 1.5 1.5)))) (number "2.3" (effects (font (size 1.1 1.1))))) (pin passive line (at 22.86 -12.7 180) (length 5.08) (name "-" (effects (font (size 1.5 1.5)))) (number "2.4" (effects (font (size 1.1 1.1)))))))
+  (symbol "Advantech_ICR_3241W"
+    (pin_names
+      (offset .95))
+    (exclude_from_sim yes)
+    (in_bom yes)
+    (on_board no)
+    (in_pos_files no)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "U"
+      (at 0 38.608 0)
+      (effects
+        (font
+          (size 1.6 1.6)
+          (bold yes))))
+    (property "Value" "Advantech_ICR_3241W"
+      (at 0 -38.608 0)
+      (effects
+        (font
+          (size 1.5 1.5))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (hide yes)
+      (effects
+        (font
+          (size 1.6 1.6))))
+    (property "Datasheet" "https://icr.advantech.com/docs/manuals/6.6.2/icr-3200/hardware.html"
+      (at 0 0 0)
+      (hide yes)
+      (effects
+        (font
+          (size 1.6 1.6))))
+    (property "Description" "ICR-3241W with integrated Wi-Fi. PWR and SER are the two-pin power and ten-pin serial/I/O blocks. Case internally common with DC negative."
+      (at 0 0 0)
+      (hide yes)
+      (effects
+        (font
+          (size 1.6 1.6))))
+    (symbol "Advantech_ICR_3241W_0_1"
+      (rectangle
+        (start -30.48 35.56)
+        (end 30.48 -35.56)
+        (stroke
+          (width 0.28)
+          (type solid)
+          (color 75 95 105 1))
+        (fill
+          (type none))))
+    (symbol "Advantech_ICR_3241W_1_1"
+      (pin passive line
+        (at -15.24 40.64 270)
+        (length 5.08)
+        (name "VCC (+)"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "PWR.1"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at 0 40.64 270)
+        (length 5.08)
+        (name "GND (-)"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "PWR.2"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at 35.56 17.78 180)
+        (length 5.08)
+        (name "B (+)"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "SER.1"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at 35.56 -2.54 180)
+        (length 5.08)
+        (name "A (-)"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "SER.2"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at 35.56 -12.7 180)
+        (length 5.08)
+        (name "GND"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "SER.3"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at -10.16 -40.64 90)
+        (length 5.08)
+        (name "DI0"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "SER.4"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at 0 -40.64 90)
+        (length 5.08)
+        (name "DO0"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "SER.5"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at 35.56 -17.78 180)
+        (length 5.08)
+        (name "RxD"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "SER.6"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at 35.56 -21.59 180)
+        (length 5.08)
+        (name "CTS"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "SER.7"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at 35.56 -25.4 180)
+        (length 5.08)
+        (name "GND"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "SER.8"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at 35.56 -29.21 180)
+        (length 5.08)
+        (name "RTS"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "SER.9"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at 35.56 -33.02 180)
+        (length 5.08)
+        (name "TxD"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "SER.10"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at -35.56 5.08 0)
+        (length 5.08)
+        (name "ETH0"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "ETH0"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at -35.56 -5.08 0)
+        (length 5.08)
+        (name "ETH1"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "ETH1"
+          (effects
+            (font
+              (size 1.1 1.1)))))
+      (pin passive line
+        (at 20.32 -40.64 90)
+        (length 5.08)
+        (name "Ground screw"
+          (effects
+            (font
+              (size 1.5 1.5))))
+        (number "CASE"
+          (effects
+            (font
+              (size 1.1 1.1)))))))
+
+  (symbol "ICP_DAS_M7058D16" (pin_names (offset 0.9)) (pin_numbers (hide yes)) (exclude_from_sim yes) (in_bom yes) (on_board no) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "U" (at 0 74.168 0) (effects (font (size 1.6 1.6) (bold yes)))) (property "Value" "ICP_DAS_M7058D16" (at 0 -74.168 0) (effects (font (size 1.5 1.5)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6)))) (property "Description" "ICP DAS M-7058D-16-G CR; exact printed terminal marks, shared input commons, no outputs used." (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6)))) (symbol "ICP_DAS_M7058D16_0_1" (rectangle (start -22.86 71.12) (end 22.86 -71.12) (stroke (width 0.28) (type solid) (color 75 95 105 1)) (fill (type none)))) (symbol "ICP_DAS_M7058D16_1_1" (pin passive line (at -27.94 40.64 0) (length 5.08) (name "+Vs" (effects (font (size 1.5 1.5)))) (number "+Vs" (effects (font (size 1.1 1.1))))) (pin passive line (at -27.94 20.32 0) (length 5.08) (name "GND" (effects (font (size 1.5 1.5)))) (number "GND" (effects (font (size 1.1 1.1))))) (pin passive line (at -27.94 30.48 0) (length 5.08) (name "DATA+" (effects (font (size 1.5 1.5)))) (number "DATA+" (effects (font (size 1.1 1.1))))) (pin passive line (at -27.94 10.16 0) (length 5.08) (name "DATA-" (effects (font (size 1.5 1.5)))) (number "DATA-" (effects (font (size 1.1 1.1))))) (pin passive line (at -27.94 -33.02 0) (length 5.08) (name "INIT*" (effects (font (size 1.5 1.5)))) (number "INIT*" (effects (font (size 1.1 1.1))))) (pin passive line (at -27.94 -43.18 0) (length 5.08) (name "DO0" (effects (font (size 1.5 1.5)))) (number "DO0" (effects (font (size 1.1 1.1))))) (pin passive line (at -27.94 -53.34 0) (length 5.08) (name "DO.GND" (effects (font (size 1.5 1.5)))) (number "DO.GND" (effects (font (size 1.1 1.1))))) (pin passive line (at -27.94 -63.5 0) (length 5.08) (name "DO1" (effects (font (size 1.5 1.5)))) (number "DO1" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 63.5 180) (length 5.08) (name "IN0" (effects (font (size 1.5 1.5)))) (number "IN0" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 55.88 180) (length 5.08) (name "IN1" (effects (font (size 1.5 1.5)))) (number "IN1" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 48.26 180) (length 5.08) (name "IN2" (effects (font (size 1.5 1.5)))) (number "IN2" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 40.64 180) (length 5.08) (name "IN3" (effects (font (size 1.5 1.5)))) (number "IN3" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 33.02 180) (length 5.08) (name "IN4" (effects (font (size 1.5 1.5)))) (number "IN4" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 25.4 180) (length 5.08) (name "IN5" (effects (font (size 1.5 1.5)))) (number "IN5" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 17.78 180) (length 5.08) (name "IN6" (effects (font (size 1.5 1.5)))) (number "IN6" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 10.16 180) (length 5.08) (name "IN7" (effects (font (size 1.5 1.5)))) (number "IN7" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 2.54 180) (length 5.08) (name "IN8" (effects (font (size 1.5 1.5)))) (number "IN8" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 -5.08 180) (length 5.08) (name "IN9" (effects (font (size 1.5 1.5)))) (number "IN9" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 -12.7 180) (length 5.08) (name "IN10" (effects (font (size 1.5 1.5)))) (number "IN10" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 -20.32 180) (length 5.08) (name "IN11" (effects (font (size 1.5 1.5)))) (number "IN11" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 -27.94 180) (length 5.08) (name "IN.COM1" (effects (font (size 1.5 1.5)))) (number "IN.COM1" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 -35.56 180) (length 5.08) (name "IN12" (effects (font (size 1.5 1.5)))) (number "IN12" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 -43.18 180) (length 5.08) (name "IN13" (effects (font (size 1.5 1.5)))) (number "IN13" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 -50.8 180) (length 5.08) (name "IN14" (effects (font (size 1.5 1.5)))) (number "IN14" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 -58.42 180) (length 5.08) (name "IN15" (effects (font (size 1.5 1.5)))) (number "IN15" (effects (font (size 1.1 1.1))))) (pin passive line (at 27.94 -66.04 180) (length 5.08) (name "IN.COM2" (effects (font (size 1.5 1.5)))) (number "IN.COM2" (effects (font (size 1.1 1.1)))))))
+  (symbol "M12_1694318" (pin_names (hide yes)) (exclude_from_sim yes) (in_bom yes) (on_board no) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "J" (at 0 36.068 0) (effects (font (size 1.6 1.6) (bold yes)))) (property "Value" "M12_1694318" (at 0 -36.068 0) (effects (font (size 1.5 1.5)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6)))) (property "Description" "Phoenix Contact 1694318 shielded five-position socket; shell is not a signal pin." (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6)))) (symbol "M12_1694318_0_1" (circle (center 0 27.94) (radius 0.72) (stroke (width 0.22) (type solid) (color 75 95 105 1)) (fill (type none)))(circle (center 0 17.78) (radius 0.72) (stroke (width 0.22) (type solid) (color 75 95 105 1)) (fill (type none)))(circle (center 0 7.62) (radius 0.72) (stroke (width 0.22) (type solid) (color 75 95 105 1)) (fill (type none)))(circle (center 0 -2.54) (radius 0.72) (stroke (width 0.22) (type solid) (color 75 95 105 1)) (fill (type none)))(circle (center 0 -12.7) (radius 0.72) (stroke (width 0.22) (type solid) (color 75 95 105 1)) (fill (type none)))(circle (center 0 -27.94) (radius 0.72) (stroke (width 0.22) (type solid) (color 75 95 105 1)) (fill (type none)))(rectangle (start -2.54 33.02) (end 2.54 -33.02) (stroke (width 0.32) (type solid) (color 75 95 105 1)) (fill (type none)))) (symbol "M12_1694318_1_1" (pin passive line (at -5.08 27.94 0) (length 2.54) (name "1" (effects (font (size 1.5 1.5)))) (number "1" (effects (font (size 1.1 1.1))))) (pin passive line (at -5.08 17.78 0) (length 2.54) (name "2" (effects (font (size 1.5 1.5)))) (number "2" (effects (font (size 1.1 1.1))))) (pin passive line (at -5.08 7.62 0) (length 2.54) (name "3" (effects (font (size 1.5 1.5)))) (number "3" (effects (font (size 1.1 1.1))))) (pin passive line (at -5.08 -2.54 0) (length 2.54) (name "4" (effects (font (size 1.5 1.5)))) (number "4" (effects (font (size 1.1 1.1))))) (pin passive line (at -5.08 -12.7 0) (length 2.54) (name "5" (effects (font (size 1.5 1.5)))) (number "5" (effects (font (size 1.1 1.1))))) (pin passive line (at -5.08 -27.94 0) (length 2.54) (name "Shell" (effects (font (size 1.5 1.5)))) (number "SH" (effects (font (size 1.1 1.1)))))))
+  (symbol "M12_1694266" (pin_names (hide yes)) (exclude_from_sim yes) (in_bom yes) (on_board no) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "J" (at 0 36.068 0) (effects (font (size 1.6 1.6) (bold yes)))) (property "Value" "M12_1694266" (at 0 -36.068 0) (effects (font (size 1.5 1.5)))) (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6)))) (property "Description" "Phoenix Contact 1694266 shielded five-position plug; shell is not a signal pin." (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6)))) (symbol "M12_1694266_0_1" (circle (center 0 27.94) (radius 0.72) (stroke (width 0.22) (type solid) (color 75 95 105 1)) (fill (type none)))(circle (center 0 17.78) (radius 0.72) (stroke (width 0.22) (type solid) (color 75 95 105 1)) (fill (type none)))(circle (center 0 7.62) (radius 0.72) (stroke (width 0.22) (type solid) (color 75 95 105 1)) (fill (type none)))(circle (center 0 -2.54) (radius 0.72) (stroke (width 0.22) (type solid) (color 75 95 105 1)) (fill (type none)))(circle (center 0 -12.7) (radius 0.72) (stroke (width 0.22) (type solid) (color 75 95 105 1)) (fill (type none)))(circle (center 0 -27.94) (radius 0.72) (stroke (width 0.22) (type solid) (color 75 95 105 1)) (fill (type none)))(rectangle (start -2.54 33.02) (end 2.54 -33.02) (stroke (width 0.32) (type solid) (color 75 95 105 1)) (fill (type none)))) (symbol "M12_1694266_1_1" (pin passive line (at 5.08 27.94 180) (length 2.54) (name "1" (effects (font (size 1.5 1.5)))) (number "1" (effects (font (size 1.1 1.1))))) (pin passive line (at 5.08 17.78 180) (length 2.54) (name "2" (effects (font (size 1.5 1.5)))) (number "2" (effects (font (size 1.1 1.1))))) (pin passive line (at 5.08 7.62 180) (length 2.54) (name "3" (effects (font (size 1.5 1.5)))) (number "3" (effects (font (size 1.1 1.1))))) (pin passive line (at 5.08 -2.54 180) (length 2.54) (name "4" (effects (font (size 1.5 1.5)))) (number "4" (effects (font (size 1.1 1.1))))) (pin passive line (at 5.08 -12.7 180) (length 2.54) (name "5" (effects (font (size 1.5 1.5)))) (number "5" (effects (font (size 1.1 1.1))))) (pin passive line (at 5.08 -27.94 180) (length 2.54) (name "Shell" (effects (font (size 1.5 1.5)))) (number "SH" (effects (font (size 1.1 1.1)))))))
+(symbol "Omron_H3DT_N1" (pin_names (offset .95)) (exclude_from_sim yes) (in_bom yes) (on_board no) (in_pos_files no) (duplicate_pin_numbers_are_jumpers no)
+  (property "Reference" "K" (at 0 17.78 0) (effects (font (size 1.6 1.6) (bold yes))))
+  (property "Value" "Omron_H3DT_N1" (at 0 14.605 0) (effects (font (size 1.5 1.5))))
+  (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6))))
+  (property "Datasheet" "https://assets.omron.eu/downloads/latest/datasheet/en/m090_h3dt_solid-state_timers_datasheet_en.pdf" (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6))))
+  (property "Description" "Omron H3DT-N1 AC/DC24-240; E3 signal-off interval; NPN input A2 positive, A1 negative." (at 0 0 0) (hide yes) (effects (font (size 1.6 1.6))))
+  (symbol "Omron_H3DT_N1_0_1" (rectangle (start -20.32 12.7) (end 20.32 -12.7) (stroke (width 0.28) (type solid) (color 75 95 105 1)) (fill (type none))) (text "E3 · 10 s" (at 0 -5.08 0) (effects (font (size 1.6 1.6) (bold yes)))))
+  (symbol "Omron_H3DT_N1_1_1" (pin passive line (at -25.4 7.62 0) (length 5.08) (name "+24" (effects (font (size 1.4 1.4)))) (number "A2" (effects (font (size 1.15 1.15))))) (pin passive line (at -25.4 2.54 0) (length 5.08) (name "COM" (effects (font (size 1.4 1.4)))) (number "15" (effects (font (size 1.15 1.15))))) (pin passive line (at -25.4 -10.16 0) (length 5.08) (name "0 V" (effects (font (size 1.4 1.4)))) (number "A1" (effects (font (size 1.15 1.15))))) (pin passive line (at 25.4 7.62 180) (length 5.08) (name "NC" (effects (font (size 1.4 1.4)))) (number "16" (effects (font (size 1.15 1.15))))) (pin passive line (at 25.4 0 180) (length 5.08) (name "NO" (effects (font (size 1.4 1.4)))) (number "18" (effects (font (size 1.15 1.15))))) (pin passive line (at 25.4 -10.16 180) (length 5.08) (name "START" (effects (font (size 1.4 1.4)))) (number "B1" (effects (font (size 1.15 1.15)))))))
+
+  (symbol "K3_Well_Shutdown_Contact"
+  (in_bom yes) (on_board no)
+  (pin_numbers (hide no)) (pin_names (hide yes))
+  (property "Reference" "K" (at 0 7.62 0) (effects (font (size 1.27 1.27))))
+  (property "Value" "Well shutdown contact" (at 0 -6.35 0) (effects (font (size 1 1))))
+  (symbol "K3_Well_Shutdown_Contact_0_1"
+    (polyline (pts (xy -3.81 0) (xy 2.54 -2.54)) (stroke (width 0.25) (type default)) (fill (type none)))
+    (circle (center 2.54 2.54) (radius 0.4) (stroke (width 0.2) (type default)) (fill (type none))))
+  (symbol "K3_Well_Shutdown_Contact_1_1"
+    (pin passive line (at -7.62 0 0) (length 3.81) (name "COM" (effects (font (size 1 1)))) (number "9" (effects (font (size 1 1)))))
+    (pin passive line (at 7.62 2.54 180) (length 5.08) (name "NO" (effects (font (size 1 1)))) (number "5" (effects (font (size 1 1)))))
+    (pin passive line (at 7.62 -2.54 180) (length 5.08) (name "NC" (effects (font (size 1 1)))) (number "1" (effects (font (size 1 1)))))))
+
+  (symbol "ACSN100-AE-F"
+    (pin_numbers
+      (hide yes))
+    (pin_names
+      (hide yes))
+    (exclude_from_sim yes)
+    (in_bom yes)
+    (on_board no)
+    (in_pos_files no)
+    (duplicate_pin_numbers_are_jumpers no)
+    (property "Reference" "CS"
+      (at 0 -4 0)
+      (effects
+        (font
+          (size 1.2 1.2)
+          (bold yes))))
+    (property "Value" "ACSN100-AE-F"
+      (at 0 2.54 0)
+      (effects
+        (font
+          (size 1.2 1.2)
+          (bold yes))))
+    (property "Footprint" ""
+      (at 0 0 0)
+      (hide yes)
+      (effects
+        (font
+          (size 1.2 1.2)
+          (bold yes))))
+    (property "Datasheet" "https://cdn.automationdirect.com/static/manuals/acuampinserts/acsn100_installation.pdf"
+      (at 0 0 0)
+      (hide yes)
+      (effects
+        (font
+          (size 1.2 1.2)
+          (bold yes))))
+    (property "Description" "Proposed non-contact AC current switch, fixed 0.5 A, isolated N.O. solid-state output. A/B are interchangeable lead aliases."
+      (at 0 0 0)
+      (hide yes)
+      (effects
+        (font
+          (size 1.2 1.2)
+          (bold yes))))
+    (property "MFR" "AutomationDirect"
+      (at 0 0 0)
+      (hide yes)
+      (effects
+        (font
+          (size 1.2 1.2)
+          (bold yes))))
+    (property "MFN" "ACSN100-AE-F"
+      (at 0 0 0)
+      (hide yes)
+      (effects
+        (font
+          (size 1.2 1.2)
+          (bold yes))))
+    (symbol "ACSN100-AE-F_0_1"
+      (polyline
+        (pts
+          (xy -2.54 0)
+          (xy 2.54 2.032))
+        (stroke
+          (width 0.32)
+          (type solid))
+        (fill
+          (type none)))
+      (circle
+        (center -2.54 0)
+        (radius 0.38)
+        (stroke
+          (width 0.24)
+          (type solid))
+        (fill
+          (type none)))
+      (circle
+        (center 2.54 0)
+        (radius 0.38)
+        (stroke
+          (width 0.24)
+          (type solid))
+        (fill
+          (type none))))
+    (symbol "ACSN100-AE-F_1_1"
+      (pin passive line
+        (at -5.08 0 0)
+        (length 2.54)
+        (name "Feed"
+          (effects
+            (font
+              (size 1 1))))
+        (number "A"
+          (effects
+            (font
+              (size 1 1)))))
+      (pin passive line
+        (at 5.08 0 180)
+        (length 2.54)
+        (name "Signal"
+          (effects
+            (font
+              (size 1 1))))
+        (number "B"
+          (effects
+            (font
+              (size 1 1))))))))

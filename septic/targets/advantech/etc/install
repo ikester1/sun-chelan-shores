@@ -1,0 +1,28 @@
+#!/bin/sh
+# Preserve installation data and publish a protected vendor-server web entry.
+umask 077
+BASE=/opt/septic_monitor
+DATA=/var/data/septic-monitor
+mkdir -p "$DATA" /tmp/septic-monitor || exit 1
+chmod 700 "$DATA" /tmp/septic-monitor || exit 1
+if [ -f /tmp/septic-monitor/supervisor.pid ]; then
+    "$BASE/etc/init" stop || exit 1
+fi
+# Any surviving site file, including an isolated meter or recovery copy, rules
+# out a fresh installation. Let the normal repair path handle missing settings.
+empty=yes
+for entry in "$DATA"/* "$DATA"/.[!.]* "$DATA"/..?*; do
+    if [ -e "$entry" ] || [ -L "$entry" ]; then empty=no; break; fi
+done
+if [ "$empty" = yes ]; then
+    cp "$BASE/targets/advantech/config.json" "$DATA/config.json" || exit 1
+fi
+AUTH="$BASE/www/.htpasswd"
+if [ ! -L "$AUTH" ]; then
+    [ ! -e "$AUTH" ] && ln -s /etc/htpasswd "$AUTH" || exit 1
+fi
+[ "$(readlink "$AUTH")" = /etc/htpasswd ] || exit 1
+chmod 700 "$BASE/etc/run" "$BASE/etc/init" "$BASE/etc/check" "$BASE/www/index.cgi" || exit 1
+printf '%s\n' 'Monitor package installed. Existing configuration, subscriptions and totals are preserved.'
+# Firmware runs init defaults and init start next. Start owns the prerequisite check.
+exit 0

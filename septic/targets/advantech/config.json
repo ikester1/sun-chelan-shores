@@ -1,0 +1,17 @@
+{
+  "target": "advantech",
+  "system_name": "New Monitor",
+  "commissioning_enabled": false,
+  "power_cycle_output_active": null,
+  "volatile_directory": "/tmp/septic-monitor",
+  "subscriptions_file": "/var/data/septic-monitor/subscriptions.txt",
+  "counter_snapshot_directory": "/var/data/septic-monitor/counters",
+  "sms_timeout_seconds": 90,
+  "sms_max_age_seconds": 7200,
+  "health_timeout_seconds": 300,
+  "admin_users": [
+    "root"
+  ],
+  "station_role": "standalone",
+  "panel_profile": "lakeside"
+}

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="590" viewBox="0 0 1000 590" role="img">
+  <title>Lakeside pump tank cutaway showing five float switches in order from High Water to Redundant Off.</title>
+  <rect width="1000" height="590" rx="18" fill="#f0f6f5"/>
+  <g font-family="sans-serif" font-size="21" fill="#19343f">
+    <defs>
+      <g id="float">
+        <path d="M-53 0h43" stroke="#3f545b" stroke-width="5"/>
+        <ellipse rx="20" ry="14" stroke="#213e49" stroke-width="4"/>
+        <path d="M-9-5l7-2" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <g id="pump">
+        <path d="M-26 0v-70q0-12 12-12h28q12 0 12 12V0Z" fill="#214656"/>
+        <path d="M-29-10h58M-28-57h56M-28-67h56" fill="none" stroke="#78a1a5" stroke-width="5"/>
+        <path d="M-14-38h28m-28 9h28" stroke="#c8e2e3" stroke-width="4"/>
+      </g>
+    </defs>
+    <path d="M12 63h450v480H12Z" fill="#eadbc3"/>
+    <path d="M12 59h450" stroke="#697b78" stroke-width="9"/>
+    <path d="M155 72V48h173v24" fill="#4c6069"/>
+    <rect x="38" y="80" width="402" height="445" rx="23" fill="#fffefa" stroke="#56707a" stroke-width="13"/>
+    <path d="M45 284q30-9 66 0t66 0t66 0t66 0t66 0t58 0v216q0 18-18 18H63q-18 0-18-18Z" fill="#afdce3"/>
+    <path d="M45 284q30-9 66 0t66 0t66 0t66 0t66 0t58 0" fill="none" stroke="#419eaa" stroke-width="4"/>
+    <path d="M114 472V163h86v309m-86-309H18" stroke="#166385" fill="none" stroke-width="13" stroke-linejoin="round"/>
+    <path d="M39 150l-20 13 20 13" stroke="#166385" stroke-width="7" fill="none" stroke-linejoin="round"/>
+    <use href="#pump" x="114" y="506"/><use href="#pump" x="200" y="506"/>
+    <rect x="72" y="353" width="164" height="34" rx="8" fill="#afdce3"/>
+    <text x="154" y="380" text-anchor="middle" font-weight="bold">Two pumps</text>
+    <path d="M288 88v382" stroke="#3f545b" stroke-width="9"/>
+    <g stroke="#335c69" stroke-width="2.5" stroke-dasharray="8 6">
+      <path d="M367 117H485M367 204H485M367 291H485M367 378H485M367 465H485"/>
+    </g>
+    <use href="#float" x="341" y="117" fill="#bf4438"/>
+    <use href="#float" x="341" y="204" fill="#f1b344"/>
+    <use href="#float" x="341" y="291" fill="#51a872"/>
+    <use href="#float" x="341" y="378" fill="#637988"/>
+    <use href="#float" x="341" y="465" fill="#bf4438"/>
+    <g font-weight="bold" font-size="23">
+      <text x="22" y="36" fill="#155e8c">Up to the sand beds</text>
+      <text x="498" y="45" fill="#14656a">What each float does</text>
+      <text x="498" y="120" fill="#a4332b">High Water</text>
+      <text x="498" y="207" fill="#895407">Lag</text>
+      <text x="498" y="294" fill="#176241">Lead</text>
+      <text x="498" y="381">Stop</text>
+      <text x="498" y="468" fill="#a4332b">Redundant Off</text>
+    </g>
+    <text x="498" y="151">Sounds the alarm if the level gets too high.</text>
+    <text x="498" y="238">Calls for extra pumping as the level rises.</text>
+    <text x="498" y="325">Starts the usual pattern of pumping and rest.</text>
+    <text x="498" y="412">Ends that pattern as the level falls.</text>
+    <text x="498" y="499">Stops both pumps and sounds the alarm</text>
+    <text x="498" y="526">if the level drops too low.</text>
+    <text x="24" y="574" font-size="19" fill="#52656b">Float order only. Spacing and water level are illustrative.</text>
+  </g>
+</svg>

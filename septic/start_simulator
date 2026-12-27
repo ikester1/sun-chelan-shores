@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Check/start the simulator; replacement requires explicit approval."""
+
+import argparse
+from contextlib import ExitStack
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from core.configuration import load
+from core.linux_storage import lock_file
+
+ROOT = Path(__file__).resolve().parent
+LOG = Path("/tmp/septic-monitor-live-simulator.log")
+
+
+# Reuse the stop command's discovery and orderly shutdown without nesting its CLI lock.
+import runpy
+
+_stop = runpy.run_path(str(ROOT / "stop_simulator"))
+running, stop_existing = _stop["running"], _stop["stop_existing"]
+
+
+# Refuse occupied web ports before spawning any new backend.
+def check_ports():
+    with ExitStack() as stack:
+        for name in ("config.json", "mountainside-config.json"):
+            web = load(ROOT / "targets/simulator" / name)["web"]
+            sock = stack.enter_context(socket.socket())
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sock.bind((web["host"], web["port"]))
+
+
+# Launch with a fresh clock and verify both HTTP hosts while watching the child.
+def start():
+    check_ports()
+    env = dict(os.environ)
+    for key in ("SEPTIC_SIMULATION_CONTROL", "SEPTIC_SIMULATION_HISTORY"):
+        env.pop(key, None)
+    with LOG.open("ab") as output:
+        child = subprocess.Popen(
+            [sys.executable, str(ROOT / "start_simulator"), "--backend"],
+            cwd=ROOT,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        if child.poll() is not None:
+            raise RuntimeError("Backend exited; inspect " + str(LOG))
+        try:
+            for name in ("config.json", "mountainside-config.json"):
+                port = load(ROOT / "targets/simulator" / name)["web"]["port"]
+                with urllib.request.urlopen(
+                    "http://127.0.0.1:%d/api/simulation-control" % port, timeout=1
+                ) as response:
+                    state = json.load(response)
+                if (
+                    state["rate"] != 0
+                    or state["occupancy_mode"] != "fixed"
+                    or state["occupied_homes"] != min(4, state["system"]["homes"])
+                ):
+                    raise RuntimeError("Unexpected startup clock state")
+            print(
+                "STARTED: PID %d; both stations responding; four homes (or configured maximum), clock paused"
+                % child.pid
+            )
+            print(
+                "http://localhost:8088/welcome\nhttp://localhost:8088/simulator\nhttp://localhost:8088/phone-launch"
+            )
+            return
+        except OSError:
+            time.sleep(0.2)
+    child.terminate()
+    try:
+        child.wait(timeout=25)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(
+            "Startup timed out; backend has not stopped; inspect " + str(LOG)
+        ) from None
+    raise RuntimeError("Startup timed out; inspect " + str(LOG))
+
+
+# Ask once in a terminal; automation returns an explicit approval-required result.
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--replace",
+        action="store_true",
+        help="Explicit approval to stop existing backends and start a new one",
+    )
+    parser.add_argument(
+        "--non-interactive",
+        action="store_true",
+        help="Return approval-required instead of reading terminal input",
+    )
+    args = parser.parse_args()
+    with lock_file("/tmp/septic-monitor-launch.lock", blocking=False):
+        pids = running()
+        if pids:
+            print("ALREADY_RUNNING: " + ", ".join(map(str, pids)), flush=True)
+            approved = args.replace
+            if not approved and not args.non_interactive and sys.stdin.isatty():
+                approved = input(
+                    "Stop these backends and start a new simulator? [y/N] "
+                ).strip().lower() in ("y", "yes")
+            if not approved:
+                print("APPROVAL_REQUIRED: Stop existing backends and start a new simulator?")
+                return 2
+            stop_existing(pids)
+        start()
+    return 0
+
+
+# Run a detached pair or an explicitly isolated test host from this same entry point.
+def backend(arguments):
+    if arguments[:1] == ["--config"]:
+        from core.monitor_service import main as single
+
+        sys.argv = [sys.argv[0]] + arguments
+        return single()
+    from targets.simulator.interactive_pair import run
+
+    paths = (
+        arguments[1:]
+        if arguments[:1] == ["--paired-configs"]
+        else [
+            str(ROOT / "targets/simulator" / name)
+            for name in ("config.json", "mountainside-config.json")
+        ]
+    )
+    if len(paths) != 2:
+        raise ValueError("Expected two simulator configurations")
+    # Only the full checkout provides this optional input. Keep its packages off sys.path.
+    adapter = ROOT / "bench-fixture/simulator_link/fixture_input.py"
+    source = None
+    if adapter.is_file():
+        source = runpy.run_path(str(adapter))["source_for"](paths[0] if arguments else None)
+    return run(paths, input_source=source)
+
+
+if __name__ == "__main__":
+    try:
+        if sys.argv[1:2] == ["--backend"]:
+            sys.exit(backend([]))
+        if sys.argv[1:2] in (["--paired-configs"], ["--config"]):
+            sys.exit(backend(sys.argv[1:]))
+        sys.exit(main())
+    except (OSError, ValueError, RuntimeError) as exc:
+        print("FAILED: " + str(exc), file=sys.stderr)
+        sys.exit(1)
