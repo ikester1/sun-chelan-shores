@@ -357,7 +357,8 @@
         "docs/decisions/decisions.md",
         "targets/simulator/introduction_preview.py",
         "targets/simulator/web_content.py",
-        "targets/simulator/web_server.py"
+        "targets/simulator/web_server.py",
+        "targets/simulator/http_server.py"
       ],
       "guides": [
         {
@@ -372,7 +373,8 @@
         "tests/test_introduction.py",
         "tests/test_revision_physical_display.py",
         "tests/test_message_presentation.py",
-        "tools/check_browser.py"
+        "tools/check_browser.py",
+        "tests/test_simulator_http.py"
       ]
     },
     {

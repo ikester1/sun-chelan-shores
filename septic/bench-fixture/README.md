@@ -379,6 +379,14 @@ Run `python3 -B bench-fixture/tools/check_wifi.py` with the same dependencies
 to check tablet navigation, live changes, stale edits, history downloads and
 access restrictions using a private gateway and temporary stations.
 
+Workstation history includes a frozen `generating_inputs` recipe and its
+`fixture_sha256`: physical parameters, household seed and settings, initial
+calendar and controls, plus named source and drawing hashes. Later operation and
+calendar handoff do not rewrite that starting recipe. The
+[provenance checks](tests/test_provenance.py) distinguish changed pump rates,
+geometry, timing, household inputs and source evidence. See
+[history downloads](docs/experiments.md#plan-a-trial) for their limits.
+
 The independent fixture session requires no device, live service, subscriber
 list or paired simulator.
 It exercises a decoded reply at each simulated second. RS-485 transport,

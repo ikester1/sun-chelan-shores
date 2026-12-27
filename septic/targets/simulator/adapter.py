@@ -8,7 +8,7 @@ An Advantech adapter will replace these functions without copying that service.
 import json
 import os
 import threading
-from http.server import ThreadingHTTPServer
+from targets.simulator.http_server import BoundedHTTPServer
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -81,8 +81,10 @@ def deliver_due() -> bool:
 
 
 # Reuse the existing simulator HTTP thread to service standalone-process delayed parts.
-class SimulatorServer(ThreadingHTTPServer):
-    def service_actions(self):
+class SimulatorServer(BoundedHTTPServer):
+    def service_actions(self) -> None:
+        """Expire HTTP connections and deliver due simulated SMS on the existing loop."""
+        super().service_actions()
         deliver_due()
 
 

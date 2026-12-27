@@ -48,6 +48,15 @@ The endurance harnesses use the same ordering function for their own tasks.
 See [replaying simulated work](development.md#replaying-simulated-work).
 The standalone simulator child and isolated threaded tests exercise the real
 service. Virtual scheduling cannot establish native thread safety or I/O latency.
+The standalone host and direct simulator service use the same
+[bounded HTTP server](../targets/simulator/http_server.py): at most sixteen
+handlers, five seconds of socket inactivity and thirty seconds per accepted
+connection. The existing serving loop interrupts expired connections, including
+trickled requests, and shutdown interrupts partial reads. Application work retains
+its admission slot until its handler exits; closing a socket does not cancel an
+executing command. [Focused socket tests](../tests/test_simulator_http.py) exercise
+these boundaries on private ports.
+
 The standalone host takes its installation lock before resetting link faults or
 creating inputs. It checks the child heartbeat independently of administrative
 requests. A failed request lets the cached view age without masking or causing

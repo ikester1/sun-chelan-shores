@@ -1,7 +1,7 @@
 """Build-selected protocol and per-target executable revisions; not hardware qualification."""
 
 PROTOCOL_VERSION = 1
-TARGET_REVISIONS = {"advantech": 2, "simulator": 3}
+TARGET_REVISIONS = {"advantech": 2, "simulator": 4}
 
 
 # Select release metadata during packaging, without runtime target detection.

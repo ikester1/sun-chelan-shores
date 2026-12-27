@@ -1,6 +1,7 @@
 """Generate independent station inputs for the browser simulator."""
 
 import argparse
+import copy
 from datetime import datetime
 from pathlib import Path
 import select
@@ -60,13 +61,22 @@ class Run:
         station_type=Station,
     ) -> None:
         """Prepare a repeatable four-house day, initially in healthy Standby."""
+        self.parameters = copy.deepcopy(params)
+        self.initial_events = copy.deepcopy(events)
         self.web = None
         self.origin, self.zone = START, ZONE
         self.source = None
         self.seed = 1
         self.owner = self
         self.companion = None
-        self.session = Session(params, intervals, self._publish, events, record, station_type)
+        self.session = Session(
+            copy.deepcopy(self.parameters),
+            intervals,
+            self._publish,
+            copy.deepcopy(self.initial_events),
+            record,
+            station_type,
+        )
         self.station = self.session.station
         self.deadline = time.monotonic() + 1 if realtime else None
         self.speed = 1
@@ -99,6 +109,7 @@ class Run:
     @classmethod
     def from_profile(cls, source: Profile, seed: int = 1, *, realtime: bool = False):
         """Use the unrestricted desktop household stream for an interactive workstation."""
+        source = source._replace(settings=copy.deepcopy(source.settings))
         run = cls(
             source.parameters(),
             source.intervals(seed),

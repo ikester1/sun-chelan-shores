@@ -2,14 +2,13 @@
 
 from collections import deque
 from datetime import datetime, timedelta
-from hashlib import sha256
 from itertools import islice
-from pathlib import Path
 from secrets import token_hex
 from zoneinfo import ZoneInfo
 
 from fixture.core.view import StationView
 from tools.fixture_inputs import START, ZONE
+from fixture.targets.workstation.provenance import generating_inputs, source_id
 
 SPEEDS = (1, 600)
 
@@ -27,21 +26,14 @@ def wall_time(second: int, value: int, origin: int = START, zone: ZoneInfo = ZON
     raise ValueError("Choose a later time.")
 
 
-def source_id() -> str:
-    """Identify the fixture that produced an export without including local paths or files."""
-    root = Path(__file__).resolve().parents[2]
-    digest = sha256()
-    for folder in ("core", "targets/workstation"):
-        for path in sorted((root / folder).glob("*.py")):
-            digest.update(path.read_bytes())
-    return digest.hexdigest()
-
-
 class Browser(StationView):
     """Keep a bounded transition history and reject edits based on obsolete operator state."""
 
-    def __init__(self, run, seed: int = 1) -> None:
+    def __init__(self, run, seed: int | None = None) -> None:
         """Bind the planner to the same local calendar as the four-household schedule."""
+        seed = run.seed if seed is None else seed
+        if run.source is not None and seed != run.seed:
+            raise ValueError("The history seed must match the running household generator.")
         super().__init__(run, token_hex(8))
         self.plan.at = lambda second, value: wall_time(second, value, run.origin, run.zone)
         self.calendar = 0
@@ -51,10 +43,12 @@ class Browser(StationView):
             else self.tank.name + "-inputs-v1"
         )
         self.history = deque(maxlen=8192)
+        inputs = generating_inputs(run, seed)
         self.metadata = dict(
             format=self.tank.name + "-history-v1",
             run=self.generation,
-            fixture_sha256=source_id(),
+            fixture_sha256=source_id(inputs),
+            generating_inputs=inputs,
             inputs=self.input_format,
             household_seed=seed,
             origin=datetime.fromtimestamp(START, ZONE).isoformat(),

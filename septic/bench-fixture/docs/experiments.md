@@ -93,6 +93,16 @@ and monitor state. Choose **History** and **Download history** to
 preserve up to 8,192 recent workstation events per station, including raw words and actual fault
 transitions. The page shows the latest 512 matching events. Download each
 station separately. Monitor messages stay in the simulator. Stopping the workstation fixture discards its temporary state.
+The download carries `generating_inputs`, a snapshot taken when its history
+starts. It records the station parameters, household seed and settings, initial
+calendar and controls, and SHA-256 hashes under project-relative source and
+drawing names. `fixture_sha256` hashes that complete snapshot. Current calendar
+fields and recorded clock changes stay separate. A changed pump curve or
+household generator therefore has a different identity even if its first DAS
+word agrees. No monitor state, credentials or local absolute paths enter it.
+An explicitly supplied external interval stream is marked uncaptured; its
+contents cannot be established by this fingerprint.
+
 A history download is a diagnostic record. Only a complete development
 capture from boot can be used for the [replay check](#replay-a-capture).
 
