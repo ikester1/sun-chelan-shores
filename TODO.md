@@ -9,15 +9,11 @@ procedures/results stay in the linked checklist or register; this page indexes t
 - [ ] Test [recovery](docs/maintenance.md#recover-the-whole-project) from an
   independent copy with a second HOA representative. Verify that a new
   maintainer can rebuild the paper and software from the files alone.
-- [ ] Retain both predecessor repositories privately until recovery includes the
-  unredacted evidence and any needed history. Check for unique issues,
-  attachments, release files and settings before considering retirement.
+- [ ] Verify that the second HOA representative can recover the
+  [private records](docs/authority.md#sources-for-sharing), including the
+  original repository history and unredacted evidence.
 - [ ] Designate a second HOA custodian and an independent backup location.
   Record access and recovery details on the private handoff sheet.
-- [ ] Obtain the owner’s approval before making the repository public.
-  Review the exact revision to be shared against the
-  [source policy](docs/authority.md#sources-for-sharing). Retirement of
-  either predecessor repository is a separate decision.
 
 ## Fieldwork and Hardware Acceptance
 

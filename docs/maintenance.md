@@ -60,8 +60,10 @@ review, builds and checks.
 ## Recover the whole project
 
 For a printed copy, use the [notebook instructions](../notebook/README.md).
-To maintain the project, clone it into a new folder. Ask the HOA for write
-access before trying to send changes back to GitHub.
+Anyone can download or clone the public `sun-chelan-shores` project.
+With the tools listed below, you can rebuild the notebook, software and
+fixture packages without access to the private records.
+Ask the HOA for write access before sending changes back to GitHub.
 
 ```sh
 git clone https://github.com/ikester1/sun-chelan-shores.git
@@ -76,9 +78,11 @@ the previous maintainer’s Git settings.
 
 Keep the editable originals, prepared exhibits, component libraries,
 guidance, tests, hidden project files and build instructions together.
-Store unredacted evidence, private contacts and credentials separately.
-Check that a second HOA representative can retrieve a complete copy
-independently. Record where to find it on the private handoff sheet.
+For historical evidence, follow the [source policy](authority.md#sources-for-sharing).
+Keep the private records and credentials separate from the public project.
+Check that a second HOA representative can retrieve both the project and
+the private records independently. Record where to find them on the private
+handoff sheet.
 
 To check a restored copy, start in a fresh folder without old build outputs.
 Use the [document environment](../septic/docs/development.md) and
@@ -107,8 +111,7 @@ Compare the complete notebook with the last accepted paper copy. The two
 above leave the outputs disconnected. Use the [fixture checks](../septic/bench-fixture/README.md#what-the-workstation-checks),
 [private browser checks](../septic/docs/development.md) and
 [Windows setup](../septic/targets/simulator/windows/README.md) separately.
-A successful build establishes no field acceptance. Keep both predecessor repositories
-private and retain the original records until recovery, access and handoff
-have been verified. [Open work](../TODO.md) tracks the remaining decisions.
+Field acceptance requires separate checks on the equipment.
+[Open work](../TODO.md#project-handoff) tracks the remaining handoff tasks.
 
 [Project overview](../README.md) · [Working instructions](../AGENTS.md) · [Optional monitoring](../monitoring/README.md)

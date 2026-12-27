@@ -18,10 +18,10 @@ Keep approved requirements, software behavior, installed facts and proposals dis
 Use code/tests for software behavior, the hardware register and field evidence for
 installation facts, and KiCad for drawn parts/connections. Preserve supporting
 sources, fixtures and unresolved discrepancies. Keep credentials and live site data out of Git.
-Treat every tracked file and commit as publicly readable. Check new scans,
-thumbnails, exported documents and metadata for private details. Keep the
-[original sources and permissions](docs/authority.md#sources-for-sharing)
-separate from the reviewed copies. Never import predecessor Git histories.
+This is the public `sun-chelan-shores` project. Treat every tracked file and
+commit as publicly readable. Check new scans, thumbnails, exported documents
+and metadata for private details. Follow the [source policy](docs/authority.md#sources-for-sharing)
+when consulting the private records. Never import a predecessor's Git history.
 
 ## Working Checkout and Git
 

@@ -61,8 +61,13 @@ sources and approved PDFs in Git. Keep draft exports with local build output.
 The reviewed photographs may show the houses, access route and equipment.
 Keep house numbers, street addresses, owner identities, contact details,
 precise coordinates and access codes out of the source files and exports.
-Use blank forms in the notebook. Store completed forms, unredacted records,
-original location files and both predecessor repositories privately with the HOA.
+Use blank forms in the notebook. The HOA keeps completed forms, unredacted
+records and original location files private.
+
+Keep the original `sun-chelan-infrastructure` repository intact and private.
+Use it to consult historical evidence. Make changes in `sun-chelan-shores`.
+If a correction needs material from the original, review the specific text,
+image or drawing and its metadata before copying it into this project.
 
 The owner confirmed HOA ownership of the commissioned historical engineering
 documents and permission to use the Orenco drawings and documents. Preserve
