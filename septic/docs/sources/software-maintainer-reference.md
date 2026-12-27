@@ -129,7 +129,7 @@ A full virtual power cycle discards volatile state. By default the selected moni
 
 Ordinary startup uses Choose Homes with four occupied homes, capped by the configured count, and the clock paused. The Preview opens on ordinary launches; the separate equipment tour is for a first visit or explicit replay. The full-simulator entry remains available. New runs reset notification episodes, all simulated statistics and saved meters while preserving phones, pairing and settings. Both monitors have dedicated hardwired supplies. The Lakeside panel outage models loss of the feed upstream of CB5. The Sand Filter panel outage leaves the separate monitor circuit live. Panel blue lamps and hour/start meters follow contactor voltage, including when a motor fails. Separate physical pump graphics and hydraulic flow follow actual modeled motor operation.
 
-The Preview uses a private Lift Station example. Follow the same phone from the Friday story into hands-on texting. The optional tour highlights live equipment and the virtual phone before inviting the reader to explore. See docs/engineering/simulator-introduction.md.
+The Preview uses a private Lift Station example. Members can send STATUS at the pre-travel pause and try other texts after either story. The optional tour highlights live equipment and the virtual phone before inviting the reader to explore. See docs/engineering/simulator-introduction.md.
 
 Only the authenticated service header reads protected subscriber records for the missing-administrator reminder. Never expose that flag on visitor pages. Use existing controls to grant permission.
 

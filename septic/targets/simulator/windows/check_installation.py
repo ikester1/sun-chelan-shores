@@ -113,7 +113,6 @@ def check_preview_timing(page, base):
                 "The septic tank level is back to normal.",
             ):
                 assert phrase in conversation, phrase
-    page.get_by_role("button", name="Next: Try texting →", exact=True).click()
     assert page.locator("[data-cmd]").count() == 1
     page.get_by_role("button", name="Try STATUS →", exact=True).click()
     page.wait_for_function("document.querySelector('#try-msgs .bubble.in')")
@@ -303,11 +302,11 @@ def main():
                     page.screenshot(path=str(args.output / "introduction-start-failure.png"))
                     raise
                 page.wait_for_function("clockState?.introduction?.ready", timeout=600000)
-                page.get_by_role("button", name="Let’s Get Started!", exact=True).click()
-                for step in range(1, 6):
+                page.get_by_role("button", name="Explore the equipment →", exact=True).click()
+                for step in range(1, 5):
                     page.wait_for_function(
-                        "n=>document.querySelector('#intro-step')?.innerText==='Step '+n+' of 10'",
-                        arg=step + 5,
+                        "n=>document.querySelector('#intro-step')?.innerText==='Step '+n+' of 8'",
+                        arg=step + 4,
                     )
                     page.get_by_role("button", name="Next →", exact=True).click()
                 page.get_by_role("button", name="Start exploring →", exact=True).wait_for()
@@ -330,7 +329,7 @@ def main():
                 help_phone.close()
                 page.wait_for_function("clockState?.introduction?.phase==='idle'")
                 results.append(
-                    "Five equipment highlights and direct exploration handoff with registered phone"
+                    "Four equipment highlights and direct exploration handoff with registered phone"
                 )
                 for frame_id, prefix in [("local", "lake"), ("peer", "sand")]:
                     frame = page.frame_locator("#" + frame_id + "-frame")

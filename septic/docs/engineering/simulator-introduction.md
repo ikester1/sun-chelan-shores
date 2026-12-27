@@ -22,39 +22,45 @@ monitor after history preparation, without changing the physical plant or the
 saved installation. The separate equipment tour still demonstrates both monitors.
 
 Discover uses the full uncropped property illustration and concise explanation of
-the proposed monitor and ordinary text messages. The initial view fits ordinary
-desktop and phone windows without needing to scroll. Next leads in order to the
-pre-travel story, the Friday problem story, Try it and the benefits screen. On
-desktop the story shows What this means on the left, the phone in the middle
-and the Lift Station tank on the right. On narrow displays they stack in that
-reading order. Try it uses the second story’s same phone and conversation with a
-familiar text entry field, send icon and a single Try STATUS action. Explain the
-automatic Wednesday check-in, unsolicited warnings and on-demand current status.
-An unanswered STATUS leaves conditions unknown. Show a submission problem
-outside the conversation and keep the draft until the simulator accepts it. The composer is visible but
-disabled during playback. The same lower-right button continues the story, sends
-STATUS in the pre-travel scene, or advances to the next page after completion.
-A persistent **Exit tour** button is available in the Preview header on every
-page, including during preparation and story playback. It ends the temporary
-example and opens the ordinary paused simulator without a phone handoff.
-No Skip story, stage badges, replay action, house icons or general benefits
-shortcut. Starting the next story replaces the private example. Try it preserves
-the completed Friday example and its conversation. Back from Try returns to that
-same story; changing stories prepares a fresh private example. Explicit Back
-and Next navigation replace page scrolling; the final benefits screen distinguishes the first Lift Station project
-from the future two-monitor opportunity. Show only the existing cellular estimates,
-and state maintenance-free operation as the design goal, not a field guarantee.
-Explain that most pumping faults need actual demand to become observable; panel
-power loss is detectable while idle only with monitor power and communications.
-The benefits page alone offers the exploration action and explains that the working
-model is based on our actual tanks, pumps and controls, including the timeframes
-for operation and recovery; do not imply exact hydraulic predictions.
+the proposed monitor and ordinary texting. Identify the examples as Lift Station
+coverage only. The initial view fits ordinary desktop and phone windows without
+scrolling. Four pages lead through Discover, the pre-travel story, the Friday
+problem story and the benefits screen, using Back and Next rather than scrolling.
+On desktop, short **In this example** context sits left of the phone, with the
+tank on the right; narrow displays stack in that reading order. Each moment has
+one paragraph of context rather than a repeated explanation/action/actor template.
+
+At the Friday pre-travel pause, enable the normal composer to send STATUS. The
+lower-right **Send STATUS →** uses the same `preview_text` action with the current
+episode and moment. Only STATUS is admitted during that pause, through the ordinary
+incoming queue; a failed admission preserves the pause. A stale or duplicate
+request cannot send another scripted text. Other playback moments keep the composer
+disabled. On reply, explain that idle pumping faults can remain hidden and current
+normal readings are not proof of trouble-free operation on arrival. No reply means
+conditions unknown. Wednesday's automatic check-in and Morgan's unsolicited warnings
+show the other two ways of receiving information without a separate lesson page.
+
+After either story, leave the same phone available for optional texts, with one
+Try STATUS suggestion. Show a submission error outside the conversation and retain
+an unaccepted draft. A new story replaces the private example; moving to benefits
+and back preserves its state, phone and conversation. Keep the tripped well breaker
+off after the Friday story; arranging its restart remains a household action.
+
+The lower-right action continues playback, sends the pre-travel STATUS or advances
+after completion. A persistent **Exit tour** ends the temporary workspace and opens
+the ordinary paused simulator without a phone handoff. No Skip story, stage badges,
+replay action, house icons or general benefits shortcut. The final screen compares
+the first Lift Station project with the future two-monitor opportunity. Show only
+existing cellular estimates and the maintenance-free design goal. Explain panel
+power-loss detection's dependence on monitor power and communications. Only benefits
+offers exploration of the model's tanks, pumps, controls and approximate recovery
+times; do not imply exact hydraulic predictions.
 
 Each story uses the shared engine. **Before you head to the lake**: place validated
 normal illustrative observations shortly before Wednesday 10 AM; the ordinary
 weekly scheduler generates Bill's update. Cut to separately prepared normal Friday
 observations, retaining the actual conversation. Observe an hour of normal operation,
-then send Bill's STATUS through
+then pause for the member to send STATUS from Bill’s phone through
 the ordinary incoming queue. The scene cut does not claim the intervening days
 were simulated. If the verified history is unavailable, advance through ordinary
 simulation instead. **A problem develops Friday evening**: both Lift Station pumps
@@ -65,8 +71,9 @@ normal tank level from arranging well restoration. The plumber restores pumping 
 fresh water shutoff notice (or an ordinary high-water reminder if no shutoff is
 observed), while households keep water use stopped; recovery follows
 the panel's timed dosing to the all-clear (about four simulated hours). During the
-long recovery interval, show two observed physical drawdown milestones without
-inventing new texts or implying the monitor has already cleared the condition.
+long recovery interval, show one observed physical drawdown milestone without
+inventing a text. Explain that the planned well shutoff awaits installation and
+testing and is assumed in service here. Recovery never automatically restarts it.
 
 Narrated moments come from the scheduled event, alarm-identifier transitions,
 observed shutoff and scenario actions, never from parsing text. Pause indefinitely
@@ -78,7 +85,7 @@ speed is bounded by ordinary per-second acquisition and safe idle skipping. No
 monitor rule or physical shortcut changes. Show progress during computation and
 measure each actual Windows wait separately from the reader's pause.
 **Explore our septic system →** starts the equipment tour (`start`) and opens
-`/simulator?tour=1`, which skips its welcome and shows step 6 of 10; clear the flag
+`/simulator?tour=1`, which skips its welcome and shows step 5 of 8; clear the flag
 so reload does not repeat it. Ordinary navigation does not discard an active
 Preview; the dashboard offers an explicit confirmed return instead.
 
@@ -93,17 +100,17 @@ Start **Equipment Tour** from Guides or the Preview’s exploration action.
 A new Windows installation marks one introduction pending. Opening the
 ordinary simulator first starts the tour automatically. Its welcome shows
 the system illustration, static phone and introduction, then waits for
-**Let’s Get Started!**. Preview skips the welcome. Five highlights cover
-the complete system pane, Lakeside tank/float/pump equipment, its controller,
-proposed passive monitor and the simulated cellphone. Describe a working model
+**Explore the equipment →**. Preview skips the welcome. Four highlights cover
+a combined system refresher, the existing controller, proposed passive monitor
+and ordinary texting with the simulated cellphone. Describe a working model
 based on known equipment/layout; never claim exact hydraulic or geometric accuracy.
 Highlight the actual displayed elements, including station-frame groups, with a
 restrained outline/dim surround. Keep the card clear of the highlighted item.
-Number the optional highlights 6–10, following the five Preview pages. **Next** advances on selection; **Back** returns to the preceding highlight or
+Number the optional highlights 5–8, following the four Preview pages. **Next** advances on selection; **Back** returns to the preceding highlight or
 welcome. **Exit tour** leaves the welcome, any equipment highlight or the final invitation. Do not alter browser window launch,
 sizing, positioning or placement policy.
 
-After the fifth highlight (step 10), center **Now it’s your turn!** over
+After the fourth highlight (step 8), center **Try the model** over
 the simulator without a step number. Explain how to click equipment, change
 switches, restore faults, change speed and exchange virtual texts. Offer
 Start exploring and Exit tour. The clock runs at two-thirds speed (1200×).
@@ -220,7 +227,7 @@ do not add the development demonstration to the physical-system/trade guides.
 Run `python3 -m unittest tests.test_introduction` for storage isolation, cache
 validation, real-message transitions and one-time behavior. Run
 `python3 tools/check_introduction.py` in the documented Playwright environment for
-the cached welcome, five highlights, unlimited reading, handoff and responsive layout.
+the cached welcome, four highlights, unlimited reading, handoff and responsive layout.
 Run `tools/check_browser.py --preview-only` for user-paced Preview behavior and
 real warnings/recovery; native Windows payload acceptance records each wait.
 That ordinary browser check does not rerun the full history. Use the explicit

@@ -161,7 +161,6 @@ class IntroductionTests(unittest.TestCase):
                 "plumber",
                 "recovering",
                 "recovery:lower",
-                "recovery:near_normal",
                 "clear",
             ],
         }
@@ -187,6 +186,24 @@ class IntroductionTests(unittest.TestCase):
                         "episode": self.session.episode,
                         "moment": moment,
                     }
+                    if runner.awaiting_status():
+                        action.update(action="preview_text", message="status")
+                        self.assertTrue(runner.snapshot()["awaiting_status"])
+                        for invalid in (
+                            {**action, "message": "HELP"},
+                            {**action, "moment": None},
+                            {**action, "moment": moment - 1},
+                            {**action, "episode": self.session.episode - 1},
+                        ):
+                            with self.assertRaises(ValueError):
+                                self.session.command(invalid)
+                        # A full incoming queue must leave the scene ready for a retry.
+                        with patch.object(runner.station, "submit", side_effect=ValueError("full")):
+                            with self.assertRaisesRegex(ValueError, "full"):
+                                self.session.command(action)
+                        self.assertTrue(runner.awaiting_status())
+                        self.assertIsNone(runner.pending_key)
+                        self.assertFalse(runner.sent)
                     self.session.command(action)
                     with self.assertRaises(ValueError):
                         self.session.command(action)
@@ -207,6 +224,7 @@ class IntroductionTests(unittest.TestCase):
                 from core.sms_text import FRESH_WATER_SHUTOFF, WELL_ENDED
 
                 self.assertEqual(runner.phone, preview.NEIGHBOR)
+                self.assertFalse(self.session.clock.physical.well_breaker_on)
                 self.assertTrue(any("A septic tank is too full." in text for text in texts))
                 self.assertTrue(any(FRESH_WATER_SHUTOFF in text for text in texts))
                 self.assertTrue(any(WELL_ENDED in text for text in texts))
@@ -221,6 +239,9 @@ class IntroductionTests(unittest.TestCase):
                     )
                 )
             else:
+                # A delayed duplicate still fails after the requested reply finishes the scene.
+                with self.assertRaisesRegex(ValueError, "view has changed"):
+                    self.session.command(action)
                 zone = ZoneInfo(self.session.stations[0].c["display_timezone"])
                 weekly = [m for m in messages if "Weekly Update" in m["message"]]
                 self.assertEqual(len(weekly), 1)
@@ -252,7 +273,7 @@ class IntroductionTests(unittest.TestCase):
     def test_preview_text_rejects_active_playback_and_stale_workspace(self):
         self.session.command({"action": "preview", "scenario": "travel"})
         action = {"action": "preview_text", "episode": self.session.episode, "message": "help"}
-        with self.assertRaisesRegex(ValueError, "after the example finishes"):
+        with self.assertRaisesRegex(ValueError, "Friday’s status check"):
             self.session.command(action)
         self.session.command({"action": "preview_stop", "episode": self.session.episode})
         self.assertEqual(self.session.preview.state, "stopped")

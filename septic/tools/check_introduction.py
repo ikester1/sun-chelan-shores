@@ -174,19 +174,21 @@ def main():
                         from capture_introduction_history import capture
 
                         capture(base)
-                    page.get_by_role("button", name="Let’s Get Started!", exact=True).wait_for()
+                    page.get_by_role(
+                        "button", name="Explore the equipment →", exact=True
+                    ).wait_for()
                     page.wait_for_function("!document.getElementById('intro-action').disabled")
                     page.wait_for_timeout(3500)
                     assert api(base, "/api/introduction")["phase"] == "welcome"
-                    page.get_by_role("button", name="Let’s Get Started!", exact=True).click()
-                    for index in range(5):
+                    page.get_by_role("button", name="Explore the equipment →", exact=True).click()
+                    for index in range(4):
                         page.wait_for_function(
-                            'n=>document.getElementById("intro-step").textContent==="Step "+n+" of 10"',
-                            arg=index + 6,
+                            'n=>document.getElementById("intro-step").textContent==="Step "+n+" of 8"',
+                            arg=index + 5,
                         )
                         page.locator("#intro-spotlight").wait_for(state="visible")
                         assert page.locator("#intro-spotlight").bounding_box()["height"] > 10
-                        if index == 4:
+                        if index == 3:
                             handset = page.frame_locator("#intro-handset")
                             handset.locator(".phone").wait_for()
                             page.wait_for_timeout(500)
@@ -197,7 +199,7 @@ def main():
                             assert all(abs(value) < 5 for value in bounds.values()), bounds
                             assert not handset.locator("#phone-controls").is_visible()
                         page.screenshot(path=str(out / f"look-around-{index}.png"))
-                        if index < 4:
+                        if index < 3:
                             page.get_by_role("button", name="Next →", exact=True).click()
                     phone = page.frame_locator("#intro-handset")
                     phone.locator("#messages").get_by_text(
@@ -215,20 +217,20 @@ def main():
                     assert api(base, "/api/introduction")["phase"] == "welcome"
                     assert api(base, "/api/simulation-control")["now"] == before
                     back = page.get_by_role("button", name="Back", exact=True)
-                    for step in range(4, 0, -1):
+                    for step in range(3, 0, -1):
                         back.click()
-                        assert page.locator("#intro-step").inner_text() == f"Step {step + 5} of 10"
+                        assert page.locator("#intro-step").inner_text() == f"Step {step + 4} of 8"
                     back.click()
                     assert page.locator("#intro-step").inner_text() == "Welcome"
                     assert page.locator("#intro-system-image").is_visible() and back.is_hidden()
-                    page.get_by_role("button", name="Let’s Get Started!", exact=True).click()
-                    for step in range(1, 6):
-                        assert page.locator("#intro-step").inner_text() == f"Step {step + 5} of 10"
+                    page.get_by_role("button", name="Explore the equipment →", exact=True).click()
+                    for step in range(1, 5):
+                        assert page.locator("#intro-step").inner_text() == f"Step {step + 4} of 8"
                         page.get_by_role("button", name="Next →", exact=True).click()
                     page.wait_for_function("clockState?.introduction?.phase==='overview'")
                     assert api(base, "/api/phone")["messages"] == opening
                     assert page.locator("#intro-bullets li").count() == 3
-                    assert page.locator("#intro-title").inner_text() == "Now it’s your turn!"
+                    assert page.locator("#intro-title").inner_text() == "Try the model"
                     assert page.locator("#intro-step").inner_text() == ""
                     assert page.locator("#intro-bullets button").count() == 0
                     assert page.locator("#intro-exit").is_visible()
@@ -437,7 +439,7 @@ def main():
                     api(base, "/api/introduction", {"action": "start"})
                     page.goto(browser_base + "/simulator?tour=1")
                     page.wait_for_function(
-                        "document.querySelector('#intro-step')?.innerText==='Step 6 of 10'"
+                        "document.querySelector('#intro-step')?.innerText==='Step 5 of 8'"
                     )
                     page.locator("#intro-exit").click()
                     page.wait_for_function("clockState?.introduction?.phase==='idle'")
@@ -449,7 +451,7 @@ def main():
                     )
                     assert not errors, errors
                     results.update(
-                        consistent_five_steps=True,
+                        consistent_four_steps=True,
                         brief_opening_only=True,
                         centered_final_card=True,
                         running_two_thirds_handoff=True,

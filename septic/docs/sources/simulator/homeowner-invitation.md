@@ -4,8 +4,8 @@ Subject: A preview of our septic system and its proposed alarms by text
 
 What would we know about a septic alarm if we were all away from the lake?
 
-This demonstration shows how the proposed monitors would report conditions
-at our two pumping stations. You can follow a Friday evening problem from
+This demonstration shows what a proposed Lift Station monitor could add to
+the routines in our notebook. You can follow a Friday evening problem from
 the first warning through the decisions our households would face. I’d
 welcome your thoughts on which messages would help you decide what to do.
 
@@ -15,15 +15,18 @@ texts and has no connection to our septic system.
 # First Launch
 
 **Follow an example.** The simulator opens the **Septic Monitor Preview**.
-Select **Next** for **Before you head to the lake** and then **A problem
-develops Friday evening**. Use **Continue** to advance through each event.
+Start with **Before you head to the lake**. At Friday’s check, type STATUS
+on Bill’s phone and send it, or select **Send STATUS →**. The reply describes
+current observations; normal readings cannot rule out an idle pumping fault.
 
-**Try the phone.** After the Friday example, select **Next: Try texting**.
-Send STATUS to request current conditions. Select **Benefits →** to compare
-coverage at Lakeside alone with coverage after adding a Sand Filter monitor.
+Then follow **A problem develops Friday evening**. Use **Continue** at your
+own pace as Morgan and the other households arrange help. This example assumes
+the planned well shutoff is in service; installation and testing are still pending.
+You can try more texts after either story. **Benefits →** compares Lakeside-only
+coverage with adding a Sand Filter monitor.
 
 **Explore the equipment.** Select **Explore our septic system →** for
-highlights 6–10, then **Start exploring**. **Exit tour** takes you to the
+four highlights (5–8), then **Start exploring**. **Exit tour** takes you to the
 full simulator at any point. Select **‹ Preview** to return to the tour.
 
 **Run an experiment.** The full simulator starts with all four homes

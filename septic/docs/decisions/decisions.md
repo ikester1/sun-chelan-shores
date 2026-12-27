@@ -692,20 +692,20 @@ for preferences, missed deadlines and duplicate prevention.
 
 ## Sequential Homeowner Preview — November 30, 2026
 
-The [five Preview pages](../requirements/requirements.md#homeowner-simulator-first-visit)
-put the homeowner explanation before the equipment and keep Morgan’s Friday
-conversation available for hands-on texting.
+The [Preview pages](../requirements/requirements.md#homeowner-simulator-first-visit)
+put homeowner use before the optional equipment tour. Members can send STATUS
+in the pre-travel scene and continue texting after either story.
 
 ## Reader-Paced Preview and Short Equipment Tour — November 30, 2026
 
 Homeowners control reading time. Measure Windows preparation delays separately.
-The optional five highlights introduce the equipment without repeating the
+The optional equipment highlights introduce the equipment without repeating the
 Friday failure. [Guides also offers the tour](../engineering/simulator-introduction.md#current-sequence).
 
 ## Single-Action Preview and Guide Viewing
 
 One lower-right action leads through the Preview. The tour continues at
-steps 6–10 and ends with an unnumbered invitation. Simulator guides open in
+steps 5–8 and ends with an unnumbered invitation. Simulator guides open in
 separate tabs so exploration stays open. Native monitors download the PDFs.
 
 ## Guided Installation and Commissioning

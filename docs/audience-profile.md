@@ -110,13 +110,13 @@ monitor.
 
 ## Simulator First Launch
 
-Use the homeowner background above. A recipient may have received a brief
-“check it out” invitation without any previous HOA discussion of monitoring.
-They know this concerns the shared septic system but may not know what the package
-is or why to try it. Assume curiosity, skepticism and limited patience for an
-unfamiliar passive screen; technical terms and unexplained controls are barriers.
-They want to see what proposed monitoring would look like on their cellphone,
-and how it could help when the system develops a problem.
+Use the homeowner background above. Assume members have skimmed the household
+notebook and recognize the shared system and responsibilities, but may need a
+brief reminder of a detail. The proposed monitors and their texts are new to them.
+A recipient may have received only a brief “check it out” invitation, without an
+HOA discussion of monitoring. They want to see what the proposal adds: earlier
+notice, a current check and help coordinating service while away. Respect their
+limited time and let them try the phone early.
 
 Returning users may have forgotten the introduction. Trades and technically curious
 owners still need full diagnostic access. This homeowner onboarding context must

@@ -50,7 +50,7 @@ def check_homeowner_preview(browser, bases):
                 "e=>getComputedStyle(e).objectFit==='contain'"
             )
             assert preview.locator(".intro-copy").is_visible()
-            assert "1 / 5" in preview.locator("#steps").inner_text()
+            assert "1 / 4" in preview.locator("#steps").inner_text()
             assert preview.locator("#next").is_visible()
             assert preview.get_by_role("button", name="Exit tour", exact=True).is_visible()
             assert preview.locator("#skip").count() == 0
@@ -61,17 +61,14 @@ def check_homeowner_preview(browser, bases):
         preview.wait_for_function(
             "document.querySelector('#play-msgs').innerText.includes('Weekly Update')&&!document.querySelector('#next').disabled"
         )
-        assert "2 / 5" in preview.locator("#steps").inner_text()
+        assert "2 / 4" in preview.locator("#steps").inner_text()
         assert preview.locator("#experience-title").inner_text() == "Before you head to the lake"
         assert preview.locator("#compose input").is_disabled()
         assert preview.locator("#compose button").is_visible()
         assert preview.locator("#discover").is_hidden()
         assert preview.locator("#next").is_enabled()
         assert preview.locator("#next").inner_text() == "Continue →"
-        assert (
-            "The monitor sends a brief update each week."
-            in preview.locator("#meaning").inner_text()
-        )
+        assert "This Wednesday check-in is automatic." in preview.locator("#meaning").inner_text()
         assert preview.locator("#beats,#replay,#homes,#continue-story").count() == 0
         assert preview.get_by_role("button", name="Exit tour", exact=True).is_enabled()
         assert preview.locator("#skip").count() == 0
@@ -84,7 +81,24 @@ def check_homeowner_preview(browser, bases):
         )
         preview.locator("#next").click()
         preview.get_by_role("button", name="Send STATUS →", exact=True).wait_for(timeout=60000)
-        click_button(preview, "Send STATUS →")
+        assert preview.locator("#cmd").is_enabled()
+        assert "conditions are unknown" in preview.locator("#meaning").inner_text()
+        # A failed early submission keeps its draft and does not invent an outgoing bubble.
+        preview.route(
+            "**/api/introduction",
+            lambda route: (
+                route.fulfill(status=503, json={"error": "test"})
+                if route.request.method == "POST"
+                else route.continue_()
+            ),
+        )
+        preview.locator("#cmd").fill("status")
+        preview.locator("#cmd").press("Enter")
+        preview.locator("#text-error").wait_for(state="visible")
+        assert preview.locator("#cmd").input_value() == "status"
+        assert not preview.locator("#play-msgs .bubble.out").count()
+        preview.unroute("**/api/introduction")
+        preview.locator("#cmd").press("Enter")
         preview.locator("#play-msgs .bubble.out").get_by_text("STATUS", exact=False).wait_for(
             timeout=40000
         )
@@ -97,6 +111,12 @@ def check_homeowner_preview(browser, bases):
         assert "Wed 10:00 AM" in preview.locator("#play-msgs").inner_text()
         assert "Fri 3:00 PM" in preview.locator("#play-msgs").inner_text()
         assert "Sand Filter" not in preview.locator("#play-msgs").inner_text()
+        assert preview.locator("#cmd").input_value() == ""
+        assert preview.locator("#play-msgs .bubble.out").count() == 1
+        assert "faults can stay hidden" in preview.locator("#meaning").inner_text()
+        assert "Lift Station only" in preview.locator(".coverage").inner_text()
+        assert preview.locator("#cmd").is_enabled()
+        assert not preview.locator("#meaning dt").count()
         preview.screenshot(path="/tmp/septic-preview-watch-mobile.png")
         preview.set_viewport_size({"width": 1280, "height": 800})
         preview.screenshot(path="/tmp/septic-preview-watch-desktop.png")
@@ -108,7 +128,7 @@ def check_homeowner_preview(browser, bases):
             < preview.locator("#strip").bounding_box()["x"]
         )
         preview.locator("#next").click()
-        preview.wait_for_function("document.querySelector('#steps').innerText.includes('3 / 5')")
+        preview.wait_for_function("document.querySelector('#steps').innerText.includes('3 / 4')")
         assert (
             preview.locator("#experience-title").inner_text() == "A problem develops Friday evening"
         )
@@ -128,7 +148,7 @@ def check_homeowner_preview(browser, bases):
         # Follow the displayed step so a server update cannot race the next click.
         advance = preview.locator("#next")
         for _ in range(20):
-            if "Try texting" in advance.inner_text():
+            if advance.inner_text() == "Benefits →":
                 break
             moment = int(advance.get_attribute("data-moment"))
             advance.click()
@@ -137,14 +157,17 @@ def check_homeowner_preview(browser, bases):
                 arg=moment,
                 timeout=120000,
             )
-        preview.get_by_role("button", name="Next: Try texting →").click()
-        preview.locator("#try-copy").wait_for(state="visible")
+        scenario = get(base, "/api/introduction")["preview"]["scenario"]
+        keys = [beat["key"] for beat in scenario["beats"]]
+        assert keys.count("recovery:lower") == 1 and "recovery:near_normal" not in keys
+        shutoff = next(beat for beat in scenario["beats"] if beat["key"] == "fresh_water:off")
+        assert "installation and testing are still pending" in shutoff["narration"]
+        assert "well restart" in preview.locator("#meaning").inner_text()
         assert preview.get_by_role("button", name="Exit tour", exact=True).is_visible()
-        assert "4 / 5" in preview.locator("#steps").inner_text()
+        assert "3 / 4" in preview.locator("#steps").inner_text()
         assert preview.locator(".phone").evaluate("e=>e===window.previewPhone")
         assert get(base, "/api/introduction")["preview"]["scenario"]["state"] == "complete"
         assert preview.locator("[data-cmd]").count() == 1
-        assert "conditions are unknown" in preview.locator("#try-copy").inner_text()
         preview.route(
             "**/api/introduction",
             lambda route: (
@@ -155,30 +178,33 @@ def check_homeowner_preview(browser, bases):
         )
         preview.locator("#cmd").fill("HELP")
         preview.locator("#cmd").press("Enter")
-        preview.locator("#try-error").wait_for(state="visible")
+        preview.locator("#text-error").wait_for(state="visible")
         assert preview.locator("#cmd").input_value() == "HELP"
         assert not preview.locator("#try-msgs .bubble").count()
         preview.unroute("**/api/introduction")
         preview.locator("[data-cmd=STATUS]").click()
         preview.wait_for_function("document.querySelector('#try-msgs .bubble.in')")
         assert (
-            preview.locator("#try-error").is_hidden()
+            preview.locator("#text-error").is_hidden()
             and preview.locator("#cmd").input_value() == "HELP"
         )
         preview.screenshot(path="/tmp/septic-preview-try.png")
         assert preview.locator("#next").inner_text() == "Benefits →"
         preview.locator("#next").click()
-        assert "5 / 5" in preview.locator("#steps").inner_text()
+        assert "4 / 4" in preview.locator("#steps").inner_text()
         assert preview.locator("#worth").is_visible()
         assert preview.get_by_role("button", name="Exit tour", exact=True).is_visible()
         preview.screenshot(path="/tmp/septic-preview-benefits.png")
         assert preview.get_by_text("Imagine adding a Sand Filter Monitor…").is_visible()
         assert preview.locator("[data-explore]").count() == 1
-        assert "based on our actual septic system" in preview.locator(".explore").inner_text()
+        assert (
+            "model of our actual tanks, pumps and controls"
+            in preview.locator(".explore").inner_text()
+        )
         preview.locator("#back").click()
         assert "STATUS" in preview.locator("#try-msgs").inner_text()
-        preview.locator("#back").click()
-        assert "3 / 5" in preview.locator("#steps").inner_text()
+        assert "3 / 4" in preview.locator("#steps").inner_text()
+        assert preview.locator(".phone").evaluate("e=>e===window.previewPhone")
         assert "HANDLING" not in preview.locator("#play-msgs").inner_text()
         preview.locator("#next").click()
         dashboard.reload()
@@ -195,12 +221,12 @@ def check_homeowner_preview(browser, bases):
         dashboard.locator("#preview-in-use").wait_for(state="hidden")
         preview.locator("#ended").wait_for(state="visible")
         assert get(base, "/api/introduction")["phase"] == "idle"
-        # Five equipment highlights end at the exploration invitation; exit remains available.
+        # Four equipment highlights end at the exploration invitation; exit remains available.
         post(base, "/api/introduction", {"action": "start"})
         dashboard.goto(base + "/simulator?tour=1")
-        for step in range(1, 6):
+        for step in range(1, 5):
             dashboard.wait_for_function(
-                f"document.querySelector('#intro-step').innerText==='Step {step + 5} of 10'"
+                f"document.querySelector('#intro-step').innerText==='Step {step + 4} of 8'"
             )
             assert dashboard.get_by_role("button", name="Exit tour", exact=True).is_visible()
             dashboard.get_by_role("button", name="Next →", exact=True).click(timeout=60000)
@@ -222,9 +248,9 @@ def check_homeowner_preview(browser, bases):
         # Finishing intentionally still performs the original phone handoff.
         post(base, "/api/introduction", {"action": "start"})
         dashboard.goto(base + "/simulator?tour=1")
-        for step in range(6, 11):
+        for step in range(5, 9):
             dashboard.wait_for_function(
-                f"document.querySelector('#intro-step').innerText==='Step {step} of 10'"
+                f"document.querySelector('#intro-step').innerText==='Step {step} of 8'"
             )
             dashboard.get_by_role("button", name="Next →", exact=True).click(timeout=60000)
         dashboard.get_by_role("button", name="Start exploring →", exact=True).wait_for(

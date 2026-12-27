@@ -587,22 +587,21 @@ class IntroductionSession:
                 self.leave()
             return self.snapshot()
 
-    # Keep interactive replies out of the scripted example while using the same fictional phone.
+    # Use the same private phone for Friday’s check and optional texts after each story.
     def preview_text(self, data):
         if self.mode != "preview" or not self.prepared or data.get("episode") != self.episode:
             raise ValueError("Wait for the Preview phone to be ready")
-        if self.preview is not None and self.preview.state == "playing":
-            raise ValueError("Try texting after the example finishes")
         message = data.get("message")
         if not isinstance(message, str) or not 0 < len(message.strip()) <= 160:
             raise ValueError("Enter a text of up to 160 characters")
         from targets.simulator.adapter import prepare_incoming_sms
 
         station = self.stations[0]
-        station.submit(
-            self.preview.phone if self.preview is not None else PHONE,
-            prepare_incoming_sms(message.strip(), station.c)["message"],
-        )
+        message = prepare_incoming_sms(message.strip(), station.c)["message"]
+        if self.preview is not None:
+            self.preview.receive_text(message, data.get("moment"))
+        else:
+            station.submit(PHONE, message)
 
     # Keep one Preview workspace; a named scenario always restarts from the same prepared Friday.
     def open_preview(self, scenario):

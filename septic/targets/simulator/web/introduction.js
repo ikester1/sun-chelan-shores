@@ -5,16 +5,15 @@
  // Arriving from the Preview's Explore action skips the welcome and opens tour step 1 once.
  let tourRequested=new URLSearchParams(location.search).has('tour');
  const tour=[
-  ["Our Shared System","These are our homes, the tanks near the lake, and the mountainside Sand Filter. This working model follows our system’s layout and operation so you can watch wastewater move through it.","system"],
-  ["What’s Happening Underground","The tank holds wastewater from our homes. Its floats rise and fall with the water, and the pumps move wastewater uphill for further treatment.","tank"],
-  ["The Controller We Already Have","This models the real control panel near our homes, including its pump switches, timing and indicator lights. It operates the pumps independently of the proposed monitor.","panel"],
-  ["The Proposed Addition","This monitor watches the septic equipment and sends text messages when it detects a possible problem. It observes the system; it cannot operate the pumps.","monitor"],
-  ["What You Would See on Your Phone","This simulated cellphone sends and receives the monitor’s actual messages. Scroll here to see the kinds of messages the monitors send.","phone"]
+  ["Explore Our Shared System","The model follows our system’s layout, with water-level switches and timed pumping. Try faults and watch recovery here without changing real equipment.","system"],
+  ["The Existing Controller","Our existing controller runs the pumps, alternates them and sets the run and rest times.","panel"],
+  ["The Proposed Monitor","The monitor observes equipment signals and sends texts. It cannot operate the pumps.","monitor"],
+  ["Ordinary Texting","This simulated phone works like ordinary messages. Text STATUS for a current check, or HELP for available commands.","phone"]
  ];
- const previewSteps=5,stepTotal=previewSteps+tour.length;
+ const previewSteps=4,stepTotal=previewSteps+tour.length;
  const copy={
-  welcome:[0,'Explore Our Shared Septic System','Take a short tour of our system and the proposed monitors. Then try things for yourself.','','Let’s Get Started!'],
-  overview:[0,'Now it’s your turn!','Explore the model and see what happens when something goes wrong.',[
+  welcome:[0,'Explore Our Shared Septic System','See where to try faults and read the proposed monitors’ responses.','','Explore the equipment →'],
+  overview:[0,'Try the model','Try a fault and compare the equipment with the texts.',[
    'Click equipment and move switches. See what happens when things fail, and try restoring them.',
    'Use Speed to make things happen faster.',
    'Use the virtual cellphone to send and receive monitor texts.'
@@ -93,7 +92,7 @@
   let boxes=[];const frame=byId('local-frame'),origin=frame.getBoundingClientRect();
   if(kind==='system')boxes=[byId('water-view').getBoundingClientRect()];
   else if(kind==='phone')boxes=[byId('intro-phone').getBoundingClientRect()];
-  else {const selectors=kind==='tank'?['#float-panel','#motor-panel']:kind==='panel'?['#panel-logic']:['.toolbar'];
+  else {const selectors=kind==='panel'?['#panel-logic']:['.toolbar'];
    for(const selector of selectors){const element=frame.contentDocument?.querySelector(selector);if(element){const r=element.getBoundingClientRect();boxes.push({left:origin.left+r.left,top:origin.top+r.top,right:origin.left+r.right,bottom:origin.top+r.bottom})}}
   }
   if(kind==='tank'){const tank=byId('water-view').querySelector('.tank-outline');if(tank)boxes.push(tank.getBoundingClientRect())}

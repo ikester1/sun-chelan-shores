@@ -21,82 +21,54 @@ SCENARIOS = {
     "pump": {"title": "A problem develops Friday evening", "rate": 200000},
 }
 
-# What this means: (what happened, what you would do, who acts), keyed by scenario beat.
+# Short context for the actual texts; narration never substitutes for monitor advice.
 NARRATION = {
-    "travel:start": (
-        "It’s Wednesday morning. Bill is at home, away from Chelan. His weekly text is about to arrive.",
-        "Nothing. The monitor checks the system automatically.",
-        "Bill is planning a weekend at the lake.",
-    ),
+    "travel:start": "Bill is away from Chelan. His Wednesday update arrives automatically.",
     "travel:weekly": (
-        "The monitor sends a brief update each week. This one tells Bill that the septic readings look normal.",
-        "Nothing. If a problem had been detected, we would have time to arrange service.",
-        "No one needs to act.",
+        "This Wednesday check-in is automatic. Before Friday’s drive, Bill can ask for a fresh update."
     ),
     "travel:friday": (
-        "Two days later, Bill is getting ready to leave for Chelan. He wants a fresh check before he drives.",
-        "Text STATUS.",
-        "Bill checks from his own phone.",
+        "It’s Friday afternoon. Send STATUS from Bill’s phone for a fresh Lift Station check. "
+        "If no reply arrives, conditions are unknown."
     ),
     "travel:status": (
-        "Bill received current Lift Station conditions, not just Wednesday’s update.",
-        "The readings look normal now. Bill can make an informed decision before leaving.",
-        "No one needs to arrange service.",
+        "These are current Lift Station readings. Pumping faults can stay hidden while the system "
+        "is idle, so normal readings don’t guarantee everything will work on arrival."
     ),
     "pump:start": (
-        "It’s Friday evening. Morgan, another homeowner, is away from Chelan. A problem develops at the Lift Station.",
-        "Wait for the first warning to arrive on Morgan’s phone.",
-        "The monitor is watching for problems.",
+        "A blockage prevents the Lift Station pumps from moving wastewater. Morgan is away from Chelan."
     ),
     "lag_float:raise": (
-        "The monitor detected a rising level before the horn sounded.",
-        "Limit water use and coordinate with the other homes in your group chat.",
-        "In the HOA group chat, Morgan agrees to call the plumber if the water keeps rising.",
+        "This warning arrives before the horn. In the HOA group chat, Morgan agrees to call "
+        "the plumber if the level keeps rising."
     ),
     "lag_check:raise": (
-        "The water is still rising. The pumps are not keeping up.",
-        "Keep limiting water use. Someone should check the system now.",
-        "Still away from Chelan, Morgan calls the plumber. A neighbor in Chelan can meet the plumber.",
+        "Still away, Morgan calls the plumber. A neighbor at Chelan agrees to meet the plumber. "
+        "The households arrange help; the monitor reports conditions."
     ),
     "high_water:raise": (
-        "The tank has reached the high-water alarm level. Today this is the first sign anyone would get, from a horn at the Lift Station.",
-        "Stop all water use. Let the other households know.",
-        "Morgan tells the group the plumber is coming. The monitor cannot call for help.",
+        "The horn now sounds at Lakeside. Stop all water use in all homes and contact anyone "
+        "staying in your home."
     ),
     "fresh_water:off": (
-        "The tank is too full, and the septic system has signaled the well pump to shut off. The monitor texts subscribers.",
-        "Keep water use stopped, even if water still comes from a tap.",
-        "The plumber is on the way.",
+        "This scene assumes the planned well shutoff is in service; installation and testing "
+        "are still pending. Keep water use stopped even if the taps still run."
     ),
-    "high_water:reminder": (
-        "The monitor repeats the warning while the water stays high.",
-        "Keep water use stopped.",
-        "The plumber is on the way.",
-    ),
+    "high_water:reminder": "The plumber is on the way. All homes keep water use stopped.",
     "plumber": (
-        "The plumber has cleared the blockage, and the pumps are moving wastewater again.",
-        "Keep water use stopped until the all-clear.",
-        "The plumber. The monitor waits for the floats to show a normal level.",
+        "The plumber has cleared the blockage. Keep water use stopped while the tank level falls."
     ),
     "recovering": (
-        "The water has dropped below the alarm level. Our system pumps in timed doses, so getting back to normal can take a few hours.",
-        "Use water only as the texts suggest until the all-clear.",
-        "No one. The pumps are catching up on their own schedule.",
+        "Pumping is restored, but returning to normal can take a few hours of timed pumping. "
+        "Follow the latest water-use instructions."
     ),
     "recovery:lower": (
-        "The tank has fallen below its usual pump-start level, but it is still above its normal stopping level.",
-        "Keep following the last text. The all-clear has not arrived yet.",
-        "The system is continuing its timed pumping.",
-    ),
-    "recovery:near_normal": (
-        "Another dose has lowered the tank further. The monitor is still waiting for normal conditions.",
-        "Wait for the all-clear before resuming normal water use.",
-        "The households keep following the latest water-use instructions.",
+        "The level is falling. The controller rests between pumping cycles, so the repair "
+        "doesn’t produce an immediate all-clear."
     ),
     "clear": (
-        "The water is back to its normal level. The monitor sent the all-clear.",
-        "Follow any continuing restrictions. Coordinate well restoration with the other homes.",
-        "The homeowners still need to arrange for the well to be restarted.",
+        "Normal tank level has returned. Follow any continuing restrictions and agree who "
+        "will arrange the well restart."
     ),
 }
 
@@ -177,16 +149,44 @@ class PreviewRunner:
             or moment != len(self.beats)
         ):
             raise ValueError("Wait for the next story moment")
+        if self.awaiting_status():
+            self.receive_text("STATUS", moment)
+            return
         self.holding = False
         if not self.scripted():
             self.resume()
 
     # Send a phone command through the same bounded incoming queue a real text uses.
     def text(self, sender, message, key):
+        self.station.submit(sender, message)
         self.pending_key = key
         if sender == self.phone:
             self.sent.append({"time": self.session.clock.wall, "message": message})
-        self.station.submit(sender, message)
+
+    # Only the paused Friday check accepts a command during scripted playback.
+    def awaiting_status(self) -> bool:
+        return (
+            self.name == "travel"
+            and self.state == "playing"
+            and self.holding
+            and self.beats[-1]["key"] == "travel:friday"
+        )
+
+    # Bind text admission to the displayed moment, allowing only STATUS during Friday’s pause.
+    def receive_text(self, message: str, moment: object = None) -> None:
+        if moment is not None and (type(moment) is not int or moment != len(self.beats)):
+            raise ValueError("The simulator view has changed")
+        if self.state != "playing":
+            self.station.submit(self.phone, message)
+            return
+        if not self.awaiting_status() or moment is None:
+            raise ValueError("Wait for Friday’s status check")
+        if message != "STATUS":
+            raise ValueError(
+                "Send STATUS for this check. Other commands are available after the example."
+            )
+        self.text(self.phone, message, "travel:status")
+        self.holding = False
 
     # Narrate the same observed shutoff that caused the real monitor notice, not a parsed SMS.
     def shutoff_observed(self):
@@ -254,7 +254,7 @@ class PreviewRunner:
         if self.state == "playing" and not self.holding:
             self.recovery_moment()
 
-    # Show actual modeled drawdown milestones during the long interval between recovery texts.
+    # Show one modeled drawdown milestone between recovery texts.
     def recovery_moment(self):
         if (
             self.name != "pump"
@@ -266,15 +266,6 @@ class PreviewRunner:
         if not panel.floats["lead"] and "recovery-lower" not in self.flags:
             self.flags.add("recovery-lower")
             self.beat("recovery:lower")
-        elif "recovery-lower" in self.flags and "recovery-near-normal" not in self.flags:
-            halfway = (
-                (panel.falling_heights["lead"] + panel.falling_heights["stop"])
-                / 2
-                * panel.c["lake_gallons_per_inch"]
-            )
-            if panel.water <= halfway:
-                self.flags.add("recovery-near-normal")
-                self.beat("recovery:near_normal")
 
     # Take the next scripted action once the viewer has had time to read the latest text.
     def scripted(self):
@@ -295,10 +286,6 @@ class PreviewRunner:
             self.flags.add("friday-wait")
             self.resume()
             update_control(c, {"paused": False, "rate": 200000})
-            return True
-        if self.name == "travel" and last == "travel:friday" and "status-sent" not in self.flags:
-            self.flags.add("status-sent")
-            self.text(self.phone, "STATUS", "travel:status")
             return True
         # A combined high-water/shutoff moment already covers both actual notices.
         if self.name == "pump" and last == "high_water:raise" and self.shutoff_observed():
@@ -333,14 +320,11 @@ class PreviewRunner:
             self.holding = False
             update_control(self.session.stations[0].c, {"paused": True})
 
-    # End playback paused, with ordinary household inflow restored for Try it yourself.
+    # End playback paused; a tripped well breaker still needs a separate manual restart.
     def finish(self):
         self.state = "complete"
         self.holding = False
-        changes = {"paused": True, "inflow_paused": False}
-        if "repaired" in self.flags:
-            changes["well_breaker_on"] = True
-        update_control(self.session.stations[0].c, changes)
+        update_control(self.session.stations[0].c, {"paused": True, "inflow_paused": False})
 
     # Bounded presentation state for the Preview page.
     def snapshot(self):
@@ -349,6 +333,7 @@ class PreviewRunner:
             "title": self.spec["title"],
             "state": self.state,
             "holding": self.holding,
+            "awaiting_status": self.awaiting_status(),
             "moment": len(self.beats),
             "waiting_for_friday": "friday-wait" in self.flags,
             "beats": list(self.beats),

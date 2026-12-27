@@ -350,6 +350,7 @@
         "targets/simulator/interactive_pair.py",
         "targets/simulator/scheduler.py",
         "targets/simulator/introduction.py",
+        "targets/simulator/preview.py",
         "targets/simulator/simulation_clock.py",
         "targets/simulator/web/*",
         "targets/simulator/windows/*.py",

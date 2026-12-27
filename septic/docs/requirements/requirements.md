@@ -820,17 +820,16 @@ installed-monitor hardware-demonstrated Version 1 milestone achieved.
 ## Homeowner Simulator First Visit
 
 The installed launcher and desktop shortcut open the homeowner **Septic Monitor
-Preview** (`/welcome`). Use five clearly navigable screens in order: Discover, Before you head to the lake,
-A problem develops Friday evening, Try it yourself and Is it worth it? Show the
-complete property illustration and concise proposal on Discover without requiring
-scrolling at normal desktop and phone viewport sizes. On desktop place What this
-means to the left of the phone and the tank to its right. The second story and Try
-share one familiar text-message conversation and composer. Make the Lift Station monitor the actual
-standalone first-phase example; the Sand Filter remains physically modeled but
-unmonitored until the separately described future expansion. Explain what the
-monitor can't do, its estimated cellular cost and maintenance-free design goal. The
-Start menu also offers **Septic Simulator (full)**, which opens the ordinary
-simulator. The ordinary simulator header links back with **‹ Preview**.
+Preview** (`/welcome`). Use four clearly navigable screens in order: Discover,
+Before you head to the lake, A problem develops Friday evening and Is it worth it?
+Show the complete property illustration and concise proposal on Discover without
+requiring scrolling at normal desktop and phone viewport sizes. On desktop place
+short scenario context to the left of the phone and the tank to its right. State
+that these examples monitor the Lift Station only; the Sand Filter remains
+physically modeled but unmonitored. Explain its future coverage, estimated
+cellular cost and maintenance-free design goal on the benefits screen. The Start
+menu also offers **Septic Simulator (full)**. The ordinary simulator header links
+back with **‹ Preview**.
 
 Each scenario changes only simulator inputs in an isolated workspace prepared from
 the validated history: occupancy, pump faults, a plumber's repair, and phone
@@ -838,45 +837,63 @@ commands sent through the ordinary incoming queue. Every phone text comes from
 common monitor code; no warning is fabricated and no monitor threshold changes.
 The clock pauses indefinitely at each narrated moment; Continue advances only on
 the viewer’s selection. Each moment shows the actual conversation and a stable
-**What this means** card explaining what happened, what you’d do and who acts.
-Use existing accelerated evaluation between moments; show visible progress while
-waiting and verify the real wait independently of reading time on Windows. That narration is
-simulator-only and never monitor wording. Current stories show a homeowner's
-scheduled Wednesday update and Friday pre-travel STATUS, and a pump failure from
-homeowner Morgan's phone, with coordination outside the monitor. Use the single lower-right button to continue a story, send STATUS in the pre-travel scene, or advance pages after completion. Keep **Exit tour** visible on every Preview page, including during preparation or playback; it opens the ordinary simulator without a phone handoff. Omit Skip story, stage badges, replay, general benefits shortcut and duplicate exploration links. Advancing to the second story replaces
-the private example; advancing to Try it preserves the completed second story’s condition and conversation. Try emphasizes the Wednesday
-automatic update, unsolicited warnings and on-demand STATUS; offer only Try
-STATUS as a suggested command, retaining the normal text composer. Explain that
-demand-dependent pumping failures may be undetectable while homes are unoccupied,
-and panel power loss is detectable only while the monitor can observe and report.
-Sand Filter power loss and monitor
-trouble are a later, separately authorized step. The only cost shown is cellular
-service; equipment cost is never shown. The page has no feedback action. See
+**In this example** card with concise context. That narration is simulator-only,
+never monitor wording. Use existing accelerated evaluation between moments, with
+visible progress while waiting; Windows acceptance checks delivery waits separately
+from reading time.
+
+The first story shows Bill's scheduled Wednesday update and Friday pre-travel
+check. At Friday's pause enable the normal composer so the member can send STATUS;
+the lower-right **Send STATUS →** offers the same action. Admit only a STATUS
+for the current episode and moment during that pause. Queue rejection leaves the
+scene paused and retryable; duplicate or stale submissions cannot send another
+scripted request. After the reply, explain in the scene that normal readings may
+miss pumping faults while idle and cannot guarantee operation on arrival. An
+unanswered request leaves conditions unknown.
+
+The second story shows Morgan's warnings, an agreed plumber call while away and
+a neighbor meeting the plumber. Distinguish earlier warnings from the horn and
+repair from recovery. Use one physical drawdown pause during timed recovery,
+without inventing a text. Identify the well shutoff as planned, pending installation
+and testing, and assumed in service for this example. Keep the tripped well breaker
+off at completion; normal tank level does not restart it or end every restriction.
+After either story the same phone accepts optional commands, with STATUS as its
+only suggested command. Keep submission errors outside the conversation and retain
+an unaccepted draft. Changing stories replaces the private example; visiting the
+benefits screen and returning preserves the completed story and conversation.
+
+Use the single lower-right action to continue, send the Friday STATUS or advance
+pages. Keep **Exit tour** visible during preparation and playback; it opens the
+ordinary simulator without a phone handoff. Omit Skip story, stage badges, replay,
+general benefits shortcut and duplicate exploration links. Explain that panel power
+loss is detectable only while the monitor can observe and report. Sand Filter power
+loss and monitor trouble remain separately authorized future scenarios. Show only
+estimated cellular service cost, with no equipment cost or feedback action. See
 [the Preview design](../engineering/simulator-introduction.md#homeowner-preview).
 
-Only the benefits page offers **Explore our septic system →**. Explain how the
-model uses our tanks, pumps, controls and operating and recovery times. The button
-starts the optional equipment tour at step 6 of 10, skipping the welcome.
-Opening Preview consumes the one-time preference. **Exit tour** ends the active
-Preview. A second dashboard tab can request a confirmed return. Navigation alone
-must preserve the Preview.
+Only the benefits page offers **Explore our septic system →**. Explain that the
+model uses our tanks, pumps, controls and approximate operation/recovery times.
+The button starts the optional equipment tour at step 5 of 8, skipping its welcome.
+Opening Preview consumes the one-time preference. A second dashboard tab can
+request a confirmed return; navigation alone must preserve the Preview.
 
 In the ordinary simulator, **Guides** also offers **Equipment Tour**. Group
 PDFs by audience and open each directly in a separate browser tab.
 
 ### Equipment Tour
 
-Five user-paced highlights explain the overview, tank/pumps, controller, monitor
-and virtual cellphone. The optional final unnumbered exploration invitation
-encourages clicking equipment, moving switches, restoring faults, changing Speed and sending/receiving virtual texts. **Start exploring →** opens the ordinary sandbox and a subscribed phone;
-no automatic failure scene or duplicate warning demonstration follows the fifth
-highlight. **Exit tour** remains available on the welcome, every equipment highlight and the unnumbered final invitation. If a fresh installation
-opens the ordinary simulator before the Preview, show its tour welcome first.
-Saved configuration and subscribers remain isolated from temporary tour state.
+Four user-paced highlights cover a combined system refresher, existing controller,
+proposed observing monitor and ordinary texting. The final unnumbered exploration
+invitation encourages clicking equipment, moving switches, restoring faults,
+changing Speed and sending/receiving virtual texts. **Start exploring →** opens
+the ordinary sandbox and a subscribed phone. No automatic failure scene follows.
+**Exit tour** remains available throughout. If a fresh installation opens the
+ordinary simulator before Preview, show the tour welcome first. Saved configuration
+and subscribers remain isolated from temporary tour state.
 
 ### User-Paced Introduction and Representative History
 
-No instruction or choice expires. Wait for Let’s Get Started! before the five
+No instruction or choice expires. Wait for Explore the equipment → before the four
 highlights when starting from the tour welcome. Reuse the validated actual
 60-day/four-home history fixture rather than inventing totals or silently repeating
 the long run. Preserve generator/settings/source provenance. Keep message scrolling
