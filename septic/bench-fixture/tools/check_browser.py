@@ -126,6 +126,66 @@ def check_cycle(browser, url: str) -> None:
     page.close()
 
 
+def check_timeline(browser, url: str, width: int) -> None:
+    """Hold the live window still across waits, simultaneous faults and a pause."""
+    page = browser.new_page(viewport={"width": width, "height": 768})
+    state = page.request.get(url + "api/state").json()
+    plan = json.loads((ADAPTER.parents[3] / "experiments/lakeside-14-day.json").read_text())
+    rows = plan["rows"]
+    for row in rows:
+        row.update(state="pending", due=row["value"])
+    state.update(
+        second=1,
+        mode="exercise",
+        flow="exercise",
+        inflow="Accelerated",
+        speed=1,
+        plan=dict(plan, state="running", start=0, end=None),
+    )
+    page.route("**/api/state", lambda route: route.fulfill(json=state))
+    page.goto(url)
+    current = page.locator("#current")
+    expect(current).to_contain_text("Normal operation")
+    expect(page.locator("#trackLeft")).to_have_text("13 days left")
+    for seconds, expected in [
+        (86400, "1 day"),
+        (86399, "23 hr"),
+        (3600, "1 hr"),
+        (3599, "59 min"),
+        (60, "1 min"),
+        (59, "59 sec"),
+        (0, "0 sec"),
+    ]:
+        assert page.evaluate("n=>overviewTime(n)", seconds) == expected
+    assert page.locator("#track > .flex").evaluate("n=>n.scrollWidth <= n.clientWidth")
+    frame = current.bounding_box()
+    expect(page.locator("#upcoming .trackRow")).to_have_count(3)
+    for row in rows[:2]:
+        row.update(state="done", ended=row["due"] + row["duration"])
+    state["second"] = 216000
+    rows[2]["state"] = "active"
+    state.update(faults={"alternator": "b"}, expiry={"alternator": 259200})
+    expect(current).to_contain_text("Step 3")
+    expect(page.locator("#previous .trackRow")).to_have_count(2)
+    expect(current.locator("progress")).to_have_js_property("position", 0.5)
+    assert current.bounding_box() == frame
+    page.screenshot(path=f"/tmp/fixture-progress-{width}.png")
+    state["second"] = 227000
+    rows[3]["state"] = "active"
+    state["faults"]["cs2"] = "open"
+    state["expiry"]["cs2"] = 237600
+    expect(current).to_contain_text("Step 4")
+    expect(current.locator("progress")).to_have_count(2)
+    assert current.bounding_box() == frame
+    for row in rows[2:4]:
+        row.update(state="done", ended=row["due"] + row["duration"])
+    rows[4]["state"] = "active"
+    state.update(second=259201, faults={}, expiry={}, inflow_until=295200)
+    expect(current).to_contain_text("Pause ends in")
+    assert current.bounding_box() == frame
+    page.close()
+
+
 def check_positions(browser, url: str, width: int) -> None:
     """Keep taps, scroll and keyboard focus on the same controls through an automatic poll."""
     page = browser.new_page(viewport={"width": width, "height": 768})
@@ -692,6 +752,7 @@ if __name__ == "__main__":
             check_durations(chromium, durations)
         check_cycle(chromium, address)
         for width in (1024, 1366):
+            check_timeline(chromium, address, width)
             check_positions(chromium, address, width)
         check(chromium, address, Path(temp))
         chromium.close()

@@ -158,6 +158,15 @@ def exercise(page, port: int, base: str):
     page.screenshot(path="/tmp/lakeside-trial-plan.png")
     page.tap('nav [data-page="history"]')
     expect(page.locator("#health")).to_contain_text("0 missed readings")
+    expect(page.locator("#recordCount")).not_to_have_text("…")
+    expect(page.locator("#started")).to_contain_text("Started")
+    expect(page.locator("#logSize")).to_contain_text("KiB")
+    with page.expect_download() as experiment:
+        page.tap("#downloadExperiment")
+    trial = json.loads(experiment.value.path().read_text())
+    assert trial["start_retained"] and trial["format"] == "lakeside-experiment-v1"
+    assert all(record[0] != "boot" for record in trial["records"])
+    assert [r[2] for r in trial["records"] if r[0] == "plan"][-1] == plan
     with page.expect_download() as file:
         page.tap("#download")
     capture = json.loads(file.value.path().read_text())

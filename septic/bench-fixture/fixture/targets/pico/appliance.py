@@ -1,6 +1,7 @@
 """One real-time station appliance with no monitor connection."""
 
 import gc
+import os
 import random
 import time
 
@@ -23,9 +24,15 @@ class Appliance(StationView):
         self.trial = trial
         self.reset = reason
         self.journal = Journal()
+        self.first_record = None
+        self.after_plan = None
+        self.started_at = None
         self.calendar = Calendar()
         self.offset = 0
         self.minimum = None
+        self.busy = None
+        self.flash = None
+        self.next_flash = 0
         segment = int(self.journal.files[-1][7:]) + 1 if self.journal.files else 1
         generation = "%08x%08x%08x" % (segment, int(time.time()), random.getrandbits(32))
         with open("revision.txt") as source:
@@ -102,19 +109,33 @@ class Appliance(StationView):
 
     def service(self):
         """Run one real-time service pass. Network traffic cannot manufacture ticks."""
+        self.journal.index_step()
         if not self.run.service():
             return False
         now = self.tank.second
         if self.calendar.rule(self.calendar.origin + now)[1] != self.offset:
             self._align()
-        self.observe()
+        self._observe_plan()
         if now % 30 == 0:
             self.journal.flush()
+        if not self.trial and now >= self.next_flash:
+            self.next_flash = now + 30
+            try:
+                stats = os.statvfs(".")
+                self.flash = stats[0] * stats[4] // 1024
+            except OSError:
+                self.flash = None
         if hasattr(gc, "mem_free"):
             free = gc.mem_free()
             gc.collect()
             self.minimum = min(self.minimum, free) if self.minimum is not None else free
         return True
+
+    def _observe_plan(self) -> None:
+        """Include the final event but exclude subsequent activity at the same second."""
+        self.observe()
+        if self.first_record and self.plan.end is not None and self.after_plan is None:
+            self.after_plan = self.journal.mark()
 
     def snapshot(self):
         """Expose timing, memory, persistence and clock status without any network secrets."""
@@ -128,11 +149,15 @@ class Appliance(StationView):
             last_sync=self.calendar.last,
             appliance="Pico trial" if self.trial else "Pico 2 W",
             last_plan=self.journal.last,
+            started_at=self.started_at,
+            log=self.journal.summary(),
             pending=self.run.pending is not None,
             health=dict(
                 missed=self.run.missed,
                 worst_ms=self.run.worst_ms,
                 free_min=self.minimum,
+                busy_pct=self.busy,
+                flash_free_kib=self.flash,
                 reset=self.reset,
                 storage_error=self.journal.failed,
                 revision=self.revision_id,
@@ -174,11 +199,11 @@ class Appliance(StationView):
             )
         return dict(zip(names, self.tank.panel.bits))
 
-    def export(self):
+    def export(self, experiment: bool = False):
         """Document the compact rows and distinguish commands from measurements."""
         return self.journal.export(
             dict(
-                format=self.tank.name + "-appliance-v1",
+                format=self.tank.name + ("-experiment-v1" if experiment else "-appliance-v1"),
                 state=self.snapshot(),
                 units="Elapsed seconds, inches, commanded IN0-IN11. No electrical readings.",
                 channels=self._channels(),
@@ -193,7 +218,9 @@ class Appliance(StationView):
                     gap="second, missed polls",
                     end="second, trace count",
                 ),
-            )
+            ),
+            self.first_record if experiment else None,
+            self.after_plan if experiment else None,
         )
 
     def _save_plan(self):
@@ -214,17 +241,23 @@ class Appliance(StationView):
             return 400, {"error": "Choose a station control."}
         if self.run.pending or data.get("revision") != self.generation + "-" + str(self.revision):
             return 409, {"error": "The fixture changed. Review the live state and try again."}
+        begin = data.get("op") == "begin"
+        marker = self.journal.mark() if begin else None
         try:
             self._control(data)
         except (KeyError, TypeError, OverflowError):
             return 400, {"error": "Check the equipment and time settings."}
         except ValueError as exc:
             return 400, {"error": str(exc)}
+        if begin:
+            self.first_record = marker
+            self.after_plan = None
+            self.started_at = self._time() if self.calendar.synced else "Clock not synchronized"
         if data["op"] in ("begin", "edit") or (
             data["op"] in ("flow", "mode") and self.plan.state == "running"
         ):
             self._save_plan()
         if self.run.pending:
             self.revision += 1
-        self.observe()
+        self._observe_plan()
         return 200, self.snapshot()

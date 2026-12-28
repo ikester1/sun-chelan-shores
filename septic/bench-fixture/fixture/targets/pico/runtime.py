@@ -1,5 +1,6 @@
 """Run a real-time station. Only the explicit K.9 boot image may request GPIO."""
 
+import gc
 import os
 import sys
 import time
@@ -30,7 +31,7 @@ class Workstation:
 
 
 class Board:
-    """Join the configured lab network only. No access point, pin or remote shell."""
+    """Join the configured lab network only. Use the onboard LED for experiment status."""
 
     def __init__(self, name="lakeside"):
         """Set up Wi-Fi and the watchdog only when running on the board."""
@@ -38,6 +39,9 @@ class Board:
         import network
         from fixture.targets.pico.internet import Refresh
 
+        # Large browser replies can consume the heap between one-second collections.
+        if hasattr(gc, "threshold"):
+            gc.threshold(64 * 1024)
         self.name = name
         self.port = 80
         self.reason = "Reset %d" % machine.reset_cause()
@@ -46,21 +50,53 @@ class Board:
         self.password = config.get("password")
         self.refresh = Refresh(read("zone.json"), config.get("zone"))
         self.retry = 0
+        self.attempts = 0
         if hasattr(network, "hostname"):
             network.hostname(name)
         self.wlan = network.WLAN(network.WLAN.IF_STA)
         self.wlan.active(True)
+        self.led = machine.Pin("LED", machine.Pin.OUT, value=0)
+        self.lit = False
         self.watchdog = machine.WDT(timeout=8000)
+
+    def heartbeat(self, app) -> None:
+        """Pulse from the last station tick without delaying sampling or replaying missed beats."""
+        on = False
+        if app.plan.state == "running":
+            phase = 1000 + time.ticks_diff(time.ticks_ms(), app.run.deadline)
+            on = 0 <= phase < 75 or (bool(app.tank.faults) and 175 <= phase < 250)
+        if on != self.lit:
+            self.led.value(on)
+            self.lit = on
+
+    def _reconnect(self, second: int) -> None:
+        """Give DHCP two attempts before cycling the radio between station readings."""
+        if not self.ssid or second < self.retry:
+            return
+        self.retry = second + 30
+        if self.attempts >= 2:
+            try:
+                self.wlan.disconnect()
+            except OSError:
+                pass  # A failed leave must not prevent the radio reset.
+            self.wlan.active(False)
+            self.attempts = 0
+            self.retry = second + 1
+            return
+        self.attempts += 1
+        if not self.wlan.active():
+            self.wlan.active(True)
+        self.wlan.connect(self.ssid, self.password)
 
     def service(self, app, advanced):
         """Feed only on station progress and reconnect without restarting the appliance."""
         if advanced:
             self.watchdog.feed()
+        self.heartbeat(app)
         if not self.wlan.isconnected():
-            if self.ssid and app.tank.second >= self.retry:
-                self.retry = app.tank.second + 30
-                self.wlan.connect(self.ssid, self.password)
+            self._reconnect(app.tank.second)
             return None, ()
+        self.attempts = self.retry = 0
         address, _, _, dns = self.wlan.ifconfig()
         self.refresh.service(app, dns)
         return address, (address, self.name, self.name + ".local")
@@ -85,7 +121,11 @@ def main(name, k9=False):
     try:
         platform = Workstation() if trial else Board(name)
         app = Appliance(trial, platform.reason, name, outputs)
-        serve(app, platform, trial)
+        try:
+            serve(app, platform, trial)
+        finally:
+            if not trial:
+                platform.led.value(0)
     except KeyboardInterrupt:
         pass
     finally:
@@ -109,9 +149,12 @@ def serve(app, platform, trial):
     """Recover the board listener independently from progress through the station."""
     server = None
     bound = None
+    window = time.ticks_ms()
+    working = 0
     retry = 0
     try:
         while True:
+            start = time.ticks_ms()
             advanced = app.service()
             try:
                 address, hosts = platform.service(app, advanced)
@@ -130,6 +173,14 @@ def serve(app, platform, trial):
                     server.close()
                     server = None
                 retry = app.tank.second + 3
+            # Measure loop work, excluding the cooperative sleep and its background work.
+            end = time.ticks_ms()
+            working += time.ticks_diff(end, start)
+            elapsed = time.ticks_diff(end, window)
+            if elapsed >= 5000:
+                app.busy = (100 * working + elapsed // 2) // elapsed
+                window = end
+                working = 0
             time.sleep_ms(4)
     finally:
         if server:

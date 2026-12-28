@@ -62,6 +62,8 @@ def response(app, path, body):
     if path in ASSETS:
         name, mime = ASSETS[path]
         return 200, mime, chunks(name)
+    if path == "/api/experiment" and app.first_record:
+        return 200, "application/json", app.export(experiment=True)
     if path == "/api/export":
         return 200, "application/json", app.export()
     status = 200

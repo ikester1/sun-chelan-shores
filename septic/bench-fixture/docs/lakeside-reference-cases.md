@@ -19,8 +19,8 @@ new reference. Never regenerate expected answers from a candidate package.
 
 | Drawing | SHA-256 of saved source |
 | --- | --- |
-| Lakeside 1H | `39a54fd61378ee7db77fb9d2a4380b355233f49701fe30b988045e47e4422851` |
-| Fixture K.9 | `79bc7d3d408f5d5a25334963707bdf9925dd9af09dce1fb05ec1527cfdec0f92` |
+| Lakeside 1H | `2a5b4f6c0855f1e9e6f49c36f38c6b6280735c9d6c9a0b667b700a7763432a84` |
+| Fixture K.9 | `2f791e115596a72280347719454f21001323ae45ddef7bc5982fcca2fb61921c` |
 
 Repeated references and blank pin numbers make the original Lakeside
 netlist ambiguous. For connectivity checks use the project's

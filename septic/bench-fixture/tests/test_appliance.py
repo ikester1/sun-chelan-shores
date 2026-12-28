@@ -158,6 +158,78 @@ class ApplianceTests(unittest.TestCase):
         self.assertIn(["gap", 2, 2], capture["records"])
         self.assertIn(["control", [1, "fail", "power", "off", 10]], capture["records"])
 
+    def test_history_summary(self) -> None:
+        """Recover old segments incrementally and count the pending tail once."""
+        log = Journal(size=130, limit=3)
+        log.add(["event", 1, "Station", "Standby"])
+        log.add(["clock", 3, MONDAY + 3, "UTC", 0])
+        log.flush()
+        previous = log.summary()
+        self.assertEqual(previous["oldest"][-1], MONDAY + 1)
+        recovered = Journal(size=130, limit=3)
+        self.assertTrue(recovered.summary()["indexing"])
+        while recovered.scan is not None:
+            recovered.index_step()
+        self.assertEqual(recovered.summary(), previous)
+        recovered.add(["event", 7, "Test", "Second boot"])
+        self.assertEqual(recovered.summary()["records"], 3)
+        recovered.flush()
+        self.assertEqual(
+            recovered.summary()["bytes"], sum(Path(f).stat().st_size for f in recovered.files)
+        )
+        for tick in range(10):
+            recovered.add(["event", tick, "Station", "Running"])
+            recovered.flush()
+        data = json.loads(b"".join(recovered.export({})))
+        summary = recovered.summary()
+        self.assertEqual(summary["records"], len(data["records"]))
+        self.assertEqual(summary["oldest"][1:4], data["records"][0][1:4])
+
+    def test_experiment_range(self) -> None:
+        """Two experiments sharing an elapsed second must not share a record."""
+        app = self.boot()
+        app.synchronize(MONDAY, "UTC")
+        for part in ("pump1", "pump2"):
+            status, _ = app.control(
+                dict(op="begin", rows=[row(part, duration=2)], revision=app.snapshot()["revision"])
+            )
+            self.assertEqual(status, 200)
+            interim = app.export(experiment=True)
+            for _ in range(3):
+                self.clock.wait(1000)
+                app.service()
+            self.assertEqual(json.loads(b"".join(interim))["state"]["plan"]["state"], "running")
+            self.assertEqual(app.plan.state, "completed")
+            app._event("Station", "Outside experiment")
+            data = json.loads(b"".join(app.export(experiment=True)))
+            self.assertTrue(data["start_retained"])
+            self.assertNotIn("Outside experiment", str(data["records"]))
+            self.assertEqual(
+                [r[2]["rows"][0]["part"] for r in data["records"] if r[0] == "plan"], [part]
+            )
+            self.assertIn("Completed", str(data["records"]))
+        self.assertIn("Outside experiment", str(json.loads(b"".join(app.export()))["records"]))
+
+    def test_cancelled_export(self) -> None:
+        """A cancellation closes the interval before later operations or log rotation."""
+        app = self.boot()
+        revision = app.snapshot()["revision"]
+        status, active = app.control(dict(op="begin", rows=[row()], revision=revision))
+        self.assertEqual(status, 200)
+        self.assertEqual(app.control(dict(op="cancel", revision=active["revision"]))[0], 200)
+        self.clock.wait(1000)
+        app.service()
+        self.assertEqual(app.plan.state, "cancelled")
+        app._event("Station", "After cancellation")
+        capture = json.loads(b"".join(app.export(experiment=True)))
+        self.assertNotIn("After cancellation", str(capture["records"]))
+        app.journal.limit = 1
+        app.journal.size = 32
+        app._event("Station", "Later")
+        rotated = json.loads(b"".join(app.export(experiment=True)))
+        self.assertFalse(rotated["start_retained"])
+        self.assertEqual(rotated["records"], [])
+
     def test_journal(self):
         """Recover intact records before a torn tail and report the hole without replaying it."""
         log = Journal(size=48, limit=2)
@@ -350,3 +422,38 @@ class ApplianceTests(unittest.TestCase):
         self.assertEqual(board.service(app, app.service()), (None, ()))
         machine.WDT.return_value.feed.assert_called_once()
         self.assertEqual(app.tank.second, 1)
+
+    def test_radio_recovery(self) -> None:
+        """A stalled join cycles only the radio. A later outage gets fresh retries."""
+        app = self.boot()
+        network = Mock()
+        wlan = network.WLAN.return_value
+        wlan.isconnected.return_value = False
+        wlan.ifconfig.return_value = ("192.0.2.10", "", "", "192.0.2.2")
+        machine = Mock()
+        machine.reset_cause.return_value = 1
+        with patch.dict(sys.modules, {"machine": machine, "network": network}):
+            board = Board()
+        board.refresh = Mock()
+        board.service(app, False)
+        wlan.connect.assert_not_called()
+        board.ssid = "lab"
+        for second in range(61):
+            app.tank.second = second
+            board.service(app, True)
+            if second < 60:
+                wlan.disconnect.assert_not_called()
+        self.assertEqual(wlan.connect.call_count, 2)
+        wlan.disconnect.assert_called_once()
+        wlan.active.assert_called_with(False)
+        wlan.active.return_value = False
+        app.tank.second = 61
+        board.service(app, True)
+        wlan.active.assert_called_with(True)
+        self.assertEqual(wlan.connect.call_count, 3)
+        wlan.isconnected.return_value = True
+        self.assertEqual(board.service(app, False)[0], "192.0.2.10")
+        wlan.isconnected.return_value = False
+        board.service(app, False)
+        self.assertEqual(wlan.connect.call_count, 4)
+        wlan.disconnect.assert_called_once()

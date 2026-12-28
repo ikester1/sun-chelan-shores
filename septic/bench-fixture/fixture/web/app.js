@@ -691,12 +691,73 @@ function drawCycle() {
     :"The Lead float has dropped. Lead stays ON until the Stop float drops.";
   $("cycleHint").textContent=hint;
 }
+// Use station seconds throughout. A pump-triggered step has no predicted start time.
+function trackRow(row, past) {
+  const line=element("div",undefined,"trackRow");
+  const label=element("span",reason(row));
+  label.title=label.textContent;
+  line.append(element("b",pad(row.number)),label,
+    element("small",past?"✓ Done":countdown(row)));
+  return line;
+}
+function progressBar(label,value,total) {
+  const bar=element("progress");
+  bar.setAttribute("aria-label",label);
+  bar.max=total;
+  bar.value=value;
+  return bar;
+}
+function currentStep(row,box) {
+  const elapsed=Math.max(0,live.second-row.due);
+  box.replaceChildren(element("strong","Step "+row.number+" · "+reason(row)));
+  if (row.duration!=null) box.append(progressBar("Step "+row.number,elapsed,row.duration));
+  box.append(element("small",hms(elapsed)+" elapsed"),element("small",row.duration==null?"Until cleared":countdown(row)));
+}
+function drawTimeline(faults) {
+  const plan=live.plan, running=plan.state==="running";
+  const panel=$("track").parentElement;
+  panel.classList.toggle("tracking",running);
+  $("track").hidden=!running;
+  $("trackTitle").textContent=running?planName(plan.rows):"Failures";
+  $("planHint").hidden=running||!!faults.length;
+  $("planHint").textContent=plan.end!=null?"Experiment "+plan.state+". Open Experiment to review the steps.":
+    "Open Experiment for a built-in 14-day trial or plan your own failures.";
+  const interval=$("interval");
+  interval.replaceChildren();
+  $("upcoming").replaceChildren();
+  if (!running) return;
+  const rows=plan.rows.map((r,i)=>({...r,number:i+1}));
+  const done=rows.filter(r=>r.state==="done").sort((a,b)=>a.ended-b.ended);
+  const next=rows.filter(r=>r.state==="pending").sort((a,b)=>(a.due??Infinity)-(b.due??Infinity));
+  const active=rows.filter(r=>r.state==="active");
+  const elapsed=live.second-plan.start;
+  const span=planDuration(plan);
+  const day=$("trackTitle").textContent==="14-day trial"?("Day "+(1+Math.floor(elapsed/DAY))+" · "):"";
+  $("trackCount").textContent=day+done.length+"/"+rows.length+" done";
+  $("trackTime").textContent=live.speed===0?"Paused":overviewTime(elapsed)+" elapsed";
+  $("trackLeft").textContent=span==null?"End unknown":overviewTime(span-elapsed)+" left";
+  const overall=$("overall");
+  overall.max=span>0?span:rows.length;
+  overall.value=span>0?elapsed:done.length;
+  $("previous").replaceChildren(...done.slice(-2).map(r=>trackRow(r,true)));
+  const pause=active.find(r=>r.part==="inflow");
+  if (pause) currentStep(pause,interval);
+  if (!active.length&&!faults.length&&next.length) {
+    const row=next[0], since=done.at(-1)?.ended??plan.start;
+    interval.append(element("strong",live.mode==="standby"?"Inflow off":"Normal operation"),
+      element("small","Next · Step "+row.number+" · "+reason(row)));
+    if (row.due>since) interval.append(progressBar("Wait for next step",live.second-since,row.due-since));
+    interval.append(element("b",countdown(row)));
+  }
+  $("upcoming").replaceChildren(...next.slice(0,3).map(r=>trackRow(r,false)));
+}
 function drawStation() {
   drawPanel();
   drawCycle();
   const faults=Object.entries(live.faults);
   $("faultCount").textContent=faults.length?faults.length+" active":"None active";
   $("faultCount").className=faults.length?"badge warn":"badge";
+  drawTimeline(faults);
   const key=JSON.stringify(faults);
   if (key!==lastHolds) {
     lastHolds=key;
@@ -716,12 +777,12 @@ function drawStation() {
     active.scrollTop=scroll;
   }
   faults.forEach(([part,fault])=>{
-    $("active").querySelector('[data-key="'+part+'-'+fault+'"] small').textContent=live.expiry[part]?"Clears in "+hms(live.expiry[part]-live.second):"Until cleared";
+    const label=$("active").querySelector('[data-key="'+part+'-'+fault+'"] div');
+    const index=live.plan.rows.findIndex(r=>r.part===part&&r.state==="active");
+    if (index>=0) currentStep({...live.plan.rows[index],number:index+1},label);
+    else label.replaceChildren(reason({part,fault}),element("small",live.expiry[part]?
+      "Clears in "+hms(live.expiry[part]-live.second):"Until cleared"));
   });
-  const pending=live.plan.rows.filter(r=>r.state==="pending").sort((a,b)=>(a.due??Infinity)-(b.due??Infinity));
-  $("upcoming").textContent=pending.length?reason(pending[0])+" · "+countdown(pending[0]):"";
-  $("planHint").hidden=live.plan.state==="running"||!!faults.length;
-  $("planBtn").querySelector("span").textContent=live.plan.rows.length?"View experiment":"Plan a failure";
 }
 function eventText(event) {
   if (event.kind==="Failure") return event.text.split(" ").map(k=>parts[k]||failures[k]||k).join(" · ");
@@ -731,9 +792,51 @@ function eventText(event) {
   }
   return event.text;
 }
+// As on the simulator clock, drop smaller units. Keep long plans in days.
+function overviewTime(seconds) {
+  if (seconds>=DAY) {
+    const days=Math.floor(seconds/DAY);
+    return days+(days===1?" day":" days");
+  }
+  return duration(Math.max(0,seconds),false);
+}
+// Steps can overlap. The latest scheduled finish determines the total duration.
+function planDuration(plan) {
+  if (plan.end!=null) return plan.end-plan.start;
+  let span=0;
+  for (const row of plan.rows) {
+    if (row.ended==null&&(row.due==null||row.duration==null)) return null;
+    span=Math.max(span,(row.ended??(row.due+row.duration))-plan.start);
+  }
+  return span;
+}
+function historySummary() {
+  const {log,plan,health}=live;
+  if (!log) return;
+  $("historySummary").hidden=false;
+  if (!$("fullDownload").firstChild) $("fullDownload").append($("download"));
+  const idle=plan.start==null, elapsed=(plan.end??live.second)-plan.start;
+  const span=planDuration(plan);
+  $("historyStatus").textContent=title(plan.state);
+  $("started").textContent=idle?"No experiment started since boot.":"Started · "+live.started_at;
+  $("elapsed").textContent=idle?"—":hms(elapsed);
+  $("span").textContent=idle?"—":span==null?"Open-ended":hms(span);
+  $("remaining").textContent=idle?"—":span==null?"Unknown":hms(Math.max(0,span-elapsed));
+  $("downloadExperiment").disabled=idle||exporting;
+  $("logSize").textContent=log.indexing?"Counting…":(log.bytes/1024).toFixed(1)+" KiB";
+  $("recordCount").textContent=log.indexing?"…":log.records.toLocaleString();
+  $("logFree").textContent=health.flash_free_kib==null?"—":health.flash_free_kib+" KiB";
+  const first=log.oldest;
+  const stamp=first&&first[4]!=null?new Date(first[4]*1000).toLocaleString()+" (browser time)":
+    first?first[0]+" · "+hms(first[1])+" after boot · date unavailable":"";
+  $("oldest").textContent=log.indexing?"Counting earlier segments…":first?
+    "Oldest event · "+first[2]+" · "+first[3]+" · "+stamp:"No retained events";
+  if (log.damaged) $("oldest").textContent+=" · Damaged history detected";
+}
 function showEvents(data) {
   historyData=data;
-  $("retention").textContent="Latest "+data.events.length+" of "+data.total+" events · Newest first. Download includes all retained events.";
+  $("retention").textContent="Latest "+data.events.length+" of "+data.total+
+    (live.appliance?" events since boot · Newest first.":" events · Newest first. Download includes all retained events.");
   const groups={Failures:["Failure","Experiment"],Station:["Station","Float","Clock"],DAS:["DAS"]};
   const group=groups[$("filter").value];
   const list=document.createDocumentFragment();
@@ -753,9 +856,27 @@ function showEvents(data) {
   $("events").replaceChildren(list);
 }
 $("filter").onchange=()=>{if(historyData) showEvents(historyData);};
-$("download").onclick=async()=>{
-  try {download(stationId+"-history",await request(live.appliance?"export":"history"));} catch(e){notice(e.message);}
-};
+let exporting=false;
+async function downloadLog(experiment) {
+  if (exporting) return;
+  exporting=true;
+  $("download").disabled=$("downloadExperiment").disabled=true;
+  try {
+    const data=await request(experiment?"experiment":live.appliance?"export":"history");
+    if (experiment&&(data.state.run!==live.run||data.state.plan.start!==live.plan.start))
+      throw Error("Experiment changed. Review History and download again.");
+    download(stationId+(experiment?"-experiment":"-history"),data);
+    if (data.start_retained===false||data.storage_error||data.damaged_records_or_segments)
+      notice("History may be incomplete. Check the downloaded records.");
+  } catch(e) {notice(e.message);}
+  finally {
+    exporting=false;
+    $("download").disabled=false;
+    if (live.log) historySummary();
+  }
+}
+$("download").onclick=()=>downloadLog(false);
+$("downloadExperiment").onclick=()=>downloadLog(true);
 function navigate(next) {
   page=next;
   for (const key of ["station","experiment","history"]) $(key).hidden=key!==next;
@@ -819,6 +940,12 @@ function render(data) {
       live.second-live.last_sync>3700?"Last sync "+duration(live.second-live.last_sync,false)+" ago":"Internet clock";
     $("source").textContent=live.synchronized?source+" · "+live.zone:"At time unavailable";
     const h=live.health;
+    if (live.appliance==="Pico 2 W") {
+      const busy=h.busy_pct==null?"…":h.busy_pct+"%";
+      const heap=h.free_min==null?"…":Math.floor(h.free_min/1024)+" KiB";
+      const flash=h.flash_free_kib==null?"…":h.flash_free_kib+" KiB";
+      $("resources").textContent=`Loop busy ${busy} · Min free RAM ${heap} · Free flash ${flash}`;
+    }
     $("outputMode").textContent=h.outputs==="K.9"?"K.9 outputs enabled":"Outputs disconnected";
     $("health").hidden=false;
     $("health").classList.toggle("warn",h.storage_error||h.missed>0);
@@ -843,6 +970,7 @@ function render(data) {
   renderPlan();
   if (restarted) notice("The fixture restarted. Check the current station before making changes.");
   if (page==="station") drawStation();
+  if (page==="history") historySummary();
   if (page==="history"&&historyData?.total!==live.history) {
     request("history").then(data=>{if (data.state.run===live.run&&(!historyData||data.total>=historyData.total)) showEvents(data);}).catch(()=>connection(false));
   }
@@ -885,7 +1013,7 @@ function connection(online) {
 }
 async function request(path,body) {
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),path==='export'?60000:6000);
+  const timeout=setTimeout(()=>controller.abort(),(path==='export'||path==='experiment')?60000:6000);
   try {
     const res=await fetch("api/"+path,{signal:controller.signal,...(body?{method:"POST",body:JSON.stringify(body),headers:{"Content-Type":"application/json"}}:{})});
     if (!res.ok&&path!=="control") throw Error("Could not read fixture state.");

@@ -92,7 +92,9 @@ class Handler(BaseHTTPRequestHandler):
         resource = route.removeprefix("/sandfilter")
         if pico and route.startswith("/sandfilter/"):
             destination, route = self.sand_pico_port, resource
-        readable = resource in FIXTURE_FILES or (pico and resource in ("/api/export", "/api/last"))
+        readable = resource in FIXTURE_FILES or (
+            pico and resource in ("/api/export", "/api/last", "/api/experiment")
+        )
         if self.command == "GET" and readable and not size:
             self.forward(destination, route, 0, fixture=True)
         elif self.command == "POST" and resource == "/api/control":

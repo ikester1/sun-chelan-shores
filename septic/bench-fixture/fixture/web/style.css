@@ -100,7 +100,7 @@ button.toggle[aria-pressed=true]:hover:not(:disabled){background:#095c35}
 #steps{max-height:clamp(170px,100vh - 455px,690px);overflow:auto;overscroll-behavior:contain;scroll-padding:4px}
 #steps:focus-visible{outline-offset:0}
 #steps>*{padding-inline:3px}
-#planBtn{color:var(--accent);border-color:#9bcac5}
+
 /* The Lift Station groups float contacts, actual motors and controller indications separately. */
 .station-pane{background:#d7e5f5;border-color:#a1b9d3;padding:10px!important;color:#193339}
 .pane-title{border-left:5px solid #244d80;color:#193f6c;padding-left:8px;font-size:17px;font-weight:700;line-height:1.2;margin:1px 0 9px}
@@ -173,7 +173,7 @@ button.toggle[aria-pressed=true]:hover:not(:disabled){background:#095c35}
 #active:empty,#upcoming:empty,#error:empty{display:none}
 #active,#upcoming{margin:12px 0}
 .hold{padding-block:8px;border-top:1px solid var(--line);font-size:15px}
-#upcoming,.note{background:#e5f2f3;border-radius:9px;padding:12px 14px;color:#27565f}
+.note{background:#e5f2f3;border-radius:9px;padding:12px 14px;color:#27565f}
 .step{display:grid;grid-template-columns:30px 1fr 1.2fr 1.65fr 1.1fr 44px;align-items:end;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
 .step>*,.field{min-width:0}
 .step .num{margin-bottom:8px}
@@ -234,7 +234,7 @@ button.toggle{padding-inline:8px;font-size:14px;width:116px}
 }
 @media(max-width:920px){
 .connection{gap:4px}nav{gap:4px}nav button{padding-inline:5px}
-.columns{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}
+.columns{grid-template-columns:1fr}.side{grid-template-columns:1fr}
 .step,.step.timed{grid-template-columns:30px 1fr 1fr 44px}
 .step .startBox{grid-column:2}.step .square{grid-column:4;grid-row:1}
 .timing{flex-wrap:wrap}.heading,.flex{flex-wrap:wrap}
@@ -278,7 +278,7 @@ nav{width:100%;order:3;justify-content:space-between}nav button{font-size:14px}
   #cycleHint{height:62px;margin-bottom:5px}
   #planBar:not([data-state=empty]){min-height:72px}
   #active .hold{min-height:68px}
-  .failures .actions{display:grid;grid-template-columns:1.5fr 1fr}
+
 }
 @media(min-width:921px) and (max-width:1200px){
   .stamp{width:142px;min-width:0}
@@ -300,3 +300,40 @@ nav{width:100%;order:3;justify-content:space-between}nav button{font-size:14px}
   .connection:has(#otherStation){gap:10px}
   .connection:has(#otherStation) #link{display:none}
 }
+
+.side,.failures,.trackRow>*{min-width:0}
+.failures:not(.tracking){display:flex;flex-direction:column}
+.failures:not(.tracking)>:first-child{order:-2}
+.failures:not(.tracking)>.actions{order:-1}
+.tracking>.flex{height:30px;flex-wrap:nowrap}
+.tracking .badge{white-space:nowrap}
+.tracking #track{font-size:14px;color:var(--muted);margin-top:8px}
+.tracking progress{display:block;width:100%;height:8px;accent-color:var(--accent);margin:7px 0}
+#previous{height:88px;display:flex;flex-direction:column;justify-content:end;color:var(--muted)}
+.trackRow{display:grid;align-items:center;grid-template-columns:23px minmax(0,1fr);column-gap:6px;font-size:14px;line-height:19px;padding:3px 0}
+.trackRow b{grid-row:span 2;text-align:center;color:var(--muted)}
+.trackRow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trackRow small{font-size:13px}
+.tracking #current{height:154px;overflow:auto;overscroll-behavior:contain;background:var(--mint);border-left:4px solid var(--accent);border-radius:9px;padding:12px;font-size:15px}
+.tracking #current:has(.hold){background:#fff2e6;border-color:#b34c19}
+.tracking #active{margin:0;overflow:visible;max-height:none}
+.tracking #active .hold:first-child{border:0}
+.tracking .hold>div{min-width:0;flex:1}
+.tracking .hold button{padding-inline:9px}
+.tracking #interval:not(:empty){padding:5px 0}
+.tracking #interval b{display:block;color:var(--accent)}
+.tracking #upcoming,.tracking #upcoming:empty{display:block;height:132px;margin:6px 0}
+.tracking .actions{margin-top:6px}
+.tracking #track>.flex{gap:4px;height:22px;flex-wrap:nowrap;white-space:nowrap}
+.tracking h2{font-size:18px}
+@media(max-width:1100px){.tracking #track>.flex{font-size:12px}.tracking #current{padding:9px}}
+
+#historySummary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+#historySummary article{display:flex;flex-direction:column;gap:10px}
+#historySummary button{width:100%}
+#downloadExperiment,#fullDownload{margin-top:auto}
+.estimates{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--paper);padding:10px;border-radius:9px}
+.estimates strong{font-size:15px}
+#oldest{overflow-wrap:anywhere}
+@media(max-width:820px){#historySummary{grid-template-columns:1fr}}
+@media(max-width:450px){#historySummary button{white-space:normal}}

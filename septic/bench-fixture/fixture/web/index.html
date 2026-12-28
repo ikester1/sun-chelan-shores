@@ -33,7 +33,7 @@
 <div class="brand"><svg><use href="#lake"/></svg><div>Lakeside<small id="target">Bench fixture</small></div></div>
 <nav aria-label="Fixture">
 <button data-page="station" aria-current="page"><svg><use href="#tank"/></svg>Station</button>
-<button data-page="experiment"><svg><use href="#flask"/></svg>Experiment<span id="planDot" hidden></span></button>
+<button data-page="experiment" id="planBtn"><svg><use href="#flask"/></svg>Experiment<span id="planDot" hidden></span></button>
 <button data-page="history"><svg><use href="#historyIcon"/></svg>History</button>
 </nav>
 <div class="connection"><!-- other station --><span id="link">Connecting</span><button id="help" class="plain"><svg><use href="#guide"/></svg>Help</button></div>
@@ -106,14 +106,22 @@
 </section>
 </div>
 </div>
-<p class="panel-note">Blue lights show pump requests. Check <strong>In the tank</strong> to see which motor runs.</p>
+<p id="resources" class="panel-note">Blue lights show pump requests. Check <strong>In the tank</strong> to see which motor runs.</p>
 </article>
 <div class="side">
 <article class="failures">
-<div class="flex"><h2>Failures</h2><span id="faultCount" class="badge">None active</span></div>
-<div class="actions"><button data-page="experiment" id="planBtn"><svg><use href="#flask"/></svg><span>Plan a failure</span></button><button id="failBtn"><svg><use href="#alert"/></svg>Fail now</button></div>
+<div class="flex"><h2 id="trackTitle">Failures</h2><span id="faultCount" class="badge">None active</span></div>
+<div id="track" hidden>
+<div class="flex"><span id="trackCount"></span><span id="trackTime"></span><strong id="trackLeft" class="accent"></strong></div>
+<progress id="overall" aria-label="Experiment progress"></progress>
+<div id="previous"></div>
+</div>
+<div id="current">
+<div id="interval"></div>
 <div id="active"></div>
+</div>
 <div id="upcoming"></div>
+<div class="actions"><button id="failBtn"><svg><use href="#alert"/></svg>Fail now</button></div>
 <p id="planHint">Open Experiment for a built-in 14-day trial or plan your own failures.</p>
 
 </article>
@@ -149,6 +157,28 @@
 <div class="context card" id="context"></div>
 </section>
 <section id="history" hidden>
+<div id="historySummary" hidden>
+<article>
+<div class="flex"><h2>Experiment</h2><span id="historyStatus" class="badge"></span></div>
+<small id="started"></small>
+<div class="estimates">
+<div><small>Elapsed</small><strong id="elapsed"></strong></div>
+<div><small>Duration</small><strong id="span"></strong></div>
+<div><small>Remaining</small><strong id="remaining"></strong></div>
+</div>
+<button id="downloadExperiment" class="primary"><svg><use href="#downloadIcon"/></svg>Download current experiment</button>
+</article>
+<article>
+<h2>Retained history</h2>
+<div class="estimates">
+<div><small>Log size</small><strong id="logSize"></strong></div>
+<div><small>Records</small><strong id="recordCount"></strong></div>
+<div><small>Free flash</small><strong id="logFree"></strong></div>
+</div>
+<small id="oldest"></small>
+<div id="fullDownload"></div>
+</article>
+</div>
 <article><div class="flex"><h2>Recent events</h2>
 <div class="actions"><select id="filter" aria-label="Show events"><option>All events</option><option>Failures</option><option>Station</option><option>DAS</option></select>
 <button id="download"><svg><use href="#downloadIcon"/></svg>Download history</button></div></div>

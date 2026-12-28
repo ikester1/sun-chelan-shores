@@ -36,6 +36,7 @@ class K9Tests(unittest.TestCase):
         self.writes = []
         self.machine = Mock()
         self.machine.reset_cause.return_value = 1
+        self.led = Mock()
         self.machine.Pin = self.pin_type()
         self.network = Mock()
         self.network.WLAN.return_value.isconnected.return_value = False
@@ -56,9 +57,16 @@ class K9Tests(unittest.TestCase):
 
     def pin_type(self):
         """Observe real channel numbers, initial levels and each write separately."""
-        pins, writes = self.pins, self.writes
+        pins, writes, led = self.pins, self.writes, self.led
 
         class Probe(Pin):
+            def __new__(cls, number, mode, *, value):
+                """Keep the onboard indicator separate from fixture command pins."""
+                if number == "LED":
+                    led.value(value)
+                    return led
+                return super().__new__(cls)
+
             def __init__(self, number, mode, *, value):
                 """Capture the initial level before any command."""
                 super().__init__(number, mode, value=value)
@@ -87,6 +95,29 @@ class K9Tests(unittest.TestCase):
         """Run the boot file from the appliance image using the test peripherals."""
         self.stage(files)
         runpy.run_path("main.py")
+
+    def test_experiment_led(self) -> None:
+        """Check each flash edge across clock wrap, including a pause and a mid-flash stop."""
+        board = runtime.Board()
+        app = Mock()
+        app.run.deadline = 900
+        app.plan.state = "running"
+        app.tank.faults = {}
+        app.tank.inflow_until = 100
+        for faults in ({}, {"power": "off"}):
+            app.tank.faults = faults
+            for phase in (0, 74, 75, 174, 175, 249, 250, 999, 1000):
+                self.clock.now = (phase - 100) % 65536
+                board.heartbeat(app)
+                lit = phase < 75 or (bool(faults) and 175 <= phase < 250)
+                self.led.value.assert_called_with(lit)
+        self.clock.now = 75
+        board.heartbeat(app)
+        self.led.value.assert_called_with(True)
+        app.plan.state = "cancelled"
+        board.heartbeat(app)
+        self.led.value.assert_called_with(False)
+        self.assertEqual(self.pins, [])
 
     def test_disconnected_and_wrong_host(self):
         """A default Pico or a K.9 image on the workstation must never open a pin."""

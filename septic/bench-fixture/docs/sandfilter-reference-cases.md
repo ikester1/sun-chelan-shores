@@ -13,7 +13,7 @@ and authorize no switching or wiring on an installed panel.
 | Saved source | SHA-256 |
 | --- | --- |
 | [Mountainside Sand Filter controller, December 18, 2026](../../docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch) | `6a72aa3369e91c4368cbb665fbfb72709ace5fd3bbb9a36cd5e6bacbd8aaff14` |
-| [Fixture K.9](../pcb/das-fixture.kicad_sch) | `79bc7d3d408f5d5a25334963707bdf9925dd9af09dce1fb05ec1527cfdec0f92` |
+| [Fixture K.9](../pcb/das-fixture.kicad_sch) | `2f791e115596a72280347719454f21001323ae45ddef7bc5982fcca2fb61921c` |
 
 A changed source requires a fresh trace before accepting a package.
 Reconcile affected terminals, components, settings and cases before

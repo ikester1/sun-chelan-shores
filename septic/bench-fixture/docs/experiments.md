@@ -69,7 +69,22 @@ image and its matching workstation page include the same
 [station trials](../experiments/README.md). Save a draft you want to keep before loading a
 different plan. You can edit a copy without changing the built-in plan.
 
-Look above the steps to check what is happening.
+During a run, **Station** keeps the current step in a fixed window.
+Two recent steps appear above it and up to three upcoming steps below.
+Scroll inside the highlight for overlapping failures. Between steps, the
+countdown shows when the next timed step starts. A step waiting for a
+pump call has no scheduled start time. The time left above the bar covers the whole experiment. It shows the
+largest whole unit from days down to seconds. For the exact countdown,
+see **History** on the Pico. The upper bar shows elapsed time
+against the planned duration, or steps finished when the end is unknown.
+Use **Experiment** in the top navigation to see or edit the full plan.
+
+On the Pico, the onboard LED flashes once per second during an experiment
+and twice per second while a simulated fault is active. A scheduled inflow
+pause by itself keeps the single flash. Outside an experiment the LED is
+off. The pattern does not report Wi-Fi or confirm physical outputs.
+
+Look above the steps on **Experiment** to check what is happening.
 
 | What you see | What to do |
 | --- | --- |
@@ -222,9 +237,44 @@ simulator connection. A manual electrical change takes effect at the next
 one-second reading. Wait for **Applying change…** to clear before entering
 another. A stale edit requires a new choice.
 
+On the physical Pico, **Station** shows the share of the last five seconds
+spent in the fixture loop outside its sleep calls. This estimates workload
+on one core and excludes background work during sleep. The fixture starts
+no second core. Minimum free RAM is the lowest sampled MicroPython heap
+space since boot. The Pico samples before its once-per-second garbage
+collection. A low sample can include temporary browser data. The minimum
+cannot rise until restart, even when that memory has been reclaimed.
+The board also requests collection after 64 KiB of allocations to limit
+temporary buildup between readings. Free flash is available filesystem
+space, sampled every 30 seconds. Check **History** for missed readings and the largest delay.
+
 ### History and restart
 
-**History** shows up to 20 recent events from this boot. **Download history**
+On the Pico and the real-time trial, **History** shows the experiment start
+on the station clock. Elapsed and remaining time use station seconds.
+Overlapping steps finish at the last scheduled clearance. If a step waits
+for a pump call or manual clearance, the finish time stays unknown until
+the trigger or clearance occurs. After completion or cancellation,
+**Duration** shows actual elapsed time.
+
+Choose the download before starting a new experiment or resetting the Pico.
+
+- **Download current experiment** saves just the records from the most
+  recent experiment started since boot, including edits and manual actions
+  during that interval. A running experiment ends the snapshot at download
+  time. A finished one stops at completion or cancellation. The state in
+  the header describes the station at download time. Check
+  `start_retained` before relying on a long run. A false value means the
+  first segment has rotated out. Use **Save plan** for a reusable plan.
+- **Download history** also covers earlier boots. Downloaded JSON is a
+  different size from the log on the Pico. **Log size** counts journal
+  bytes including integrity checks and the pending batch. **Records**
+  counts all intact records, including controls and commands. The Pico
+  counts older files gradually after boot. **Oldest event** shows the first
+  retained event, using browser time when a clock sample is available in
+  its segment. Otherwise use the segment name and seconds since that boot.
+
+**Recent events** shows up to 20 events from this boot. **Download history**
 includes retained events from earlier boots, the current state, the channel
 masks and a key to the record fields. Each new `boot` includes the output
 mode. Older boots may lack that field. A `word` is the command requested by
@@ -331,6 +381,12 @@ drawings before copying. It sets aside the old `main.py` before the
 transfer and activates the replacement last. If interrupted, repeat the
 installation before using the board. The old boot file alone cannot
 restore the previous software.
+
+With Wi-Fi configured, the Pico retries after 30 seconds without an address.
+After 60 seconds it disconnects and switches the radio off. It enables the
+radio on the next station second and tries again. The tank, timers and
+history continue during recovery. A successful connection resets the retry
+count. Check the address again if the browser stays offline.
 
 Use the board's DHCP address in Safari, or try `http://lakeside.local/`
 or `http://sandfilter.local/` where available. Look for **Pico 2 W**, the local zone and **Outputs
