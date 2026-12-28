@@ -12,7 +12,7 @@ signal de-energizes.
 
 The identified breaker is a Square D QO2401021, 40 A, two pole, at the top left
 of the panel on the end concrete wall at yard level by the second turnaround.
-The breaker arrived November 27, 2026. Installation is pending.
+The breaker is on hand. Installation is pending.
 
 The separate 20 A WELL PUMP CONTROL breaker has no effect on the septic
 system, which has its own breaker. The proposed restart first switches off
@@ -111,22 +111,16 @@ See the [shared identification convention](../../septic/docs/engineering/panel-m
 ## Purchasing BOM (installation pending)
 
 The primary equipment selections above govern the proposal. Eaton's `-SP`
-suffix denotes single-unit packaging. The AutomationDirect order confirmation
-dated November 27, 2026 confirms the part numbers, quantities and unit prices
-below. Electrical suitability still needs checking.
+suffix denotes single-unit packaging. Prices are estimates. Electrical suitability still needs checking.
 
 | Qty | Reference | Manufacturer part number | Recommended supplier and order number | Unit price | Order status |
 | ---: | --- | --- | --- | ---: | --- |
-| 1 | CB3 | Eaton FAZ-C5/1-NA-SP | [AutomationDirect FAZ-C5-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c5-1-na-sp) | $40.00 | Supplier confirmed November 27, 2026; receipt unconfirmed |
-| 1 | CB4 | Eaton FAZ-C1/1-NA-SP | [AutomationDirect FAZ-C1-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c1-1-na-sp) | $40.00 | Supplier confirmed November 27, 2026; receipt unconfirmed |
+| 1 | CB3 | Eaton FAZ-C5/1-NA-SP | [AutomationDirect FAZ-C5-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c5-1-na-sp) | $40.00 | Ordered, receipt unconfirmed |
+| 1 | CB4 | Eaton FAZ-C1/1-NA-SP | [AutomationDirect FAZ-C1-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c1-1-na-sp) | $40.00 | Ordered, receipt unconfirmed |
 | 1 | CB5 | Eaton FAZ-C4/1-NA-SP | [AutomationDirect FAZ-C4-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c4-1-na-sp) | $40.00 | On hand. Installation and monitor use pending |
-| 2 (1 needed) | K3 | AutomationDirect 781-1C-120A | [781-1C-120A](https://www.automationdirect.com/pn/781-1C-120A) | $6.00 | Supplier confirmed two; one spare; receipt unconfirmed |
-| 1 | K3 socket | AutomationDirect 781-1C-SKT | [781-1C-SKT](https://www.automationdirect.com/pn/781-1C-SKT) | $5.00 | Supplier confirmed November 27, 2026; receipt unconfirmed |
+| 2 (1 needed) | K3 | AutomationDirect 781-1C-120A | [781-1C-120A](https://www.automationdirect.com/pn/781-1C-120A) | $6.00 | Two ordered including one spare, receipt unconfirmed |
+| 1 | K3 socket | AutomationDirect 781-1C-SKT | [781-1C-SKT](https://www.automationdirect.com/pn/781-1C-SKT) | $5.00 | Ordered, receipt unconfirmed |
 
-**Primary components still to buy: none.** Supplier confirmation covers six
-units across five part numbers, including one spare relay. The confirmed order
-subtotal is $130.15 after a $6.85 discount, with $0.00 shipping, $13.73 estimated
-tax and a $143.88 order total. Two-day delivery was requested; CB5 is on hand. Shipment and receipt of the other items remain unconfirmed.
 Alternate purchasing sources for the breakers include
 [DigiKey CB3](https://www.digikey.com/en/products/detail/eaton-electrical/FAZ-C5-1-NA-SP/25844534),
 [DigiKey CB4](https://www.digikey.com/en/products/detail/eaton-electrical/FAZ-C1-1-NA-SP/25845103),
@@ -135,12 +129,12 @@ and [RS CB4 (70275971)](https://us.rs-online.com/product/eaton-cutler-hammer/faz
 
 Installation supplies (verify existing inventory and fit on site):
 
-- 35 mm DIN rail and two end stops: on hand as of November 27, 2026. Verify usable length, mounting clearance and fit; bring suitable rail mounting fasteners.
+- The 35 mm DIN rail and two end stops are on hand. Verify usable length, mounting clearance and fit. Bring suitable rail mounting fasteners.
 - No separate relay retaining clip is needed; the K3 socket includes one. Ensure access to the test button.
 - Appropriately rated hookup wire, ferrules/terminals, field terminal blocks,
   and an insulated termination for the removed R4 pin 3 conductor as needed. Bring suitable feed-distribution hardware and verify the existing shunt-trip field cable and terminations. Use existing stock or obtain from an electrical supply; price depends on fit and quantity.
 - Five durable labels as specified in the proposal and field worksheet (three breakers, K3 and well breaker).
-- Two separate exterior signs explaining the interconnect: one for the Lakeside DAX panel and one for the freshwater breaker box. SafetySign.com confirmed the November 27, 2026 order for two custom signs (C0020-B3C, two separate line items), 5 × 7 in., 0.040 in. rust-free aluminum, unlaminated with four 7/32 in. mounting holes, $14.10 each. Subtotal $28.20, shipping $5.59, sales tax $3.56, total $37.35. Order status at confirmation: processing, USPS no-rush shipping, estimated delivery December 9, 2026. Shipment, receipt and exact printed wording unconfirmed. The [ordered Lakeside artwork](https://www.safetysign.com/user-uploads/builder/designs/2026/11/6b0a107d1d0d2.png?m=1795821694) and [ordered well-panel artwork](https://www.safetysign.com/user-uploads/builder/designs/2026/11/6b0a106e75b0f.png?m=1795821679) were verified from the order email. These are separate from the equipment labels and monitor Wi-Fi signs.
+- Two separate exterior signs explaining the interconnect: one for the Lakeside DAX panel and one for the freshwater breaker box. SafetySign.com offers custom sign C0020-B3C, 5 × 7 in., 0.040 in. rust-free aluminum, unlaminated with four 7/32 in. mounting holes. Both signs were ordered. Receipt and printed wording remain unconfirmed. Compare the [Lakeside artwork](https://www.safetysign.com/user-uploads/builder/designs/2026/11/6b0a107d1d0d2.png?m=1795821694) and [well-panel artwork](https://www.safetysign.com/user-uploads/builder/designs/2026/11/6b0a106e75b0f.png?m=1795821679) with the revised designs below. These are separate from the equipment labels and monitor Wi-Fi signs.
 
 ### Revised exterior sign artwork
 
@@ -177,8 +171,7 @@ backslash forces a line break; indent a continuation of a numbered step.
 copy too long to remain readable. From the repository root, use the document
 environment to run
 `python3 docs/field-guides/interlock_signs.py labels`.
-The artwork does not change the confirmed November 27 order or establish
-installation acceptance. Verify actual breaker labels, independent trip
+The revised artwork does not establish installation acceptance. Verify actual breaker labels, independent trip
 operation and restart response before using the signs on site.
 
 No additional fuses or fuse holders are part of this design.

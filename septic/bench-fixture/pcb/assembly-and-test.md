@@ -8,7 +8,7 @@
 
 ### Supervised test sequence
 
-Follow [checklist 01](../docs/first-fixture.md) in order. Use sheet 12 for channel readings. If a check fails, stop, correct the problem and repeat the affected checks.
+**Read sheets 01–04 before soldering.** Prepare the bench copies per [First fixture checklist 02](../docs/first-fixture.md). Follow checklist 01 in order. Record channels on sheet 12. Stop on failure, correct and retest.
 
 | Steps | What to do | When to stop |
 | --- | -------------- | --------- |
@@ -35,22 +35,22 @@ See [isolation](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1
 
 ## 02  Inspect and fit the passive parts
 
-**All power removed • Component side up**   Keep J8 and J1 at the top. Square wire pads mark pin 1. J5.1 means J5 pin 1. Compare the board with the [1:1 assembly drawing](output/pdf/das-fixture-assembly.pdf), [schematic](output/pdf/das-fixture.pdf) and [BOM](BOM.csv).
+**Unpowered • Component side up • Pico separate**   Keep J8 and J1 at the top. Square wire pads mark pin 1. J5.1 means J5 pin 1. Compare with the [color drawings](output/pdf/das-fixture-color.pdf), [schematic](output/pdf/das-fixture.pdf) and [BOM](BOM.csv).
 
 ![KiCad component view of Rev K.9 with the USB port on the left](output/das-fixture-top.png)
 
 - [ ] Check the 150 × 110 mm outline, four mounting holes, antenna opening and all twelve milled slots. Reject missing slots, damaged plating, copper debris or shorts. Dry-fit nylon M3 hardware and check USB clearance. Remove hardware for soldering.
-- [ ] **Meter each group before soldering.** Separate 620 Ω from 10 kΩ and 47.5 kΩ from 470 kΩ. Fit low parts first. Keep leads clear of slots. Tack one end, center the body, solder both ends and trim. Inspect each group on both sides. Leave R51 and R52 loose until step 03.
+- [ ] **Leave R51 and R52 out until step 03.** Separate 620 Ω from 10 kΩ and 47.5 kΩ from 470 kΩ. Meter each group. Fit low parts first. Keep slots clear. Tack, center, solder both ends and trim. Inspect both sides and tick each row.
 
 | Fit now | Values and checks |
 | --------- | --------------------- |
-| R10, R14, R16, R17 | 620 Ω, 470 kΩ, 100 kΩ, 470 kΩ respectively. All four affect timing. |
-| R15, R37, R49, R50 | First three 10 kΩ each. R50 is 243 Ω, 1%. Fit R49 before U11. |
-| R29, R30, R31 | Two 100 kΩ, then 1.82 kΩ, all specified 1% parts. |
-| R59–R70, R71–R82 | Twelve 390 Ω, then twelve 15 kΩ, 2 W. Leave air around the larger bodies. |
-| F1 | 1 A fast axial fuse. Check continuity. Never bridge or upsize it. |
+| [ ] R10, R14, R16, R17 | 620 Ω, 470 kΩ, 100 kΩ, 470 kΩ respectively. All four affect timing. |
+| [ ] R15, R37, R49, R50 | First three 10 kΩ each. R50 is 243 Ω, 1%. Fit R49 before U11. |
+| [ ] R29, R30, R31 | Two 100 kΩ, then 1.82 kΩ, all specified 1% parts. |
+| [ ] R59–R70, R71–R82 | Twelve 390 Ω, then twelve 15 kΩ, 2 W. Leave air around the larger bodies. |
+| [ ] F1 | 1 A fast axial fuse. Check continuity. Never bridge or upsize it. |
 
-> **Check the version by parts.** Fit the 1 µF C11 in step 03. Bag the 2.2 µF spare separately. Earlier lists can also say K.9.
+> **Pause before step 03.** Photograph both sides. Review placement and solder joints before continuing. Set aside 1 µF for C11. Bag the 2.2 µF spare separately. Earlier lists can also say K.9.
 
 ## 03  Check the power paths before the ICs
 

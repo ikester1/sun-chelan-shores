@@ -190,7 +190,7 @@
     },
     "monitor_guide.pdf": {
       "inputs": {
-        "PARTS.md": "a8991f7fec2b14656beaa6a9827ddd673f6300b76c5f762da6505db1f6426df7",
+        "PARTS.md": "a079fa707cbdfd831c51072ad03c176862f9ec815358f79549416f6652ee9e5f",
         "core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "core/administration.py": "f2c48aeb8210dd82a44e2bf2fafaee5f4910a4188da3a75190b52c02f363f0df",
         "core/alarm_reminders.py": "8fe2655b4e2224cc3d95668bb52d5802459afd813f8986f359fbbc6222702ae8",
@@ -270,11 +270,11 @@
         "tools/guide_examples.py": "c9535913f08e8cce48ede6ee6ed1b27de2247821e0ca651ed06ad6da53c38f77",
         "tools/guide_fingerprints.py": "46c9881b03b0a03a049133a440e5df7ed57b3bfc6b865b03d9decb45580a67cd"
       },
-      "sha256": "d94141f2641e086ec87561fee25a6905dbe90dcd07be01964a13b4d5221fe6f0"
+      "sha256": "043e5f11ffa6add4cbeb19cdaa40ba1ec33868d280034a563ab97e09b7b6a3ce"
     },
     "monitor_service_guide.pdf": {
       "inputs": {
-        "PARTS.md": "a8991f7fec2b14656beaa6a9827ddd673f6300b76c5f762da6505db1f6426df7",
+        "PARTS.md": "a079fa707cbdfd831c51072ad03c176862f9ec815358f79549416f6652ee9e5f",
         "core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "core/administration.py": "f2c48aeb8210dd82a44e2bf2fafaee5f4910a4188da3a75190b52c02f363f0df",
         "core/alarm_reminders.py": "8fe2655b4e2224cc3d95668bb52d5802459afd813f8986f359fbbc6222702ae8",
@@ -387,7 +387,7 @@
         "tools/generate_pickoff_schedule.py": "4937aff8595344b56ad4665dcb8db5bc48d8a6cac757b388bd9d9330d1fc07b6",
         "tools/guide_fingerprints.py": "46c9881b03b0a03a049133a440e5df7ed57b3bfc6b865b03d9decb45580a67cd"
       },
-      "sha256": "a27780d2f0aab56976a156ed86dbc83a9896ab4812a8bf5e6a6662997e498e69"
+      "sha256": "9492015f37cb727669c4eb094afb162082e6b80c04e7da99d00cb48e2843820c"
     },
     "plumber_hydraulic_guide.pdf": {
       "inputs": {
@@ -427,7 +427,7 @@
     "site-orientation-and-field-guide.pdf": {
       "inputs": {
         "docs/field-guides/site-orientation-and-field-guide.odt": "47aed1a0053f4cf1e21003a74a8b98ce3d4ace085a6ec68b121c9e788cb6d708",
-        "docs/field-guides/well-pump-interlock.md": "94636a427d8c272ab1b779c16ef879a171e67125efc45f543ca003445550bd19",
+        "docs/field-guides/well-pump-interlock.md": "c56768f679aefaab0bd8c1dff608e2fce47c3e5fc0702171d9ee3f488e40782f",
         "freshwater/equipment.ini": "ca4fddcc4bab1113e3e2f2e2b9d4e303182a81e0bf7e5cfb003c6dd35f6bddb3",
         "septic/docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch": "2a5b4f6c0855f1e9e6f49c36f38c6b6280735c9d6c9a0b667b700a7763432a84",
         "septic/docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch": "6a72aa3369e91c4368cbb665fbfb72709ace5fd3bbb9a36cd5e6bacbd8aaff14",
@@ -436,7 +436,7 @@
         "tools/guides/build_guides.py": "08efb77adc8e653609538367dff24fad1101ef0edb6514513f40b4499c3a5f1c",
         "tools/guides/freshwater_equipment.py": "fa26ebe66c17798ad0a30a07c89889dfbce1846a11e5ea3fe2094501e4b6f3c5"
       },
-      "sha256": "7cc7bd28e0b401687ca6740baed16185e83c7914633444256c91d72eff00e9e0"
+      "sha256": "136a113a5e0c50ec809a8a8cfa2e08f5ee389875911937f68d01016cd84da131"
     }
   },
   "notebook": {
@@ -447,7 +447,7 @@
       "guides/guest-handout.pdf": "436f495ec2896a17215d51ce9a3a9aba42182231e37fc612761fb7d6a6fd6a40",
       "guides/hoa-system-operating-manual.pdf": "2f07f335f754f5e2e3ae878ea5e8aa34dcd2912575ba9d63e73542a3fa6f142d",
       "guides/plumber_hydraulic_guide.pdf": "2d02c8c9b5c5469522694ee920eb65cab0f141b619321f22862302d3757e725e",
-      "guides/site-orientation-and-field-guide.pdf": "7cc7bd28e0b401687ca6740baed16185e83c7914633444256c91d72eff00e9e0",
+      "guides/site-orientation-and-field-guide.pdf": "136a113a5e0c50ec809a8a8cfa2e08f5ee389875911937f68d01016cd84da131",
       "notebook/inserts.md": "37e5eb021986d7d2ddc8f8b1f6cbe95fd9f741a9156b31a1624f13822e0c0410",
       "septic/docs/guides/pdf-style.ini": "24fb5ca52d4ba7808dc4ccc0b45561fd19fec1f5fb49d6208c157a225b9df6c3",
       "septic/docs/images/septic-system-overview.png": "376818a8f31a11aa36cecdff3dd3f10e915f42f0138b1fae290c2d6242b26763",
@@ -456,8 +456,8 @@
       "tools/guides/build_notebook_proof.py": "b865809f0bf860e55bca07ad01d02c8b329dea0c356416f2a30113d0f07009e3"
     },
     "outputs": {
-      "household.pdf": "0dd12af727ba6a42cdc7ccef369fcfe0bae0a69f7836badc885a4f1abeedb20c",
-      "sun-chelan-notebook.pdf": "42c46631989a3934ab81116db804b3f331192d31da84ac07b2e451a6ae914791"
+      "household.pdf": "af47705af47318e4a1b67bd2493d46c1597e666cf6c137f98f15e17977150f51",
+      "sun-chelan-notebook.pdf": "31ba77b9c6c43832abc706bef6ba99313546d024e823f7c2d9e6953e2302b6b6"
     }
   },
   "tools": {

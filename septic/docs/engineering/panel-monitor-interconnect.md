@@ -83,7 +83,7 @@ color convention to intrinsically safe circuits, DC, power or neutral conductors
 Verify termination fit, actual protected source, wire ampacity and fault protection.
 Do not rely on insulation color to establish isolation or voltage.
 
-Purchasing: see the [hardware and procurement record](../../PARTS.md) for the
+Purchasing: see the [monitor parts and sources](../../PARTS.md) for the
 recommended stock source and quantities. The color convention is approved for
 future monitor wiring; no sensing wires are installed during the interlock work.
 

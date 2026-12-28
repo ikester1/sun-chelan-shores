@@ -1,24 +1,19 @@
-# Hardware and Procurement Record
+# Monitor parts and sources
 
-Procurement updated December 24, 2026. Entries marked “reported” lack independent confirmation.
-Prices and availability are dated. See the [supply design basis](docs/engineering/dc-power-supply-comparison.md)
-and [hardware register](hardware/README.md) for design limits and installed facts.
-
-## Hardware List Convention
-
-Show the order status of each item. Distinguish selection, reported order,
-shipment and receipt. Use “order status unconfirmed” if the order is unknown.
+Use the [supply design basis](docs/engineering/dc-power-supply-comparison.md)
+for design limits and the [hardware register](hardware/README.md) for installed equipment.
+The tables distinguish parts on hand from proposed or unconfirmed items.
+Verify supplier prices and availability before ordering.
 
 See the [monitor schematic review set and BOM](docs/engineering/monitor-schematic/README.md) for the current connector and site power design.
 
-## Selected DAX-to-Monitor Cable — October 31, 2026
+## Selected DAX-to-Monitor Cable
 
 The selected cable is **Alpha Wire 74001 GR002**, 10-foot package, DigiKey
 **A74001G-10-ND**, for the layout with the ICP DAS input module
-inside the DAX panel and RS-485 plus 24 VDC power between boxes. Selection only;
-order, shipment and receipt are unconfirmed. Last researched price: $9.68 before
-shipping/tax/tariff; one 10-foot package listed, discontinued at DigiKey after
-remaining stock. The cable family remains available in larger packages.
+inside the DAX panel and RS-485 plus 24 VDC power between boxes. This cable is a candidate only.
+Check package availability at DigiKey. The 10-foot package was listed for
+discontinuation, and larger packages may be available.
 
 Published specifications: four 22 AWG stranded tinned-copper conductors,
 foil/braid shielding, polyurethane jacket, nominal OD 0.256 inch (6.50 mm),
@@ -46,7 +41,7 @@ availability is substantially better.
   tracer with the supplier before ordering. The explicit alternate is
   [ASAP Wire UL1015-18-XXSS-0500](https://www.asapwire.com/productdetails.php?ProductCode=UL1015-18-XXSS-0500),
   red base/black stripe, 500 ft $100 estimated, custom made to order in about one
-  week. Neither is an order confirmation. AutomationDirect does not list the
+  week. Stock on hand is unconfirmed. AutomationDirect does not list the
   required stripe in its standard MTW selection.
 - One Sand Filter 2 A replacement control breaker, to be sourced locally;
   exact manufacturer/part number and order status unconfirmed. See the
@@ -58,8 +53,8 @@ availability is substantially better.
 The Lakeside DAX-2 and its ICP DAS input module and interconnect govern this
 parts list. See the Sand Filter channel schedule for the second station.
 
-The [DigiKey order](#digikey-monitor-order) includes the
-[first monitor's PS1 and K1](DigiKey-monitor-power.csv) for bench qualification.
+Use the [DigiKey parts list](DigiKey-monitor-power.csv) for the first
+monitor’s PS1 and K1. Verify both model numbers before bench qualification.
 The Lakeside breaker is already on hand. Hold the second set until the
 [power](docs/engineering/hardware-bring-up.md#monitor-supply-and-breaker-qualification)
 and [restart checks](docs/engineering/hardware-bring-up.md#monitor-power-cycle-and-firmware-reboot) pass.
@@ -68,31 +63,22 @@ Each station uses an Advantech ICR-3241W with built-in Wi-Fi. The requested
 hardware is Rev. 2.0. [Verify the delivered unit](docs/engineering/hardware-bring-up.md#router-and-antennas)
 before selecting firmware or accepting it for T-Mobile service.
 
-Mouser shipped the router and two Wi-Fi antennas on December 21, 2026.
-The shipment was returned because the delivery address was wrong. Credit for the original order remains unconfirmed.
-
-Mouser confirmed **one replacement order** on December 24 with the corrected
-address and the same quantities and prices. Each order listed $728.47 in
-merchandise, $14.79 shipping, $78.41 estimated tax and $0 estimated tariff,
-for an estimated **$821.67**. Mouser estimated shipment on December 24.
-Replacement shipment, receipt and router hardware revision remain unconfirmed.
-
-| Hardware and association | Qty. | Order status | Remaining work |
+| Hardware and association | Qty. | Source and availability | Remaining work |
 | --- | --- | --- | --- |
-| **Advantech ICR-3241W** cellular router, [Mouser 923-ICR-3241W](https://www.mouser.com/en/ProductDetail/Advantech/ICR-3241W?qs=BJlw7L4Cy7%2FaxL8Tcw2Qhw%3D%3D) | 1 | Original returned. Reordered December 24, 2026 for $714.67. Shipment and receipt unconfirmed. | Confirm the revision on the box and verify T-Mobile US support for that revision. The [standard package](https://icr.advantech.com/docs/manuals/6.6.2/icr-3200/overview.html) includes the DIN clip and both terminal blocks. |
-| ↳ Siretta DELTA47/SMAM/36 cellular antennas | 2 | Ordered Oct. 26. Both arrived. | [Check suitability for ANT and DIV](docs/engineering/hardware-bring-up.md#router-and-antennas) before field use. |
-| ↳ **Taoglas GW.40.2153** RP-SMA male Wi-Fi antennas for WiFi1 and WiFi2, [Mouser 960-GW.40.2153](https://www.mouser.com/en/ProductDetail/Taoglas/GW.40.2153?qs=amGC7iS6iy896M8AJvXjpg%3D%3D) | 2 | Originals returned. Reordered December 24, 2026 at $6.90 each. Shipment and receipt unconfirmed. | Check mounting clearance and coverage with the enclosure closed. |
+| **Advantech ICR-3241W** cellular router, [Mouser 923-ICR-3241W](https://www.mouser.com/en/ProductDetail/Advantech/ICR-3241W?qs=BJlw7L4Cy7%2FaxL8Tcw2Qhw%3D%3D) | 1 | Replacement ordered. Receipt unconfirmed. | Confirm the revision on the box and verify T-Mobile US support for that revision. The [standard package](https://icr.advantech.com/docs/manuals/6.6.2/icr-3200/overview.html) includes the DIN clip and both terminal blocks. |
+| ↳ Siretta DELTA47/SMAM/36 cellular antennas | 2 | Both on hand. | [Check suitability for ANT and DIV](docs/engineering/hardware-bring-up.md#router-and-antennas) before field use. |
+| ↳ **Taoglas GW.40.2153** RP-SMA male Wi-Fi antennas for WiFi1 and WiFi2, [Mouser 960-GW.40.2153](https://www.mouser.com/en/ProductDetail/Taoglas/GW.40.2153?qs=amGC7iS6iy896M8AJvXjpg%3D%3D) | 2 | Replacements ordered. Receipt unconfirmed. | Check mounting clearance and coverage with the enclosure closed. |
 | ↳ T-Mobile Mini-SIM (2FF) and service | 1 | Carrier selected. SIM order and activation unconfirmed. | Verify coverage, automated two-way SMS and self-texting with cellular IP restricted to NTP. Check data-session requirements and [pricing](#cellular-plan-estimate--november-22-2026). |
-| **ICP DAS M-7058D-16-G CR** input module inside DAX-2 | 1 | Ordered from ICP and received. The Oct. 26 procurement entry lists SKU 5553 and $357.28 with shipping. | Verify model, RTU mapping and field inputs. |
+| **ICP DAS M-7058D-16-G CR** input module inside DAX-2 | 1 | On hand. Source from ICP DAS, SKU 5553. | Verify model, RTU mapping and field inputs. |
 | ↳ Winford DINP03-4040A mounting plate and short DIN rail for ICP DAS | 1 set proposed | Order status unconfirmed. | Trial-fit with terminal and cover clearance. |
 | ↳ [Monitor sense wire specification](docs/engineering/panel-monitor-interconnect.md#proposed-identification-and-wire-convention-both-panels) | 100 ft, shared across both stations | Recommended IEWC **1015/18T16-10S**; order unconfirmed. | Catalog lists red/black, product page says red; confirm tracer and MTW/equivalent marking before ordering nonreturnable cut length. Verify protected pickoffs and terminal fit. |
-| **[AcuAMP ACSN100-AE-F](https://www.automationdirect.com/pn/ACSN100-AE-F)** fixed-core AC current switch | 4 total, 2 per station | 2 received. Order status unconfirmed for the other 2. | CS1 and CS2, one per pump. See [order and qualification details](#pump-current-switches). |
+| **[AcuAMP ACSN100-AE-F](https://www.automationdirect.com/pn/ACSN100-AE-F)** fixed-core AC current switch | 4 total, 2 per station | 2 received. Order status unconfirmed for the other 2. | CS1 and CS2, one per pump. See [qualification details](#pump-current-switches). |
 | ↳ Lakeside sensing interface between the DAX pickoffs and ICP DAS | TBD | Design on hold. Order status unconfirmed. | Verify isolation, loading and input common before connection. |
-| **Phoenix Contact 1399933** UNO2-PS/1AC/24DC/60W/PT (PS1), 24 VDC, 2.5 A | 1 per station | 1 [DigiKey 277-1399933-ND](https://www.digikey.com/en/products/detail/phoenix-contact/1399933/26744587) at $44.55. [Shipment matched by subtotal](#digikey-monitor-order) December 22, 2026. Receipt unconfirmed. | [Verify protection, startup, temperature and automatic recovery](docs/engineering/hardware-bring-up.md#monitor-supply-and-breaker-qualification). |
-| **Omron H3DT-N1 AC/DC24-240** (K1), monitor reset timer | 1 per station | 1 [DigiKey Z5813-ND](https://www.digikey.com/en/products/detail/omron-automation-and-safety/H3DT-N1-AC-DC24-240/6047260) at $99.73. [Shipment matched by subtotal](#digikey-monitor-order) December 22, 2026. Receipt unconfirmed. | [Verify trigger, contacts and full restart](docs/engineering/hardware-bring-up.md#monitor-power-cycle-and-firmware-reboot) before enabling power cycling. |
+| **Phoenix Contact 1399933** UNO2-PS/1AC/24DC/60W/PT (PS1), 24 VDC, 2.5 A | 1 per station | 1 [DigiKey 277-1399933-ND](https://www.digikey.com/en/products/detail/phoenix-contact/1399933/26744587). On hand for the first monitor. | [Verify protection, startup, temperature and automatic recovery](docs/engineering/hardware-bring-up.md#monitor-supply-and-breaker-qualification). |
+| **Omron H3DT-N1 AC/DC24-240** (K1), monitor reset timer | 1 per station | 1 [DigiKey Z5813-ND](https://www.digikey.com/en/products/detail/omron-automation-and-safety/H3DT-N1-AC-DC24-240/6047260). On hand for the first monitor. | [Verify trigger, contacts and full restart](docs/engineering/hardware-bring-up.md#monitor-power-cycle-and-firmware-reboot) before enabling power cycling. |
 | ↳ Lakeside dedicated monitor breaker CB5 | 1 | [Eaton FAZ-C4/1-NA-SP](../docs/field-guides/well-pump-interlock.md#purchasing-bom-installation-pending) on hand. Retain the 4 A C-curve provisionally. | **Hold monitor connection.** Below the supply maker’s 6 A recommendation. Install breaker only during interlock work and leave OFF. |
 | ↳ Sand Filter dedicated monitor breaker | 1 | Hardwired 120 VAC supply. Keep the existing receptacle for other uses. | Confirm location, rating, compatibility and protection separately from the panel control breaker. |
-| **Alpha Wire 74001 GR002** shielded monitor-to-DAX cable, DigiKey A74001G-10-ND | 1 × 10 ft | Selected Oct. 31; final suitability on hold. Order and receipt unconfirmed. | Verify reference conductor, routing, shield treatment and signal quality. |
+| **Alpha Wire 74001 GR002** shielded monitor-to-DAX cable, DigiKey A74001G-10-ND | 1 × 10 ft | Suitability on hold. Stock unconfirmed. | Verify reference conductor, routing, shield treatment and signal quality. |
 | ↳ Phoenix Contact 1694318 socket and 1694266 plug for the interconnect | 1 each | Specified in the review BOM. Order status unconfirmed. | Verify cable fit and contact numbering. |
 | **Monitor enclosure** and mounting hardware | 1 set | Selection and order status unconfirmed. | Confirm fit, protection and heat dissipation. |
 | ↳ DIN rail, glands, caps, and required distribution and bonding hardware for the enclosure | TBD | Specification and order status unconfirmed. | Retain only the terminals needed for distribution and bonding. |
@@ -116,13 +102,13 @@ and permits machine-generated texting. Fallback: a T-Mobile IoT SIM from a
 reseller, which bills per message (about 2¢ each), roughly $20 a month per monitor
 at this volume. Verify activation and SMS with no IP traffic before buying either.
 
-The Altech 2AS2-3, S2 and S3 contacts (previously in a cart, order unconfirmed), GCX3320-22 selector, Belden 28601A cable and AS1-NOU-SP current sensors
+The Altech 2AS2-3, S2 and S3 contacts, GCX3320-22 selector, Belden 28601A cable and AS1-NOU-SP current sensors
 are outside this parts list. The current design omits the VP-EC-RDU-DIN
 display and backup supply.
 
 ## Existing Station Equipment
 
-Installed equipment below is already in service. No replacement order is reported.
+Installed equipment below is already in service.
 
 | Station / enclosure | Identified equipment |
 | --- | --- |
@@ -140,18 +126,15 @@ under docs/engineering/references.
 The Lift Station uses SJE Rhombus MilliAmpMaster control float switches. Pump Off (stop), Lead, Lag and High Water
 Alarm are normally open. Redundant Off (backup low-level cutoff) is normally
 closed. All five switches have 20-foot cords. Part **1018838** is used for the
-four normally open switches and **1018839** for Redundant Off. No replacement
-order is reported.
+four normally open switches and **1018839** for Redundant Off.
 
 The installed Lift Station discharge has one check valve and one gate valve
 per pump. Two more gate valves serve the combined discharge: one under a
 separate cover beyond the pumps and one on Lakeshore Road near the private
-drive. The connecting pipe has no additional check valves. No replacement
-valve order is reported. Gate valve operation is reserved for qualified plumbers.
+drive. The connecting pipe has no additional check valves. Gate valve operation is reserved for qualified plumbers.
 
 The Sand Filter uses five SJE Rhombus 1002193 Sensor Float Mini control switches. The manufacturer's designation is
 20MPCNO, with a 20-foot cable and pipe clamp. Contacts close on rise.
-No replacement order is reported.
 [SJE Rhombus data sheet](https://www.sjerhombus.com/wp-content/uploads/2023/04/9500120I-SFM.pdf)
 
 ## DAX Input Module — Verified Published Specifications
@@ -164,24 +147,10 @@ and +10–30 VDC supply for this model family. The digital outputs are not neede
 and must not be used to control the station. The delivered unit is labeled M-7058D-16-G CR. ICP DAS lists it as the gray-cover, RoHS-compliant variant.
 Product ratings do not establish existing wire voltages or field compatibility.
 
-## DigiKey monitor order
-
-DigiKey’s December 21, 2026 acknowledgement listed one PS1 supply on
-backorder and one K1 timer available. Two FedEx Ground shipment notices
-on December 22 (Pacific time) account for the entire order. The second
-merchandise subtotal matches the $44.55 supply exactly, placing the
-$99.73 timer in the first package by elimination. The notices do not
-itemize the contents. Verify both parts against the packing slips on receipt.
-
 ## Pump Current Switches
 
-AutomationDirect's December 18, 2026 confirmation covers two ACSN100-AE-F
-switches at $42 each. A $4.20 discount reduced the subtotal to $79.80.
-Shipping was free. With $8.42 estimated sales tax, the order total was
-**$88.22**. AutomationDirect confirmed shipment of both switches on
-December 23, superseding the December 30 backorder estimate. Both switches arrived
-on December 24, 2026. The order does not specify a station. AutomationDirect
-asks for notice of shortages or discrepancies within 48 hours of receipt.
+Use two [ACSN100-AE-F switches](https://www.automationdirect.com/pn/ACSN100-AE-F)
+per station, one per pump. The pair on hand has no station assignment.
 
 The [AutomationDirect specifications](https://cdn.automationdirect.com/static/specs/acuampacsn100.pdf)
 and [installation instructions](https://cdn.automationdirect.com/static/manuals/acuampinserts/acsn100_installation.pdf)
@@ -223,8 +192,8 @@ Cable conditions: [panel interconnect](docs/engineering/panel-monitor-interconne
 ## Sand Filter Monitor Hardware
 
 Sand Filter calls for its own M-7058D-16 (eleven inputs, five spare).
-The receipt above covers the Lakeside module. A second module’s order
-and receipt remain unconfirmed. See the [Sand Filter worklist](docs/engineering/fieldwork/mountainside-monitor-wiring-worklist.md)
+The module on hand is for Lakeside. A second module remains unconfirmed.
+See the [Sand Filter worklist](docs/engineering/fieldwork/mountainside-monitor-wiring-worklist.md)
 for assignments and checks.
 
 ## Unverified Procurement References

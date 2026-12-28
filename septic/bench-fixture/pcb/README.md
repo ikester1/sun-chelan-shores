@@ -53,7 +53,7 @@ off the board. It is a possible replacement for startup trials. Do not
 parallel it with C11. A substitution changes all the [retry timings](#automatic-recovery).
 
 Confirm the BOJACK 1N5819 and six ELEGOO resistors against the BOM.
-Both R14 and R17 use 470 kΩ from the kit. Fit the purchased 620 Ω at R10.
+Both R14 and R17 use 470 kΩ from the kit. Fit the DigiKey 620 Ω at R10.
 Check markings, quantity, tolerance and power rating. Buy the specified
 divider and discharge parts even where a kit value matches. The 15 pad
 references identify solder or test points already on the PCB.
@@ -62,7 +62,7 @@ Listed Stock and prices are snapshots. They include indexed listings
 and DigiKey stock counts for the relays and R51/R52.
 Check quantities, prices and delivery dates in the cart before ordering.
 The estimate assumes the separate J8 charger is on hand. It excludes the
-[received Omnixie](../PARTS.md#booster), PCB, wiring,
+[Omnixie booster](../PARTS.md#booster), PCB, wiring,
 enclosure, insulation, mounting, DAS, monitor, freight, tariffs and tax.
 
 ## Electrical Review

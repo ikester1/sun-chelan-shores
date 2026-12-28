@@ -1,6 +1,6 @@
 # DAS bench fixture open work
 
-[Fixture overview](README.md) · [Parts and orders](PARTS.md)
+[Fixture overview](README.md) · [Parts and sources](PARTS.md)
 
 - [ ] Before installing Lakeside, reserve time with both physical monitors
   together. Check normal operation, overlapping warnings and clearances,
@@ -12,7 +12,7 @@
   charger, wiring, temporary loads and guards. Verify the DVM, leads,
   clips and guarded test access before fitting the booster. Review the
   [second set](PARTS.md#first-fixture-and-second-set) against first-board
-  findings and delivery times before ordering.
+  findings before duplicating the assembly.
 - [ ] Before qualifying Sand Filter hardware, compare its installed fixture
   package with the [independent cases](docs/sandfilter-reference-cases.md).
   Verify the second board separately, then check both station identities,
@@ -23,16 +23,23 @@
 - [ ] On the landscape iPad, try the [real-time Pico trial](README.md#real-time-pico-trial)
   for each station in Safari. Check taps, scrolling, sleep and reconnect,
   then transfer each plan between the trial and its accelerated fixture.
-- [ ] Confirm UPS pickup and receipt of all [five K.9 boards](PARTS.md#bare-board).
+- [ ] Count and inspect the [K.9 boards](PARTS.md#bare-board). Expect five.
   Check the twelve relay slots, antenna opening and four mounting holes
   against the [layout](pcb/README.md#layout-review).
   Verify insulation, component fit, antenna clearance, enclosure and cable restraints before soldering.
-- [ ] Verify receipt of the [DigiKey parts](PARTS.md#digikey-order) against
-  the packing slip and purchase CSV. Check the [seven kit parts](pcb/README.md#preliminary-cost).
-  Reconcile the settled charges with the [two invoice totals](PARTS.md#shipping-notices).
-- [ ] On receipt, complete the [bare Pico checklist](docs/first-fixture.md#03--first-day-with-the-bare-pico).
+- [ ] Check [DigiKey components](PARTS.md#digikey-parts) and the
+  [seven kit parts](pcb/README.md#preliminary-cost) against the [BOM](pcb/BOM.csv).
+- [ ] After identifying the Pico, complete the [bare Pico checklist](docs/first-fixture.md#03--first-day-with-the-bare-pico).
   Verify the USB transfer and [handoff to the console](docs/experiments.md#leave-the-pico-ready-for-assembly)
   before soldering. Record the real board's timing, memory and free space.
+- [ ] Check the [experiment LED](docs/experiments.md#plan-a-trial) during Wi-Fi
+  reconnection and a history download. Repeat the full indicator check on
+  the Sand Filter Pico.
+- [ ] Investigate the unexpected restart of the disconnected Lakeside Pico
+  during a 32-step trial with History open. Repeat overlapping web requests
+  and both downloads with the USB console recording. Check for a new boot,
+  memory pressure and missed readings before unattended monitor trials.
+  The retained log alone did not establish the cause.
 - [ ] [Check timing and memory under load](docs/feasibility.md#bench-test-sequence)
   on each disconnected appliance before long trials.
   Check [experiment transfer and replay](docs/experiments.md)

@@ -79,7 +79,7 @@ The optional monitors await field installation and testing. The separate
 subscriber instructions, station numbers and the blank service credential form.
 For visits to the sand filters, see the [site access requirements](engineering/site-access-and-neighbor.md).
 
-See [monitor order status](../PARTS.md#digikey-monitor-order).
+See [monitor parts and sources](../PARTS.md#current-dax-monitor-hardware).
 Lakeside retains the
 4 A CB5 provisionally, below the recommended 6 A minimum. [Protection and 120 VAC recovery](engineering/hardware-bring-up.md#monitor-supply-and-breaker-qualification)
 remain unverified at both stations.

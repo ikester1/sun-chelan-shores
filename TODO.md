@@ -13,9 +13,7 @@ for test procedures and the [register](septic/hardware/README.md) for installed 
 
 - [ ] Choose the monitor wiring test procedure using the installed panel
   controls, DAS indicators and volt-ohm meter.
-- [ ] Confirm credit for the [returned Mouser order](septic/PARTS.md#current-dax-monitor-hardware)
-  and track shipment of the replacement.
-- [ ] Check the [replacement router and two Wi-Fi antennas](septic/PARTS.md#current-dax-monitor-hardware) on receipt.
+- [ ] Confirm availability of the [router and two Wi-Fi antennas](septic/PARTS.md#current-dax-monitor-hardware).
   [Verify the delivered revision, T-Mobile firmware and antennas](septic/docs/engineering/hardware-bring-up.md#router-and-antennas). Complete [v3 Router App acceptance](septic/docs/engineering/hardware-bring-up.md#v3-router-app-acceptance), built-in Wi-Fi, service authentication and both sticker codes before printing or installing.
 - [ ] Before release, determine the RS-485 serial device on the selected hardware and fix that path in the native release. Until then the native prerequisite fails. Do not configure it in the field.
 
@@ -61,14 +59,9 @@ for test procedures and the [register](septic/hardware/README.md) for installed 
 - [ ] Confirm relay suffixes/LED legends for
   troubleshooting limits, Sand Filter GUI save/reopen, and native diagnostic/count
   sources. [Checklist](septic/docs/engineering/hardware-bring-up.md#open-drawing-and-equipment-checks).
-- [ ] Verify receipt of the [monitor supply and timer](septic/PARTS.md#digikey-monitor-order)
-  against the packing slips. Check the [two current switches](septic/PARTS.md#pump-current-switches)
-  for discrepancies. The supplier asks for notice within 48 hours of receipt.
-  Reconcile remaining procurement records and the intake's
-  purchasing identifiers. Verify enclosure and cable fit,
-  protection and combined supply load before installation.
-  [PARTS](septic/PARTS.md),
-  [intake provenance](septic/PARTS.md#unverified-procurement-references).
+- [ ] Verify the [supply and timer](septic/PARTS.md#current-dax-monitor-hardware)
+  model numbers, enclosure and cable fit, protection and combined supply load
+  before installation. Resolve the [unverified control-box designation](septic/PARTS.md#unverified-procurement-references).
 
 ## Documentation
 

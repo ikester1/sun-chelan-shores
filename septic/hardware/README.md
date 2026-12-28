@@ -15,7 +15,7 @@ Electrical feed topology upstream of the stations remains unverified.
 controller drawing and their sensing leads are proposed additions. They are
 excluded from the as-built controller record. Installation and electrical
 acceptance remain open. Existing meter and lamp circuits stay in service.
-See [switch order status](../PARTS.md#pump-current-switches) and the
+See [switch specifications](../PARTS.md#pump-current-switches) and the
 [commissioning checks](../docs/engineering/hardware-bring-up.md#pump-current-switches).
 
 One neutral from the panel containing the well shunt-trip

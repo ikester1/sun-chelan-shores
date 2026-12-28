@@ -1,6 +1,6 @@
 # DAS bench fixture
 
-[Test Recorder](docs/experiments.md#test-recorder) · [Parts and orders](PARTS.md) · [Open work](TODO.md)
+[Test Recorder](docs/experiments.md#test-recorder) · [Parts and sources](PARTS.md) · [Open work](TODO.md)
 
 A bench fixture supplies a physical monitor with the signals it would
 normally receive from a septic station. The [lab plan](docs/appliance-requirements.md#two-independent-fixtures)
@@ -48,10 +48,8 @@ with the booster disconnected. The native release needs the verified port.
 
 Review the [Rev K.9 design](pcb/README.md), [single-sheet PDF](pcb/output/pdf/das-fixture.pdf),
 [assembly PDF](pcb/output/pdf/das-fixture-assembly.pdf) and [full BOM](pcb/BOM.csv).
-Check the [DigiKey](PARTS.md#digikey-order) and
-[JLCPCB](PARTS.md#bare-board) records on receipt. Compare
-the [ordered components](pcb/DigiKey-order-candidate.csv), [stock](pcb/README.md#preliminary-cost)
-and [board](pcb/das-fixture.kicad_pcb) with the [schematic](pcb/das-fixture.kicad_sch).
+Compare the [DigiKey components](PARTS.md#digikey-parts), [stock parts](pcb/README.md#preliminary-cost)
+and [bare board](PARTS.md#bare-board) with the [schematic](pcb/das-fixture.kicad_sch).
 Check [U10 orientation](pcb/README.md#u10-orientation) before fitting the reference.
 
 Start with the [assembly and test procedure](pcb/assembly-and-test.md)

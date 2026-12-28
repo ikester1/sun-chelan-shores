@@ -32,14 +32,16 @@ Use the [assembly procedure](../pcb/assembly-and-test.md) and sheet 12 for readi
 
 **Lakeside first**   •   Board ____________
 
-Use the [order record](../PARTS.md) and [board parts list](../pcb/BOM.csv) to check deliveries. One complete fixture needs one of the five boards.
+Label one board **Fixture 1** and use that ID on the sheets. Check parts against the [source list](../PARTS.md) and [board parts list](../pcb/BOM.csv).
 
-### Already accounted for
+Print this checklist, the [assembly and test procedure](../pcb/output/pdf/das-fixture-assembly-and-test.pdf) and both [color drawings](../pcb/output/pdf/das-fixture-color.pdf) on Letter paper, one-sided in color at 100% (actual size). Check each 100 mm scale with a ruler. Keep the [schematic](../pcb/output/pdf/das-fixture.pdf) open on screen.
+
+### Parts for one board
 
 - [ ] **JLCPCB** · Inspect one K.9 board against step 02 of the [assembly procedure](../pcb/assembly-and-test.md). Check the twelve slots, antenna opening and mounting holes before soldering.
-- [ ] **DigiKey** · Match all 21 fixture lines and 62 units against the [purchase list](../pcb/DigiKey-order-candidate.csv). Expect 60 fitted parts including the headered Pico 2 WH and twelve relays, one dedicated 5 V, 2 A Phihong adapter for J1 and one spare capacitor.
+- [ ] **DigiKey** · Match all 21 fixture lines and 62 units against the [DigiKey list](../pcb/DigiKey-order-candidate.csv). Expect 60 fitted parts including the headered Pico 2 WH and twelve relays, one dedicated 5 V, 2 A Phihong adapter for J1 and one spare capacitor.
 - [ ] **C11** · Set out the 1 µF part for assembly. Bag the 2.2 µF spare separately.
-- [ ] **Omnixie** · Locate the received NCH6300HV booster and its terminals. Keep it separate through step 08.
+- [ ] **Omnixie** · Locate the NCH6300HV booster and its terminals. Keep it separate through step 08.
 
 ### Seven parts expected from stock
 
@@ -50,7 +52,7 @@ Use the [order record](../PARTS.md) and [board parts list](../pcb/BOM.csv) to ch
 | 2 | 470 kΩ, ¼ W, 1% | R14, R17 |
 | 1 | 100 kΩ, ¼ W, 1% | R16 |
 
-- [ ] Check markings, ratings, counts and measured values. Reserve the two purchased 100 kΩ parts for R29 and R30.
+- [ ] Check markings, ratings, counts and measured values. Reserve the two DigiKey 100 kΩ parts for R29 and R30.
 
 ### Check stock or obtain separately
 
@@ -113,7 +115,7 @@ Gather each group when you reach it in the [bench procedure](../pcb/assembly-and
 ### Booster and DAS • Steps 09–11
 
 - [ ] **Use the same DVM.** Have a qualified person inspect the meter, leads and insulated clips. Verify their [ratings](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.334) for the [full 230 V DC output](https://docs.omnixie.com/assets/products/nch6300hv/nch6300hv_datasheet_en_v1.0-final.pdf#page=2), common mode, environment and transients. Provide guarded test access and a known voltage source to check the meter. Stop if ratings are unknown.
-- [ ] **Step 11** · Locate the received [ICP DAS M-7058D-16-G CR](https://www.icpdas.com/en/product/M-7058D-16-G), separate 10–30 V DC supply, RS-485 cable and bench monitor. Keep field wiring out.
+- [ ] **Step 11** · Locate the [ICP DAS M-7058D-16-G CR](https://www.icpdas.com/en/product/M-7058D-16-G), separate 10–30 V DC supply, RS-485 cable and bench monitor. Keep field wiring out.
 
 > **Troubleshooting only.** If steady readings leave a fault unexplained, stop and isolate. Arrange rated high-voltage diagnostic equipment only as needed. Keep protective earth intact. Follow step 01 before every change.
 
