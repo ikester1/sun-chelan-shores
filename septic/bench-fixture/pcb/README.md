@@ -35,7 +35,7 @@ Sum Extended USD for the Fit, Supply and Spare rows.
 | BOM status | Quantity | Estimated purchases |
 | --- | ---: | ---: |
 | Fit · through-hole parts | 60 | $50.68 |
-| Stock · owner’s kits | 7 | $0.00 |
+| Stock · parts kits | 7 | $0.00 |
 | Supply · dedicated 5 V, 2 A adapter | 1 | $5.70 |
 | Spare · alternative 2.2 µF capacitor | 1 | $0.54 |
 | **Total** | | **$56.92** |
@@ -59,7 +59,7 @@ divider and discharge parts even where a kit value matches. The 15 pad
 references identify solder or test points already on the PCB.
 
 Listed Stock and prices are snapshots. They include indexed listings
-and the owner’s DigiKey counts for the relays and R51/R52.
+and DigiKey stock counts for the relays and R51/R52.
 Check quantities, prices and delivery dates in the cart before ordering.
 The estimate assumes the separate J8 charger is on hand. It excludes the
 [received Omnixie](../PARTS.md#booster), PCB, wiring,
@@ -264,7 +264,7 @@ hold current to 10 mA. The driver curves give estimates at these currents.
 Start the [assembly and test procedure](assembly-and-test.md) **before soldering**.
 Print the [bench copy and channel worksheet](output/pdf/das-fixture-assembly-and-test.pdf).
 Some resistance and orientation checks need empty footprints. Use the
-[one-page decision sheet](../docs/first-fixture.md) for the complete fixture.
+[one-page readiness checklist](../docs/first-fixture.md) for the complete fixture.
 Keep the Omnixie and DAS disconnected through step 08. Use the same
 guarded bank of twelve 150 kΩ loads for steps 08 and 10.
 
@@ -280,8 +280,7 @@ guarded bank of twelve 150 kΩ loads for steps 08 and 10.
   physical inputs and the monitor's assigned signals. Verify healthy
   standby after installing the selected station image.
 
-These are proposed bench checks. Record readings and unresolved faults
-with the equipment records. Hardware qualification, fault survival and
+Keep readings and unresolved faults on the channel worksheet. Hardware qualification, fault survival and
 unattended operation remain open.
 
 ## Reproduce the Review

@@ -14,8 +14,8 @@ the simplest design that fits the Pico and leaves time to investigate and
 retest both monitors. The window is a planning constraint, not a required
 endurance test.
 
-Run a realistic station for weeks without a laptop. The owner occasionally
-inspects it and introduces faults from an iPad. The fixture drives the real
+Run a realistic station for weeks without a laptop. Use an iPad for occasional
+checks and to introduce faults. The fixture drives the real
 DAS. The production monitor reads that DAS normally. The fixture never queries,
 grades or modifies the monitor. Compare their records separately.
 
@@ -177,7 +177,7 @@ verified and released. Sand Filter uses IN9 and IN10 and keeps IN11 low.
 | Float stuck wet or dry | Hold the contact independently of water level. Let the controller respond. |
 | Alternator, timer or selector | Model failed alternation, timer malfunction and OFF or HAND at the applicable component. |
 | Current switch or sensing relay | Model the failed indication independently of the underlying equipment. Respect its supply path. |
-| Station power loss | Use the browser to remove simulated station power. Continue inflow and model restoration. The owner interrupts real monitor power manually for a separate test. |
+| Station power loss | Use the browser to remove simulated station power. Continue inflow and model restoration. Test a real monitor power interruption separately by hand. |
 
 Every commanded combination must have an identifiable cause. Show actual
 modeled conditions separately from the commanded indications. The board
@@ -340,7 +340,7 @@ Opening, refreshing or closing the page must leave the experiment running
 as configured. Reject stale edits from either device. Keep the clock handoff
 and raw DAS endpoints private to the workstation.
 
-Allow the owner to [exercise the Pico appliance](experiments.md#real-time-appliance)
+Support [testing the Pico appliance](experiments.md#real-time-appliance)
 from the same iPad before the board arrives. Run the packaged software
 under Unix MicroPython with workstation substitutes for board services.
 Identify the real-time trial clearly. Give it independent station state

@@ -1,8 +1,7 @@
 # Current Status
 
-The monitor software and Windows simulator are implemented. No physical monitor
-installation or hardware-demonstrated Version 1 release has been accepted.
-Use [TODO](../../TODO.md) for unfinished work and approval states; use the
+The monitor software and Windows simulator are implemented. The monitors await installation and testing on real equipment before a
+Version 1 release. See [TODO](../../TODO.md) for open work and the
 [hardware checklist](engineering/hardware-bring-up.md) for equipment/site checks.
 
 ## Versions
@@ -71,7 +70,7 @@ The [HOA manual](sources/hoa-system-operating-manual.md#if-tap-water-stops-unexp
 describes the Lakeside well interlock as it is intended to work after installation.
 The [hardware register](../hardware/README.md) and [field checklist](engineering/hardware-bring-up.md#shared-well-interlock-and-ro-alarm-change--pending)
 still show the interlock, RO alarm change and breaker work as pending. Do not
-rely on automatic well shutoff until field acceptance.
+rely on automatic well shutoff until the installed interlock passes its tests.
 
 The homeowner guide leaves pump selection to the plumber. The electrical guide covers
 [manual control and the low-level cutoff](engineering/panel-sequence.md#circuit-evidence).
@@ -97,13 +96,11 @@ remain unverified at both stations.
   to about 130 psi. Operating pressure remains unmeasured. The
   [historical test near the well](engineering/references/site/historical-records.md)
   concerned a different section of pipe.
-- Hydraulic behavior is approximate: manifold elevations/participating storage
-  remain unknown. The [HOA guide](sources/hoa-system-operating-manual.md#when-the-high-water-alarm-sounds)
-  estimates about 100 gallons in the dosing tank before the inlet, not a measured
-  shared reserve or permission to use water. Confirm the alarm, inlet and lowest
-  spill elevations and effective gallons per inch before relying on a volume.
-  See [tank limits](engineering/lakeside-tank-layout.md).
+- The volume available before a spill remains unknown. Manifold elevations
+  and the contribution of the upstream tanks are unverified. The
+  [tank layout and hydraulic limits](engineering/lakeside-tank-layout.md#unresolved-hydraulic-information)
+  distinguish the dosing tank estimate from actual storage.
 - Sand Filter contactor identity and incomplete controller symbol references/pins
   remain unresolved. See [open drawing/equipment checks](engineering/hardware-bring-up.md#open-drawing-and-equipment-checks).
 - Temperature diagnostics exist; qualified automatic temperature notices remain
-  pending. Other unapproved changes stay in TODO, not the current behavior specification.
+  pending.

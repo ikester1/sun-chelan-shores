@@ -34,7 +34,7 @@ The [proposed IN9 connection](../../docs/engineering/fieldwork/lakeside-monitor-
 for shunt-trip voltage is absent from the native map pending field verification
 and release configuration. It cannot confirm that the well breaker opened.
 Use the selected role's current wiring references and verify every channel against
-the installed panel. Record physical acceptance results in the installation records.
+the installed panel. Keep the installed channel assignments and any discrepancies with the equipment records.
 [etc/check](etc/check) lists all detected missing prerequisites and fixes, including absent
 Python. [etc/init](etc/init) manages one supervisor/monitor. An admitted start
 publishes the RAM SMS hook before requesting the supervisor.
@@ -82,7 +82,7 @@ stay unavailable. Temperature parsing and a high-temperature diagnostic finding
 exist, but automatic temperature notices and actual sensor support remain open.
 The [hardware checklist](../../docs/engineering/hardware-bring-up.md#open-drawing-and-equipment-checks)
 owns device-wide SMS accounting, firmware authentication, diagnostic fields and
-runtime qualification. See [TODO](../../../TODO.md) for follow-up and approval states.
+runtime qualification. See [TODO](../../../TODO.md) for remaining work.
 
 ## v3 SDK and Reference Applications
 

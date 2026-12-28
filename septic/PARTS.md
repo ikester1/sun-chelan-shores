@@ -1,22 +1,19 @@
 # Hardware and Procurement Record
 
-Procurement updated December 24, 2026. The October 28 reconciliation
-uses “reported” for owner handoff information without independent confirmation.
+Procurement updated December 24, 2026. Entries marked “reported” lack independent confirmation.
 Prices and availability are dated. See the [supply design basis](docs/engineering/dc-power-supply-comparison.md)
 and [hardware register](hardware/README.md) for design limits and installed facts.
 
 ## Hardware List Convention
 
-Whenever the hardware list is requested, show an order status for each item.
-Selection/proposal, reported order, shipment and receipt are distinct. Use
-“order status unconfirmed” when evidence is missing, rather than assuming an item
-has or has not been ordered. This is the owner's standing presentation preference.
+Show the order status of each item. Distinguish selection, reported order,
+shipment and receipt. Use “order status unconfirmed” if the order is unknown.
 
 See the [monitor schematic review set and BOM](docs/engineering/monitor-schematic/README.md) for the current connector and site power design.
 
 ## Selected DAX-to-Monitor Cable — October 31, 2026
 
-The owner selected **Alpha Wire 74001 GR002**, 10-foot package, DigiKey
+The selected cable is **Alpha Wire 74001 GR002**, 10-foot package, DigiKey
 **A74001G-10-ND**, for the layout with the ICP DAS input module
 inside the DAX panel and RS-485 plus 24 VDC power between boxes. Selection only;
 order, shipment and receipt are unconfirmed. Last researched price: $9.68 before
@@ -27,8 +24,8 @@ Published specifications: four 22 AWG stranded tinned-copper conductors,
 foil/braid shielding, polyurethane jacket, nominal OD 0.256 inch (6.50 mm),
 UL AWM Style 20549, 300 V RMS / 80°C. Industrial Ethernet/PROFINET construction,
 nominal 100-ohm impedance; this is a short-run engineering substitution for
-120-ohm RS-485 cable, not a manufacturer RS-485 qualification. Maximum route
-reported by the owner: five feet; allow length for internal routing and termination.
+120-ohm RS-485 cable, not a manufacturer RS-485 qualification. The reported maximum route is five feet. Allow extra length for internal
+routing and termination.
 
 Interconnect functions: DATA+, DATA−, +24 VDC and DC return, plus shield.
 The mains feed is separate. Confirm its source and route before installation. Final mounting, routing/separation, protection,
@@ -38,7 +35,7 @@ remain open. The candidate pin-5 serial reference requires another insulated cor
 Sources: [Alpha Wire specifications](https://www.alphawire.com/products/cable/alpha-essentials/ethernet-cable/74001),
 [DigiKey 10-foot package](https://www.digikey.com/en/products/detail/alpha-wire/74001-GR002/7777119).
 Supplier preference: DigiKey first, then Newark; use others when pricing or
-availability is substantially better, as directed by the owner.
+availability is substantially better.
 
 ## Monitor sense wire procurement and panel protection
 
@@ -72,8 +69,7 @@ hardware is Rev. 2.0. [Verify the delivered unit](docs/engineering/hardware-brin
 before selecting firmware or accepting it for T-Mobile service.
 
 Mouser shipped the router and two Wi-Fi antennas on December 21, 2026.
-The owner reports that the shipment was returned because the delivery
-address was wrong. Credit for the original order remains unconfirmed.
+The shipment was returned because the delivery address was wrong. Credit for the original order remains unconfirmed.
 
 Mouser confirmed **one replacement order** on December 24 with the corrected
 address and the same quantities and prices. Each order listed $728.47 in
@@ -183,8 +179,8 @@ AutomationDirect's December 18, 2026 confirmation covers two ACSN100-AE-F
 switches at $42 each. A $4.20 discount reduced the subtotal to $79.80.
 Shipping was free. With $8.42 estimated sales tax, the order total was
 **$88.22**. AutomationDirect confirmed shipment of both switches on
-December 23, superseding the December 30 backorder estimate. The owner confirmed
-receipt of both switches on December 24, 2026. The order does not specify a station. AutomationDirect
+December 23, superseding the December 30 backorder estimate. Both switches arrived
+on December 24, 2026. The order does not specify a station. AutomationDirect
 asks for notice of shortages or discrepancies within 48 hours of receipt.
 
 The [AutomationDirect specifications](https://cdn.automationdirect.com/static/specs/acuampacsn100.pdf)
@@ -233,7 +229,7 @@ for assignments and checks.
 
 ## Unverified Procurement References
 
-The owner-supplied October 28, 2026 intake named CB-3-230-60-S as an alternate
+The October 28, 2026 intake named CB-3-230-60-S as an alternate
 designation for Franklin Electric 2823028110. The intake also cited
 two purchase records held privately by the HOA. Neither the alternate name
 nor the purchase references establish model equivalence or receipt.

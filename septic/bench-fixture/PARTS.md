@@ -8,8 +8,6 @@ Shipment dates use Pacific time.
 
 Use the [stock and equipment checklist](docs/first-fixture.md) or its
 [print copy](pcb/output/pdf/first-fixture.pdf) to stage the first fixture.
-Keep delivery evidence here. Tick the printed lists after identifying
-the actual parts and instruments.
 
 | Item | Available or ordered for Lakeside | Additional needs for Sand Filter |
 | --- | --- | --- |
@@ -17,7 +15,7 @@ the actual parts and instruments.
 | Board components | All 60 purchased parts ordered, including one Pico and twelve relays. Verify the seven kit parts. | One more set of 60 and another seven kit parts. |
 | Power and booster | One J1 adapter ordered. One Omnixie received. J8 charger assumed on hand. | Another J1 adapter, booster and separate J8 charger. |
 | Mechanical and wiring | Harness, guards, insulated supports, cable restraints and enclosure unconfirmed | A separate complete set. Check the first fit before duplicating it. |
-| Bench instruments | Use the owner's DVM for booster and DAS voltage checks after verifying battery operation and meter and accessory ratings. Use the OWON VDS1022I and original Joulescope only at low voltage with the booster absent. Confirm the Joulescope model. | Reuse the instruments and temporary loads. |
+| Bench instruments | Use the DVM for booster and DAS voltage checks after verifying battery operation and meter and accessory ratings. Use the OWON VDS1022I and original Joulescope only at low voltage with the booster absent. Confirm the Joulescope model. | Reuse the instruments and temporary loads. |
 | DAS and monitor | [First DAS received, router reordered](../PARTS.md#current-dax-monitor-hardware). Verify the separate supply and RS-485 connection. | Confirm a [second DAS](../PARTS.md#sand-filter-monitor-hardware) and monitor set before planning concurrent trials. |
 
 The second column records order coverage. Check stock and the first
@@ -101,12 +99,12 @@ On receipt, compare the packing slip and parts with the
 [purchase CSV](pcb/DigiKey-order-candidate.csv), including the 2.2 µF
 spare on line 22. Fit the **1 µF** part from line 21 at C11 and
 keep the spare off the board. The [seven kit parts](pcb/README.md#preliminary-cost)
-still come from the owner's stock.
+still come from stock.
 
 ## Bare board
 
-The owner ordered the [Rev K.9 bare board](pcb/README.md#fabrication-files)
-from JLCPCB on December 21, 2026. JLCPCB approved `DAS-Rev-K9-JLCPCB_Y2`
+The [Rev K.9 bare board](pcb/README.md#fabrication-files) order went to
+JLCPCB on December 21, 2026. JLCPCB approved `DAS-Rev-K9-JLCPCB_Y2`
 at order review and said it would prepare the production files. The PayPal
 receipt shows **$54.98 USD** paid to JLCPCB without an itemized breakdown.
 
@@ -116,7 +114,5 @@ number was issued. Carrier pickup and receipt remain unconfirmed.
 
 ## Booster
 
-The owner confirmed receipt of one **Omnixie NCH6300HV** on December 18,
-2026. The [preliminary fixture BOM](pcb/BOM.csv) lists it as
-received. [Electrical review](pcb/README.md#electrical-review)
+One [Omnixie NCH6300HV](pcb/BOM.csv) arrived December 18, 2026. [Electrical review](pcb/README.md#electrical-review)
 and qualification of the assembled fixture remain open.

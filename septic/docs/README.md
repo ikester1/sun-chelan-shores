@@ -21,7 +21,7 @@ when two sources disagree.
 | Paired installation, enrollment and removal | [Pairing Lifecycle](engineering/pairing-lifecycle.md) and [Internal Storage Repair and Monitor Replacement](engineering/configuration-backup.md) |
 | Observable controller signals | [Panel sensing review](engineering/panel-sensing-capability-review.md) |
 | Current implementation and limits | [Current Status](status.md) |
-| Unfinished work and approval states | [Active Backlog](../../TODO.md) |
+| Unfinished work and open decisions | [Active Backlog](../../TODO.md) |
 | Checks to do on real hardware and at installation | [Hardware and installation checklist](engineering/hardware-bring-up.md) |
 | Reader background and needs | [Target Audience Profile](../../docs/audience-profile.md) |
 | Writing and visual conventions | [Writing Style Guide](../../style_guide.md) |

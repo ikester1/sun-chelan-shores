@@ -18,8 +18,7 @@ limits, authorization or installation compatibility. Contactor/current indicatio
 also do not prove water flow. New construction or replacement of failed controls
 would justify a fresh matched comparison rather than extending this dated analysis.
 
-No vendor was contacted and no purchase or control-panel replacement was authorized
-by this research. Any future quotation must match verified pump/starter ratings,
+No vendor was contacted. Any future quotation must match verified pump/starter ratings,
 existing float/timer behavior, cellular-only service, power-loss behavior, metering,
 recipient needs and complete commissioning cost.
 

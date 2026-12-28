@@ -1,6 +1,6 @@
 # Optional On-Request Tests
 
-Show this menu on request. Keep the IDs stable and let the owner choose.
+Show this menu on request. Keep the IDs stable.
 Use isolated data. The scenarios require explicit authorization, even when
 routine tests cover part of a scenario. Ask before adding missing scripts or
 changing product code. Report the actual coverage. Run commands from `septic/`.
@@ -23,7 +23,7 @@ external supervisor recovery tests (tests/test_stall_watch.py).
 
 ## Accelerated Long-Run Simulation
 
-Multi-year simulations run only when the owner explicitly asks for one. They are
+Run multi-year simulations only on explicit request. They are
 never routine verification. When requested, run the Lift Station with no Sand
 Filter configured through ten years of random active and idle days with:
 

@@ -1,12 +1,9 @@
-# Handoff: Start Here
-
-For a new maintainer or a different assistant picking up the septic monitor work.
-Keep this page short and current; it is not a log.
+# Septic monitor references
 
 1. [Working instructions](AGENTS.md) and the root [AGENTS.md](../AGENTS.md):
    authorization rules, standing permissions and project conventions.
 2. [Current status](docs/status.md): present implementation and limits.
-   [Active backlog](../TODO.md): unfinished work and approval states.
+   [Active backlog](../TODO.md): unfinished work and open decisions.
 3. [Requirements](docs/requirements/requirements.md) and
    [decisions](docs/decisions/decisions.md): approved behavior and its rationale.
 4. [Hardware register](hardware/README.md) and the

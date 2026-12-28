@@ -8,8 +8,8 @@ station, uphill pipe, sand filter and drainfield.
 **Sun Chelan Shores’ sand filter is uphill from the common mounting panel.**
 JROC’s is lower down, near the panel. The controls for the two systems
 are separate. In the [2016 view looking downhill](../images/homeowner/sand-filter-bed.jpg)
-the owner identifies the capped ends of our laterals on the right,
-the panel below and JROC’s filter near it. See the marked photograph
+the capped ends of our laterals are on the right. The panel is below,
+with JROC’s filter nearby. See the marked photograph
 in [Visiting the Sand Beds](../sources/hoa-system-operating-manual.md#visiting-the-sand-beds).
 The two systems also used an abandoned multi-conductor cable between
 the lift stations and sand filter area. The Lakeside and Sand Filter

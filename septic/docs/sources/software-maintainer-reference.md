@@ -155,11 +155,9 @@ In revision X.Y, X identifies the protocol. Keep X at 1 until explicit release, 
 
 # Maintaining the Project
 
-## Start, Stop and Hand Off
+## Starting and stopping the simulator
 
-From the septic directory, run `./start_simulator` or `./stop_simulator`. Closing a browser leaves the backend running. Follow septic/AGENTS.md for the launch link, replacement approval and restarts. Leave browser windows closed unless asked to open them.
-
-Read SESSION_HANDOFF.md for the order of references. Check the root TODO.md and the scope of approval before coding. Document the purpose of each function and explain any lint exceptions.
+From the septic directory, run `./start_simulator` or `./stop_simulator`. Closing a browser leaves the backend running. See septic/AGENTS.md for restarts and replacing an existing session.
 
 ## Subscriber Message Delivery
 
@@ -309,7 +307,7 @@ The simulator's float tree shows actual physical contacts and manual holds. Its 
 
 ## Installation Names and Controller Roles
 
-Guided setup saves the station and text number before asking about an existing monitor. The first installation creates a subscribed administrator. A new partner inherits the operating station’s site and subscribers. A restart preserves pending enrollment. On completion, monitoring begins if the runtime prerequisites are met. Keep physical acceptance evidence separately. Set reset polarity only after qualifying the installed timer.
+Guided setup saves the station and text number before asking about an existing monitor. The first installation creates a subscribed administrator. A new partner inherits the operating station’s site and subscribers. A restart preserves pending enrollment. On completion, monitoring begins if the runtime prerequisites are met. Set reset polarity only after qualifying the installed timer.
 
 Set only `site_name` for the location. A blank site omits the prefix. Configuration derives the local and remote display names from the controller roles, including when loading legacy settings. Paired reports use Septic System. The source adds the site and heading once before relay.
 
@@ -381,11 +379,11 @@ The proposed Omron timer switches DC power to the DAS and router (including buil
 
 ## Shared Text and Web Status
 
-For a text, a public portal request or a service overview, start in `core/homeowner_status.py`. One assessment selects observations, request outcomes by source and water-use advice. Then `core/sms_text.py` renders the report and headline. Preserve the text behavior as the baseline. Ask the owner before changing that behavior or duplicating logic to preserve it.
+For a text, a public portal request or a service overview, start in `core/homeowner_status.py`. One assessment selects observations, request outcomes by source and water-use advice. Then `core/sms_text.py` renders the report and headline. Keep text behavior as the baseline and reuse the same logic on the web.
 
 Opening the web page, selecting System Status or choosing Refresh starts one bounded request or joins the one in progress. Background polls rerender current observations without another partner exchange. One RAM web slot shares the existing request registry and transfer; it never becomes an SMS recipient or weekly broadcast. The same 30-second deadline, urgent override and missing-partner policy apply. Service Overview no longer reads a saved status file. Its warning banner uses the assessment headline. Health shows local diagnostics. A STATUS DETAILS text can request both monitors.
 
-Record the wiring checks in the hardware acceptance record. Local setup tracks identity and enrollment independently of transient link verification or list synchronization. The separate relationship display uses the running pairing owner; offline state reports relationship status unavailable, and required prerequisite failures are taken from the existing preflight report. Pending or damaged relationships require service attention. Public partner checks appear only for configured partners. A scheduled visit pauses septic monitoring while live diagnostics remain available.
+Use the station worksheets to check the wiring. Local setup tracks identity and enrollment independently of transient link verification or list synchronization. The separate relationship display uses the running pairing owner; offline state reports relationship status unavailable, and required prerequisite failures are taken from the existing preflight report. Pending or damaged relationships require service attention. Public partner checks appear only for configured partners. A scheduled visit pauses septic monitoring while live diagnostics remain available.
 
 Guide downloads use an allowlist of PDF routes and attachment disposition. Source checkouts prefer approved published PDFs. Installed packages use the copies they ship. The public listener exposes no settings or credentials through these routes. The public header shows the local text number or its unconfigured state, then the configured partner’s name and number. Public subscriber rows and local Health omit numbers at the source. Cellular Test groups public partner and loopback checks. Subscriber numbers and Text a Subscriber require Service Sign-In. The server limits tests to current subscribers. No downloadable monitor backup or restore operation remains.
 

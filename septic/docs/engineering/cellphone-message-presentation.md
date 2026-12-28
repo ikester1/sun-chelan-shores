@@ -63,7 +63,7 @@ wording owner, but different purposes do not require identical messages.
 Use the same homeowner and administrator message flows and verbiage for equivalent
 conditions at Lakeside and Sand Filter whenever accurate. Changing a flow or phrase
 for one station includes reviewing and updating its counterpart, affected guide
-examples and relevant tests without requiring another owner request. Apply this
+examples and relevant tests. Apply this
 to initial warnings, reminders, administrator explanations, escalation and recovery.
 
 Prefer shared formatters, complete statements and common notification policy;
@@ -88,8 +88,7 @@ station-specific sensing and deadlines, distinguish untimed Lag from a delayed
 additional-pumping request, and retain necessary direct-delivery exceptions.
 An alarm at one station must not imply a condition at the other. If shared behavior
 or wording cannot be achieved accurately or without unreasonable complexity,
-explain the constraint and proposed exception to the owner before adopting a
-silent difference. This standing rule does not authorize behavioral changes beyond the accepted requirements.
+explain why the station needs a different response.
 
 ## STATUS DETAILS
 
@@ -167,8 +166,8 @@ explicitly matching notice family: unrelated announcements must remain independe
 Keep command confirmations personal. Do not maintain a second detailed STATUS DETAILS
 formatter/cache for the peer; append its requested local report. Preserve necessary
 operational snapshots and conservative advice independently of that rendered text.
-Ask the owner before an exception or consolidation reduces delivery reliability,
-worsens homeowner understanding or introduces additional complexity.
+Flag any tradeoff in delivery reliability, clarity or complexity before changing
+how messages are assembled.
 
 
 ### Compact HELP and Coordination
@@ -224,8 +223,7 @@ freshness and recovery remain technical contracts above, not editorial choices.
 
 The public portal and service overview reuse the requested STATUS lifecycle,
 per-source freshness and common advice in `core/homeowner_status.py`. Keep text
-behavior as the baseline; ask the owner before changing text behavior or adding
-duplicate logic to preserve it. Appropriate diagnostic/detail differences remain,
+behavior as the baseline and reuse its logic. Appropriate diagnostic/detail differences remain,
 but web banners must not make independent water-use decisions. A saved report file
 or earlier successful exchange cannot answer a new request. Background display
 polls never initiate inter-station exchanges. See

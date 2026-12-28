@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 216" width="900" height="216" role="img" aria-labelledby="title">
-  <title id="title">A shared well and six pressure tanks supply four homes</title>
+  <title id="title">A shared well and six pressure tanks supply four homes and summer lawn irrigation on the fifth lot</title>
   <defs>
     <g id="tank" stroke="#17516b" stroke-width="2.5">
       <rect width="31" height="80" rx="14" fill="#9ad6e6"/>
@@ -14,24 +14,36 @@
     <path id="arrow" d="M0 0h62m-11-10L62 0 51 10" stroke="#197799" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
   </defs>
   <rect width="900" height="216" rx="16" fill="#eff7f8"/>
+  <g transform="translate(-21 0)">
   <path d="M48 76h162v67H48Z" fill="#e6d6b7"/>
   <path d="M48 114q20-8 40 0t40 0 40 0 42 0v29H48Z" fill="#83cadf"/>
   <path d="M48 76h162" stroke="#619672" stroke-width="5"/>
   <path d="M116 136V61h24v75" fill="#fff" stroke="#244b52" stroke-width="3"/>
   <path d="M128 124V44h52" fill="none" stroke="#197799" stroke-width="6"/>
   <rect x="120" y="107" width="16" height="26" rx="4" fill="#244b52"/>
-  <use href="#arrow" x="236" y="90"/>
-  <g transform="translate(335 54)">
+  </g>
+  <use href="#arrow" x="206" y="90"/>
+  <g transform="translate(290 54)">
     <use href="#tank"/><use href="#tank" x="39"/><use href="#tank" x="78"/>
     <use href="#tank" x="117"/><use href="#tank" x="156"/><use href="#tank" x="195"/>
   </g>
-  <use href="#arrow" x="590" y="90"/>
+  <use href="#arrow" transform="translate(534 90) scale(.80 1)"/>
+  <g transform="translate(45 22) scale(.81)">
   <path d="M683 139h170" stroke="#619672" stroke-width="5"/>
   <use href="#home" x="714" y="103"/><use href="#home" x="772" y="103"/>
   <use href="#home" x="685" y="137"/><use href="#home" x="801" y="137"/>
-  <g font-family="Arial, sans-serif" font-size="23" font-weight="bold" fill="#173e4e" text-anchor="middle">
-    <text x="128" y="185">Shared well</text>
-    <text x="448" y="185">Six pressure tanks</text>
-    <text x="768" y="185">Four homes</text>
+  </g>
+  <g transform="translate(-14 0)" stroke-linecap="round" fill="none">
+    <path d="M763 82v20m-10-10h20" stroke="#244b52" stroke-width="4"/>
+    <path d="M794 136h82m-76 0-4-10m14 10 4-10m49 10-3-8m12 8 4-10" stroke="#619672" stroke-width="4"/>
+    <path d="M835 133v-29m-8 0h16" stroke="#244b52" stroke-width="6"/>
+    <path d="M834 96q-23-68-46-18m49 18q23-68 46-18M835 92V44m-9 53q-21-24-36 1m54-1q21-24 36 1" stroke="#197799" stroke-width="4" stroke-dasharray="6 7"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="23" font-weight="bold" fill="#173e4e" text-anchor="start">
+    <text x="49" y="185">Shared well</text>
+    <text x="307" y="185">Six pressure tanks</text>
+    <text x="606" y="185">Four homes</text>
+    <text x="772" y="171">Summer</text>
+    <text x="765" y="197">irrigation</text>
   </g>
 </svg>

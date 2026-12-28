@@ -81,7 +81,7 @@ Restore the chosen handler after the experiment and retain no real SMS data.
 This is a future test proposal, not something executed or installed. If the hook
 supplies all needed text, keep the simple path. If it actually discards required
 text, investigate vendor-supported full-text access or AT-SMS. Seek vendor
-clarification if six/seven or other behaviors remain inconsistent. Any new receive path requires owner design/implementation approval.
+clarification if six/seven or other behaviors remain inconsistent.
 
 ## Implemented Receive Model
 

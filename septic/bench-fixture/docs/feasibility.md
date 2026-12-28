@@ -156,8 +156,7 @@ processes every elapsed second once and preserves prior timestamps.
 
 Keep desktop files, the full calendar library and paired simulation
 on the host. The [appliance calendar](../fixture/targets/pico/calendar.py)
-resolves local start times from the packaged rules. A future change to the desktop simulator itself needs
-separate approval. Check volume balance, threshold crossings, current
+resolves local start times from the packaged rules. Check volume balance, threshold crossings, current
 edges, doses and channel sequences against both independent cases and
 the resulting household schedule.
 
@@ -411,7 +410,7 @@ serializes snapshots. Both targets use the same
 [32-step planner](../fixture/core/planner.py) and [station view](../fixture/core/view.py).
 The [appliance server](../fixture/targets/pico/server.py) admits up to four
 clients with bounded reads and writes. It has no speed or simulator input
-endpoint. The owner admits one manual electrical change per observation.
+endpoint. The station loop accepts one manual electrical change per observation.
 The request revision protects pending edits from obsolete forms. Measure
 response time and heap costs on the board before enabling physical outputs.
 
@@ -433,7 +432,7 @@ invalid files, conflicting holds, all 32 steps and downloads during activity.
 On the Pico, interrupt a plan write and confirm that a valid prior copy
 survives for inspection. Reboot into healthy Standby with no active plan.
 
-## Recommended sequence after implementation approval
+## Bench test sequence
 
 For the next phase, protect the [qualification window](appliance-requirements.md#purpose-and-boundaries)
 by measuring Pico limits early. Keep plan editing and graphics

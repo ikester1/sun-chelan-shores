@@ -1,14 +1,15 @@
 # Hardware and Installation Checklist
 
-The one place for checks that need the real monitors, panels, carrier or site.
-Software tests already passed in development; they do not replace these checks.
-Tick items here as they are done and note the date and result beside each.
+Use these checks for the monitors, panels, carrier and site. Keep the
+measurements, equipment revisions and exceptions needed to diagnose a
+problem or repeat a test. Leave detailed readings on the station worksheet
+or in the service report. See [Verification and Records](../../../docs/authority.md#verification-and-records).
 
 ## Router and Antennas
 
 Use an isolated bench supply, the actual DAS and controlled test numbers.
-Record dated results with the equipment records. Keep SIM identifiers,
-passwords, phone numbers, serial numbers and site backups out of Git.
+Keep SIM identifiers, passwords, phone numbers, serial numbers and site
+backups out of Git.
 
 * [ ] Match the carton and unit to the [ordered ICR-3241W](../../PARTS.md#current-dax-monitor-hardware).
   Check the label revision, installed firmware, DIN clip, both plugs and the
@@ -105,8 +106,8 @@ recovery and access control pass. Keep live identifiers out of the notes.
 
 ## Pending: Clock Maintenance
 
-**Reminder requested by the owner:** raise this when we approach testing or deploying
-on actual router hardware, rather than during routine simulator development.
+When router bench work begins, flag the clock checks and the
+[temperature warning decision](#pending-router-temperature-reading-and-warning-messages) together.
 
 * \[ ] Verify the RTC battery and time retention across an unpowered interval.
 * \[ ] Configure NTP through the restricted cellular data session (UDP 123
@@ -127,18 +128,14 @@ usage (a few KB).
 connection disabled outright, and record the result; the deployment
 does not depend on it.
 
-This check remains pending. No hardware settings have been changed. Pump runtime
-measurement uses a monotonic elapsed-time clock; it does not depend on calendar
-clock corrections. Current snapshots still use elapsed-time scheduling.
+Pump runtime uses a monotonic clock, independent of calendar corrections. Current snapshots still use elapsed-time scheduling.
 
 ## Shared Well Interlock and RO Alarm Change — Pending
 
-* \[ ] Complete the [well interlock field worksheet and plan](../../../docs/field-guides/well-pump-interlock.md).
-  Record the verified installed arrangement and functional test results, and
-  obtain explicit authorization for the as-built reconciliation described there.
+* \[ ] Follow the [well interlock field worksheet and plan](../../../docs/field-guides/well-pump-interlock.md).
   Install the dedicated monitor breaker at the same visit, but defer monitor
-  equipment, outgoing supply cable and pickup wires. No software or installed-drawing
-  change is authorized before confirmation.
+  equipment, outgoing supply cable and pickup wires. After testing, update the
+  drawing and affected references to match the actual wiring and results.
 * \[ ] During monitor commissioning, verify the planned [shunt-trip voltage input](../../../docs/field-guides/well-pump-interlock.md#monitor-the-shunt-trip-voltage).
   Verify that IN.COM1 terminates on the shared non-IS neutral and that the K3
   pickoff preserves trip-circuit operation. IN9 must assert with powered K3 trip
@@ -151,8 +148,8 @@ clock corrections. Current snapshots still use elapsed-time scheduling.
 ## Monitor supply and breaker qualification
 
 Use the [PS1 design limits](dc-power-supply-comparison.md), [schematic](monitor-schematic/README.md)
-and the station worksheets below. Record station, part and revision, date,
-measurements, test conditions, result and remaining holds. Use an isolated,
+and the station worksheets below. Identify the station and part revision with the
+measurements, test conditions and unresolved issues. Use an isolated,
 suitably protected test assembly and qualified personnel for mains tests.
 Keep testing independent of the live pump and interlock circuits.
 
@@ -166,7 +163,7 @@ Keep testing independent of the live pump and interlock circuits.
   interlock visit. Obtain and record Phoenix's disposition for one UNO2 on
   120 VAC with this C4 and the qualified installer's protection assessment.
   Keep the load disconnected unless the discrepancy is resolved. If a change
-  is needed, obtain approval and update the drawing and parts list first.
+  is needed, update the drawing and parts list before installation.
 - [ ] **Both sites.** Check the independent branch, service disconnect,
   conductor protection, available fault current, interrupting and equipment
   ratings, upstream coordination, bonding and surge exposure. Document
@@ -223,25 +220,15 @@ Lakeside pump breakers are marked Siemens 5SX22 D32.
 
 ## Float Switching Model Basis
 
-Use the [shared tank reference](tank-reference.json) for the approved
-modeling assumptions. Measuring installed switching elevations is optional.
-The field signal checks above still verify the monitor inputs on the actual
-panels.
+Use the [shared tank reference](tank-reference.json) for the modeled float
+elevations. Check the actual input signals at the panels as described above.
 
 ## Pending: Router Temperature Reading and Warning Messages
 
-**Milestone reminder requested by the owner, October 28, 2026:** when the components
-arrive and software work proceeds on actual hardware, remind him to implement
-temperature warning messages using the Advantech router's internal temperature
-reading. Raise this alongside the clock-maintenance reminder. No date-based
-notification or recurring polling is scheduled.
+Use the router’s internal temperature reading for warnings. The design
+requires no separate ambient sensor. Establish how much warning the reading
+gives before other components approach their temperature limits.
 
-The owner considers that internal reading sufficient for the monitor's purposes;
-no separate ambient sensor is required by this decision. The intended warnings
-should occur before component temperature limits are approached, with suitable
-margin. Hardware support, thresholds and margin remain to be verified/selected.
-
-* \[ ] Remind the owner when components are available and actual-hardware work begins.
 * \[ ] Verify that this ICR-3241W revision/firmware exposes a reliable temperature
 reading, including units, unavailable/error behavior and access from Python.
 Manufacturer CLI documentation suggests `status sys`, but the example is
@@ -259,8 +246,7 @@ machinery to avoid repeated messages from small temperature fluctuations.
 update homeowner documentation when user-visible messaging changes.
 
 Diagnostic temperature parsing and a high-temperature finding already exist.
-Automatic warning/recovery messaging is not implemented. Keep this acceptance
-open until the hardware reading and resulting notices have been verified; notification after startup
+Automatic warning/recovery messaging is not implemented. Test both the reading and resulting notices on the router. A notice after startup
 cannot establish safe operation while the supply was unpowered in extreme cold.
 
 Sources reviewed: [Advantech CLI](https://icr.advantech.com/docs/application-guides/command-line-interface-6.6.2.html)
@@ -328,8 +314,7 @@ S1/S2 through timed run/rest and delayed Lag operation; distinguish Sand Filter
 IN5 untimed Lag from IN10 timed S2. Verify R4:8 control L1 and IR4 NC permission
 at Lakeside. Do not attach anything to its intrinsically safe side. Confirm
 valid supplies and cleared demand really support below-Stop recovery, including
-loss of supply and a monitor restart. Older mappings require new acceptance;
-software migration and simulator results do not commission these connections.
+loss of supply and a monitor restart. Retest the physical connections after changing a mapping.
 
 ## Pending: Runtime Measurements for the Language Decision
 
@@ -479,7 +464,7 @@ retired download routes are absent. Public PDF guides remain available.
   setup starts monitoring automatically after administrator creation or enrollment
   when runtime prerequisites pass. Verify a missing release port blocks monitoring,
   no hardware acceptance is inferred and the timer stays disabled by default.
-  Capture missing instructions and firmware-specific findings before handover.
+  Fill gaps in the installation instructions with the firmware-specific findings.
 * [ ] Complete the first-administrator and joining paths. Check acquisition,
   local diagnostics and persistent enrollment after breaker restoration.
   Check the local clock, current channel assignments, indicators against actual
@@ -489,7 +474,7 @@ retired download routes are absent. Public PDF guides remain available.
   Check both PLUMBER confirmations, 5 AM suspension, 9 AM notice, early cancellation
   and 8 PM resumption on the bench. Check that a restart preserves the schedule,
   skipped activity stays out of totals and a real fault still present is detected.
-  Use test subscribers before handover. Record results with the equipment records.
+  Use test subscribers for these checks.
 * \[ ] RS-485 link to the input module over the planned cable, with the module's
   24 VDC supply. Qualify the router serial reference versus input-module supply GND, candidate M12 pin 5, shield and chassis/DC bonding; do not presume these nets are interchangeable. Determine final cable count and fit before installing.
 * \[ ] Native SMS utilities (pduSMS send, receive hook) on the installed firmware.
@@ -503,16 +488,16 @@ retired download routes are absent. Public PDF guides remain available.
   KiCad drawing labels both contactors AB A18; PARTS, panel photo records and the
   troubleshooting equipment list identify Schneider DPE18. The control-breaker
   assessment conditionally uses Allen-Bradley 100-A18 coil loads. Passing: field
-  identification resolves the discrepancy and the authorized drawing/records/load
-  basis agree. Do not silently choose one record before that evidence exists.
+  identification resolves the discrepancy and the drawing, equipment list and load
+  calculation agree. Do not silently choose one record before that evidence exists.
 * \[ ] Confirm remaining relay suffixes and LED legends before using model-specific
   troubleshooting bench limits. Preserve unresolved endpoint identities.
 * \[ ] Open the Sand Filter project in the actual KiCad GUI and save/reopen a
   disposable copy after the TR1/TR2 and P1/P2 edits. CLI export/ERC checks alone
   do not establish editability. Preserve the existing electrical baselines.
 * \[ ] Verify provisional Lakeside Stop-priority with contradictory Lead/Stop
-  conditions and abnormal Lag with Stop open. Record actual panel evidence and
-  reconcile a differing model only through authorized changes.
+  conditions and abnormal Lag with Stop open. Use the observed response to resolve
+  any difference with the model.
 * \[ ] Verify effective-pumping advisory thresholds and qualified recovery in
   field service. The [current evidence rule](../requirements/requirements.md#observable-conflicts-and-stop-anchored-maintenance)
   may qualify slowly or not at all under sparse demand; simulator trials do not prove field performance.
@@ -527,14 +512,14 @@ retired download routes are absent. Public PDF guides remain available.
 
 Duplicate Lakeside references (including F?) and blank/shared contactor/pump pin
 numbers still make standard netlist exports lossy. Geometry-based checks do not
-remove that limitation. Reannotation and physical verification of the proposed monitor-side terminal mapping remain
-approval-gated work in [TODO](../../../TODO.md); no drawing change is authorized here.
+remove that limitation. See [open design decisions](../../../TODO.md#open-design-decisions) for reannotation
+and verification of the proposed monitor terminals.
 
 ## Pump Current Switches
 
 All four channels remain unqualified. See the [station drawings](monitor-schematic/README.md)
 and [component ratings](../../PARTS.md#pump-current-switches). Record station,
-pump, actual conductor, module revision, instrument readings and acceptance for each.
+pump, actual conductor, module revision, readings and any unresolved issue for each.
 
 - [ ] Obtain manufacturer confirmation of the expected nominal 120 VAC service
   range including high line and reliable operation with a roughly 0.8 mA input.

@@ -172,8 +172,7 @@ An explicitly requested local development shortcut may launch `wsl.exe` directly
 with `-d Ubuntu --cd <checkout>/septic -- ./start_simulator`. It starts only the
 backend and retains the launcher's confirmation for existing backends. Keep the
 shortcut pointed at the checkout rather than an extra local temporary helper.
-This is maintenance of the owner's existing shortcut, not automatic desktop
-shortcut creation by development builds. Use the saved simulator browser favorite
+Development builds leave desktop shortcuts alone. Use the saved simulator browser favorite
 separately. The normal Windows installer remains a separate native application.
 
 The same number is shown by the development simulator. Identity sources are

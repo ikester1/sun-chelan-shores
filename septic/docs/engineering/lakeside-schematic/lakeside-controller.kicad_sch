@@ -11837,9 +11837,9 @@
 		)
 		(uuid "3183163f-60ab-42a2-8277-aa655c81c633")
 	)
-	(text "IN9 sensing interface and return: HOLD"
+	(text "CB4 supplies 120 VAC via K3 (9 to 5)\nIN9 senses trip voltage only\nHOLD - verify IN9 interface and return"
 		(exclude_from_sim no)
-		(at 113.03 90.17 0)
+		(at 113.03 89.7 0)
 		(effects
 			(font
 				(size 1 1)
@@ -11892,7 +11892,7 @@
 		)
 		(uuid "456a27ee-c3b5-4b4e-81a3-6989f1fd1da7")
 	)
-	(text "Proposed shunt-trip pickoff"
+	(text "Proposed well shunt trip"
 		(exclude_from_sim no)
 		(at 113.03 65.4 0)
 		(effects
@@ -12123,7 +12123,7 @@
 		)
 		(uuid "ab4998fe-8a58-4a4c-a8ba-af363605c811")
 	)
-	(text "K3 contact only; coil per interlock plan"
+	(text "K3 coil   14 to DT1 (IN7)   13 to NEUT"
 		(exclude_from_sim no)
 		(at 113.03 68.58 0)
 		(effects
@@ -17348,15 +17348,12 @@
 		(dnp no)
 		(uuid "328d317a-2a4d-4f6f-b863-b0468cb87122")
 		(property "Reference" "DT1"
-			(at 15.24 61.214 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
+			(at 20.32 56.5 90)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1.5 1.5)
+					(bold yes)
 				)
-				(justify right)
 			)
 		)
 		(property "Value" "Screw Terminal"

@@ -45,8 +45,8 @@ false failures, while source and netlist signatures protect connectivity.
 Known library-cache mismatches are reported separately. Missing libraries fail.
 No blanket ERC exclusions or automatic reannotation are used. The monitor electrical design has no ERC errors; its 15 one-pin labels cover the AC source, protective earth and controller sensing boundaries and are intentionally open at the site boundary. The power-cycle relay uses separate source and switched load nets; the DO0 trigger and return path remain on hold.
 
-An intentional engineering change needs review of those differences and an
-explicit manifest-baseline update with its verification record. CI never updates
+For an intentional engineering change, review those differences and update
+the manifest baseline to match. CI never updates
 or accepts a baseline automatically. Project preferences and library baselines
 are ordinary version-controlled inputs; local `.kicad_prl`, lock and autosave
 files remain ignored.
@@ -94,7 +94,7 @@ different version from the drawing manifest. Push preparation also compares
 the approved version with the fetched destination and prints a reminder when
 it changes. No background process monitors the installation.
 
-For a version change, recommend a clean Windows check to the owner. The
+For a version change, recommend a clean Windows check. The
 [KiCad portability workflow](../../../.github/workflows/kicad.yml) installs
 its own pinned release. Before testing a new release, obtain approval and
 align the manifest, workflow installer URL, SHA-256, installation paths and

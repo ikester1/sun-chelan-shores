@@ -36,7 +36,7 @@ Pump selector OFF changes the request. It cannot isolate a circuit or establish 
 | B2 · Sand Filter float wiring | Pictorial wiring, conductor references and installed contact types. |
 | B3 and B4 · Sand Filter photographs | Pump control panel and separate alarm relay enclosure. |
 
-Compare A1 and B1 with field wiring. Record discrepancies by date, enclosure, sheet and terminal.
+Compare A1 and B1 with field wiring. Identify any differences by enclosure, sheet and terminal.
 
 <!-- pagebreak -->
 # Lakeside Control Panel
@@ -57,7 +57,7 @@ The DAX-2 door carries green LEAD and amber LAG. Demand can remain latched durin
 
 ## Shared Well Interlock
 
-Installation and field acceptance are pending. The proposed K3 circuit trips the well pump breaker on Lakeside high water independently of horn silence. After commissioning, manual reset requires both an end to trip demand and authorization for normal use. See the well interlock field record for the supplementary circuit and checks. A1 documents the controller. Interlock terminations remain unverified.
+Installation and testing are pending. The proposed K3 circuit trips the well pump breaker on Lakeside high water independently of horn silence. Once installed, coordinate reset with the HOA only after the problem is fixed, the trip signal ends and all water restrictions end. See the well interlock field record for the supplementary circuit and checks. A1 documents the controller. Interlock terminations remain unverified.
 
 ## Float Conductors
 

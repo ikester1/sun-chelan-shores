@@ -1,25 +1,19 @@
 # Taking over sun-chelan-shores
 
-The HOA depends on two things surviving a change of ownership. Every home
-needs a current [printed notebook](../notebook/sun-chelan-notebook.pdf),
+Each home needs a current [printed notebook](../notebook/sun-chelan-notebook.pdf),
 and the next maintainer needs the complete project that produced it.
 The [notebook instructions](../notebook/README.md#make-a-replacement)
 identify the sources and the checks for a replacement.
 
-Keep a complete project copy, including the hidden files. The PDF set,
+Back up the whole project, including hidden files. The PDF set,
 simulator installer and septic source package each serve a particular
 purpose. None includes everything needed to restore the project.
 
 ## Start a new conversation
 
-If you work with an assistant, open the project folder and describe both
-the task and what you’ve authorized. For a first review, try this request.
-
-> Read AGENTS.md and the instructions for the area you’re working on.
-> Show me which file owns this fact, what evidence supports it, which
-> readers or programs depend on it and how you would check a change.
-> Explain the steps for a junior Python developer. Report conflicts before
-> changing anything. For now, investigate only.
+For a first look at an unfamiliar part of the project, try asking an assistant
+to trace one fact from its source to the guide, drawing or program that
+uses it. Ask how to check a change and mention if you only want a review.
 
 Use the [authority guide](authority.md) to check the answer. A marked-up
 drawing may explain a decision without describing what was installed.
@@ -80,9 +74,10 @@ Keep the editable originals, prepared exhibits, component libraries,
 guidance, tests, hidden project files and build instructions together.
 For historical evidence, follow the [source policy](authority.md#sources-for-sharing).
 Keep the private records and credentials separate from the public project.
-Check that a second HOA representative can retrieve both the project and
-the private records independently. Record where to find them on the private
-handoff sheet.
+Use the private notebook page to say where the backup is and how to
+request access. Keep recovery details for the private records with the HOA.
+
+### Checking a restored copy
 
 To check a restored copy, start in a fresh folder without old build outputs.
 Use the [document environment](../septic/docs/development.md) and
@@ -106,12 +101,11 @@ make -C septic test
 (cd septic && python3 bench-fixture/tools/build_appliance.py --sandfilter)
 ```
 
-Compare the complete notebook with the last accepted paper copy. The two
+Compare the complete notebook with the current paper copy. The two
 [fixture builds](../septic/bench-fixture/README.md#software-development)
 above leave the outputs disconnected. Use the [fixture checks](../septic/bench-fixture/README.md#what-the-workstation-checks),
 [private browser checks](../septic/docs/development.md) and
 [Windows setup](../septic/targets/simulator/windows/README.md) separately.
-Field acceptance requires separate checks on the equipment.
-[Open work](../TODO.md#project-handoff) tracks the remaining handoff tasks.
+Check the physical installation on the equipment.
 
 [Project overview](../README.md) · [Working instructions](../AGENTS.md) · [Optional monitoring](../monitoring/README.md)

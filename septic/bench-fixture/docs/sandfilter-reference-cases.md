@@ -326,7 +326,7 @@ healthy result in one case does not clear the history of another run.
 | S09–S12 | Match intentional OFF declarations. Apply the five-second response grace to an observed request with missing current. With no reliable identity evidence avoid naming a failed motor. Current returning by itself cannot establish hydraulic repair. An absent S2 differs from S2 present with no current. |
 | S13 | With continued acquisition, separate loss of station power from loss of communications. No healthy all-clear based on zeros. Repeat with an acquisition gap instead of a powered sample and require new evidence after recovery. |
 
-Use the [measured request](../../docs/requirements/requirements.md#measured-controller-requests--approved-implementation),
+Use the [measured request](../../docs/requirements/requirements.md#measured-controller-requests),
 [water](../../docs/requirements/requirements.md#water-level-warnings-and-recovery),
 [permission](../../docs/requirements/requirements.md#automatic-control-supply-evidence--november-13-2026),
 [pump](../../docs/requirements/requirements.md#qualified-pump-concerns-and-notification-relay)

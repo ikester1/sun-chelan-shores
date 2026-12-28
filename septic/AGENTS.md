@@ -9,10 +9,9 @@ and [PARTS](PARTS.md). Use [Development](docs/development.md) for commands.
 For controller/troubleshooting exhibits follow
 [Electrical instruction and failure analysis](docs/requirements/electrical-instruction-and-failure-analysis.md).
 
-Implement only an explicitly approved scope. Finish its tests, documentation and
-affected packages before calling it complete; later requests need new authorization.
+Stay within the requested scope and update affected packages.
 Never infer deployment, hardware acceptance or a release from an implementation
-approval or protocol number. Never shut down the owner's computer without a request.
+approval or protocol number. Never shut down the computer without a request.
 
 ## System and Hardware Boundaries
 
@@ -63,10 +62,9 @@ Optimize complete transaction segment counts, including replies/retries, not mer
 character counts. Preserve source-rendered notices, Lift acceptance and timed Sand Filter fallback,
 restricted audiences and existing queue supersession; never relay a relay.
 
-After executable implementation, report any shared/native cost introduced for
-simulation, explicitly none when applicable. After builds, report native shipped
-shared/core versus adapter code counts with [code_sharing.py](tools/code_sharing.py),
-plus scripts/HTML separately; exclude development and simulator-only sources.
+Flag any cost the simulator adds to the native monitor. For a code size
+comparison, use [code_sharing.py](tools/code_sharing.py) on shipped core and
+adapter code. Count scripts and HTML separately.
 
 ## Verification and Documentation
 
@@ -95,8 +93,8 @@ Package the verified reader PDFs from `../guides/` on every target. Keep preview
 out of deliveries. Report results in chat, not dated software verification files. Audience and
 writing rules belong only to their shared owners. Native monitor guide links download PDFs; the simulator Guides dialog opens PDFs in separate browser tabs, without a custom viewer.
 Preserve tested terminal quotations and source paths when condensing references.
-When the owner reports a KiCad upgrade, a build detects a version mismatch or
-the approved version changes, tell the owner and recommend a
+For a KiCad upgrade, reported version mismatch or change to the approved
+version, recommend a
 [manual GitHub portability check](docs/engineering/kicad-portability.md#version-changes).
 Confirm the workflow tests the intended version. Never change the approved
 version or electrical baselines automatically.

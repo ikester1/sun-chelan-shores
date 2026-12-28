@@ -1,8 +1,9 @@
 # Project Principles
 
-The repository and documented tools should let a new maintainer understand
-either shared system and build and deploy its optional monitor. Owner approval
-and engineering standards apply equally to assisted and manual work.
+One maintainer looks after the project for our four households. Keep the
+records and tools useful to the next person who takes on that job.
+Require a record, date or second review only when it serves a specific
+maintenance, safety or recovery need.
 
 ## Maintain with an LLM; Keep the Project Independent
 
@@ -70,7 +71,7 @@ fingerprints and checks agree in either environment; the repository line-ending
 attributes enforce this.
 Regenerate embedded schematic views from their KiCad sources. Keep checks rerunnable
 rather than archiving their results. Exercise hardware-specific behavior on the real equipment before
-claiming acceptance. See [Development](../septic/docs/development.md) and
+relying on it in service. See [Development](../septic/docs/development.md) and
 [Deployment](../septic/docs/deployment.md).
 
 ## Write for the Person Doing the Work
@@ -91,8 +92,7 @@ give visiting plumbers and electricians the information they need. Assume no
 internet access, installed monitor, familiarity with GitHub or help from the
 original maintainer.
 
-Include a brief handoff for the next person updating the notebook. Explain
-where to find the GitHub project and editable originals, how to obtain access
+Explain where to find the GitHub project and editable originals, how to obtain access
 or recover a complete copy, and how to revise, check and replace sections in
 every household's notebook. Keep these instructions separate from ordinary
 operation and service.

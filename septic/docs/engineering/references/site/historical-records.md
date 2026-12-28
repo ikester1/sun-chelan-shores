@@ -18,20 +18,19 @@ Google Earth paths with the HOA. They include private details.
   for the present connections and the limits of the available measurements.
 - **Drainfield height.** Page 17 uses 75 feet of elevation head in a design
   calculation. The later [terrain estimates](../../virtual-physical-system.md#site-facts-and-assumptions)
-  give a difference of about 44 feet. The owner confirmed use of the rounded
-  45-foot rise in the [plumbing guide](../../../sources/notebook/plumber.txt).
+  give a difference of about 44 feet. The [plumbing guide](../../../sources/notebook/plumber.txt)
+  rounds this rise to 45 feet.
   The 200 feet is the approximate pipe run. Neither is a survey.
 - **Two drains.** The 1999 work near the well (pages 57, 59 and 61) converted
-  a stormwater drywell to a sealed catch basin. The owner confirmed that the
-  driveway drain near the septic tanks is separate and can send rainwater
+  a stormwater drywell to a sealed catch basin. The driveway drain near the
+  septic tanks is separate and can send rainwater
   into the septic system. The 70 psi test on page 61 concerned the pipe and
   sleeve near the well. It does not give the operating pressure of the
   uphill line.
 - **Dye testing.** The July 1999 correspondence on pages 65 and 69 proposed
-  periodic dye testing. Neither a final requirement nor a record of testing
-  was identified in the packet or known to the owner. Keep the suggestion
-  as historical context.
-- **Well data.** A separate owner note dates a water depth of 15 feet
+  periodic dye testing. The packet contains no final requirement or test result.
+  Whether testing occurred is unknown.
+- **Well data.** A separate site note dates a water depth of 15 feet
   4 inches to August 31, 2007. Treat this as a historical observation.
   Use the [equipment record](../../../../../freshwater/equipment.ini)
   for the current guide. The note's per-home planning figure does not
@@ -40,10 +39,9 @@ Google Earth paths with the HOA. They include private details.
 ## Finding the correct filter
 
 The [site access record](../../site-access-and-neighbor.md) identifies the
-two systems. The owner confirmed the viewpoint and the row of lateral caps in
-the [2016 photograph](../../../images/homeowner/sand-filter-bed.jpg).
+two systems. The [2016 photograph](../../../images/homeowner/sand-filter-bed.jpg)
+looks downhill with our lateral caps on the right.
 Some embedded camera positions disagree with those identifications. Use the
-photographs for recognition and the owner's route for orientation. The guide
-uses **JROC**, the spelling confirmed by the owner, in place of the old
-private Google Earth export’s two “JROK” labels. See the [illustration sources](../../../images/homeowner/README.md)
+photographs for recognition and the recorded route for orientation. The old
+private Google Earth export spells **JROC** incorrectly as “JROK” twice. See the [illustration sources](../../../images/homeowner/README.md)
 for the private originals and credit limits.

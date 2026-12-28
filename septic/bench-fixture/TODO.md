@@ -33,7 +33,7 @@
 - [ ] On receipt, complete the [bare Pico checklist](docs/first-fixture.md#03--first-day-with-the-bare-pico).
   Verify the USB transfer and [handoff to the console](docs/experiments.md#leave-the-pico-ready-for-assembly)
   before soldering. Record the real board's timing, memory and free space.
-- [ ] [Check timing and memory under load](docs/feasibility.md#recommended-sequence-after-implementation-approval)
+- [ ] [Check timing and memory under load](docs/feasibility.md#bench-test-sequence)
   on each disconnected appliance before long trials.
   Check [experiment transfer and replay](docs/experiments.md)
   on the board. Extend the [workstation checks](README.md#what-the-workstation-checks)
@@ -45,7 +45,7 @@
 - [ ] Follow the [assembly and test procedure](pcb/assembly-and-test.md).
   Confirm [router serial assignment](../docs/engineering/hardware-bring-up.md#icr-3241w-bench-sequence)
   before relying on monitor readings. Verify all twelve physical inputs,
-  the station's assigned signals and standby. Record the supervised decision.
+  the station's assigned signals and standby.
 - [ ] Before long runs, check supply ramps, brief outages, thermal limits
   and [fault survival](pcb/README.md#load-and-fault-limits) under supervision.
   A supervised pass leaves unattended operation open.

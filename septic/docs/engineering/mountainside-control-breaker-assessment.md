@@ -38,14 +38,13 @@ installed catalog numbers before relying on those figures.
 | Same two coils picking up together | 168 VA total briefly | Manufacturer catalog; Hand permits both, so do not size using only one |
 | Macromatic TR-6512U | 3 VA maximum | Manufacturer product data |
 | DPDT Lead-Latch | 2.5 VA assumed | Representative general-control relay, exact installed suffix and burden pending |
-| Two unspecified octal general-control relays | 5 VA combined | the owner directs use of Carlo Gavazzi RCP8002115/120VAC as the representative consumption model: 2.5 VA AC each |
+| Two unspecified octal general-control relays | 5 VA combined | Assume 2.5 VA AC each using Carlo Gavazzi RCP8002115/120VAC as the model |
 | Alternator, two delay relays and two pump meters | 20 VA combined provisional allowance | Engineering allowance, not verified individual burdens |
 
 The allowance is deliberately separate from verified manufacturer figures. Exact
-installed part numbers for the two octal relays are not established; their
-consumption uses the owner’s representative model. Burdens for the two timers,
-alternator input and meters remain unresolved. The alternator model ARP43S is
-definitive from the schematics, as the owner confirms; do not substitute ARP435. Littelfuse's consulted ARP datasheet
+installed part numbers for the two octal relays are not established; the
+calculation uses the representative model below. Burdens for the two timers,
+alternator input and meters remain unresolved. The schematics specify ARP43S. Do not substitute ARP435. Littelfuse's consulted ARP datasheet
 does not publish input burden; its 10 A output-contact rating is not consumption.
 Rockwell documents 5 VA at 240 VAC for some older 700-FS timers, but the installed
 timer models are not identified, so that cannot be asserted as their rating.
@@ -85,8 +84,7 @@ is used as evidence for installed component ratings or electrical compliance.
 
 ## General-control relay calculation convention
 
-The owner specifies Carlo Gavazzi RCP8002115/120VAC as the representative consumption
-model for unspecified general-control logic relays in both panels. The manufacturer
+Use Carlo Gavazzi RCP8002115/120VAC as the representative consumption model for unspecified general-control logic relays in both panels. The manufacturer
 lists 2.5 VA AC nominal coil burden, approximately 20.8 mA at 120 VAC. This is a
 load-calculation assumption, not a claim that this exact part is installed and
 not a replacement/purchase selection. Exact installed model markings and ratings take precedence.

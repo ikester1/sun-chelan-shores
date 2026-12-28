@@ -12,6 +12,11 @@ keep approved assumptions explicit instead of inventing a measured baseline.
 
 ## Write for the Reader
 
+State established facts directly. Leave out who requested, chose or confirmed
+them. When the source matters, identify the drawing, observation, estimate
+or test and its limits. Omit reminders a conscientious reader already knows.
+Give a reason for a check when its purpose would otherwise be unclear.
+
 - **HOA manual:** Use “we,” “us” and “our” for shared responsibilities. Name who
   acts when responsibilities differ. Suggest reading and keeping the manual handy;
   reserve firm directives for actions that matter. Keep it usable without a monitor.
@@ -197,7 +202,6 @@ they inform verification.
 Do not require old notebooks or append their obsolete sheets. If a still-needed
 historical datum is cited, incorporate its supporting record or faithful reproduction
 and identify the relevant appendix entry; never refer readers to an absent scan.
-State project facts directly, without attributing them to the project owner.
 Distinguish field-test results, independent measurements and open verification. Supporting evidence should not overwhelm the concise trade
 reference. Remove explicitly obsolete copies and references once their needed information
 is incorporated. Do not create historical archives solely to preserve superseded

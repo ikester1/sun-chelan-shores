@@ -36,8 +36,8 @@ Sand Filter lamp path must not represent current inter-monitor messages.
 Manufacturer normal-operation references: [Gems differential relay configuration](https://www.gemssensors.com/knowledge/technical-documentation/warrick-series-27-part-number-configuration),
 [Macromatic unequal ON/OFF functions](https://macromatic.com/support/knowledge-base-articles/time-delay-relay-functions-w-different-on-off-times-2/),
 and [Littelfuse relay reference](https://www.littelfuse.com/assetdocs/protection-relays-catalog-overview?assetguid=60c1b049-3b57-4377-b3c6-6c46839923f3).
-The documented normal differential sequence does not establish the contradictory
-Warrick input priority; its approval is a modeling assumption, not manufacturer confirmation.
+The manufacturer's normal sequence leaves priority between contradictory
+Warrick inputs unspecified. The model assumes a priority pending field checks.
 
 ## What the Monitor Can Observe
 
@@ -58,7 +58,7 @@ A stuck float can agree with every observed output. Sand Filter Stop can
 mask both Lead and Lag. Follow the [observation rules](../requirements/requirements.md#complete-observed-tree-and-circuit-display-boundary)
 even when the simulator knows the actual level and every held contact.
 The monitor visitor page omits the diagram. A replacement field wiring
-test remains [pending](../../../TODO.md#fieldwork-and-hardware-acceptance).
+test remains [pending](../../../TODO.md#fieldwork-and-hardware-checks).
 
 ## Long-Term Pump Advisory
 
@@ -97,7 +97,7 @@ regressions include three nominal four-home cases and one with guest families
 continuously present. All remained free of maintenance advisories, including
 when the healthy lift station exceeded the long-drawdown threshold.
 This intentionally trades detection speed and sensitivity for confidence,
-consistent with the owner's report of successful one-pump summer operation. Low demand or
+consistent with reported summer operation on one pump. Low demand or
 intermittent useful contribution can prevent qualification. Urgent sustained-demand
 and high-water warnings retain their independent criteria. Independent field
 validation remains necessary. No learned baseline or additional sensors are used.

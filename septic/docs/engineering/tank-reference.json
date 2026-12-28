@@ -1,6 +1,6 @@
 {
   "sand_filter": {
-    "status": "Likely tank identification and dimensions, accepted for field reference on November 21, 2026. Installed dimensions and float trip elevations remain unmeasured in the project record.",
+    "status": "The tank identification and dimensions are estimates. We have no field measurements of the tank dimensions or float trip elevations.",
     "manufacturer": "H² Pre-Cast",
     "location": "East Wenatchee",
     "nominal_gallons": 1500,
@@ -38,7 +38,7 @@
     "float_switching": {
       "tether_inches": 3.5,
       "drawdown_inches": 3,
-      "basis": "Approved simulation model for both stations as of November 21, 2026. Use the Lakeside narrow-angle MilliAmpMaster specification at a 3.5-inch tether, approximately 1.5 inches above and below horizontal. Apply the same total travel to the Sand Filter in the model. See the Sand Filter field record for its installed float type and tether length. Modeled rising thresholds retain their existing evidence and estimates."
+      "basis": "Use the Lakeside narrow-angle MilliAmpMaster specification at a 3.5-inch tether, approximately 1.5 inches above and below horizontal. Apply the same total travel to the Sand Filter in the model. See the Sand Filter field record for its installed float type and tether length. Modeled rising thresholds retain their existing evidence and estimates."
     }
   }
 }

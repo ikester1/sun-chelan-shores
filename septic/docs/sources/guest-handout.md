@@ -18,10 +18,8 @@ The horn sounds at the small wooden enclosure beside the shared parking area. Th
 
 ## Why has the tap water stopped?
 
-A loss of tap water can have several causes. The HOA plans to install a shutoff that will stop the well pump when the septic tank level is too high. Installation and testing are still pending. Water stored under pressure can continue to flow after the pump stops. Don’t rely on the shutoff or wait for a horn. **Do not try to restart the well pump.**
+An outage can have several causes. Let your host know if you heard the horn or noticed water pressure dropping. **Do not try to restart the well pump.** Stored water can keep the taps running after the pump stops, so stop using water if the horn sounds even when the taps still work.
 
 ## Why every household needs to stop
 
-A sink can drain normally even when the shared tank is nearly full. At the first high-water alarm by the homes, we estimate that another 100 gallons could cause wastewater to back up in the pipe leading to the tank. **That’s 100 gallons for all four homes combined.** A spill could occur sooner.
-
-A ten-minute shower can add nearly 25 gallons, a load of laundry 14–20 gallons and a single flush 1–2 gallons or more. **Stop using water immediately**, even if the plumbing in your home seems to work normally.
+Your sink can drain normally while the house pump keeps sending wastewater into a shared tank that’s nearly full. There’s no way to tell how close it is to spilling. **Stop using water right away**, even if everything in your home seems to work.

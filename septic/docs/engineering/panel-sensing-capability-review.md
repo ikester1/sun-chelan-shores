@@ -112,11 +112,11 @@ and sensing before drawing conclusions. A tripped motor protector and an open
 sensor path can look identical. On site the contactor-fed lights and meters
 can help separate the possibilities.
 
-## Lakeside Pickoff Reduction — Owner Decision and Analysis
+## Why Lakeside keeps all ten inputs
 
 **Retain all ten inputs and IN.COM1.** Follow the
 [approved worklist](fieldwork/lakeside-monitor-wiring-worklist.md#pickoff-schedule)
-and [requirements](../requirements/requirements.md#measured-controller-requests--approved-implementation).
+and [requirements](../requirements/requirements.md#measured-controller-requests).
 IN7 detects alarms that permission alone can miss. The approved
 [permission warning](../requirements/requirements.md#lakeside-permission-and-independent-alarm-bus--november-30-2026)
 covers the converse fault. K3 sensing on IN9 still needs field checks.
@@ -130,7 +130,7 @@ sense motor current. Keep these separate from the contactor-fed panel meters.
 Costs below describe wiring risks and lost information. The
 [panel photos](references/lakeside-panel/README.md) show the DAX equipment
 and separate meter/alarm enclosure. Confirm access and terminal capacity on
-site. An electrically equivalent point still needs field approval.
+site. Check the suitability of any equivalent connection point on site.
 
 | Retained input | What would be lost | Installation constraint |
 | --- | --- | --- |
@@ -218,8 +218,8 @@ qualified recovery.
   to the intrinsically safe side.
 
 Use the [commissioning checklist](hardware-bring-up.md) for R2, IR4, R1,
-non-IS terminations and K3 protection. A future reduction would need explicit
-owner acceptance of lost capabilities and release checks on matching normal,
+non-IS terminations and K3 protection. Before removing any input, weigh the lost capabilities
+and compare the two designs using matching normal,
 demand, failed-response, outage, independent-alarm, low-cutoff and recovery
 traces. Check old and new peers, IDs, STATUS, reporting, restrictions,
-documentation and setup together. This review approves no wiring or live work.
+documentation and setup together.

@@ -233,6 +233,7 @@ NOTEBOOK_GUIDES = HOME | TRADE | {SHARED_PDF}
 NOTEBOOK_INPUTS = (
     "notebook/inserts.md",
     "docs/introduction/freshwater.svg",
+    "freshwater/well-section.svg",
     "septic/" + OVERVIEW,
     "tools/guides/build_notebook_proof.py",
     "septic/tools/build_homeowner_guide.py",

@@ -37,7 +37,7 @@ such as “high water float” carry their ordinary meaning and need no definiti
 in the drawing.
 
 Field records hold what a drawing cannot establish, such as physical labels,
-conductor routing and dated test results. Keep planned circuits in their
+conductor routing and measured test results. Keep planned circuits in their
 proposal records until the design is drawn in KiCad. When field evidence
 disagrees with a drawing, record the conflict as the list above requires.
 Resolve it by correcting the drawing or the installation, not by recording a
@@ -69,30 +69,30 @@ Use it to consult historical evidence. Make changes in `sun-chelan-shores`.
 If a correction needs material from the original, review the specific text,
 image or drawing and its metadata before copying it into this project.
 
-The owner confirmed HOA ownership of the commissioned historical engineering
-documents and permission to use the Orenco drawings and documents. Preserve
+The HOA owns the commissioned historical engineering documents and has
+permission to use the Orenco drawings and documents. Preserve
 the [source credits and notices](../NOTICE.md). For any new material, check
 the right to share it and inspect the actual files, including metadata,
 embedded images and thumbnails. Review changes before committing. A later
 deletion leaves earlier revisions in Git history.
 
-Changing repository visibility requires separate owner approval.
+Get explicit permission before changing repository visibility.
 
 ## Household Notebook
 
 The [complete notebook](../notebook/sun-chelan-notebook.pdf) and its
 [Household section](../notebook/household.pdf) are standard reader copies.
 Keep both in version control and link the complete PDF directly from the main
-README. The [editable inserts](../notebook/inserts.md) own the index, well
-introduction and handoff. Keep model numbers in the freshwater equipment
-record and operating instructions in their guides.
+README. The [editable inserts](../notebook/inserts.md) own the cover text,
+index, annual responsibilities, calendar, contact sheet, well introduction and
+replacement instructions. Keep model numbers in the freshwater equipment record
+and operating instructions in their guides.
 
 The normal [guide build](../tools/guides/build_guides.py) runs the
 [notebook assembly](../tools/guides/build_notebook_proof.py) when the inputs
 change. Verify the five contributing guides, inserts, artwork, assembly code
 and both output checksums together. Keep the notebook separate from the seven
-guides used by software packages. A current build does not establish field
-acceptance or approval to issue household copies.
+guides used by software packages.
 
 ## Navigable References
 
@@ -118,9 +118,9 @@ any still-required facts. Do not create an archive merely to retain superseded i
 
 ## Behavior and Guide Reconciliation
 
-When the owner reports saving a guide, review and rebuild affected editions
-locally unless the request is for a draft or review only. Identify changed
-sources and preserve the owner’s wording. If an approved guide anticipates a
+When a guide edit is reported, identify the changes and preserve the supplied
+wording. Review and rebuild affected editions locally unless the request is
+for a draft or review only. If an approved guide anticipates a
 future installation, record the distinction in system status or the hardware
 register.
 
@@ -130,9 +130,8 @@ guide sections and regression tests. The map indexes the owners of each fact.
 Add a freshwater map when that system has actual guide dependencies.
 
 Compare affected sections with approved requirements, code and tests, and
-verified installation facts. Report sections changed or reviewed unchanged,
-discrepancies, practical effects and deferred work. Record remaining limits in
-system status. Matching checksums establish file freshness only.
+verified installation facts. Explain discrepancies and their practical effects.
+Keep unresolved limits in system status.
 
 From `septic/`, run `python3 tools/check_guide_contracts.py --changed-from <revision>`
 to list affected sections, including untracked inputs. Use `make guide-check` to
@@ -146,43 +145,35 @@ maintainer builds use the full checks.
 For guide updates and substantial distributions, review facts, terminology,
 clarity and section order separately from freshness and rendered pages.
 Preserve direct emergency actions, trade terms and compact tables. Rebuild
-only affected outputs during routine work. Implementation still requires
-authorization.
+only affected outputs during routine work.
 
 The [guide build](../guides/README.md#update-the-published-septic-guides)
 updates the PDFs in `guides/` and `notebook/` and their manifest together. There is no
 separate publication step. Verify the source fingerprints and file checksums,
-inspect the changed pages and links, and report the results. For a draft, use
+inspect the changed pages and links, and summarize the results. For a draft, use
 `--preview` to keep the reader copies, manifest and package inputs untouched.
-A commit, push or Windows release requires separate authorization.
 
 ## Self-Contained Current Field Documents
 
-As installed details are confirmed and incorporated, current guides replace the
-superseded material; readers must not need the old notebooks to use them.
-Remove superseded appendix copies and references from the current reading path.
-Remove obsolete copies and update their references; do not keep them merely to
-document earlier versions. Preserve evidence only where it still supports current
-facts, unresolved questions or significant verification. Keep explicit uncertainty
-for details not yet verified. State installed facts directly. Record field-test results with their date and
-scope. Identify independent measurements and open verification when they matter.
-Apply this policy to both systems.
+Keep both systems’ guides usable without old notebooks. Incorporate
+confirmed details, identify open questions and remove superseded instructions
+and references. Retain evidence that supports current facts, unresolved
+discrepancies or significant checks.
 
 ## Verification and Records
 
-The owner is the sole developer and does not want records of software
-development steps. Do not create dated verification records, test-result
-archives, review reports, session logs or pre-release changelogs for software,
-build, packaging or documentation work; the short handoff page stays a pointer list.
-Report check results to the owner in the reply. When a change alters what is
-current or pending, update the system status in a sentence or two; tests and
-checks remain the evidence and can be rerun.
+Software, build and document checks can be rerun. Report their results in
+the reply. Update status when a change affects what works or what remains
+unresolved. Skip test archives, review logs and pre-release changelogs.
 
-Keep every check that needs real equipment, the carrier or the site in that
-system's hardware and installation checklist:
-[septic](../septic/docs/engineering/hardware-bring-up.md); create a freshwater
-checklist when the first such check exists. Each item says what to check and what
-passing looks like. When a hardware or field result is reported, record it there
-or in the hardware register. Distinguish recorded field results, independent
-measurements and formal acceptance. Field facts that
-current designs depend on belong in the engineering records that use them.
+Put checks that need real equipment, the carrier or the site in the system’s
+hardware checklist. See the [septic checklist](../septic/docs/engineering/hardware-bring-up.md)
+and [freshwater records](../freshwater/README.md#maintaining-the-records).
+Describe what to check and what passing looks like. Keep results where
+they will be used. A service report or completed worksheet can supply
+the detail. Update the hardware register when installed facts change.
+
+Keep measurements, conditions and exceptions that affect future work.
+Include a date when it identifies a test, distinguishes equipment revisions
+or tells us when service is due. Distinguish reported observations from
+independent measurements where the difference matters.

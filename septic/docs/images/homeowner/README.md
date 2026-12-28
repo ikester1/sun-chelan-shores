@@ -51,7 +51,7 @@ labels whenever a picture changes.
 
 ## The road and filters in 2016
 
-The owner identified these photographs. The [access record](../../engineering/site-access-and-neighbor.md)
+The [access record](../../engineering/site-access-and-neighbor.md)
 explains the shared mounting panel and how to identify our sand beds.
 The [historical notes](../../engineering/references/site/historical-records.md)
 explain the limits of the location data. The photographs show conditions

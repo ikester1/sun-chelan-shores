@@ -54,10 +54,11 @@ rewording a technical paragraph.
 ## Illustrated homeowner pages
 
 Each main heading in the HOA guide starts a sheet after a page break.
-Use `[[page:Annual Service]]` with the exact heading in the guide or notebook
+Use `[[page:Septic inspection]]` with the exact heading in the guide or notebook
 inserts. The build checks the resulting page against the PDF and uses those
-headings as bookmarks. Check that the HOA handoff and Contacts still come last
-in the Household tab after any move.
+headings as bookmarks. The separate septic guide keeps its own Contacts page
+at the end. In the notebook, check that the combined Contacts sheet follows
+the annual calendar and that the update instructions come next.
 
 The [illustrations](../images/homeowner/README.md) use the project's own
 pictures and editable diagrams. Use `[[ART:floats]]` or another name from the

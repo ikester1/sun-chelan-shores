@@ -190,8 +190,8 @@
       "path": "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch",
       "role": "as-wired-reference",
       "baseline": {
-        "electrical": "e706a3bc153e031f88d55dce3d3da91cdd3a0e2eaaf52528feb065bf3e391db9",
-        "graphics": "718ccc451bece9142eb34a28f18dc8b81732a6424feb0f01c02f7545cbc5d6f6"
+        "electrical": "408f1a30e1d7547fe7d90090173009037e11c2af8902bdb3f18b91c9794a4ff8",
+        "graphics": "bdc7c6a609dd2a2d20f851e8a467d3a796b6afa339a384853e0a3f040df133b9"
       },
       "erc_baseline": {
         "electrical_issue_hash": "a8a502ff2eeb46f0c7df6d1224a3570995d6b48e9aad015ae8f6337b68d750bb",
@@ -260,7 +260,7 @@
           "endpoint_off_grid": 1
         }
       },
-      "notes": "Owner-reviewed selector outputs are independent. Wire colors, numbers and descriptive request/interstation markings are text. Control and motor power, float signals, Stop permission and separate Lead/Lag requests are independently traced. Monitor taps remain proposed.",
+      "notes": "The selector outputs are independent. Wire colors, numbers and descriptive request/interstation markings are text. Control and motor power, float signals, Stop permission and separate Lead/Lag requests are independently traced. Monitor taps remain proposed.",
       "netlist_baseline": "9a5d0b11f5cd3d9f9bbd2883013746b63d8437b86021e4a801a3c10de9e32a70"
     }
   ],

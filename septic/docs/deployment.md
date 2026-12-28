@@ -2,8 +2,8 @@
 
 A package can pass its local tests before a particular router is ready
 for service. Follow the [Advantech target instructions](../targets/advantech/README.md)
-and record device-specific evidence during [hardware bring-up](engineering/hardware-bring-up.md).
-Provisioning on a factory-new ICR-3241W still awaits acceptance.
+and the [hardware checklist](engineering/hardware-bring-up.md).
+The procedure for a factory-new ICR-3241W still needs a bench test.
 
 1. Build with `make package`. Match the ICR-3241W label to the
    [carrier firmware table](https://icr.advantech.com/docs/firmware/by-model/download.html)
@@ -123,7 +123,7 @@ cellular side carries SMS only:
   control to its sender. Never authorize all numbers.
 
 Verify with the [hardware bring-up clock and SMS checks](engineering/hardware-bring-up.md)
-before handover. This is a commissioning requirement, not a verified firmware state.
+before putting the monitor in service.
 The data-volume estimate must be measured. Disabling WAN IP-ping restart does not
 disable the monitor’s SMS PING command.
 
@@ -141,8 +141,8 @@ See [guided setup](engineering/local-service-access.md#guided-setup).
 
 Successful first setup or enrollment starts monitoring when runtime prerequisites
 are available. The native serial-device path must be verified in the release.
-Perform [hardware acceptance](engineering/hardware-bring-up.md) on site, including
-after changed input assignments. Record results outside the software. Leave the
+Run the [hardware checks](engineering/hardware-bring-up.md) on site and repeat
+them after input assignments change. Leave the
 timer output disabled until qualified. The
 [station identity reference](engineering/configuration-backup.md#station-identity) covers repurposing.
 Keep the common SSID, local address and sticker unchanged.

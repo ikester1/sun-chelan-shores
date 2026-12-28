@@ -347,9 +347,9 @@ class PanelPhoto(Flowable):
                 129,
                 "Green LEAD and amber LAG",
                 "Green can stay on between runs.",
-                "A few minutes of amber can be normal.",
-                "If amber stays on or keeps returning,",
-                "the next page explains when to call.",
+                "Call the plumber if amber stays on",
+                "for 10 minutes or keeps returning",
+                "during light use.",
             )
             note(
                 c,

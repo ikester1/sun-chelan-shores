@@ -61,6 +61,18 @@ occupied, so this is **not** an emergency reserve or a basis for a household wat
 allowance. Additional connected storage, if available at high levels, cannot be
 credited without knowing where communication and spilling begin.
 
+The working estimate of about **100 gallons** between the first high-water
+alarm and the gravity inlet applies only to the Lakeside dosing tank. It depends on
+unverified alarm and inlet elevations and effective gallons per inch. The first
+spill could occur sooner. No measured volume or safe interval for continued use
+can be inferred from that estimate.
+
+For scale when comparing short inflows, a five-minute shower can add about
+10–13 gallons, a toilet flush 1–2 gallons (3½ or more for some older toilets),
+an efficient dishwasher load about 3 gallons and a laundry load 14–20 gallons.
+These are illustrative household volumes. They do not establish the timing or
+volume of actual discharges from the four house pumps.
+
 ## Current Model and Documentation Conflicts
 
 The retained [original system description](references/site/system-components.jpeg)

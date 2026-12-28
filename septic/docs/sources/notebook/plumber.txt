@@ -55,7 +55,7 @@ The volume between alarm and first spill is unknown. The records lack measured L
 
 A Hydrotek 4404 sequencing valve directs successive doses to four intermittent sand cells. Filtered effluent drains to the Sand Filter pump chamber. Two pumps lift it to the drainfield through a line fitted with a discharge check valve. The record lists Orenco PF20152. The likely catalog match is PF201512, 1.5 hp. Verify the installed motor nameplates before specifying replacements.
 
-Appendix A4 records the historical layout. The design shows a two-zone valve feeding a four-zone valve and Infiltrator chambers in 3-ft trenches. The sketch shows 25-ft lateral spacing and two fields of about 750 linear ft of trench each. Its loading calculation is internally inconsistent. This draft lacks an approved current manifold and lateral layout and hydraulic acceptance criteria.
+Appendix A4 records the historical layout. The design shows a two-zone valve feeding a four-zone valve and Infiltrator chambers in 3-ft trenches. The sketch shows 25-ft lateral spacing and two fields of about 750 linear ft of trench each. Its loading calculation is internally inconsistent. The current manifold and lateral layout and hydraulic test criteria remain unverified.
 
 ## Float Elevation Record
 
@@ -69,7 +69,7 @@ Appendix A4 records the historical layout. The design shows a two-zone valve fee
 | Drawdown before delivery | A partly drained force main must refill. A drop in the chamber level alone cannot establish the dose delivered to a sand cell. |
 | Run indication without delivery | A motor can draw current without moving water. Compare the chamber level with discharge at the receiving end. |
 | High liquid level in heavy rain | A storm drain near the Lakeside tanks feeds the system. Runoff has triggered warnings with one pump OFF. |
-| Shared well shutoff | Installation and acceptance are pending. Once commissioned, Lakeside high water trips the well breaker. Coordinate manual reset with the HOA after trip demand ends and normal use is authorized. |
+| Shared well shutoff | Installation and testing are pending. Once in service, Lakeside high water trips the well breaker. Coordinate reset with the HOA only after the problem is fixed, the trip signal ends and all water restrictions end. |
 | Uneven cell loading | The distributing valve serves four cells in sequence. A4 shows the historical arrangement. |
 
 ## Appendix A Index
@@ -87,6 +87,6 @@ Float wiring and connections: F1–F2. These records do not supply measured trip
 
 ## Before leaving the site
 
-Record which pump ran, whether the level fell, which beds received water and any equipment left out of service. A run light or advancing hour meter cannot confirm flow. Verify delivery at the discharge end when feasible.
+Check which pump ran, whether the level fell and which beds received water. A run light or advancing hour meter cannot confirm flow. Verify delivery at the discharge end when feasible.
 
-Give the HOA a service report that identifies the checks completed, any continuing water-use restrictions and the work still required.
+Tell the HOA about equipment left out of service, water-use restrictions and repairs still needed.

@@ -105,8 +105,7 @@ Sand Filter footprint. The Lakeside model borrows that geometry. See the
 [Lakeside tank layout](lakeside-tank-layout.md) for what is known in the field.
 Each configured float height is a modeled rising trip level. On drawdown, the
 float stays active until the water drops by the switching distance in the shared
-reference. Both modeled stations use the Lakeside float travel and tether by
-owner decision. Dashboard markers show both levels. The
+reference. Both modeled stations use the Lakeside float travel and tether. Dashboard markers show both levels. The
 physical model drives the observed signals used by the warning and recovery
 timers. The timers use the same rules as the installed monitors.
 

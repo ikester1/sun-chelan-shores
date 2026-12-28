@@ -2,13 +2,13 @@
 
 ## 01  Assembly and test plan
 
-**Rev K.9**   Board ____________   Builder ___________________   Date ______________
+**Rev K.9**   Board ____________
 
 > **Danger • Automatic restart**   J1 alone can start the Omnixie. A Pico command, a blown fuse or an automatic cutoff cannot prove the board safe to touch. Keep the booster and DAS physically disconnected through step 08. Never use station wiring.
 
 ### Supervised test sequence
 
-Use [checklist 01](../docs/first-fixture.md) for the go/no-go decision. Record readings on sheet 12 as you complete each stage in order. If a check fails, stop, correct the problem and repeat the affected checks.
+Follow [checklist 01](../docs/first-fixture.md) in order. Use sheet 12 for channel readings. If a check fails, stop, correct the problem and repeat the affected checks.
 
 | Steps | What to do | When to stop |
 | --- | -------------- | --------- |
@@ -300,7 +300,7 @@ Clear commands and confirm zero bits. Cut J1 first. Isolate and prove zero per s
 
 ## 12  Channel worksheet
 
-**Board** ____________   **Date** ____________   **Step 08**   Record solo and all-on current in mA.
+**Board** ____________   **Step 08**   Record solo and all-on current in mA.
 
 GP0 commands IN0 and so on. Tick the last column only after the right output turns on alone and clears. The 390 Ω and 15 kΩ columns identify the LED resistor and output ballast.
 
@@ -337,7 +337,5 @@ Measure OFF and all-on to J4.1 COM. Tick the last two columns for correct single
 | IN9 | | | | | | |
 | IN10 | | | | | | |
 | IN11 | | | | | | |
-
-**Hold or pass**   Before Omnixie __________   Before DAS __________   Supervised run __________
 
 **Exceptions and retests** __________________________________________________________________

@@ -92,7 +92,7 @@ Preview; the dashboard offers an explicit confirmed return instead.
 The two stories focus on pre-travel reassurance and early warning, coordination
 and recovery from a pump failure. Explore a busy weekend using ordinary simulator
 occupancy controls instead of adding repetitive Preview playback. Future scenarios
-require [approval and defined evidence/actions](../../../TODO.md#software-and-design--awaiting-approval).
+still need [specific observations and actions](../../../TODO.md#open-design-decisions).
 
 ## Current Sequence
 
@@ -362,7 +362,7 @@ After preparing the history, clear only the temporary phone's visible preparatio
 messages. Request one real brief weekly update through the common reporting and
 sending path; do not send a detailed STATUS request or manufacture a reply.
 Retain actual pump totals, history evidence and engine state. The opening phone
-contains only the [weekly summary](../requirements/requirements.md#compact-homeowner-status-and-simulator-phone--approved) for the configured stations.
+contains only the [weekly summary](../requirements/requirements.md#compact-homeowner-status-and-simulator-phone) for the configured stations.
 
 The physical Lead float can drop while the controller's demand remains latched.
 The monitor therefore waits for Stop-supported recovery, including its five-minute

@@ -6,8 +6,7 @@ hardware records, experiments, design discussion, qualification criteria and
 independent. Limit parent project changes to links, launch points and the
 interfaces needed to connect the development simulator.
 
-Use through-hole parts for every joint the owner solders on a DAS bench fixture
-PCB. Mount factory-assembled Pico and booster modules through their headers or
+Use through-hole parts for all hand-soldered joints on a DAS bench fixture PCB. Mount factory-assembled Pico and booster modules through their headers or
 with wired terminals.
 
 Keep real phone numbers, account details, received texts and run exports

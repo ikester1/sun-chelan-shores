@@ -14,5 +14,5 @@ would support that path. Unknown identity, missed edges, gaps, manual/locked mod
 setting changes and restart invalidate the anchor. Lakeside concurrent S2 defeats
 exclusive attribution; Sand Filter S2 is not a fixed physical pump identity.
 
-This adds tracking and uncertainty rules. It is deliberately not implemented and
-requires further owner authorization; the observer uses measured S1/S2 directly.
+This method would add tracking and uncertainty rules. The current observer
+uses measured S1/S2 directly.

@@ -1,6 +1,6 @@
 # HOA Septic System Guide
 
-The four homes at Sun Chelan Shores share a septic system that treats wastewater in stages, from the tanks beneath our turnaround to the drainfield high above the lake. The system normally runs on its own. We share responsibility for its care, the annual inspection and the response to an alarm.
+Our four homes at Sun Chelan Shores share a septic system. It normally runs on its own. We share responsibility for its care, the annual inspection and the response to an alarm.
 
 [[ART:HOMES]]
 
@@ -8,63 +8,54 @@ The four homes at Sun Chelan Shores share a septic system that treats wastewater
 
 ## Two pumping stations connect the homes to the drainfield
 
-Each home pumps wastewater to the shared tanks, where solids settle. The Lakeside station lifts the liquid about 300 feet to a sand filter on the hillside. A second station pumps the filtered water about 45 feet higher to the drainfield, where the soil completes the treatment process.
+Each home pumps wastewater into the shared tanks, where solids settle. The Lakeside station pumps the liquid uphill to the sand beds. The Sand Filter station lifts the filtered water farther uphill to the drainfield, where treatment continues in the soil.
 
-## Finding what you need
+## When something goes wrong
 
-| If you need to… | Section and printed page |
+**If the horn sounds or the taps stop unexpectedly, stop all water use, including flushing.** Alert all four homes and call the plumber. The plumber’s number and alternate are on **Contacts**.
+
+| What you need | Printed page |
 | --- | --- |
-| Respond to a horn or a high-water report | **When the High-Water Alarm Sounds** ([[page:When the High-Water Alarm Sounds]]) |
-| Find out why the taps stopped | **If Tap Water Stops Unexpectedly** ([[page:If Tap Water Stops Unexpectedly]]) |
-| Identify a light or describe a problem | **Lakeside Panel Lights** ([[page:Lakeside Panel Lights]]) and **Alarms & Pump Switches** ([[page:Alarms & Pump Switches]]) |
-| Prepare for guests | **Everyday Care** ([[page:Everyday Care]]) and the separate guest handout |
-| Follow the water uphill | **From the Lake to the Hillside** ([[page:From the Lake to the Hillside]]) |
-| Arrange an inspection | **Annual Service** ([[page:Annual Service]]) and **Contacts** ([[page:Contacts]]) |
+| A horn or a high-water report | **When the High-Water Alarm Sounds** ([[page:When the High-Water Alarm Sounds]]) |
+| No water at the taps | **If Tap Water Stops Unexpectedly** ([[page:If Tap Water Stops Unexpectedly]]) |
+| Lights and pump operation | **Lakeside Panel Lights** through **Alarms & Pump Switches** ([[page:Lakeside Panel Lights]]–[[page:Alarms & Pump Switches]]) |
+| Routine care and guests | **Everyday Care** ([[page:Everyday Care]]) |
+| A service visit | **Septic inspection** ([[page:Septic inspection]]) |
+| Location and access | **From the Lake to the Hillside** and **Visiting the Sand Beds** ([[page:From the Lake to the Hillside]]–[[page:Visiting the Sand Beds]]) |
 
-**The plumber’s number is on the Contacts sheet** at the back of the Household tab. Keep the guide handy and show guests where to find their separate instructions.
+Keep the guide handy and show guests where to find their separate instructions.
 
 <!-- pagebreak -->
 # When the High-Water Alarm Sounds
 
 **Stop all water use in all homes immediately, including flushing toilets.** Turn off taps and showers. Stop laundry and dishwashing. Don’t flush with stored water. Follow these steps for a high-water report at either station, even if you hear no horn.
 
-1. **Tell the other households** in the HOA group chat. Call anyone staying in your home, including guests. If you’re away, make sure someone on site has seen the message.
-2. **Agree who will call the plumber.** Use the Contacts sheet. If you know which station is affected, specify Lakeside or Sand Filter. Confirm the call in the group chat.
+1. **Alert all four homes** in the HOA group chat. Call anyone staying in your home, including guests. If you’re away, make sure someone on site has seen the message.
+2. **Call the plumber on the Contacts sheet** unless another household has already called. Confirm the call in the group chat. If you know which station is affected, specify Lakeside or Sand Filter.
 3. **If wastewater has spilled, stay clear.** Keep everyone away from wastewater on a deck or the ground. All homes must stop water use until the problem is fixed.
 
 ## Identifying the alarm
 
-The horn at the wooden enclosure by the shared parking area can signal either high or unusually low water. **If you’re unsure which alarm it is, follow the high-water steps above.** The red **SILENCE ALARM** button on the lower gray cabinet silences the horn. The underlying problem may persist. See the photo on page [[page:Lakeside Panel Lights]].
+The horn at the wooden enclosure by the shared parking area can signal either high or unusually low water. **If you’re unsure which alarm it is, follow the high-water steps above.** The red **SILENCE ALARM** button on the lower gray cabinet silences the horn. **Leave the cabinets closed.** Silencing the horn does nothing to lower the water level.
 
 ## Why stop if the drains still work?
 
-Each house has its own wastewater pump. It can continue filling the shared tanks even when the Lakeside pumps have stopped moving water uphill.
-
-At the first high-water alarm at Lakeside, we estimate that about 100 more gallons could enter the pump tank before wastewater starts backing up into the pipe that feeds it. **That’s 100 gallons for all four homes combined.**
-
-A ten-minute shower alone can add nearly **25 gallons**. We don’t know how much room remains before a spill, and it may be less than the estimate above. **Stop using water right away.**
-
-| Activity | Approximate water use |
-| --- | --- |
-| 5-minute shower | 10–13 gallons |
-| Toilet flush | 1–2 gallons, or 3½ or more for an older toilet |
-| Dishwasher load | 3 gallons in an efficient machine |
-| Laundry load | 14–20 gallons |
+Each home has its own wastewater pump. Your shower can drain normally while that pump keeps filling the shared tanks. At a high-water alarm, we don’t know how much room is left before a spill. Even if only one home hears the horn, **all four homes must stop using water**.
 
 ## Resuming normal water use
 
 A quiet horn or a falling water level alone doesn’t establish that the problem is over. **If there’s a spill, keep all water use stopped until the problem is fixed.**
 
-The HOA decides who will relay the plumber’s advice to all four households. Wait for confirmation that all restrictions have ended and normal use can resume. Each owner should notify everyone staying in their home.
+Share the plumber’s advice with all four homes in the group chat. Wait until all water-use restrictions have ended before resuming normal use. Let everyone staying in your home know.
 
 <!-- pagebreak -->
 # If Tap Water Stops Unexpectedly
 
-**Stop all water use, including toilet flushing.** Alert the other households in the HOA group chat. Ask whether their taps have stopped too and whether anyone has heard the septic horn or noticed high water. Agree who will check and who will call for service.
+**Stop all water use, including toilet flushing.** Alert the other households in the HOA group chat. Ask whether their taps have stopped too and whether anyone has heard the septic horn or noticed high water. **If there’s an alarm or high water, call the plumber immediately.** Alert guests, keep everyone clear of spills and confirm the call in the group chat.
 
 ## How the well and septic system are connected
 
-Most of our indoor water eventually reaches the septic tanks. During a high-water alarm at Lakeside, stopping the well pump limits the amount of additional wastewater our homes can send to a tank that’s already nearly full.
+Most water we use indoors ends up in the shared septic tanks. Stopping the well pump during a high-water alarm would help keep us from adding more wastewater.
 
 [[ART:two-pumps]]
 
@@ -72,26 +63,26 @@ Most of our indoor water eventually reaches the septic tanks. During a high-wate
 
 ## Planned automatic shutoff
 
-The planned shutoff, or **interlock**, will trip the well pump’s circuit breaker when wastewater rises too high in the Lakeside pump tank. Installation and testing are still pending.
+The planned shutoff will trip the well pump breaker if wastewater rises too high at Lakeside. **Installation and testing are still pending.**
 
 **Don’t count on the taps running dry as a warning.** Even after the well pump stops, the pressure tanks can supply water for a time. Silencing the septic horn won’t restore the water supply.
 
 ## Restoring the water supply
 
-If the cause is unclear, leave the breaker alone and arrange service. Once the interlock is in service, an automatic shutoff will require a manual restart. First confirm that the problem is fixed, the shutoff signal has ended and all water-use restrictions have ended.
+If the cause is unclear, leave the breaker alone and arrange service. Once the shutoff is installed and tested, you’ll need to restart the pump by hand after it trips. First confirm that the problem is fixed, the shutoff signal has ended and all water-use restrictions have ended.
 
-**Notify the other homes before restarting.** Agree who will restart the pump following the instructions at the well breaker box. If in doubt, have the service professional do it.
+**Notify the other homes before restarting.** Have one person follow the instructions at the well breaker box on the end concrete wall at yard level. If in doubt, have the service professional do it.
 
 ## During a power outage
 
 **Stop using water until power returns.** Each home needs electricity to move wastewater out of the house. If an alarm or restriction is still in effect, keep following it after power returns.
 
-The Sand Filter station can lose power independently of the homes and Lakeside station. If you suspect it’s still without power, agree who will arrange a check or call the plumber. Review **Sand Filter and Drainfield Access** before a visit.
+The Sand Filter station has a separate power supply. If power is back at the homes but you suspect the uphill station is still without power, call the plumber.
 
 <!-- pagebreak -->
 # Lakeside Panel Lights
 
-The two gray cabinets are in the wooden enclosure beside the shared parking area. **Leave both cabinets closed.** If you hear the horn and can’t identify the alarm, stop water use in all homes and follow **When the High-Water Alarm Sounds** on page [[page:When the High-Water Alarm Sounds]].
+The two gray cabinets are in the wooden enclosure beside the shared parking area. **Leave both cabinets closed.** If you hear the horn and can’t identify the alarm, **stop all water use, including flushing**. Alert the other homes and call the plumber immediately.
 
 [[ART:LIGHTS]]
 
@@ -112,7 +103,7 @@ A red light can remain on after the water level returns to normal. Tell the plum
 <!-- pagebreak -->
 # Normal Pumping Cycles
 
-The Lakeside station sends wastewater uphill in timed batches so the sand beds have time to drain between batches. A timer controls the run and rest periods. If the level is still high enough after a rest, the other pump normally handles the next batch.
+The Lakeside pumps take turns sending wastewater uphill in batches. Pauses between runs give the sand beds time to drain.
 
 <!-- BEGIN PROTECTED SECTION: DO NOT EDIT OR REWORD -->
 ## Reading the lights together
@@ -133,18 +124,20 @@ These examples apply only when there’s no alarm. **If you hear an unidentified
 
 ## The SAND FILTER ALARM label
 
-The left red light still carries this label from an earlier installation. The cable between stations is no longer in use, so this light can’t tell us whether the uphill station is operating. The uphill station has no horn of its own.
+The left red light still carries an old label. It can’t tell us whether the uphill station is working. That station has no horn of its own.
 
-## Coordinating from a distance
+## If you’re away
 
-Call anyone staying in your home and use the HOA group chat to find out who’s on site. An owner who’s away can call the plumber, arrange access or coordinate updates. Tell the group which responsibility you’ve taken on.
+Call anyone staying in your home. Use the HOA group chat to find someone on site who can report which lights are on and whether the horn is sounding. **Leave both cabinets closed.**
 
 <!-- pagebreak -->
 # Alarms & Pump Switches
 
 ## Reporting a problem
 
-**For high water, an unidentified alarm or a spill, follow the instructions on page [[page:When the High-Water Alarm Sounds]] first.** Call the plumber listed on **Contacts**. With the cabinets closed, record which lights are on and whether you hear the horn. Mention any spill, sewage odor, continuous water noise or pump that seems to run without stopping.
+**For high water, an unidentified alarm or a spill, stop all water use in all four homes.** Alert the other households, keep clear of wastewater and call the plumber immediately.
+
+With the cabinets closed, tell the plumber which lights are on and whether you hear the horn. Mention any spill, sewage odor, continuous water noise or pump that seems to run without stopping.
 
 [[ART:ALARMS]]
 
@@ -158,12 +151,12 @@ Call anyone staying in your home and use the HOA group chat to find out who’s 
 
 A plumber can often keep one pump in service while repairing the other. If you suspect a pump has failed, tell the other households and **limit water use** until the plumber confirms the remaining pump works. Postpone showers, laundry and dishwashing. **If told to stop all water use, stop immediately.**
 
-**Leave the cabinets closed.** They contain exposed live wiring. Have the plumber check the switches, isolate the faulty pump and verify that both pumps alternate in **AUTO** after repair. Relay the plumber’s recommendations to the other homes. The **Electrical** tab covers switch settings for service personnel.
+**Leave the cabinets closed.** They contain exposed live wiring. Leave switch settings to the plumber. After repair, have the plumber confirm that both pumps take turns in **AUTO** and tell all four homes when restrictions end.
 
 <!-- pagebreak -->
 # Everyday Care
 
-Ordinary household use is what the system was designed for. The most useful precautions protect the pumps from blockages, preserve the bacteria that treat wastewater and keep leaks from adding unnecessary volume.
+Our system handles ordinary household use. Blockages can stop the pumps, and a leak in one home adds to the load at both stations.
 
 ## Protecting the pumps and treatment system
 
@@ -179,20 +172,46 @@ Ordinary household use is what the system was designed for. The most useful prec
 | What you notice | What to do |
 | --- | --- |
 | An unusual smell or steady pump noise | Tell the plumber where you notice it and how long it’s lasted. Let the other owners know if odors persist near the tanks or drainfield. |
-| A horn, a high-water report or a spill | Follow the alarm instructions on page [[page:When the High-Water Alarm Sounds]] right away. Don’t wait for other homes to report a problem. |
+| A horn, a high-water report or a spill | **Stop all water use, including flushing.** Alert all four homes and call the plumber immediately. Keep everyone clear of wastewater. |
 
 ## Before guests arrive
 
-Fill in both contacts on a copy of **Septic Alarm or No Tap Water?** Leave it where guests can find it, point out the wooden enclosure by the shared parking area and explain whom to call if the horn sounds or the taps stop.
+Leave guests a copy of **Septic Alarm or No Tap Water?** with both contact numbers. Show them the wooden enclosure by the shared parking area so they know where the horn sounds.
 
-## At the annual HOA meeting
+<!-- pagebreak -->
+# Septic inspection
 
-Confirm the plumber’s number and alternate on **Contacts**. Check that all households can reach one another, including owners who are away. Decide who will communicate the plumber’s advice after an alarm and who will arrange the annual inspection, keep the report and coordinate follow-up.
+Ask the plumber to inspect both pumping stations and the treatment equipment for wear. **The inspection determines whether the septic tanks need pumping.**
+
+## What to tell the plumber
+
+“Our four homes share a septic system with two pumping stations. Each station has a pair of pumps that take turns on a timer. The first station sends wastewater uphill to four sand beds. The second sends filtered water up to the drainfield.”
+
+## Choosing a new plumber
+
+- “Which systems have you serviced with paired pumps on timers and a valve that distributes water to several sand beds?”
+- “How do you check that each pump delivers water, and how have you handled alarm calls?”
+- “Can you reach the beds on foot if vehicle access is restricted?”
+
+## Access for the visit
+
+If possible, text the landowner a few hours or a day ahead with your name, “Sun Chelan Shores HOA” and the visit time. The rough road requires four-wheel drive. **Walk in during fire season.** Our sand beds are uphill from the control panel.
+
+Lend the plumber the field guide and Plumbing tab. Include **Contacts** if the plumber needs the landowner’s number or gate combination.
+
+## Reviewing the service report
+
+1. Do the tanks need pumping? Which filters did the plumber inspect and clean?
+2. Did each pump at both stations deliver water? Did the level switches, timers and alarms work? Did each sand bed receive water in turn?
+3. **Once the well shutoff is in service**, did qualified service personnel verify that high water at Lakeside stops the well pump and the breaker can be reset after the signal ends?
+4. Are both stations back in **AUTO**? What repairs or restrictions remain?
+
+Keep the report with the HOA records and share any restrictions with all four homes.
 
 <!-- pagebreak -->
 # From the Lake to the Hillside
 
-The blue line traces our wastewater pipe for about half a mile, from **Sun Chelan Shores’ tanks** near the bottom of the photo to the sand beds on the hillside.
+The blue line traces our wastewater pipe from **Sun Chelan Shores’ tanks** near the bottom of the photo to the sand beds on the hillside.
 
 [[ROUTE_MAP]]
 
@@ -208,7 +227,7 @@ The pipe crosses South Lakeshore Road and follows it before climbing the hillsid
 
 ## At the sand beds
 
-Find the control panel near the top of the photo. **Our sand filter is uphill from the panel.** JROC’s filter is lower, near the panel. See the photos on page [[page:Visiting the Sand Beds]].
+Find the control panel near the top of the photo. **Our sand filter is uphill from the panel.** JROC’s filter is lower, near the panel.
 
 After treatment in the sand beds, the water drains to the **Sand Filter station** for the second lift.
 
@@ -219,6 +238,33 @@ A separate pipe carries filtered water to the **drainfield**. Buried pipes distr
 **The blue line is approximate.** Never use it to decide where to dig.
 
 > Aerial photo, July 2017. USDA and USGS, The National Map.
+
+<!-- pagebreak -->
+# Visiting the Sand Beds
+
+[[ART:ROAD]]
+
+> South Lakeshore Road turnoff (left) and the view down the access road (right), February 2016.
+
+<!-- BEGIN PROTECTED SECTION: DO NOT EDIT OR REWORD -->
+## Sand Filter and Drainfield Access
+
+Both HOAs have easement access to the sand beds on private land. **Text the landowner a few hours or a day ahead** if possible. Include your name, “Sun Chelan Shores HOA” and the visit time. The owner may call to confirm.
+
+See **Contacts** for the number and gate combination. **Walk in during fire season.** The rough road requires four-wheel drive. Expect weeds and fallen limbs.
+
+**Sun Chelan Shores’ sand filter is uphill from the control panel.** JROC’s is lower, near the panel. Each HOA has its own controls on the shared panel.
+
+[[ART:UPHILL]]
+
+> The caps at left cover the ends of our laterals. Our cabinet is shown closed and open in 2016. Leave it closed.
+
+## Coordinating repairs with JROC
+
+Viewed from the lake, JROC’s homes are to our left. Our separate pipes share a trench from the uphill turn off our drive to the sand beds. Show the plumber which filter is ours.
+
+A green lid behind the concrete barrier on Lakeshore Road covers a shutoff valve for the plumber. Report erosion or suspected leaks to both HOAs promptly. Identifying the leaking pipe may require excavation. We’ve shared costs before. Agree on costs before each job.
+<!-- END PROTECTED SECTION -->
 
 <!-- pagebreak -->
 # The Four Lakeside Tanks
@@ -311,73 +357,13 @@ About 200 feet uphill from the station, buried pipes distribute the filtered wat
 <!-- END PROTECTED SECTION -->
 
 <!-- pagebreak -->
-# Visiting the Sand Beds
-
-[[ART:ROAD]]
-
-> South Lakeshore Road turnoff (left) and the view down the access road (right), February 2016.
-
-<!-- BEGIN PROTECTED SECTION: DO NOT EDIT OR REWORD -->
-## Sand Filter and Drainfield Access
-
-Both HOAs have easement access to the sand beds on private land. **Text the landowner a few hours or a day ahead** if possible. Include your name, “Sun Chelan Shores HOA” and the visit time. The owner may call to confirm.
-
-See **Contacts** for the number and gate combination. **Walk in during fire season.** The rough road requires four-wheel drive. Expect weeds and fallen limbs.
-
-**Sun Chelan Shores’ sand filter is uphill from the control panel.** JROC’s is lower, near the panel. Each HOA has its own controls on the shared panel.
-
-[[ART:UPHILL]]
-
-> The caps at left cover the ends of our laterals. Our cabinet is shown closed and open in 2016. Leave it closed.
-
-## Coordinating repairs with JROC
-
-Viewed from the lake, JROC’s homes are to our left. Our separate pipes share a trench from the uphill turn off our drive to the sand beds. Show the plumber which filter is ours.
-
-A green lid behind the concrete barrier on Lakeshore Road covers a shutoff valve for the plumber. Report erosion or suspected leaks to both HOAs promptly. Identifying the leaking pipe may require excavation. We’ve shared costs before. Agree on costs before each job.
-<!-- END PROTECTED SECTION -->
-
-<!-- pagebreak -->
-# Annual Service
-
-## Arrange an Annual Professional Inspection
-
-Our annual inspection covers both pumping stations and the treatment equipment. A plumber familiar with the system can identify wear and determine whether the tanks need pumping. The interval between cleanouts depends on what the inspection reveals.
-
-## Describing the installation
-
-When booking service, give the plumber a brief description of the full system.
-
-“Our four homes share three septic tanks connected by gravity to a fourth tank with two pumps. We have two timed-dose duplex pumping stations. The first sends wastewater uphill to a four-cell intermittent sand filter with an automatic distribution valve. The second pumps filtered water farther uphill to the drainfield.”
-
-In trade terminology, **duplex** refers to the two pumps at each station. A **timed dose** is a batch delivered on a timer, with a rest between runs. Each **cell** is one sand bed.
-
-## Choosing a new plumber
-
-- “What experience do you have with timed-dose duplex systems?”
-- “Which sand filters and automatic distribution valves have you serviced?”
-- “How do you verify delivery from each pump, and how have you handled alarm calls?”
-- “How have you handled sites with rough access? Can you reach the beds on foot?”
-
-## Before the visit
-
-Arrange access with the property owner as described on page [[page:Visiting the Sand Beds]]. Lend the plumber the **Site Orientation and Field Guide** and the Plumbing tab. Keep the Contacts sheet at home.
-
-## Reviewing the service report
-
-1. Ask whether the septic tanks need pumping and which filters the plumber inspected and cleaned.
-2. Confirm that each pump at both stations delivered water, the floats, timers and alarms worked, and the distribution valve supplied each sand bed in sequence.
-3. Once the well shutoff is in service, have qualified service personnel check that the Lakeside high-water signal stops the well pump and that the breaker can be reset after the signal ends.
-4. Confirm that both stations are back in **AUTO**. Record exceptions, repairs and follow-up work. File the service report with the HOA and share the findings with all households.
-
-<!-- pagebreak -->
 # Contacts
 
-**Keep this sheet private.** Whenever a contact changes, add a dated entry. Use the most recent row for each service.
+Whenever a contact changes, add a dated entry. Use the most recent row for each service.
 
-## Plumber
+## Plumber for the well and septic system
 
-Call for an alarm, spill, suspected pump failure or annual inspection. If the plumber is unavailable, use the alternate number.
+Call for an alarm, spill, loss of water, suspected pump failure or routine service. If the plumber is unavailable, use the alternate number.
 
 [[CONTACT_PLUMBER]]
 

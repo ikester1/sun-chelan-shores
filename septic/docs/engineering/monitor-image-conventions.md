@@ -1,7 +1,7 @@
-# Standing Monitor Image Conventions
+# Monitor illustrations
 
-Standing conventions for monitor illustrations. Consult [PARTS](../../PARTS.md)
-for selected equipment; distinguish concepts from installed hardware.
+Use [PARTS](../../PARTS.md) for selected equipment. Distinguish concept
+illustrations from installed hardware.
 
 ## Selected Equipment and Accuracy
 

@@ -2,22 +2,25 @@
 
 **[Open the complete homeowner notebook (PDF)](../notebook/sun-chelan-notebook.pdf)**
 to print the Household, Plumbing and Electrical tabs in one job. A separate
-[Household PDF](../notebook/household.pdf) includes the well overview, septic
-guide, guest handout, two-page field guide and private handoff sheets.
+[Household PDF](../notebook/household.pdf) opens with the index and **Annual
+responsibilities**, including the calendar, shared contact sheet and update
+instructions. The freshwater and septic sections, guest handout and two-page
+field guide follow.
 
 Use the individual guides below for a specific service call or a replacement
-section. The [assembly instructions](../notebook/README.md) explain what to
-lend a tradesperson and which pages to keep at home.
+section. The [assembly instructions](../notebook/README.md) cover printing, section
+covers and which sheets to lend on a service call.
 
 ## Shared Freshwater and Septic Systems
 
 | Audience | Guide |
 | --- | --- |
+| Homeowners | [Freshwater in the Household tab](../notebook/household.pdf) covers our well, service checks, lab tests and contamination response. |
 | Visiting service crews | [Site Orientation and Field Guide](site-orientation-and-field-guide.pdf) |
 
 The [well interlock plan](../docs/field-guides/well-pump-interlock.md) includes
 a printable worksheet for the proposed breaker trip and low-level alarm change.
-Installation and field acceptance are pending. Do not rely on automatic shutoff.
+Installation and testing are pending. Do not rely on automatic shutoff.
 
 ## Septic Wastewater System
 
@@ -85,7 +88,7 @@ python3 tools/guides/build_guides.py --check
 The [manifest](../tools/guides/manifest.json) records the source fingerprints
 and the exact PDF checksums. A change to the HOA, guest, field, plumbing or
 electrical guide also refreshes both PDFs in [notebook](../notebook/README.md).
-Changing just the inserts or the well illustration uses the existing guides.
+Changing just the inserts or either well illustration uses the existing guides.
 See [notebook maintenance](../notebook/README.md#make-a-replacement) for the
 sources, pagination checks and tests.
 

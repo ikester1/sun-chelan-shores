@@ -2,9 +2,9 @@
 
 ## 01  Readiness for a supervised monitor test
 
-**K.9**   Board ____________    Station ____________________    Date ____________    GO / NO-GO
+**K.9**   Board ____________    Station ____________________
 
-Complete one checklist per fixture alongside the [assembly procedure](../pcb/assembly-and-test.md). Record readings on sheet 12. **NO-GO** at the first failed or uncertain check. Correct the problem and repeat the affected checks.
+Use the [assembly procedure](../pcb/assembly-and-test.md) and sheet 12 for readings. **Stop at any failed or uncertain check.** Correct the problem and repeat the affected checks.
 
 > **Bench only.** No station wiring or household recipients. J1 alone can restart the booster. Have a qualified person handle high voltage behind guards with rated equipment. Follow step 01 to isolate all power and prove zero before touching, adjusting or moving anything.
 
@@ -26,13 +26,13 @@ Complete one checklist per fixture alongside the [assembly procedure](../pcb/ass
 - [ ] Check all off, each alone and all on. Use the DVM from each input to IN.COM1. Require **≤30 V off and ≥100 V on** with J7 near 125 V. Match all twelve LEDs and fresh DAS bits. Check the assigned inputs, IN0–8 at Lakeside or IN0–10 at Sand Filter. Unused inputs must change no assigned reading.
 - [ ] After isolation and discharge, install the [supervised K.9 image](experiments.md#supervised-k9-image) over USB alone. Restore the guarded setup. Confirm standby at the DAS before starting the monitor. With inflow off, both must show only **IN6 and IN8** at Lakeside or **IN1, IN2 and IN8** at Sand Filter.
 
-> **GO for supervised testing** when all boxes pass. Start with a normal pump cycle. Stop for missing or stale readings, unexpected signals or an unstable supply. Leave unattended operation and fault endurance for separate review.
+> **Start supervised testing** with a normal pump cycle once all checks pass. Stop for missing or stale readings, unexpected signals or an unstable supply. Leave unattended operation and fault endurance for separate review.
 
 ## 02  Parts for the first fixture
 
-**Lakeside first**   •   Board ____________   Checked by ____________________   Date ____________
+**Lakeside first**   •   Board ____________
 
-Use the [order record](../PARTS.md) and [board parts list](../pcb/BOM.csv) to check deliveries. Tick each box only after finding the items. One complete fixture needs one of the five boards.
+Use the [order record](../PARTS.md) and [board parts list](../pcb/BOM.csv) to check deliveries. One complete fixture needs one of the five boards.
 
 ### Already accounted for
 
@@ -64,7 +64,7 @@ ______________________________________________________________________________
 
 ## 03  First day with the bare Pico
 
-**USB alone, before soldering**   •   Station __________________   Date __________   Port __________
+**USB alone, before soldering**   •   Station __________________   Port __________
 
 Use [USB setup](experiments.md#usb-setup-for-a-disconnected-board). Leave the K.9 board, supplies, booster and DAS disconnected. Use the disconnected image. For first assembly check the connection, restart and leave the console ready. The experiment and storage exercises can wait.
 
@@ -88,7 +88,7 @@ Largest delay ________ ms    Minimum free ________ KiB    Clock offset ________ 
 ### Restart and leave the console ready
 
 - [ ] Restart the bare Pico. Check Wi-Fi, inflow off and no active plan. If you ran an experiment, download again to find the previous run. The recent events on the screen cover only this boot.
-- [ ] Run **--prepare-bench** per [handoff instructions](experiments.md#leave-the-pico-ready-for-assembly). Confirm **No main.py**, record free flash __________ KiB and verify the console prompt after reset. Unplug before fitting the Pico at step 08.
+- [ ] Run **--prepare-bench** per [USB instructions](experiments.md#leave-the-pico-ready-for-assembly). Confirm **No main.py**, record free flash __________ KiB and verify the console prompt after reset. Unplug before fitting the Pico at step 08.
 
 > **Hold for investigation** if any check fails. Passing this sheet leaves the electrical tests and long-run qualification open. Continue with list 01.
 

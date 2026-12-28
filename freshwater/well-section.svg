@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="720" viewBox="0 0 1000 720" role="img" aria-labelledby="title desc">
+  <title id="title">Sun Chelan well, June 1995 construction record</title>
+  <desc id="desc">A six-inch well through clay and cobbles, then water-bearing coarse sand with broken granite, then granite. The bentonite seal ends at 18 feet. The casing reaches 51 feet 6 inches. The completed well ends at 54 feet 6 inches. Drilling reached 57 feet.</desc>
+  <!-- Ecology report 388794. Ground y=80. Ten drawing units per foot. Widths exaggerated. -->
+  <defs>
+    <g id="cobbles" fill="#b47e56" stroke="#8d5e3d" stroke-width="1.5">
+      <path d="M0 0l18 -5 10 9 -6 10 -17 1zM74 18l12 -8 12 7 -4 8 -17 2zM48 -9l6 4 -1 8 -13 1 -2 -8z"/>
+      <path d="M24 32l17 -6 10 8 -4 7 -19 2zM105 -7l9 -1 5 10 -12 1z" fill="#f7e4c8"/>
+    </g>
+    <g id="sand" fill="#af8840">
+      <path d="M0 4h5v5H0zM39 8h5v5h-5zM16 24h5v5h-5zM56 32h6v5h-6zM89 4h5v5h-5zM99 28h5v5h-5zM37 41h5v5h-5z"/>
+      <path d="M13 8l12 -7 5 8 -9 7zM69 27l12 -11 9 14 -11 4z" fill="#a79980" stroke="#706752" stroke-width="1.5"/>
+    </g>
+    <g id="sand-row">
+      <use href="#sand" x="108"/><use href="#sand" x="219"/>
+      <use href="#sand" x="372"/><use href="#sand" x="479"/>
+    </g>
+    <g id="rock" stroke="#76868e" stroke-width="2" fill="none">
+      <path d="M0 0l32 24 -8 17 14 29M32 24l45 9 21 -33M77 33l20 37M25 41L0 54M97 54l24 -6"/>
+    </g>
+  </defs>
+  <rect width="1000" height="720" fill="#f4f8f7" rx="16"/>
+  <g font-family="Helvetica" fill="#19343f">
+    <g font-size="20" font-weight="bold" fill="#14656a">
+      <text x="23" y="39">DEPTH (ft)</text>
+      <text x="612" y="39">WELL CONSTRUCTION</text>
+    </g>
+    <rect x="92" y="80" width="490" height="190" fill="#e6bf95"/>
+    <rect x="92" y="270" width="490" height="310" fill="#f4dfa8"/>
+    <rect x="92" y="580" width="490" height="70" fill="#c1cdd2"/>
+    <g>
+      <use href="#cobbles" x="117" y="104"/><use href="#cobbles" x="428" y="105"/>
+      <use href="#cobbles" x="421" y="164"/>
+      <use href="#cobbles" x="108" y="210"/><use href="#cobbles" x="448" y="214"/>
+      <use href="#sand-row" y="284"/><use href="#sand-row" y="343"/>
+      <use href="#sand-row" y="402"/><use href="#sand-row" y="461"/><use href="#sand-row" y="520"/>
+      <use href="#rock" x="92" y="580"/><use href="#rock" x="213" y="580"/>
+      <use href="#rock" x="334" y="580"/><use href="#rock" x="455" y="580"/>
+    </g>
+    <path d="M92 270h490M92 580h490M92 650h490" stroke="#645944" stroke-width="2"/>
+    <path d="M92 80h490" stroke="#376751" stroke-width="6"/>
+    <path d="M81 80v570M68 80h13M68 180h13M68 280h13M68 380h13M68 480h13M68 580h13M68 650h13" stroke="#52656b" stroke-width="2" fill="none"/>
+    <g font-size="21" text-anchor="start">
+      <text x="42" y="87">0</text><text x="31" y="187">10</text><text x="31" y="287">20</text>
+      <text x="31" y="387">30</text><text x="31" y="487">40</text><text x="31" y="587">50</text>
+      <text x="31" y="657">57</text>
+    </g>
+    <!-- Keep the casing and the open hole distinct. No assumed pump depth or current water level. -->
+    <path d="M263 80h148v180H263z" fill="#725653"/>
+    <rect x="298" y="65" width="78" height="560" fill="#ffffff" stroke="#263e4b" stroke-width="2"/>
+    <path d="M298 65v530M376 65v530" stroke="#19343f" stroke-width="14"/>
+    <path d="M298 65v530M376 65v530" stroke="#9eb2b9" stroke-width="5"/>
+    <path d="M298 625v25h78v-25" stroke="#19343f" stroke-width="2.5" stroke-dasharray="5 4" fill="#ebf0f1"/>
+    <path d="M298 625h78" stroke="#19343f" stroke-width="4"/>
+    <g font-size="20" fill="#352e23">
+      <rect x="99" y="136" width="159" height="68" rx="6" fill="#faead7"/>
+      <text x="110" y="162" font-weight="bold">Clay and</text><text x="110" y="187" font-weight="bold">cobbles</text>
+      <rect x="99" y="377" width="180" height="94" rx="6" fill="#fff4d9"/>
+      <text x="110" y="403" font-weight="bold">Coarse sand</text><text x="110" y="430">and broken</text><text x="110" y="455">granite</text>
+      <rect x="99" y="594" width="124" height="42" rx="6" fill="#ecf2f4"/>
+      <text x="110" y="622" font-weight="bold">Granite</text>
+    </g>
+    <g stroke="#144e54" stroke-width="2.5" fill="none">
+      <path d="M376 74H600M395 254L489 169H600M481 270H600M483 427H600M376 595L507 528H600M337 625L508 609H600M337 650L508 682H600"/>
+    </g>
+    <g fill="#14656a" stroke="#fff" stroke-width="2">
+      <circle cx="376" cy="74" r="6"/><circle cx="395" cy="254" r="6"/><circle cx="481" cy="270" r="6"/>
+      <circle cx="483" cy="427" r="6"/><circle cx="376" cy="595" r="6"/><circle cx="337" cy="625" r="6"/><circle cx="337" cy="650" r="6"/>
+    </g>
+    <g font-size="23" font-weight="bold">
+      <text x="612" y="82">6-inch casing</text>
+      <text x="612" y="177">Bentonite seal</text>
+      <text x="612" y="278">19 ft</text>
+      <text x="612" y="435">Water-bearing layer</text>
+      <text x="612" y="536">51 ft 6 in</text>
+      <text x="612" y="617">54 ft 6 in</text>
+      <text x="612" y="690">57 ft drilled depth</text>
+    </g>
+    <g font-size="21">
+      <text x="612" y="111">Top 18 in above ground in 1995.</text>
+      <text x="612" y="206">Extends 18 ft below ground.</text>
+      <text x="612" y="307">Clay, cobbles and broken</text>
+      <text x="612" y="333">granite give way to sand.</text>
+      <text x="612" y="464">Sand and rock down to 50 ft.</text>
+      <text x="612" y="565">Bottom of the casing.</text>
+      <text x="612" y="646">Bottom of the finished well.</text>
+    </g>
+    <text x="92" y="692" font-size="19" fill="#52656b">Ground level in 1995 is zero.</text>
+  </g>
+</svg>

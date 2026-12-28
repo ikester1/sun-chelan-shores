@@ -5,7 +5,7 @@
 The [maintainer walkthrough](docs/maintenance.md) gives a fresh assistant
 and a junior Python developer a place to start. The [homeowner notebook](notebook/README.md) is the
 main deliverable for households. [Optional monitoring](monitoring/README.md)
-has its own software, hardware and acceptance requirements.
+has its own software, hardware and field checks.
 
 Use [README](README.md) for navigation and [TODO](TODO.md) for unfinished work.
 Follow [Project Principles](docs/project-principles.md),
@@ -58,32 +58,27 @@ editable sources, reader copies and temporary previews distinct. Keep the
 For notebook changes follow [replacement checks](notebook/README.md#make-a-replacement),
 including the printed index and private pages. Follow the style guide's navigation conventions.
 
-## Guide Impact Communication
+## Guide Updates
 
-Apply [Behavior and Guide Reconciliation](docs/authority.md#behavior-and-guide-reconciliation)
-when the owner reports a guide edit or approves work affecting guides.
-“I updated a guide Markdown” starts that workflow. Build affected guides and
-checksums locally unless asked for a draft or review only. There is no
-separate publish step. Report changed and reviewed-unchanged guides, freshness,
-visual inspection, discrepancies and deferred work separately. Commits,
-pushes and Windows releases need separate authorization.
+Follow [Behavior and Guide Reconciliation](docs/authority.md#behavior-and-guide-reconciliation)
+when a guide edit is reported or work affects guides. Rebuild affected guides
+and checksums locally unless asked for a draft or review only.
 
 ## Documentation Reconciliation
 
 Each fact has one authoritative owner; link rather than copy. TODO owns the active
 backlog; system status records only the present state and limits. Hardware checks
-and dated field results stay in the system checklist/register. Keep the handoff a
-short entry point. Do not create software test archives, session logs, pre-release
+and useful field results stay in the system checklist or register. Do not create software test archives, session logs, pre-release
 changelogs or archives of obsolete instructions. Preserve evidence with a current
 engineering purpose; remove superseded text after extracting needed facts.
 
 ## Durable Decisions
 
-Once the owner agrees to a phase's scope, implement it unless they request investigation only.
-Start each phase by stating its name, objective, planned work and expected outcome.
-Keep separate approval for commits, pushes and releases. New lasting preferences need owner approval. Flag a proposed new
-rule and ask whether to preserve it; once approved, update its existing authority.
-Maintain approved rules, TODO/status and hardware checks as part of normal work.
+Complete the requested work, including its checks and documentation.
+Respect requests for review or investigation only. Get separate permission
+for commits, pushes and releases. Ask before adopting a new standing rule
+and put it in the existing guidance once agreed.
+Report what changed, what you checked and any remaining problems.
 Keep project files sufficient for a future maintainer without chat history.
 Search Reddit when useful; use primary evidence and controlled tests for specifications.
 

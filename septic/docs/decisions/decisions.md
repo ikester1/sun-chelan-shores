@@ -2,7 +2,6 @@
 
 Use [software_version.py](../../core/software_version.py) for current revisions.
 Protocol Version 1 remains unreleased pending hardware demonstration.
-Implementation changes need explicit owner approval.
 
 ## Presentation and Audience Ownership
 
@@ -69,8 +68,8 @@ allocation follows the separate executable/distribution rules.
 ## Recent Problem Details — November 30, 2026
 
 Keep household warnings brief, but retain actionable evidence for a plumber even
-after intermittent problems end. The owner approved all current pickoffs and the
-Lakeside permission-warning fix. LOG uses existing alarm and monitor-failure
+after intermittent problems end. Keep the current pickoffs and the
+Lakeside permission warning. LOG uses existing alarm and monitor-failure
 evidence and the existing peer diagnostic request/reply; no new monitoring or
 persistence. Store compact episode identifiers and observed evidence instead
 of rendered text. Reconstruct component labels from a small station-specific
@@ -226,7 +225,7 @@ Phone composition, identity, popup and sizing contracts belong to the
 [simulator reference](../engineering/simulator-introduction.md). Keep them shared
 between development and Windows, with OS integration only at the host boundary.
 
-## Verification and Handoff
+## Verification
 
 Use [Development](../development.md) for test commands and
 [on-request testing](../engineering/on-request-testing.md) for extended checks.
@@ -414,7 +413,7 @@ ICP DAS M-7058D-16. This is evidence of automatic-control supply, distinct from
 IN3 after Stop and from a timed pump command. It supports control-fault detection
 and prevents false recovery or healthy STATUS when supply is lost. Intentional
 low-water cutoff alone does not establish a supply fault. Use
-[Measured Controller Requests](../requirements/requirements.md#measured-controller-requests--approved-implementation)
+[Measured Controller Requests](../requirements/requirements.md#measured-controller-requests)
 for current high-water recovery criteria.
 
 ## Stable Supply Recovery — November 13, 2026
@@ -715,7 +714,7 @@ of the running station approves that request by text. The incoming unit
 takes the existing list before a new administrator can be added. This works
 in either installation order. Setup leads directly to status. Monitoring
 starts when runtime prerequisites allow. See [local access](../requirements/requirements.md#local-access)
-and record physical acceptance separately.
+and the [hardware checks](../engineering/hardware-bring-up.md).
 
 ## Scheduled Plumber Visits
 
@@ -727,8 +726,7 @@ turned off weekly reports. Use 6 PM the preceding evening and 9 AM on the day
 of the visit. Pause septic warnings and accounting from 5 AM to 8 PM local
 time. Keep access, diagnostics and existing restrictions. Check current
 conditions again at resumption. This removes the second alarm engine, its
-isolated history and delivery paths. Live inspection evidence comes from the
-equipment and the hardware acceptance record.
+isolated history and delivery paths. Check actual operation at the equipment during the visit.
 
 The protected service page schedules visits and records actual pump settings.
 Subscriber communication tests require sign-in and list membership. Leave

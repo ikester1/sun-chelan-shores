@@ -49,10 +49,10 @@ router and DAS restart together through the normally closed contact.
 Each station has a dedicated hardwired 120 VAC branch independent of the
 pump controls. Phoenix recommends a **6–20 A** input breaker (B, C, D, K or
 comparable). PS1 has an internal 4 A slow-blow device fuse. That fuse does
-not specify the branch breaker. The owner retained the [Lakeside Eaton
+not specify the branch breaker. The [Lakeside Eaton
 FAZ-C4/1-NA-SP](https://www.eaton.com/us/en-us/skuPage.FAZ-C4%7B%7D1-NA-SP.html)
-provisionally. **Keep the monitor connection on hold.** No higher breaker
-rating is authorized. Sand Filter needs its own protection assessment.
+remains provisional. **Keep the monitor disconnected.** Do not increase the
+breaker rating. Sand Filter needs its own protection assessment.
 
 The C4 magnetic trip range is 20–40 A. Phoenix gives 35 A typical inrush
 at 25 °C and an integral below 0.7 A²s. Peak, duration and restart conditions

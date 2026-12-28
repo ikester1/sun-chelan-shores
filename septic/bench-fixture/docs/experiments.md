@@ -337,7 +337,7 @@ or `http://sandfilter.local/` where available. Look for **Pico 2 W**, the local 
 disconnected**. If time is unavailable the provisional clock starts at
 6 a.m. Use **After**, **Now** or **Next pump call** until synchronized.
 Confirm time, local address, restart behavior and history before the
-[physical checks](feasibility.md#recommended-sequence-after-implementation-approval).
+[physical checks](feasibility.md#bench-test-sequence).
 This package leaves GP0–GP11 untouched.
 
 ### Leave the Pico ready for assembly
@@ -544,8 +544,7 @@ open_fixture(lambda row: print(json.dumps(row))).run()
 For Sand Filter extract `sandfilter-pico.zip` and pass `name="sandfilter"`
 as the second argument to `open_fixture`. Interrupt with Ctrl+C when finished. The adapter closes the capture on
 exit. A `KeyboardInterrupt` message is expected. For a device trial,
-use only a disconnected development board
-after approval. The same extracted module layout and explicit call
+use only a disconnected development board. The same extracted module layout and explicit call
 apply there. The default entry point never opens GPIO. No package
 installation, physical operation or unattended use is qualified by this
 check. Follow the [board procedure](../pcb/assembly-and-test.md) separately.

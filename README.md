@@ -17,18 +17,20 @@ pump, a part number and the drawing a technician needs to service it.
 Download the PDF and print one review copy in color, **single-sided on
 US Letter** (8½ × 11 inches). Choose **Fit to printable area**. The drawings
 are already oriented for binding. Punch the left edge and file the sheets in
-a one-inch three-ring binder. The first sheet lists the PDF page ranges
-for the three dividers.
+a one-inch three-ring binder. Seven numbered cover sheets mark the sections.
+The clickable index on page 1 lists the ranges for the three tabs.
+**Annual responsibilities** starts on page 2 with the work to complete
+before our Memorial Day meeting.
 
 | Binder tab | What’s inside |
 | --- | --- |
-| [Household](notebook/household.pdf) | Shared well, everyday septic care, alarms, guest handout, field guide and private forms |
+| [Household](notebook/household.pdf) | Annual responsibilities, calendar (page 3), pencil-in contacts (page 4), updates, freshwater, septic care, guest handout and field guide |
 | [Plumbing](guides/plumber_hydraulic_guide.pdf) | Tanks, pumps, pipe routes, valves and the drainfield |
 | [Electrical](guides/electrical_controller_reference_guide.pdf) | Panel photos, wiring diagrams and operating states at both stations |
 
 **Review edition.** Installation and testing of the well shutoff are pending.
-Before we issue copies to all four homes, the HOA still needs to review the
-plumbing draft, pump switch descriptions and paper proof. See
+The plumbing guide is a draft. Check pump switch descriptions and print one
+proof before making copies for all four homes. See
 [printing, replacement and service visits](notebook/README.md).
 
 ## Find your way around
@@ -58,13 +60,15 @@ valves and the equipment at each end.
 
 ## One well supplies four homes
 
-![A shared well, six pressure tanks and four homes](docs/introduction/freshwater.svg)
+![A shared well and six tanks supply four homes and summer irrigation on the fifth lot](docs/introduction/freshwater.svg)
 
-The six tanks store water under pressure, allowing us to draw water between
+The fifth lot uses well water for lawn irrigation in summer. The six tanks
+store water under pressure, allowing us to draw water between
 pump cycles. A pressure switch starts the pump as demand draws down the
-reserve. Our [freshwater records](freshwater/README.md) identify the well
-dimensions and the make and model of the pump, tanks and switch. A plumber
-can check the equipment before making the trip.
+reserve. Open **Freshwater** in the [Household tab](notebook/household.pdf)
+for the well cross-section, well service, drinking water tests and what to do
+if the water may be unsafe. The [freshwater records](freshwater/README.md)
+connect the approval and original well test to our equipment list.
 
 ## Using the records for a service call
 

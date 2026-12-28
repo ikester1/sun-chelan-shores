@@ -79,12 +79,11 @@ pickoffs are possible there, subject to field voltage/common/loading verificatio
 Its latched Lead and conditional Stop/Lag voltages still do not establish all
 physical float positions independently. See the
 [capability review](../engineering/panel-sensing-capability-review.md) for proposed
-input changes and outstanding decisions; no new wiring or recovery policy is
-approved by recording these boundaries.
+input changes and open questions.
 
-## Measured Controller Requests — Approved Implementation
+## Measured Controller Requests
 
-November 15, 2026: use required S1/S2 observations on both controllers and the
+Use the required S1/S2 observations on both controllers and the
 correct-alternator assumption. Lakeside IN0–IN9 are High Water, S2/Lag, IR3 held
 demand, S1, two motor-current indications, fused L1 at R4:8, common alarm, permission
 after IR4 NC and K3 switched shunt-trip voltage. No IS-side connection is allowed. Sand Filter uses IN0–IN10,
@@ -124,7 +123,6 @@ specifies; retain phone/browser controls and diagnostics.
 
 ## Expected Installation and Subscriber Use Cases
 
-Owner-agreed behavior, November 13, 2026.
 See [the policy decision](../decisions/decisions.md#simpler-subscriber-recovery-policy--november-13-2026).
 
 The installation serves four vacation homes. Audience background is in the
@@ -721,7 +719,7 @@ progress messages and rollback behavior. PING is unchanged.
 
 ## One Durable Monitor Sticker
 
-Approved owner requirement: **one identical monitor-enclosure sticker version**
+Use **one identical monitor-enclosure sticker**
 at every monitor installation, regardless of HOA, site or station role. Printed
 wording and all QR payloads must be identical everywhere. Do not generate station-specific joining codes or depend on
 the user-editable site name, role, device serial/MAC, service password, software
@@ -733,18 +731,16 @@ must be provided entirely on site. Automatic portal presentation is optional and
 must not be required for offline access. Replacement/recommissioning
 must restore the network identity and endpoint required by the common label.
 
-The owner accepts disabling the unwanted station's Wi-Fi when both units are in
-radio range during shop testing. This does not authorize changing either physical
-septic system or cellular service. The landing page must clearly identify the
+During shop tests with both stations in range, you can disable the other
+station’s Wi-Fi to isolate the one under test. The landing page must clearly identify the
 configured station role before protected changes are made. Installed radio overlap
 and iPhone behavior remain commissioning checks; do not assume closest-AP selection.
 
-Approved fixed Wi-Fi SSID: **`Septic Monitor`**, identical at every installation
-and independent of the HOA or editable site name. This supersedes the earlier
-SSID suggestions specific to Sun Chelan Shores. Apply the common configuration during
+Use **`Septic Monitor`** as the fixed Wi-Fi SSID at every installation,
+independent of the HOA or editable site name. Apply the common configuration during
 hardware commissioning; the universal artwork remains a commissioning proof.
 
-Approved connection design: open Wi-Fi and independent station LANs using the
+Use open Wi-Fi and independent station LANs with the
 same fixed local monitor address, with identical Join Wi-Fi and Open Monitor QR
 codes on one label. Software/artwork are implemented; AP setup remains a physical
 commissioning task.
@@ -752,7 +748,7 @@ A captive portal may reduce scanning steps if hardware testing supports it;
 access must still work without automatic portal presentation. Service credentials
 remain separate and are not printed or encoded. AP/network and modem settings have separate retention.
 
-This requirement supersedes station-specific sticker proposals. The fixed local
+The fixed local
 URL is `http://192.168.1.1:8080/`; joining and opening use separate QR codes.
 See
 [equipment-label status](../labels/README.md).
@@ -919,7 +915,7 @@ matching indications must be described as simulator-only in tooltips.
 
 ## Automatic-Control Supply Evidence — November 13, 2026
 
-Owner authorized IN8 at Sand Filter using the existing ICP DAS M-7058D-16.
+Use IN8 on the existing ICP DAS M-7058D-16 at Sand Filter.
 Implement the installed permission equation P = control power AND (Redundant Off OR
 High Water). A missing measured P where expected uses the existing five-second
 panel response grace. Normal low-water cutoff and whole-panel power loss do not
@@ -1096,7 +1092,7 @@ earlier recoveries even after resolving again. Normal-use permission requires
 fresh healthy participating stations; monitoring-restored does not imply septic
 health. Drop superseded/unverifiable texts without replacement. Source delivery
 keeps validation local without modifying warning routes or schedules. Previously
-accepted carrier messages cannot be recalled. Approved 2026-11-13; see the
+accepted carrier messages cannot be recalled. See the
 [delivery decision](../decisions/decisions.md).
 
 ## Lakeside Homeowner Delivery Requirements
@@ -1146,7 +1142,7 @@ not adopted. Use the compact failed-batch report/minimal ACK; batch retries are
 
 ## Protocol Simplicity, SMS Budget and Release Numbering
 
-Owner decision, November 13, 2026: combine existing compact/framing/validation
+Combine existing compact/framing/validation
 rules with the [aggregate protocol guidance](../engineering/inter-monitor-protocol.md#aggregate-protocol-guidance).
 Respect the documented receive-hook token/case/160-septet limits and verify actual
 firmware handling. Link payloads need not be human readable. Optimize measured
@@ -1181,7 +1177,7 @@ Keep simulation controls outside the phone border, preserve phone proportions
 and put Speed beneath its slider without making the toolbar taller. Leave
 window sizing and placement unchanged.
 
-## Compact Homeowner Status and Simulator Phone — Approved
+## Compact Homeowner Status and Simulator Phone
 
 Start STATUS, subscriber summaries and weekly updates with the action level defined in the cellphone style guide. Preserve urgent restrictions and unknown readings. Name the affected station, manual OFF settings and active or pending concerns. For a healthy standalone STATUS, follow NORMAL with “Everything looks good.” Name the configured station in healthy standalone weekly and welcome summaries, for example “Everything looks good at Lift Station.” Use “Everything looks good at both stations.” only when both configured stations report healthy readings. Omit uninstalled equipment and redundant action instructions. Identify a configured station that cannot report current conditions. Keep routine pump detail in STATUS DETAILS. Include at most one recent ended warning from the last seven days in requested STATUS. Keep LOG separate.
 
@@ -1253,7 +1249,7 @@ turns. Use positive supplied-request response and exclusive genuine falling-wate
 evidence to qualify a suspect path; unknown identity requires both available paths.
 An actual float/latch fall can end current simultaneously. A timer edge,
 restart or observation gap never supplies recovery evidence. Follow the
-[measured response grace](#measured-controller-requests--approved-implementation)
+[measured response grace](#measured-controller-requests)
 and [water-level warning and recovery rules](#water-level-warnings-and-recovery).
 Normal water may permit normal use while a pump still needs checking; never claim
 a repair from current returning alone.
@@ -1581,8 +1577,7 @@ background display polling must not start partner exchanges. A saved report or a
 older successful contact cannot establish that a new request succeeded. Known urgent
 advice remains visible while checks are pending and before a service-page request.
 Keep justified scope/detail differences for local Health, actual signals and
-plumber visit pauses. Ask the owner before changing text behavior or introducing
-duplicate logic to preserve it.
+plumber visit pauses. Preserve text behavior and reuse the shared logic.
 
 Monitor web guide links shall download PDF attachments, not open inline viewers. The simulator Guides dialog alone opens published PDFs in separate browser tabs; native-style monitor web links retain attachment disposition.
 Return to Monitor shall navigate from protected service pages to the same station's

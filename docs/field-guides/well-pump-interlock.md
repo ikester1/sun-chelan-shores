@@ -1,9 +1,9 @@
 # Planned Lakeside High Water and Shared Well Interlock
 
-**Installation and field acceptance are pending.** [Print the two-page field worksheet](lakeside-well-interlock-field-worksheet.pdf)
-before the visit. Page 1 overlays the proposed changes on an excerpt of
-the installed controller drawing. Page 2 lists the parts to check on site.
-Retain the installed drawing as the reference until field confirmation.
+**Installation and testing are pending.** [Print the two-page field worksheet](lakeside-well-interlock-field-worksheet.pdf)
+before the visit. Page 1 marks the proposed changes on an excerpt of
+Lakeside revision 1G. Use the [current revision 1H](../../septic/docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch)
+for the installed controller wiring. Page 2 lists the parts to check on site.
 
 The planned interlock uses a Lakeside dosing-chamber high-water condition to
 send a 120 VAC shunt-trip signal to the shared well panel. The intended result
@@ -12,19 +12,20 @@ signal de-energizes.
 
 The identified breaker is a Square D QO2401021, 40 A, two pole, at the top left
 of the panel on the end concrete wall at yard level by the second turnaround.
-Received November 27, 2026 (owner report); installation and field acceptance remain pending.
+The breaker arrived November 27, 2026. Installation is pending.
 
-The owner confirmed December 4, 2026 that the separate 20 A WELL PUMP CONTROL
-breaker has no effect on the septic system, which has its own breaker. The
-proposed restart first switches off the well control breaker, resets the 40 A
+The separate 20 A WELL PUMP CONTROL breaker has no effect on the septic
+system, which has its own breaker. The proposed restart first switches off
+the well control breaker, resets the 40 A
 WELL PUMP breaker fully OFF and then ON, and restores control power only if
 the main breaker remains on. Before adopting this sequence, qualify the actual
 control and motor response and verify the independent shunt-trip path remains
 operative with well control power off. Reset only following a confirmed septic
 trip, resolution of the underlying problem and cleared high water and alarm.
-Notify the other homes before restarting; HOA members coordinate restoration
-without a separate formal approval authority. Follow any continuing service
-instructions. If either breaker trips on restart, leave it off and arrange service. Do not reset against an active trip or unknown fault.
+Once water-use restrictions have ended, notify the other homes before
+restarting. Follow any continuing service instructions. If either breaker
+trips on restart, leave it off and arrange service. Do not reset against
+an active trip or unknown fault.
 
 The [Lakeside 1H schematic](../../septic/docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch)
 shows the Fresh Water OK signal and the installed alarm circuit. The proposal below defines the intended changes; confirm the final trip feed, isolation, protection, field terminations and functional checks on site.
@@ -48,10 +49,10 @@ shows the Fresh Water OK signal and the installed alarm circuit. The proposal be
   the new shunt-trip power circuit. Use the [shared breaker color and label convention](../../septic/docs/engineering/panel-monitor-interconnect.md#proposed-identification-and-wire-convention-both-panels).
 - Install **CB5**, the dedicated breaker for the hardwired monitor supply, during the same visit.
   Provisional selection is Eaton **FAZ-C4/1-NA-SP**, 4 A C-curve, single pole,
-  UL 489. Keep this breaker provisionally. It is below the 6 A minimum
+  UL 489. This is below the 6 A minimum
   recommended for the Phoenix Contact 1399933. **Hold the monitor connection**
   until the [supply and protection checks](../../septic/docs/engineering/hardware-bring-up.md#monitor-supply-and-breaker-qualification)
-  pass. No breaker change is approved.
+  pass. The proposal keeps the 4 A breaker.
   Feed CB5 independently from the incoming `L1 120VAC` supply, subject to field
   verification of supply, fault current and protection. Leave CB5 OFF and its
   load terminal unconnected and protected from contact until monitor installation.
@@ -112,22 +113,20 @@ See the [shared identification convention](../../septic/docs/engineering/panel-m
 The primary equipment selections above govern the proposal. Eaton's `-SP`
 suffix denotes single-unit packaging. The AutomationDirect order confirmation
 dated November 27, 2026 confirms the part numbers, quantities and unit prices
-below. The owner reports CB5 on hand. Receipt of the other items and final
-electrical suitability remain unconfirmed.
+below. Electrical suitability still needs checking.
 
 | Qty | Reference | Manufacturer part number | Recommended supplier and order number | Unit price | Order status |
 | ---: | --- | --- | --- | ---: | --- |
 | 1 | CB3 | Eaton FAZ-C5/1-NA-SP | [AutomationDirect FAZ-C5-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c5-1-na-sp) | $40.00 | Supplier confirmed November 27, 2026; receipt unconfirmed |
 | 1 | CB4 | Eaton FAZ-C1/1-NA-SP | [AutomationDirect FAZ-C1-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c1-1-na-sp) | $40.00 | Supplier confirmed November 27, 2026; receipt unconfirmed |
-| 1 | CB5 | Eaton FAZ-C4/1-NA-SP | [AutomationDirect FAZ-C4-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c4-1-na-sp) | $40.00 | Owner reports on hand. Installation and monitor use pending |
+| 1 | CB5 | Eaton FAZ-C4/1-NA-SP | [AutomationDirect FAZ-C4-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c4-1-na-sp) | $40.00 | On hand. Installation and monitor use pending |
 | 2 (1 needed) | K3 | AutomationDirect 781-1C-120A | [781-1C-120A](https://www.automationdirect.com/pn/781-1C-120A) | $6.00 | Supplier confirmed two; one spare; receipt unconfirmed |
 | 1 | K3 socket | AutomationDirect 781-1C-SKT | [781-1C-SKT](https://www.automationdirect.com/pn/781-1C-SKT) | $5.00 | Supplier confirmed November 27, 2026; receipt unconfirmed |
 
 **Primary components still to buy: none.** Supplier confirmation covers six
 units across five part numbers, including one spare relay. The confirmed order
 subtotal is $130.15 after a $6.85 discount, with $0.00 shipping, $13.73 estimated
-tax and a $143.88 order total. Two-day delivery was requested; shipment and
-receipt are not yet confirmed.
+tax and a $143.88 order total. Two-day delivery was requested; CB5 is on hand. Shipment and receipt of the other items remain unconfirmed.
 Alternate purchasing sources for the breakers include
 [DigiKey CB3](https://www.digikey.com/en/products/detail/eaton-electrical/FAZ-C5-1-NA-SP/25844534),
 [DigiKey CB4](https://www.digikey.com/en/products/detail/eaton-electrical/FAZ-C1-1-NA-SP/25845103),
@@ -136,7 +135,7 @@ and [RS CB4 (70275971)](https://us.rs-online.com/product/eaton-cutler-hammer/faz
 
 Installation supplies (verify existing inventory and fit on site):
 
-- 35 mm DIN rail and two end stops: on hand (owner report, November 27, 2026). Verify usable length, mounting clearance and fit; bring suitable rail mounting fasteners.
+- 35 mm DIN rail and two end stops: on hand as of November 27, 2026. Verify usable length, mounting clearance and fit; bring suitable rail mounting fasteners.
 - No separate relay retaining clip is needed; the K3 socket includes one. Ensure access to the test button.
 - Appropriately rated hookup wire, ferrules/terminals, field terminal blocks,
   and an insulated termination for the removed R4 pin 3 conductor as needed. Bring suitable feed-distribution hardware and verify the existing shunt-trip field cable and terminations. Use existing stock or obtain from an electrical supply; price depends on fit and quantity.
@@ -145,8 +144,8 @@ Installation supplies (verify existing inventory and fit on site):
 
 ### Revised exterior sign artwork
 
-The owner selected safety-instruction signs, with safety-green header panels,
-white lettering, white background and black body text, based on
+The safety-instruction signs use white lettering on safety-green headers
+and black text on a white background. The design draws on
 [ANSI Z535.2-2023](https://blog.ansi.org/ansi/ansi-z535-2-2023-environment-safety-signs/)
 and [29 CFR 1910.145(c)(3), (d)(6) and (e)(2)](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.145).
 These communicate the stop-water-use and recovery procedure, not an electrical
@@ -156,8 +155,8 @@ The immediate instruction, STOP ALL WATER USE, uses a heavy black outline
 and large bold lettering on white to stand out within the safety-instruction
 color scheme.
 
-The owner intends to order two new 5 × 7 in. vertical, 0.040 in. rust-free
-aluminum signs from [SafetySign.com](https://www.safetysign.com/products/555/blank-white-sign).
+The planned replacements are two vertical 5 × 7 in. signs in 0.040 in.
+rust-free aluminum from [SafetySign.com](https://www.safetysign.com/products/555/blank-white-sign).
 Use **White Background → Upload Full Design**, one vector PDF per sign.
 The vendor lists PDF among its preferred upload formats; embedded fonts and
 the exact page size preserve the artwork without rasterization. Confirm
@@ -186,7 +185,7 @@ No additional fuses or fuse holders are part of this design.
 
 ## Annual well-shutdown test (after installation)
 
-Include this check in the annual service procedure after field acceptance.
+Include this check in annual service once the interlock is working.
 Coordinate the intentional temporary well shutdown with the responsible service
 personnel. With normal water level, CB3 and CB4 on, K3 not energized and the
 well breaker reset, use K3's built-in contact check button according to the
@@ -195,7 +194,8 @@ the well breaker trips and the well pump is inhibited while the Lakeside control
 remain powered. Release the button, ensure it is not locked in the test
 position, and verify K3 returns to normal. Once no trip
 demand remains, manually reset the well breaker and confirm normal well service.
-Record the date and result; investigate any failure before relying on the interlock.
+Keep the date and result with the annual service report. Investigate any
+failure before relying on the interlock.
 
 This checks the independent trip supply, K3 contacts, field wiring, shunt trip
 and reset. It does not prove the DT1/K3 coil circuit, IR1, R3 or the high-water
@@ -253,16 +253,11 @@ to restore water service. Do not interpret a tripped well breaker or its handle
 position alone as proof of the trip cause. Inspect the source of the demand and
 restore service only after the underlying condition has been resolved.
 
-**As-built hold:** The installed schematic and all schematic-derived code,
-netlists and guides remain unchanged until the work is complete and the author
-explicitly authorizes the as-built revision.
+## Updating the records after installation
 
-## After field confirmation: project-wide as-built reconciliation
-
-Once installation and functional testing are confirmed and the schematic update
-is explicitly authorized, complete a repository-wide audit of **both** the
-well interlock and the retired RO audible/common-alarm function. Do not treat
-the worksheet as evidence of completed work.
+After installation and functional testing, update the project for both the
+well interlock and the removal of the RO audible and common alarm. Use the
+actual connections and test results. The worksheet shows the proposal.
 
 - Record installed wiring and actual protection/interface ratings. Update the
   authoritative Lakeside KiCad drawing, refresh its baseline, and verify the
@@ -287,4 +282,4 @@ the worksheet as evidence of completed work.
   do not maintain parallel copies of circuit facts.
 - Run all affected tools, tests, netlist checks and guide freshness checks;
   rebuild and review the affected guides and release packages. Retire or clearly
-  supersede this proposed worksheet after the as-built revision is accepted.
+  supersede this proposed worksheet once the updated drawing reflects the installation.

@@ -182,9 +182,6 @@ def main():
             print(topic["id"] + ":")
             for guide in topic["guides"]:
                 print("  " + guide["path"] + " — " + guide["section"])
-        print(
-            "Record factual review, unchanged sections and unresolved issues in the task verification record. These checks do not replace editorial review."
-        )
 
 
 if __name__ == "__main__":

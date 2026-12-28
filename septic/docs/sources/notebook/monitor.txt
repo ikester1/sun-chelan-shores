@@ -78,7 +78,7 @@ Wait for a text confirming that the shutoff signal has ended and the pump may be
 
 - **Moving in.** Save each station’s number separately. Text `SUBSCRIBE Pat` to Lift Station using your own name. Then text `STATUS` to check conditions.
 - **Moving out.** Before the last administrator leaves, have them grant another subscriber that role. Text `UNSUBSCRIBE` to Lift Station to stop your own messages. An administrator can remove former subscribers.
-- **HOA handoff.** Each monitor needs a separate number and active cellular service. Review the subscriber list, agree who will pay for service and record the carrier beside each number. Keep completed records private. Use the **Monitor Installation & Service Guide** for modem passwords.
+- **Cellular service.** Each monitor needs its own number and active service. Agree who pays for service and list the carrier beside each number. Keep the completed sheet private. Use the **Monitor Installation & Service Guide** for modem passwords.
 
 ## If the Monitor Is Having Trouble
 

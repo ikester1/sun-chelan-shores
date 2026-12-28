@@ -2,7 +2,7 @@
 
 Each monitor observes one controller and can operate independently. The controller retains pump control. The planned well interlock is a separate circuit.
 
-**Installation hold.** The circuit and pickoffs are proposed. Verify protection, the RS-485 serial-device path and the wiring procedure before enabling a native monitor. Record acceptance in `septic/docs/engineering/hardware-bring-up.md`.
+**Installation hold.** The circuit and pickoffs are proposed. Verify protection, the RS-485 serial-device path and the wiring procedure before enabling a native monitor. See the hardware checklist in `septic/docs/engineering/hardware-bring-up.md`.
 
 Verify K3 trip voltage (IN9), shared neutral and breaker operation before enabling Lakeside's fresh water alerts and reduced reminders.
 
@@ -55,7 +55,7 @@ Verify each ACSN100-AE-F around one motor conductor downstream of protection and
 
 M12 carries 24 VDC and RS-485 only. Pin 5 has no qualified module endpoint. The four-core cable cannot carry an extra insulated reference. Resolve the serial reference and shield before connection.
 
-Modbus RTU uses unit 1, function 2, address 0, count 16, 9600 baud, no parity and one stop bit. Verify the router serial device. A successful read establishes communication. After wiring or assignment changes, verify each channel in **Health → Tank and Controller** and record results on the worksheet.
+Modbus RTU uses unit 1, function 2, address 0, count 16, 9600 baud, no parity and one stop bit. Verify the router serial device. A successful read establishes communication. After wiring or assignment changes, verify each channel in **Health → Tank and Controller** and note the field connections and readings on the worksheet.
 
 <!-- pagebreak -->
 
@@ -108,7 +108,7 @@ On an assigned monitor, **Add or Remove Monitor → Bench Checks** offers **Send
 
 ## Equipment Commissioning
 
-Before installation, verify unattended recovery from 120 VAC dips and outages on a protected bench. Monitoring starts with the first administrator or partner. Schedule a visit before testing. Check the approved breaker, 24 V at both loads, clock and acquisition. Record worksheet results.
+Before installation, verify unattended recovery from 120 VAC dips and outages on a protected bench. Monitoring starts with the first administrator or partner. Schedule a visit before testing. Check the approved breaker, 24 V at both loads, clock and acquisition.
 
 Verify actual inputs against the drawing and indicators. Check each pump separately against measured current. CS1 and CS2 feed Lift Station IN4/IN5 or Sand Filter IN6/IN7. Lamps and meters alone cannot confirm current or flow.
 
@@ -116,9 +116,9 @@ Use **Cellular Test → Text a Subscriber** with a real phone. Reply TEST and ch
 
 High Water triggers STOP immediately. High Water and untimed Lag must both stay off for five powered minutes to ease STOP. If either station still requires STOP, check the other station’s warnings, reminders and recovery texts. The heading and advice must agree. Allow 30 seconds for qualified pump or control warnings and 60 for recoveries. Check LOG for brief faults.
 
-## Handover
+## Before leaving the site
 
-Confirm switch positions, secured cover, fresh readings, STATUS and local access. Verify administrator access. Give the HOA the numbers and User Guide. Transfer drawings and credentials securely.
+Check switch positions, secure the cover and verify fresh readings and STATUS. Test local access and administrator access separately. Give the HOA the station numbers and User Guide. Keep the drawings and credentials with the HOA’s private service records.
 
 <!-- pagebreak -->
 
@@ -170,7 +170,7 @@ For paired stations, confirm the appointment at both. Scan **Join Wi-Fi** and **
 
 ## If the Password Is Forgotten
 
-Consult the service record and backup custodian. An alternate router administrator or existing service key may allow recovery. Otherwise consult the model/firmware-specific configuration reset and restoration procedure; a reset affects modem settings, not septic controls. Do not use emergency reset for ordinary password recovery: it can erase installed apps and user data. Retain the router configuration backup and factory-label credentials separately from the monitor.
+Check the HOA’s service records and backup. An alternate router administrator or existing service key may allow recovery. Otherwise consult the model/firmware-specific configuration reset and restoration procedure; a reset affects modem settings, not septic controls. Do not use emergency reset for ordinary password recovery: it can erase installed apps and user data. Retain the router configuration backup and factory-label credentials separately from the monitor.
 
 <!-- pagebreak -->
 
@@ -192,11 +192,11 @@ Before updating, retain the current package, back up installation data outside t
 
 ## Service Credentials
 
-The **Service Password** is the cellular modem’s administrator password. Subscribers don’t need it for text messages. Keep this record private, with a second copy held by the backup custodian. Leave the issued electronic template blank.
+The **Service Password** is the cellular modem’s administrator password. Subscribers don’t need it for text messages. Keep this sheet and a backup copy with the HOA’s private records. Leave the electronic template blank.
 
 | Station | Username | Service Password | Date |
 | --- | --- | --- | --- |
 | Lift Station | __________ | ____________________ | __________ |
 | Sand Filter | __________ | ____________________ | __________ |
 
-For prerequisites, firmware-specific findings and current acceptance evidence, use `septic/docs/deployment.md`, `septic/targets/advantech/README.md` and the hardware checklist. Software source, architecture and developer instructions are in the Software Maintainer Reference and repository.
+For prerequisites, firmware details and equipment checks, see `septic/docs/deployment.md`, `septic/targets/advantech/README.md` and the hardware checklist. Software source, architecture and developer instructions are in the Software Maintainer Reference and repository.

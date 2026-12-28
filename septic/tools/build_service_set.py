@@ -107,7 +107,7 @@ def float_elevation_rows(tank):
     )
     drawing = f"{feet_inches(tank['vendor_inside_length_inches'])} × {feet_inches(tank['vendor_inside_width_inches'])}"
     return [
-        ["Item", "Field-approved estimate or historical record"],
+        ["Item", "Site estimate or historical record"],
         [
             "Likely tank",
             f"{tank['manufacturer']}, {tank['location']}, nominal {capacity:,}-gallon dosing tank.",
@@ -472,9 +472,7 @@ def render(data, directory):
         table(o["observations"], [210, 510], writing=40),
         Spacer(1, 16),
         p("Before returning to service", head),
-        p(
-            "1. Record the cause, repairs, switch positions and timer settings. Resolve any unexpected indications."
-        ),
+        p("1. Check switch positions and timer settings. Resolve any unexpected indications."),
         p(
             "2. Verify the alarm response, clearing and reset at the station. Confirm the actual liquid level."
         ),
@@ -482,7 +480,7 @@ def render(data, directory):
             "3. Check each pump separately for current and delivery. Confirm the intended automatic sequence and final selector positions."
         ),
         p(
-            "4. Record the results, outstanding restrictions and who authorized the return to service."
+            "4. Tell the HOA what caused the fault, what changed and which restrictions still apply."
         ),
     ]
     build("operation-service.pdf", flow)
@@ -504,22 +502,15 @@ def render(data, directory):
         )
         title += " Monitor Installation Field Worksheet"
         checks = [
-            [
-                "Installation record",
-                "As found / measured value / evidence",
-                "Result or hold",
-                "Initials",
-            ],
-            ["Approved drawing revisions, work procedure and isolation record", "", "", ""],
+            ["Check", "As found / measured value", "Result or hold"],
+            ["Match the drawing revision to the panel and verify isolation.", "", ""],
             [
                 "Dedicated MONITOR POWER breaker ID, rating and source. Check purple label and separate controller feed.",
                 "",
                 "",
-                "",
             ],
             [
-                "Hardwired 120 VAC. Record L1, neutral, polarity, measured voltage and grounding checks.",
-                "",
+                "Hardwired 120 VAC. Check L1, neutral, polarity, measured voltage and grounding.",
                 "",
                 "",
             ],
@@ -527,11 +518,9 @@ def render(data, directory):
                 "PS1 1399933, 24 V at both loads. Verify K1 reset and automatic recovery after AC dips and outages.",
                 "",
                 "",
-                "",
             ],
             [
-                "M12 continuity, RS-485 pair, reference and shield disposition, device path and module response",
-                "",
+                "M12 continuity, RS-485 pair, reference and shield connections, device path and module response",
                 "",
                 "",
             ],
@@ -539,40 +528,29 @@ def render(data, directory):
                 "IN.COM1 compatibility and isolation. Verify CS1 and CS2 independently against motor current.",
                 "",
                 "",
-                "",
             ],
-            [special, "", "", ""],
-            [
-                "Controller operation restored, alarms checked and outstanding restrictions recorded",
-                "",
-                "",
-                "",
-            ],
+            [special, "", ""],
+            ["Restore controller operation, check alarms and note remaining restrictions.", "", ""],
         ]
         flow = [
             p(title, STYLES["title"]),
             p("Supply and equipment record", head),
             p(
-                "Date __________________   Installer _____________________________________   Equipment / enclosure ID ____________________________________"
+                "Equipment / enclosure ID ____________________________________   Drawing revision __________________"
             ),
             p(
-                "Proposed installation. Record results only under an approved procedure. Mark unresolved items HOLD. This sheet does not authorize wiring or energization."
+                "Proposed installation. Follow the approved procedure for isolation, wiring and energization. Mark unresolved items HOLD."
             ),
             p(supply),
-            table(checks, [237, 257, 157, 69], writing=41),
+            table(checks, [265, 275, 180], writing=41),
             Spacer(1, 9),
             p(
                 "Discrepancies / follow-up ________________________________________________________________________________________________________"
             ),
-            p(
-                "Reviewed by _______________________________________   Date __________________   Disposition __________________________________________"
-            ),
             PageBreak(),
             p(title, STYLES["title"]),
             p("Controller pickoffs   /   Drawing " + ref, head),
-            p(
-                "Date __________________   Installer _____________________________________   Panel ID ___________________________________________________"
-            ),
+            p("Panel ID ___________________________________________________"),
             p(
                 "Record each landing, wire ID and OFF / ON readings with units or mark HOLD. Record the common separately. Verify drawing references against actual markings."
             ),
@@ -590,13 +568,12 @@ def render(data, directory):
                 "Field identification",
                 "Actual landing / wire",
                 "OFF / ON",
-                "Initials",
             ]
         ]
         terminals = dict(generate_pickoff_schedule.drawn_rows(station, compact=True))
         for tap, _, field, signal in data[station + "_pickoffs"][1:]:
-            rows.append([tap, signal, terminals[tap], field, "", "", ""])
-        flow.append(table(rows, [50, 133, 115, 156, 131, 89, 46], writing=32))
+            rows.append([tap, signal, terminals[tap], field, "", ""])
+        flow.append(table(rows, [50, 133, 115, 156, 150, 116], writing=32))
         build(station + "-monitor-installation-worksheet.pdf", flow)
 
 

@@ -7,9 +7,8 @@
 | Common monitor | [Proposed common monitor schematic](../docs/engineering/monitor-schematic/common-monitor.kicad_sch), [BOM and connector pinout](../docs/engineering/monitor-schematic/README.md). | Each station uses a dedicated hardwired feed, Phoenix Contact 1399933, Advantech ICR-3241W with built-in Wi-Fi and Omron H3DT-N1 reset timer. | [Qualify the supply and breaker](../docs/engineering/hardware-bring-up.md#monitor-supply-and-breaker-qualification) before connection. Check the M12 cable and fit, serial reference, shield and chassis/DC bonding, acquisition, closed-door reception, [reset circuit and cold boot](../docs/engineering/hardware-bring-up.md#monitor-power-cycle-and-firmware-reboot). Router firmware and physical acceptance remain open. |
 
 The controllers govern pumping. Monitor additions observe signals. Apart from
-the marked proposed monitor pickoffs, the owner traced both controller drawings
-from the installed panels; they record the as-built controller wiring. No installation
-approval is implied by a proposed schematic or an offline netlist comparison.
+the marked proposed monitor pickoffs, both drawings trace the wiring of the
+installed panels. Proposed additions still need field checks.
 Electrical feed topology upstream of the stations remains unverified.
 
 **Pump-current indication, selected for both stations.** CS1 and CS2 in each
@@ -19,7 +18,7 @@ acceptance remain open. Existing meter and lamp circuits stay in service.
 See [switch order status](../PARTS.md#pump-current-switches) and the
 [commissioning checks](../docs/engineering/hardware-bring-up.md#pump-current-switches).
 
-The owner confirmed that one neutral from the panel containing the well shunt-trip
+One neutral from the panel containing the well shunt-trip
 breaker feeds the septic controls and serves the shunt-trip circuit. The septic
 L1 feed comes from a breaker in that same panel. Verify the local neutral terminal
 for IN.COM1 during monitor commissioning.
@@ -34,7 +33,7 @@ For civil/hydraulic configuration, use the
 1,500-gallon tanks connect to a common 4-inch gravity manifold,
 with effluent pumps only in Tank 4. Connection elevations and participating
 storage at float levels remain unknown; this is not field hydraulic acceptance.
-The Sand Filter dosing tank's field-approved working identification and
+The Sand Filter dosing tank's working identification and
 dimensions are in the [shared tank reference](../docs/engineering/tank-reference.json).
 
 The Lakeside horn can sound on high water or redundant-off low level. The common alarm tap alone cannot identify which condition triggered it. The installed Sand Filter station has no audible alarm. These are distinct from the proposed monitoring signals. See the Lakeside controller drawing above and the [Sand Filter controller](../docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch).

@@ -358,7 +358,7 @@ eligibility, independent of actual message transport.
 | L11 | A fresh all-low sample indicates absent control power. A missing sample establishes no terminal state. Neither can qualify water recovery. |
 | L13 | Only the CS1-first trial exposes a missed response after grace. An unchanged current indication supplies no evidence of another start or of restored flow. |
 
-Use the [measured request rules](../../docs/requirements/requirements.md#measured-controller-requests--approved-implementation),
+Use the [measured request rules](../../docs/requirements/requirements.md#measured-controller-requests),
 [water-level stages and recovery](../../docs/requirements/requirements.md#water-level-warnings-and-recovery),
 [permission and common alarm rules](../../docs/requirements/requirements.md#lakeside-permission-and-independent-alarm-bus--november-30-2026)
 and [pump concern rules](../../docs/requirements/requirements.md#qualified-pump-concerns-and-notification-relay).

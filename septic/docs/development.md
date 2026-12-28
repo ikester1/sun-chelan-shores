@@ -59,7 +59,7 @@ For each changed Python file, check the following.
 
 - Give each new function or method a brief explanation of its purpose. Use a
   docstring or a comment at the same indentation immediately above the first
-  decorator or definition. Keep existing explanations. Reviewers judge usefulness.
+  decorator or definition. Keep useful explanations.
 - A higher Ruff C901 score means more decision paths. The limit is 10. An older
   function above 10 may keep its score or improve. Reducing 25 to 18 makes 18
   its next limit. A fix in another function cannot offset an increase.

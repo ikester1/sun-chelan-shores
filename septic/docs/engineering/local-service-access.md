@@ -32,8 +32,8 @@ Password. Verify password requirements and expiration policy on installed firmwa
 do not assume a permanent default password or bypass the vendor policy. Keep its
 factory-label credentials and a modem configuration backup with the HOA service records. Actual secrets remain outside Git.
 
-If credentials are lost, first consult the service contact/backup custodian or an
-already provisioned alternate administrator/key. If no access remains, the
+If credentials are lost, check the HOA backup or contact the service technician.
+An existing alternate administrator or service key may allow access. If no access remains, the
 maintainer must plan a model/firmware-matched configuration reset and restoration.
 A normal reboot does not recover a password. Emergency reset can remove installed
 apps and user data and is not the ordinary password-recovery procedure.
@@ -53,7 +53,7 @@ without sign-in. A loopback success alone cannot confirm delivery to another pho
 **Text a Subscriber** appears only after Service Sign-In. Choose a current subscriber,
 then choose **Send TEST Message to This Phone**. The recipient replies TEST
 within five minutes and receives an acknowledgment. Sending a test leaves
-subscriptions unchanged. Recording commissioning evidence remains separate.
+subscriptions unchanged.
 
 ## Guided Setup
 
@@ -79,8 +79,8 @@ remains necessary to initiate pairing or removal.
 Once the first administrator or enrollment is complete, monitoring starts
 when runtime prerequisites allow. Use **Plumber Visit** for a dated suspension
 or early cancellation and **Maintenance** for pump settings. Equipment settings
-hold panel timing and reset output polarity. Record field checks separately.
-[Hardware acceptance](hardware-bring-up.md) is independent of enrollment.
+hold panel timing and reset output polarity.
+Enrollment does not test the [physical installation](hardware-bring-up.md).
 A configured unit keeps its usual **Settings** and **Add or Remove Monitor** paths.
 
 ## Compact Phone Lists

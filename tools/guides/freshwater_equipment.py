@@ -45,8 +45,9 @@ def field_values(path):
         models = " | ".join(f"{label} {value}" for label, value in values if value)
         well_labels = (
             ("inside_diameter", "Well inside diameter"),
-            ("well_depth", "Well depth"),
-            ("water_depth", "Recorded water depth"),
+            ("well_depth", "Finished depth"),
+            ("reported_depth", "Reported depth"),
+            ("water_depth", "Water level"),
             ("drop_pipe_size", "Drop pipe"),
         )
         well_specs = [f"{label} {well[key]}" for key, label in well_labels if well.get(key)]
