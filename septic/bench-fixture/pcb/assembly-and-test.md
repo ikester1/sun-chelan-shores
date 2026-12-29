@@ -64,12 +64,13 @@ See [isolation](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1
 - [ ] TP2 must reach J1.2, J5.2, J7.2, J4.1 and J6.2. J8.2 must reach U2.3. Check for open circuit from each J8 pad to each J1 pad, TP2 and J7.1. Verify no supply short. A meter finds gross bridges only. Inspect the insulation and slots separately.
 - [ ] From J7.1 to each empty relay pad 4 (lower right) check **14.25–15.75 kΩ**. Pad 3 (lower left) must reach only the intended output on sheet 12. This catches a bypassed ballast or swapped channel before fitting a relay.
 
-### Fit the reference and input protection
+### Fit the capacitors, diode, reference and input protection
 
 | Location | With J1 at the top and the components facing you |
 | ------ | ------------------------ |
-| C2, C6, C20, C24 | 100 nF each. Fit C2 before U11. C18 is 1 nF at TP5. |
-| C11 | 1 µF FG28X5R1H105KRT00. These ceramic parts have no polarity. |
+| C2, C6, C20, C24 | Fit four 100 nF ceramics, either orientation. Fit C2 before U11. |
+| C18 | Fit **1 nF, 50 V** in the C18 holes, either orientation. Leave TP5 free. |
+| C11 | Fit 1 µF FG28X5R1H105KRT00. Either orientation. |
 | D2 | 1N5819. Band to the left, toward U2 pin 39 (VSYS). |
 | C1, C3, C5 | 22 µF, 25 V each. Positive on the left. Negative stripe to the right. |
 | U10 | TI LM385BZ-1.2/NOPB. Form leads to 2.54 mm. **Flat toward J1**, curve toward J7. Left to right, RET, REF, unused. |
@@ -190,8 +191,8 @@ Load ______ Ω    Plateau ______ V    Limit ______ A    Flag to OFF ______ ms   
 
 **J1 unplugged • No Omnixie or DAS**   Isolate per step 01. Use the map on sheet 12.
 
-- [ ] Fit U3 and U4 (ULN2003AN) notches left. Fit K1–K12 (AQY284EH) across the slots, **pin 1 upper right**. Inspect pins 3 and 4 for bridges. Fit the tested Pico last, USB left, GP0 lower left, antenna over the opening. Check both rows and clear slots of debris.
-- [ ] Check the loose, isolated 5 V, ≥1 A charger for 4.75–5.25 V and polarity. Unplug and prove zero. Connect J8.1 positive and J8.2 DGND. Fit labeled output leads. Restrain both ends. Repeat step 03 isolation checks. With J8 alone expect 4.75–5.25 V there and slightly less at U2 pin 39 relative to J8.2. Check charger inrush during detailed qualification. With USB alone ISO5 and emitters must stay off.
+- [ ] Fit U3 and U4 (ULN2003AN) notches left. Fit K1–K12 (AQY284EH) across the slots, **pin 1 upper right**. Inspect pins 3 and 4 for bridges. Fit U2 (tested Pico 2 WH) last, USB left, GP0 lower left, antenna over the opening. Check both rows and clear slots of debris.
+- [ ] Verify isolated 5 V, ≥1 A charger polarity and 4.75–5.25 V. Unplug and prove zero. Wire J8.1 positive, J8.2 DGND. Solder IN0–11 per sheet 12 and COM to J4.1. Leave J6.2 unused. Restrain both ends. Repeat step 03 isolation checks. J8 alone should give 4.75–5.25 V at J8 and slightly less at U2.39 relative to J8.2. Check inrush during qualification. With USB alone ISO5 and emitters must stay off.
 
 ### Use a temporary, supervised command
 
@@ -229,7 +230,8 @@ def check(n):
 
 ### Wire with every source removed and zero verified
 
-- [ ] Check the [NCH6300HV manual](https://docs.omnixie.com/nch6300hv.html), labels and polarity. Mount separately on nylon standoffs. Use short insulated 22 AWG stranded leads rated ≥300 V. Clear the antenna, isolation boundary, slots and hot parts. Sleeve, restrain and tug-test.
+- [ ] Mount the board on four nylon M3 supports inside the vented insulating enclosure. Fit barriers and terminal guards. Check the [NCH6300HV manual](https://docs.omnixie.com/nch6300hv.html), labels and polarity. Mount the booster separately on nylon standoffs.
+- [ ] Solder the J5 and J7 pairs to the board per the table below. Use short insulated 22 AWG stranded leads rated ≥300 V. Clear the antenna, isolation boundary, slots and hot parts. Sleeve, restrain and tug-test. Keep the module ends insulated and disconnected for the J5 test.
 - [ ] Before landing any wire at the module, check the free J5 cable end with 220 Ω across its insulated terminals and J1 alone. Confirm about +5 V on the intended VIN conductor and near zero during step 05B inhibition. Isolate. Remove the load and all injection leads.
 - [ ] With the module discharged, turn gently clockwise to minimum. Never force the stop. Connect both pairs. Check for swaps, shorts and open returns. Verify J7 reaches the divider and discharge chain.
 
