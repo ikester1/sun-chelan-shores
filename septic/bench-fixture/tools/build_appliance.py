@@ -1,4 +1,4 @@
-"""Build a disconnected station appliance or a separate Pico 2 W K.9 image."""
+"""Build one fixture for both stations, with separate disconnected and K.9 modes."""
 
 import argparse
 from datetime import datetime, timezone
@@ -14,7 +14,7 @@ if __name__ == "__main__":
 
 from fixture.web import planner_page
 from tools.appliance_image import image_path, revision, startup
-from tools.build_pico import prepare, save
+from tools.build_pico import combine, prepare, save
 from tools.fixture_inputs import profile
 from tools.sandfilter_inputs import profile as sand_profile
 
@@ -70,24 +70,29 @@ def day_index(schedule: bytes) -> bytes:
     return bytes(index)
 
 
-def bundle(names=None, *, sand: bool = False, k9: bool = False) -> dict:
-    """Start with the drawing-checked package and add only appliance code and web assets."""
-    source = sand_profile() if sand else profile()
-    files = prepare(source, {"seed": 2 if sand else 1, "events": []})
-    files["days.bin"] = day_index(files["households.bin"])
+def bundle(names=None, *, k9: bool = False) -> dict:
+    """Include both roles and their plan libraries in every fixture installation."""
+    files = combine(
+        prepare(profile(), {"seed": 1, "events": []}),
+        prepare(sand_profile(), {"seed": 2, "events": []}),
+    )
+    for prefix in ("", "sand-"):
+        files[prefix + "days.bin"] = day_index(files[prefix + "households.bin"])
     files.update(calendars(available_timezones() - {"localtime"} if names is None else names))
     for path in [
         ROOT / "fixture/core/view.py",
+        *sorted((ROOT / "fixture/setup").glob("*.py")),
         *sorted((ROOT / "fixture/targets/pico").glob("*.py")),
     ]:
         files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
-    files["web/index.html"] = planner_page(sand=sand)
+    files["web/index.html"] = planner_page(sand=False)
+    files["web/sand.html"] = planner_page(sand=True)
     for name in ("style.css", "app.js"):
         files["web/" + name] = (ROOT / "fixture/web" / name).read_bytes()
     files["web/station-parts.js"] = (
         ROOT.parent / "targets/simulator/web/station-parts.js"
     ).read_bytes()
-    files["main.py"] = startup(source.station_type.name, k9)
+    files["main.py"] = startup(k9)
     files["revision.txt"] = revision(files)
     return files
 
@@ -95,14 +100,11 @@ def bundle(names=None, *, sand: bool = False, k9: bool = False) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
-        "--sandfilter", action="store_true", help="Build the independent Sand Filter appliance"
-    )
-    parser.add_argument(
         "--k9-outputs", action="store_true", help="Separate image for supervised K.9 GPIO tests"
     )
     args = parser.parse_args()
-    files = bundle(sand=args.sandfilter, k9=args.k9_outputs)
-    output = image_path("sandfilter" if args.sandfilter else "lakeside", args.k9_outputs)
+    files = bundle(k9=args.k9_outputs)
+    output = image_path(args.k9_outputs)
     save(files, output)
     mode = "K.9 outputs enabled on boot." if args.k9_outputs else "Outputs disconnected."
     print(mode, sum(map(len, files.values())), "bytes in", output)

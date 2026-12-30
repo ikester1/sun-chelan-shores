@@ -2,7 +2,7 @@
 
 [Fixture overview](../README.md) · [Approved requirements](appliance-requirements.md) · [Board and qualification](../pcb/README.md)
 
-**Recommendation.** Start with a Lakeside package on stock Pico 2 W
+**Recommendation.** Start in the Lakeside role on stock Pico 2 W
 MicroPython. The K.9 design has enough command channels and the static assets
 fit a plausible flash budget. The decisive test is whether the actual board
 can maintain output timing while serving Safari and committing history.
@@ -10,7 +10,7 @@ The software runs on Unix MicroPython. Timing and capacity on a physical
 Pico remain unverified.
 
 The [two fixtures](appliance-requirements.md#two-independent-fixtures)
-each need a complete board and their own DAS, monitor and station image.
+use the same software. Each needs a complete board, DAS and monitor.
 All resource estimates below are per appliance. Sand Filter can generate
 its upstream batches locally while Lakeside continues a separate run.
 This avoids a second communications path that could interrupt a test or
@@ -18,7 +18,7 @@ hide a monitor link failure.
 
 The [workstation](../README.md#workstation-session) and
 [real-time appliance](experiments.md#real-time-appliance) run the same
-station model for each site. Each station has a disconnected image and a
+station model for each site. Use the disconnected build for either role before the
 [supervised K.9 image](experiments.md#supervised-k9-image). Apply the
 [verification independence requirement](appliance-requirements.md#verification-independence)
 to every shared dependency.
@@ -45,8 +45,8 @@ the monitor's two current inputs must leave the fixture outputs unchanged.
 - **Lakeside** uses IN0–IN9 on the workstation. The
   [commissioned workstation case](lakeside-reference-cases.md#commissioned-workstation-input)
   senses K3 switched voltage independently of the High Water input.
-  The [native offset](../../core/panel_inputs.py) remains unset. Both Lakeside
-  Pico images keep IN9–IN11 low pending field verification and release.
+  The [native offset](../../core/panel_inputs.py) remains unset. In this role
+  the Pico keeps IN9–IN11 low pending field verification and release.
 - **Sand Filter** uses IN0–IN10. Leave IN11 low. Use independent upstream
   batches with the model's transport and drainage behavior where relevant.
   Check volume balance and delivery delays independently before comparing
@@ -75,7 +75,7 @@ monitor state nor delivery results feed back into the model.
 
 | Responsibility | Workstation | Pico appliance |
 | --- | --- | --- |
-| Input preparation | [Host tools](../tools/fixture_inputs.py) check KiCad, solve pump rates and generate four-home intervals. | The [appliance builder](../tools/build_appliance.py) adds an index, zone data, web assets and startup to the [development package](../tools/build_pico.py). |
+| Input preparation | [Host tools](../tools/fixture_inputs.py) check KiCad, solve pump rates and generate four-home intervals. | The [appliance builder](../tools/build_appliance.py) adds an index for each schedule, zone data, setup, web assets and startup to the [shared inputs](../tools/build_pico.py). |
 | Time and control | [Adapter](../fixture/targets/workstation/adapter.py) handles real time, manual stepping and accelerated previews. | [Adapter](../fixture/targets/pico/adapter.py) services elapsed device ticks. A late service advances the model and marks missed output times as a gap. |
 | Command delivery | The development simulator reads raw DAS commands from fixture history. The selected monitors produce simulated cellphone texts. | Only the K.9 image selects GP0–GP11. The [adapter](../fixture/targets/pico/adapter.py) updates changed pins individually. Tests supply simulated pins. |
 
@@ -208,7 +208,7 @@ Check fault state separately from actual pump demand and tank recovery.
 Use the [Lakeside](lakeside-reference-cases.md) and
 [Sand Filter](sandfilter-reference-cases.md) cases as fixed expectations.
 Check the
-drawing fingerprints and terminal paths before accepting either package.
+drawing fingerprints and terminal paths before accepting the fixture build.
 A drawing change must flag affected cases for review without rewriting
 their expected results.
 
@@ -359,8 +359,8 @@ and power interruption. A write failure must leave simulation running.
 ### Local operation
 
 Install over USB with a device-local configuration separate from the
-application. Test that both station packages preserve credentials on routine
-replacement. A full erase requires setup again. Physical access can expose
+application. Check that updates preserve the selected role, history and
+credentials. A full erase requires setup again. Physical access can expose
 stored credentials. Use station mode on a 2.4 GHz lab network. Try
 [hostname support](https://docs.micropython.org/en/latest/library/network.html#network.hostname)
 before connecting. Verify local name resolution on the iPad or use its
@@ -459,7 +459,7 @@ continue through Sand Filter preparation and bring-up.
    observations using one Modbus master. Keep electrical acceptance separate
    from ordinary long-term observation. The existing procedure still requires
    supervision.
-4. **Qualify Sand Filter separately.** Compare the station package with the
+4. **Qualify Sand Filter separately.** Compare the Sand Filter role with the
    [Sand Filter cases](sandfilter-reference-cases.md). Repeat the electrical
    checks on the second board. Verify timing, mapping, delivery and fault
    recovery against its own DAS readings.

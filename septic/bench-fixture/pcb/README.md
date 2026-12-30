@@ -278,7 +278,7 @@ guarded bank of twelve 150 kΩ loads for steps 08 and 10.
   instruments for troubleshooting.
 - Step 11 connects the bench DAS. Use sheet 12 to compare all twelve
   physical inputs and the monitor's assigned signals. Verify healthy
-  standby after installing the selected station image.
+  standby after installing the supervised K.9 build.
 
 Keep readings and unresolved faults on the channel worksheet. Hardware qualification, fault survival and
 unattended operation remain open.

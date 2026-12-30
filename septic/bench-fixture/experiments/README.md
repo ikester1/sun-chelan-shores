@@ -30,7 +30,7 @@ in service.
 ## Sand Filter and paired trials
 
 Use [Sand Filter's 14-day plan](sandfilter-14-day.json) on its workstation
-page or either Sand Filter Pico image. It runs **22 steps** at **Normal**
+page or on a Pico set to Sand Filter. It runs **22 steps** at **Normal**
 inflow. It cannot be loaded at Lakeside.
 
 1. First run both stations with **Normal** inflow, no plan or manual
@@ -247,5 +247,5 @@ ambiguous text **inconclusive**. Record changes such as `TEXTS OFF` or
   simulated well breaker when the trip signal drops, replenishing the reserve.
   This is a [fixture convention](../docs/appliance-requirements.md#faults-and-recovery).
   There is no spill input. The workstation reports [K3 trip voltage on IN9](../docs/lakeside-reference-cases.md#commissioned-workstation-input).
-  Both Lakeside Pico images keep IN9 low. Neither Lakeside plan
+  The Pico in the Lakeside role keeps IN9 low. Neither Lakeside plan
   qualifies physical shutdown, spill detection or the Sand Filter monitor.

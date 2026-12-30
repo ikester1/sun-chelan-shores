@@ -1,4 +1,4 @@
-"""Install one station over USB. Only an explicit K.9 installation may enable outputs."""
+"""Install the fixture over USB. Only an explicit K.9 installation may enable outputs."""
 
 import argparse
 from getpass import getpass
@@ -17,49 +17,82 @@ from tools.appliance_image import image_path, revision, startup
 from tools.build_pico import drawing_hashes
 
 
-def unpack(package: Path, root: Path, k9: bool, station: str | None) -> tuple:
+def _check_role(files, name):
+    """Validate each role independently, including the inactive role."""
+    config = json.loads(files[name + ".json"])
+    if config["station"] != name or config["events"] or "plan" in config:
+        raise ValueError("An appliance must start in standby.")
+    if config["drawings"] != drawing_hashes(name == "sandfilter"):
+        raise ValueError("Drawings changed. Review the fixture and rebuild before installation.")
+
+
+def unpack(package: Path, root: Path, k9: bool) -> list[str]:
     """Reject a swapped, altered or replay image before touching the board."""
     with ZipFile(package) as archive:
         files = {name: archive.read(name) for name in archive.namelist()}
-        stations = [name for name in ("lakeside", "sandfilter") if name + ".json" in files]
-        if len(stations) != 1 or (station is not None and station != stations[0]):
-            raise ValueError("Expected a single matching station package.")
-        name = stations[0]
-        if files.get("main.py") != startup(name, k9):
+        required = {
+            "lakeside.json",
+            "sandfilter.json",
+            "web/index.html",
+            "web/sand.html",
+            "households.bin",
+            "days.bin",
+            "sand-households.bin",
+            "sand-days.bin",
+            "fixture/setup/boot.py",
+            "fixture/setup/button.py",
+            "fixture/setup/portal.py",
+            "fixture/setup/page.py",
+            "fixture/core/sandfilter.py",
+            "fixture/core/lakeside.py",
+        }
+        if not required.issubset(files):
+            raise ValueError("Incomplete fixture image. Rebuild before installation.")
+        if files.get("main.py") != startup(k9):
             raise ValueError("Wrong output mode. Check the image and --k9-outputs selection.")
         if files.get("revision.txt") != revision(files) or any(
-            key in files for key in ("wifi.json", "last.json", "zone.json")
+            key in files
+            for key in (
+                "wifi.json",
+                "wifi.new",
+                "last.json",
+                "zone.json",
+                "setup-request.json",
+                "setup.json",
+                "setup.new",
+                "wifi.json.new",
+                "role.json",
+                "switch.json",
+            )
         ):
             raise ValueError("Rebuild the appliance image before installation.")
-        config = json.loads(files[name + ".json"])
-        if config["station"] != name or config["events"] or "plan" in config:
-            raise ValueError("An appliance must start in standby.")
-        if config["drawings"] != drawing_hashes(name == "sandfilter"):
-            raise ValueError(
-                "Drawings changed. Review the fixture and rebuild before installation."
-            )
+        for role in ("lakeside", "sandfilter"):
+            _check_role(files, role)
         archive.extractall(root)
-    return name, list(files)
+    return list(files)
 
 
-def stop_for_transfer(port: str, station: str, bench: bool) -> list[str]:
+def stop_for_transfer(port: str, bench: bool) -> list[str]:
     """Stop the watchdog with a reset and check that the console stays available."""
-    other = "lakeside.json" if station == "sandfilter" else "sandfilter.json"
     remote = ["mpremote", "connect", port]
     check = (
         "import sys, os\n"
         "if sys.platform != 'rp2' or 'Pico 2 W' not in os.uname().machine:\n"
         "    raise ValueError('Expected a Pico 2 W')\n"
-        f"if '{other}' in os.listdir():\n"
-        "    raise ValueError('This Pico belongs to the other station')\n"
+        "if 'role.json' not in os.listdir() and 'sandfilter.json' in os.listdir():\n"
+        "    raise ValueError('Missing station identity. Check fixture history before installation')\n"
     )
     verify = ""
     if bench:
         verify = (
-            f"if '{station}.json' not in os.listdir() or 'main.py' not in os.listdir():\n"
+            "if 'role.json' not in os.listdir() or 'main.py' not in os.listdir():\n"
             "    raise ValueError('Expected the disconnected fixture on this Pico')\n"
+            "import json\n"
+            "with open('role.json') as src:\n"
+            "    if json.load(src) not in ('lakeside','sandfilter'):\n"
+            "        raise ValueError('Unknown fixture role')\n"
             "with open('main.py', 'rb') as src:\n"
-            f"    if src.read() != {startup(station, False)!r}:\n"
+            f"    if src.read() != {startup(False)!r}:\n"
             "        raise ValueError('Expected the disconnected startup file')\n"
         )
     disable = "if 'main.py' in os.listdir(): os.rename('main.py','main.previous')"
@@ -69,22 +102,32 @@ def stop_for_transfer(port: str, station: str, bench: bool) -> list[str]:
     return [*remote, "exec", check + ready]
 
 
-def prepare_bench(port: str, station: str) -> None:
+def prepare_bench(port: str) -> None:
     """Leave the tested bare Pico at the prompt for the temporary step 08 commands."""
-    command = stop_for_transfer(port, station, True)
+    command = stop_for_transfer(port, True)
     command[-1] += (
         "s = os.statvfs('.')\nprint('No main.py. Flash free (KiB):', s[0] * s[4] // 1024)"
     )
     subprocess.run(command, check=True)
 
 
-def install(
-    port: str, configure: bool, package: Path, *, k9: bool = False, station: str | None = None
-) -> None:
+def _initialize_role():
+    """Initialize a new fixture once. Never infer a change from the installed model files."""
+    check = (
+        "import os, json\n"
+        "if 'role.json' not in os.listdir():\n"
+        "    role = 'lakeside'\n"
+        "    with open('role.new','w') as f: json.dump(role,f)\n"
+        "    os.rename('role.new','role.json')\n"
+    )
+    return ["exec", check, "+"]
+
+
+def install(port: str, configure: bool, package: Path, *, k9: bool = False) -> None:
     """Disable the old boot file before copying. Activate the replacement last."""
     with TemporaryDirectory() as temp:
         root = Path(temp)
-        station, names = unpack(package, root, k9, station)
+        names = unpack(package, root, k9)
         if configure:
             config = dict(ssid=input("Wi-Fi name: "), password=getpass("Wi-Fi password: "))
             override = input("Time zone override (blank for automatic): ").strip()
@@ -95,8 +138,8 @@ def install(
                     raise ValueError("Choose a packaged IANA zone.")
                 config["zone"] = override
             (root / "wifi.new").write_text(json.dumps(config))
-        print(station, "· K.9 outputs enabled on boot" if k9 else "· Outputs disconnected")
-        args = [*stop_for_transfer(port, station, False), "+"]
+        print("K.9 outputs enabled on boot" if k9 else "Outputs disconnected")
+        args = [*stop_for_transfer(port, False), "+", *_initialize_role()]
         # Copy into the same parent on first install and update. An existing
         # :fixture/ destination would put the new code under fixture/fixture/.
         args.extend(["cp", "-r", "fixture", "web", ":.", "+"])
@@ -135,9 +178,6 @@ if __name__ == "__main__":
     parser.add_argument("port", help="Explicit USB port of a dedicated Pico 2 W")
     parser.add_argument("--configure", action="store_true", help="Replace device Wi-Fi settings")
     parser.add_argument(
-        "--sandfilter", action="store_true", help="Install the Sand Filter appliance"
-    )
-    parser.add_argument(
         "--k9-outputs",
         action="store_true",
         help="Install the supervised K.9 image. Drives pins at boot.",
@@ -148,16 +188,14 @@ if __name__ == "__main__":
         help="Set aside the disconnected startup on a bare Pico before assembly step 08.",
     )
     args = parser.parse_args()
-    station = "sandfilter" if args.sandfilter else "lakeside"
     if args.prepare_bench:
         if args.configure or args.k9_outputs:
             parser.error("--prepare-bench cannot install an image or change settings")
-        prepare_bench(args.port, station)
+        prepare_bench(args.port)
         sys.exit(0)
     install(
         args.port,
         args.configure,
-        image_path(station, args.k9_outputs),
+        image_path(args.k9_outputs),
         k9=args.k9_outputs,
-        station=station,
     )

@@ -24,6 +24,9 @@ header{background:white;border-bottom:1px solid var(--line)}
 .brand{font-size:21px;line-height:1.22;font-weight:700;letter-spacing:-.6px;gap:12px}
 small,.hint,.note,#count,.connection{font-size:14px;color:var(--muted)}
 small{display:block;font-weight:500;letter-spacing:0}
+#setup{border:0;padding:0;background:none;border-radius:12px}
+#setup:disabled{opacity:1}
+#setup:enabled:hover svg,#setup:enabled:active svg{background:#005251}
 .brand svg{box-sizing:content-box;padding:6px;border-radius:12px;background:#086f70;color:white;width:32px;height:32px}
 nav{height:100%;gap:18px}
 nav button{height:100%;border-radius:0;font-size:16px;padding:0 13px;position:relative}

@@ -13,13 +13,19 @@
   clips and guarded test access before fitting the booster. Review the
   [second set](PARTS.md#first-fixture-and-second-set) against first-board
   findings before duplicating the assembly.
-- [ ] Before qualifying Sand Filter hardware, compare its installed fixture
-  package with the [independent cases](docs/sandfilter-reference-cases.md).
+- [ ] Before qualifying Sand Filter hardware, compare the Sand Filter role with the [independent cases](docs/sandfilter-reference-cases.md).
   Verify the second board separately, then check both station identities,
   independent operation and paired monitor behavior.
 - [ ] Verify the [Test Recorder](docs/experiments.md#test-recorder) with
   both physical monitors before a long run. Compare warnings, reminders
   and recoveries with fixture history and measure forwarding delay.
+- [ ] Test [fixture setup](docs/experiments.md#fixture-setup) on a
+  disconnected Pico. Verify the open Fixture-#### network, the external 15-second
+  hold with the old router absent, ignored presses during runs,
+  captive detection and manual fallback on iPad, DHCP, failed join, timeout,
+  reconnection and forgetting Wi-Fi. Check both fresh starts with disposable
+  history. Measure memory, timing and flash. Before supervised use verify
+  every command stays low in setup and check both standby patterns separately.
 - [ ] On the landscape iPad, try the [real-time Pico trial](README.md#real-time-pico-trial)
   for each station in Safari. Check taps, scrolling, sleep and reconnect,
   then transfer each plan between the trial and its accelerated fixture.

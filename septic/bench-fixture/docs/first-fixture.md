@@ -72,7 +72,7 @@ Use [USB setup](experiments.md#usb-setup-for-a-disconnected-board). Leave the K.
 
 ### Check the connection
 
-- [ ] Identify the dedicated Pico 2 WH. Install the Pico 2 W ARM firmware, then the disconnected station image. Enter lab Wi-Fi settings at the prompts. Keep credentials off this sheet.
+- [ ] Install Pico 2 W ARM firmware and the fixture with outputs disconnected. Join **Fixture-####** on the iPad. Open **http://192.168.4.1/**, choose the station and enter lab Wi-Fi. Rejoin lab Wi-Fi.
 - [ ] In landscape Safari, open the Pico’s own address. Confirm the station, **Pico 2 W · Real time**, **Outputs disconnected**, **Inflow OFF**, no failures and no running plan. Elapsed time should advance with both pumps stopped.
 - [ ] Compare weekday, date, time and zone with the iPad. Confirm **Internet clock**. Check **History** for the standby command, 0x140 at Lakeside or 0x106 at Sand Filter.
 

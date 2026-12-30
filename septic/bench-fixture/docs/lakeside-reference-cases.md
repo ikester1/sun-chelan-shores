@@ -67,7 +67,7 @@ terminals independently of the monitor's decoded labels.
 | 6 | Fused control L1 | 040 | 7 | Common alarm bus | 080 |
 | 8 | IR4 NC permission | 100 | 9–11 | Held low in the nine-input profile | — |
 
-The tables below use the nine-input words for both Lakeside Pico images
+The tables below use the nine-input words for the Lakeside role on the Pico
 and the current native decoder. A zero on unused IN9 says nothing about
 the well. Apply the commissioned case below on the workstation.
 

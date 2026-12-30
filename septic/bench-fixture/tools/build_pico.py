@@ -18,7 +18,7 @@ from tools import sandfilter_inputs
 from fixture.core.session import validate
 from tools.fixture_inputs import BOARD, CONTROLLER, START, profile
 
-OUTPUT = ROOT.parent / "build/bench-fixture/lakeside-pico.zip"
+OUTPUT = ROOT.parent / "build/bench-fixture/fixture-replay.zip"
 SOURCES = (
     "fixture/__init__.py",
     "fixture/core/__init__.py",
@@ -113,8 +113,17 @@ def prepare(source, plan):
     return files
 
 
+def combine(lake: dict, sand: dict) -> dict:
+    """Share the engine while keeping the two reviewed schedules and models distinct."""
+    files = lake.copy()
+    for name in ("fixture/core/sandfilter.py", "sandfilter.json"):
+        files[name] = sand[name]
+    files["sand-households.bin"] = sand["households.bin"]
+    return files
+
+
 def save(files, output=OUTPUT):
-    """Write only the listed shared sources, Pico adapter and station data, never a boot file."""
+    """Write the prepared files without collecting settings or logs from disk."""
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, "w", compression=ZIP_DEFLATED) as package:
         for name, content in files.items():
@@ -188,10 +197,13 @@ def main():
         "--preview", type=int, help="Run the first N seconds offline before packaging"
     )
     parser.add_argument(
-        "--sandfilter", action="store_true", help="Use the Sand Filter drawing and plan format"
+        "--role",
+        choices=("lakeside", "sandfilter"),
+        default="lakeside",
+        help="Role for the scenario or replay",
     )
     args = parser.parse_args()
-    source = sandfilter_inputs.profile() if args.sandfilter else profile()
+    source = sandfilter_inputs.profile() if args.role == "sandfilter" else profile()
     if args.replay:
         if args.preview is not None:
             parser.error("Replay already supplies the elapsed time")
@@ -200,16 +212,19 @@ def main():
     plan = (
         json.loads(args.scenario.read_text())
         if args.scenario
-        else {"seed": 2 if args.sandfilter else 1, "events": []}
+        else {"seed": 2 if args.role == "sandfilter" else 1, "events": []}
     )
     files = prepare(source, plan)
     if args.preview is not None:
         if args.preview < 0:
             parser.error("Specify nonnegative seconds")
         preview(files, args.preview)
-    output = OUTPUT.with_name(source.station_type.name + "-pico.zip")
-    save(files, output)
-    print("Disconnected Pico development package", output)
+    if args.role == "sandfilter":
+        combined = combine(prepare(profile(), {"seed": 1, "events": []}), files)
+    else:
+        combined = combine(files, prepare(sandfilter_inputs.profile(), {"seed": 2, "events": []}))
+    save(combined)
+    print("Offline replay data for both roles", OUTPUT)
 
 
 if __name__ == "__main__":

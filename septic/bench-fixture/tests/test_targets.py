@@ -13,7 +13,7 @@ from fixture.core.session import intervals, validate
 from fixture.targets.pico.adapter import Outputs, Pico
 from fixture.targets.workstation.adapter import Run
 from tests.bench_monitor import Receiver, decode_word
-from tools import build_pico
+from tools import build_pico, sandfilter_inputs
 from tools.fixture_inputs import START, profile
 
 
@@ -218,11 +218,21 @@ class TargetTests(unittest.TestCase):
     def test_package(self):
         """Inspect archive contents and imports, including byte identity of both core sources."""
         path = self.root / "test.zip"
-        build_pico.save(self.files, path)
+        sand = build_pico.prepare(sandfilter_inputs.profile(), {"seed": 2, "events": []})
+        build_pico.save(build_pico.combine(self.files, sand), path)
         with ZipFile(path) as package:
+            self.assertEqual(package.read("sand-households.bin"), sand["households.bin"])
+            self.assertEqual(package.read("households.bin"), self.files["households.bin"])
             self.assertEqual(
                 set(package.namelist()),
-                set(build_pico.SOURCES) | {"lakeside.json", "households.bin"},
+                set(build_pico.SOURCES)
+                | {
+                    "lakeside.json",
+                    "households.bin",
+                    "sandfilter.json",
+                    "sand-households.bin",
+                    "fixture/core/sandfilter.py",
+                },
             )
             for name in build_pico.SOURCES:
                 source = package.read(name)

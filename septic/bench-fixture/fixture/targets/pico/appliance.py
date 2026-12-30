@@ -3,6 +3,7 @@
 import gc
 import os
 import random
+import sys
 import time
 
 from fixture.core.planner import FIELDS, FORMAT
@@ -22,6 +23,12 @@ class Appliance(StationView):
         if trial and outputs.pins:
             raise ValueError("A workstation trial cannot drive outputs")
         self.trial = trial
+        self.setup_at = None
+        self.setup_ssid = None
+        if sys.platform == "rp2":
+            from fixture.setup.boot import setup_name
+
+            self.setup_ssid = setup_name()
         self.reset = reason
         self.journal = Journal()
         self.first_record = None
@@ -152,6 +159,8 @@ class Appliance(StationView):
             started_at=self.started_at,
             log=self.journal.summary(),
             pending=self.run.pending is not None,
+            setup_ssid=self.setup_ssid,
+            setup_pending=self.setup_at is not None,
             health=dict(
                 missed=self.run.missed,
                 worst_ms=self.run.worst_ms,
@@ -203,6 +212,7 @@ class Appliance(StationView):
         """Document the compact rows and distinguish commands from measurements."""
         return self.journal.export(
             dict(
+                station=self.tank.name,
                 format=self.tank.name + ("-experiment-v1" if experiment else "-appliance-v1"),
                 state=self.snapshot(),
                 units="Elapsed seconds, inches, commanded IN0-IN11. No electrical readings.",
@@ -239,8 +249,24 @@ class Appliance(StationView):
         """Reject stale or concurrent requests before changing any live state."""
         if not isinstance(data, dict):
             return 400, {"error": "Choose a station control."}
+        if self.setup_at is not None:
+            return 409, {"error": "Fixture setup is starting."}
         if self.run.pending or data.get("revision") != self.generation + "-" + str(self.revision):
             return 409, {"error": "The fixture changed. Review the live state and try again."}
+        if data.get("op") == "setup":
+            return self._request_setup(data)
+        return self._station_control(data)
+
+    def _request_setup(self, data):
+        """Reserve the restart on the station loop and allow time for the HTTP reply."""
+        if self.trial or data.get("confirm") is not True:
+            return 403, {"error": "Confirm setup on the physical fixture."}
+        self._event("Station", "Operator requested restart in setup")
+        self.setup_at = time.ticks_add(time.ticks_ms(), 1500)
+        return 200, {"setup": True}
+
+    def _station_control(self, data):
+        """Apply a station command only after admission and retain accepted plans."""
         begin = data.get("op") == "begin"
         marker = self.journal.mark() if begin else None
         try:

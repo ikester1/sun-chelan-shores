@@ -5,6 +5,7 @@ import struct
 import time
 
 from fixture.core.session import intervals
+from fixture.targets.pico.adapter import data_file
 
 MONDAY = 1767592800  # 2026-01-05 06:00 on the local household schedule.
 EPOCH = 946684800 if time.gmtime(0)[0] == 2000 else 0
@@ -27,7 +28,7 @@ def rules_for(name):
 def align(run, local):
     """Discard missed household activity without touching tank, holds or dose timers."""
     day, skip = divmod((local - MONDAY) % (112 * 86400), 86400)
-    with open("days.bin", "rb") as index:
+    with open(data_file(run.station.name, "days.bin"), "rb") as index:
         index.seek(8 * day)
         pos, offset = struct.unpack("<II", index.read(8))
     run.stream.seek(pos)

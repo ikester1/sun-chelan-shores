@@ -8,13 +8,17 @@ uses two independent K.9 fixtures, one per monitor. Each simulates its own
 water supply, controller and faults. Only the monitors communicate with
 each other.
 
-[Lakeside](docs/lakeside-reference-cases.md) and
-[Sand Filter](docs/sandfilter-reference-cases.md) each have a workstation
-fixture and a Pico package. The default package leaves the command pins
-untouched. The [supervised K.9 image](docs/experiments.md#supervised-k9-image)
-drives the fixture as soon as the Pico starts.
+One Pico package runs either [Lakeside](docs/lakeside-reference-cases.md)
+or [Sand Filter](docs/sandfilter-reference-cases.md). Use a phone to
+[choose the station and set up Wi-Fi](docs/experiments.md#fixture-setup).
+Changing stations clears local history and saved experiments. Each station
+has its own built-in plans and a matching workstation model.
 
-To try either appliance without hardware,
+The default build leaves the command pins untouched. Only the
+[supervised K.9 build](docs/experiments.md#supervised-k9-image) drives
+them during station operation. Physical setup and iPad checks are pending.
+
+To try either station without hardware,
 [start the Pico trial](#real-time-pico-trial). For accelerated experiments
 and the simulated cellphone, [run the workstation session](#workstation-session).
 For saved plans and disconnected Pico checks, see [experiment transfer and replay](docs/experiments.md).
@@ -34,6 +38,7 @@ For the physical board, start with the [assembly procedure](pcb/assembly-and-tes
 | [tests](tests/) | Independent cases, adapter checks and [example inputs](tests/examples/) |
 | [docs](docs/) | Fixture requirements, engineering assessment and experiment instructions |
 | [pcb](pcb/) | K.9 design, fabrication files and supervised checks |
+| [enclosure](enclosure/README.md) | Printable K.9 case, booster carrier and unpowered fit checks |
 | [prototypes](prototypes/) | Earlier USB prototype for the previous board |
 
 ## Physical fixture
@@ -312,7 +317,7 @@ all changes at each second before delivering one twelve-bit command word.
 The workstation publishes current inputs and a compact sequence of changes.
 The development simulator decodes each raw word with its own acquisition map.
 At Lakeside the workstation adds [K3 voltage on IN9](docs/lakeside-reference-cases.md#commissioned-workstation-input).
-Both Lakeside Pico images use the current nine-input release. At Sand Filter,
+The Pico in the Lakeside role uses the current nine-input release. At Sand Filter,
 IN9 and IN10 are the primary and Lag requests. IN11 stays low on both. The fixture runs no monitor and has no access to the simulator's
 warnings, settings or texts. A [test receiver](tests/bench_monitor.py)
 exercises the decoder and monitor only in isolated automated tests.
@@ -346,10 +351,15 @@ python3 -B -m unittest discover -s bench-fixture -v
   input words on simulated pins and the S04 Lag sequence through the appliance.
   With Unix MicroPython, Playwright and
   Chromium installed, run `python3 -B bench-fixture/tools/check_pico.py`
-  from `septic/` to exercise both packaged appliances through a private
+  from `septic/` to exercise both roles of the same package through a private
   Wi-Fi gateway with disposable files and a landscape touch browser.
   Restarting one must leave the other running.
-- [K.9 tests](tests/test_k9.py) run the packaged boot files with simulated
+- [Fixture setup checks](tests/test_setup.py) cover setup admission,
+  failed joins, handoff and recovery during a role change. Run
+  `python3 -B bench-fixture/tools/check_setup.py` from `septic/` with
+  the same browser and Unix MicroPython dependencies to exercise the forms
+  and both built-in plans on disposable storage.
+- [K.9 tests](tests/test_k9.py) run the fixture startup code with simulated
   pins. They check the initial commands, operation without Wi-Fi, pump and
   timer transitions, shutdown and interrupted USB updates.
 - [Rehearse two weeks of history](docs/experiments.md#rehearse-history-retention)
@@ -397,7 +407,7 @@ The [USB command prototype](prototypes/pico_main.py) belongs to the previous har
 Its ARM command cannot control the new booster. Do not use it to commission
 this design.
 
-The Pico controls only GP0–GP11. Start with those commands low. The
+The Pico drives commands on GP0–GP11 and reads the [SETUP button](enclosure/README.md#external-setup-button) on GP21. Start with all commands low. The
 booster can start whenever the dedicated 5 V adapter powers J1, even
 if the Pico is absent or halted. Its local protection can trip and
 [restart automatically](pcb/README.md#automatic-recovery) while the Pico

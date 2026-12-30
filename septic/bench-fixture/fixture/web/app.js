@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const sand=document.body.classList.contains("sand");
 const stationId=sand?"sandfilter":"lakeside";
+const stationFormat=sand?"sandfilter-plan-v1":"lakeside-plan-v2";
 const parts = {
   pump1:"Pump 1", pump2:"Pump 2", power:"Station power", high:"High Water float",
   lag:"Lag float", lead:"Lead float", stop:"Stop float", ro:"Redundant Off float",
@@ -470,24 +471,29 @@ function failEquipment(part, fault=live.choices[part][0]) {
   hold.hidden=true; timed.onchange=()=>hold.hidden=!timed.checked;
   box.append(pair,label,hold,element("p","Without a timer the failure stays until you clear it. "+(live.mode==="standby"?"Inflow is off.":""),"hint"));
 };
+$("setup").onclick=()=>{
+  if (busy||offline||live?.appliance!=="Pico 2 W") return;
+  const running=live.plan.state==="running";
+  const box=dialog("Restart in setup?",running?"Stop and restart":"Restart in setup",()=>({op:"setup",confirm:true}),"Cancel");
+  if (live.health.outputs==="K.9") box.append(element("p","Disconnect J1, the booster and DAS first. Outputs resume on restart.","warn"));
+  if (running) box.append(element("p","This ends the current experiment and turns inflow off.","warn"));
+  else if (live.mode!=="standby") box.append(element("p","This turns inflow off.","warn"));
+  if (exporting) box.append(element("p","Your download may stop.","warn"));
+  box.append(element("p",`To change Wi-Fi or switch stations, restart and join ${live.setup_ssid}.`));
+};
 $("help").onclick=()=>{
   const box=dialog("Quick start","Got it");
   for (const [name,info] of [
-    ["Inflow from four homes","Choose a setting beside Inflow. Tap Inflow OFF to start filling or Inflow ON to stop. Pumps and timers keep working. Scheduled pauses still apply."],
-    ...(live?.flow?[
-      ["Normal or Accelerated","Normal follows the four homes. Accelerated fills faster between healthy pump cycles. It returns to ordinary use during dosing, failures and recovery. Neither setting changes the clock."],
-      ["Heavy usage","A steady "+live.heavy_gpm+" gallons per minute continues through failures and dose pauses. This can trigger real warnings."+(sand?"":" High Water still trips the simulated well.")],
-      ["Experiment inflow","Starting an experiment turns inflow on at the selected rate. Scheduled pauses still apply. During a run, confirm any manual stop or rate change. The previous station rate returns when the experiment ends."]]:[]),
-    ["Try the panel","Tap a float or motor to set a failure, then tap it again to clear it. A red cross marks a failure. Return a switch to AUTO or the relay to ALTERNATE before changing its setting. The meters count panel requests even if a motor fails to start."],
-    ...(sand?[["Filter drainage","The four homes fill a local 100-gallon batch. Each batch travels for 30 minutes, then drains through one of four cells. Stopping inflow leaves water already on the way."],
-              ["Lag pumping","Lag starts a 27-minute delay only while the primary timer rests. The Lag run lasts up to 4 minutes. Losing the Lag supply resets the delay."]]:[]),
-    ["Read the floats","Green shows the usual water range. Amber leads toward the red limits at High Water and Redundant Off. A float switches off at a lower level than where it switched on. Between those levels it keeps its last position."],
-    ["Read the pump cycle","Lead stays ON until the Stop float drops. Dosing and Dose pause show the time left in each phase. Next dose shows which pump the alternator will request next, even if it fails to start."],
-    ["Try a failure","On Experiment, choose Add failure. Set a duration of one second to thirteen weeks or choose Until cleared. Tap Clear now on an active failure to end just that step."],
-    ["Load a plan","On Experiment, tap Built-in plans to try a plan for this station. Save plan downloads your choices. Open file loads a saved copy."],
-    ...(live?.speeds?[["Watch a cellphone","Open the Septic System Simulator and choose the matching fixture or both, then New Cellphone. Choose a subscribed phone."],["Workstation clock","When connected, the fixture adopts simulator time. Running and Paused control both workstation fixtures and the linked simulator. Inflow and experiments are separate. Slide right for faster operation. The number shows the measured fixture speed. The simulator can lag behind. Manual failure changes while paused advance one observation."]]:[])
+    ...(live?.appliance==="Pico 2 W"?[["Reset and Setup","Tap the mountain icon to change Wi-Fi or stations. Restarting ends the experiment and turns inflow off."]]:[]),
+    ["Inflow","Choose a rate, then tap Inflow OFF to start filling."],
+    ["Try a failure","Tap a float or motor to add a fault. Tap again to clear it."],
+    ["Experiment","Choose Built-in plans, load a trial and tap Start experiment."],
+    ...(sand?[["Sand Filter","Allow time for batches to reach the filter and drain."]]:[]),
+    ...(live?.speeds?[
+      ["Clock","Pause and speed affect both stations and the linked simulator."],
+      ["Cellphone","In the simulator, choose Use fixture, then New Cellphone."]]:
+      [["History","Closing the page leaves the fixture running. Download the experiment before restarting."]])
   ]) { const p=element("p",info);p.prepend(element("strong",name),element("br"));box.append(p); }
-  if (live?.appliance) box.append(element("p","Real time only. Closing this page leaves the station running. Restarting it clears all failures and turns inflow off. Last plan opens a copy for review. This station has no monitor connection."));
   if (["/fixture/","/pico/","/fixture/sandfilter/","/pico/sandfilter/"].includes(location.pathname)) {
     const other=element("a", live?.speeds?"Open real-time Pico trial ↗":"Open accelerated fixture ↗","accent");
     other.href=(live?.speeds?"/pico/":"/fixture/")+(sand?"sandfilter/":"");
@@ -863,9 +869,15 @@ async function downloadLog(experiment) {
   $("download").disabled=$("downloadExperiment").disabled=true;
   try {
     const data=await request(experiment?"experiment":live.appliance?"export":"history");
-    if (experiment&&(data.state.run!==live.run||data.state.plan.start!==live.plan.start))
+    // A tab can survive a role change at the same address. Check the actual response.
+    const header=live.appliance?data:data.metadata;
+    const kind=experiment?"experiment":live.appliance?"appliance":"history";
+    if (header?.station!==stationId||header.format!==stationId+"-"+kind+"-v1"||
+        data.state?.format!==stationFormat)
+      throw Error("Station mismatch. No file saved. Reload the fixture and check its role.");
+    if (data.state.run!==live.run || (experiment&&data.state.plan.start!==live.plan.start))
       throw Error("Experiment changed. Review History and download again.");
-    download(stationId+(experiment?"-experiment":"-history"),data);
+    download(header.station+(experiment?"-experiment":"-history"),data);
     if (data.start_retained===false||data.storage_error||data.damaged_records_or_segments)
       notice("History may be incomplete. Check the downloaded records.");
   } catch(e) {notice(e.message);}
@@ -883,7 +895,7 @@ function navigate(next) {
   document.querySelectorAll("nav button").forEach(b=>{
     if (b.dataset.page===next) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
   });
-  $("heading").textContent={station:"Station overview",experiment:"Experiment",history:"History"}[next];
+  $("heading").textContent={station:"Station overview",experiment:"Experiment",history:sand?"Sand Filter history":"Lakeside history"}[next];
   notice("");window.scrollTo(0,0);
   if (live) render(live);
 }
@@ -908,6 +920,10 @@ function showPace(data) {
   $("actualSpeed").textContent=(hours?hours+" hr"+(rest?" "+rest+" min":""):minutes+" min")+" / real min";
 }
 function render(data) {
+  if (data.format!==stationFormat) {
+    $("offline").textContent="Station changed. Reload this page to see the current station.";
+    throw Error("Station changed");
+  }
   const restarted=live&&data.run!==live.run;
   if (restarted) {
     lastPlan=""; historyData=null;
@@ -1008,6 +1024,7 @@ function connection(online) {
   $("link").className=online?"live":"warn";
   $("link").textContent=online?"Fixture online":"Fixture offline";
   document.querySelector("main").inert=offline;
+  $("setup").disabled=offline||busy||live?.appliance!=="Pico 2 W";
   $("apply").disabled=offline||busy;
   $("speed").disabled=offline||busy;
 }
@@ -1020,13 +1037,37 @@ async function request(path,body) {
     return await res.json();
   } finally {clearTimeout(timeout);}
 }
-let sequence=0;
+let sequence=0, setupRun=null;
+const lostMessage=$("offline").textContent;
+// The radio can disappear before the final reply reaches the phone. Never repeat the POST.
+function setupHandoff(confirmed) {
+  setupRun=live.run;
+  $("dialog").close();
+  connection(false);
+  $("link").textContent=confirmed?"Setup starting":"Check Wi-Fi";
+  if (confirmed) $("offline").replaceChildren(
+    "System restarting. Join the ",element("strong",live.setup_ssid),
+    " Wi-Fi network to continue. If setup doesn’t open, go to http://192.168.4.1/"
+  );
+  else $("offline").textContent=`Look for ${live.setup_ssid} in Wi-Fi settings. If it appears, join it and open http://192.168.4.1/`;
+}
 async function send(data,revision=live.revision) {
   if (busy||offline) return;
   if (live.pending) return notice("Waiting for the next station reading. Try again in a second.");
   busy=true; $("speed").disabled=true; document.querySelector("main").inert=true; sequence++; notice(""); $("apply").disabled=true;
   try {
-    let result=await request("control",{...data,revision});
+    let result;
+    try {
+      result=await request("control",{...data,revision});
+    } catch (error) {
+      if (data.op==="setup") return setupHandoff(false);
+      throw error;
+    }
+    if (result.setup===true) return setupHandoff(true);
+    if (data.op==="setup"&&result.error) {
+      notice(result.error);
+      return;
+    }
     // An older, still-running fixture accepts the plan and inlet separately. Never retry on a poll.
     if (data.op==="begin"&&result.plan?.state==="running"&&result.mode==="standby"&&!result.error)
       result=await request("control",{op:"inflow",paused:false,revision:result.revision});
@@ -1047,8 +1088,16 @@ async function poll() {
   if (!busy) {
     try {
       const result=await request("state");
-      if (id===sequence) {render(result);connection(true);}
-    } catch {if (id===sequence) connection(false);}
+      if (id===sequence && (!setupRun || result.run!==setupRun || result.setup_pending===false)) {
+        const stayedOnline=setupRun===result.run;
+        if (setupRun) {
+          setupRun=null;
+          $("offline").textContent=lostMessage;
+        }
+        render(result);connection(true);
+        if (stayedOnline) notice("Setup did not start. Tap the mountain icon to try again.");
+      }
+    } catch {if (id===sequence&&!setupRun) connection(false);}
   }
   setTimeout(poll,750);
 }

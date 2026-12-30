@@ -12,7 +12,7 @@ Use the [stock and equipment checklist](docs/first-fixture.md) or its
 | [K.9 bare board](#bare-board) | Inspect one board from the set on hand. | Reserve a second board that passes inspection. |
 | [Board components](#digikey-parts) | One set on hand. Check 60 DigiKey parts and seven kit parts against the BOM. | One more set of 60 and another seven kit parts. |
 | Power and booster | J1 adapter and [Omnixie booster](#booster) on hand. Check the separate J8 charger. | Another J1 adapter, booster and separate J8 charger. |
-| Mechanical and wiring | Check harness, guards, insulated supports, cable restraints and enclosure for fit. | A separate complete set. Check the first fit before duplicating it. |
+| Mechanical and wiring | Check harness, guards, insulated supports, cable restraints, enclosure and one [normally open SETUP button](enclosure/README.md#external-setup-button) with two insulated leads for fit. | A separate complete set. Check the first fit before duplicating it. |
 | Bench instruments | Use the DVM for booster and DAS voltage checks after verifying battery operation and meter and accessory ratings. Use the OWON VDS1022I and original Joulescope only at low voltage with the booster absent. Confirm the Joulescope model. | Reuse the instruments and temporary loads. |
 | DAS and monitor | Check [monitor hardware](../PARTS.md#current-dax-monitor-hardware) separately. Verify the separate supply and RS-485 connection. | Confirm a [second DAS](../PARTS.md#sand-filter-monitor-hardware) and monitor set before planning concurrent trials. |
 

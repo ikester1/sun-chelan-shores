@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="840" viewBox="0 0 1320 840">
+  <title>K.9 enclosure • Unpowered fit check</title>
+  <desc>Plan of the five drill marks and a section through one booster edge clamp. All dimensions in millimetres. Do not use as a drill template.</desc>
+  <rect width="1320" height="840" fill="#ffffff"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#162f42">
+    <rect x="38" y="28" width="9" height="60" fill="#12847b"/>
+    <text x="68" y="56" font-size="32" font-weight="bold">K.9 enclosure</text>
+    <text x="69" y="85" font-size="19">170 × 130 × 57 mm   /   Dimensions in mm   /   Do not drill from this drawing</text>
+    <rect x="979" y="35" width="299" height="47" rx="7" fill="#fff2d8"/>
+    <text x="1128" y="65" text-anchor="middle" font-size="19" font-weight="bold" fill="#844008">UNPOWERED FIT ONLY</text>
+    <path d="M38 107H1282 M655 131V676 M38 699H1282" fill="none" stroke="#b6cad4" stroke-width="2"/>
+    <g font-size="23" font-weight="bold">
+      <text x="42" y="144">Cable marks · Top view</text>
+      <text x="692" y="144">Booster clamp · Side view</text>
+    </g>
+    <g font-size="18" fill="#445f75">
+      <text x="42" y="172">Measure from the left edge, with the DAS side facing you.</text>
+      <text x="692" y="172">Use four M3 nylon screws. Keep both washers on bare edges.</text>
+    </g>
+
+    <!-- Plan at 3 drawing units per mm. Left front corner is (90,610). -->
+    <rect x="90" y="220" width="510" height="390" rx="16" fill="#eff4f7" stroke="#29495e" stroke-width="3"/>
+    <rect x="120" y="250" width="450" height="330" rx="10.5" fill="#d6f1e7" stroke="#317764" stroke-width="2"/>
+    <g fill="white" stroke="#476577" stroke-width="2">
+      <circle cx="105.6" cy="235.6" r="10"/><circle cx="584.4" cy="235.6" r="10"/>
+      <circle cx="105.6" cy="594.4" r="10"/><circle cx="584.4" cy="594.4" r="10"/>
+    </g>
+    <g fill="#317764">
+      <circle cx="132.75" cy="262.75" r="5"/><circle cx="557.25" cy="262.75" r="5"/>
+      <circle cx="132.75" cy="567.25" r="5"/><circle cx="557.25" cy="567.25" r="5"/>
+    </g>
+    <rect x="121.5" y="277.9" width="153" height="63" rx="4" fill="#24745e"/>
+    <rect x="117" y="298.9" width="18" height="21" fill="#adc0c6"/>
+    <text x="198" y="316" font-size="19" text-anchor="middle" fill="white">Pico</text>
+    <text x="266" y="429" text-anchor="middle" font-size="24" font-weight="bold" fill="#155445">K.9 board</text>
+    <text x="266" y="459" text-anchor="middle" font-size="19" fill="#155445">150 × 110</text>
+    <g fill="none" stroke="#88b7d0" stroke-width="19" stroke-linecap="round">
+      <path d="M477 235.6V594.4 M556 415H584.4"/>
+    </g>
+    <rect x="427.8" y="331" width="140.4" height="168" rx="9" fill="#c0dfef" stroke="#679fbc" stroke-width="2"/>
+    <g fill="white" stroke="#538ab2" stroke-width="2">
+      <circle cx="477" cy="235.6" r="5"/><circle cx="477" cy="594.4" r="5"/><circle cx="584.4" cy="415" r="5"/>
+    </g>
+    <rect x="453" y="347.5" width="90" height="135" fill="#266292" rx="3"/>
+    <g fill="#ffffff" font-size="16">
+      <text x="496" y="408" text-anchor="middle">Booster</text>
+      <text x="496" y="432" text-anchor="middle">30 × 45</text>
+    </g>
+    <g stroke="#163f62" stroke-width="1.5" fill="white">
+      <circle cx="442.8" cy="359.5" r="13.5"/><circle cx="442.8" cy="470.5" r="13.5"/>
+      <circle cx="553.2" cy="395.5" r="13.5"/><circle cx="553.2" cy="434.5" r="13.5"/>
+    </g>
+    <g fill="#163f62">
+      <circle cx="442.8" cy="359.5" r="4.5"/><circle cx="442.8" cy="470.5" r="4.5"/>
+      <circle cx="553.2" cy="395.5" r="4.5"/><circle cx="553.2" cy="434.5" r="4.5"/>
+    </g>
+    <g stroke="#bc5211" stroke-width="2.5" fill="none">
+      <path d="M90 309.4H56V348 M220.5 211V226 M414 211V226 M280.5 604V624"/>
+      <g fill="#ed762a" stroke="white" stroke-width="2">
+        <circle cx="220.5" cy="220" r="7.5"/><circle cx="414" cy="220" r="7.5"/>
+        <circle cx="90" cy="309.4" r="7.5"/><circle cx="280.5" cy="610" r="7.5"/>
+      </g>
+    </g>
+    <g font-size="18" font-weight="bold" fill="#9c420c">
+      <text x="220.5" y="204" text-anchor="middle">J8 · 43.5</text>
+      <text x="414" y="204" text-anchor="middle">J1 · 108</text>
+      <text x="36" y="371">USB</text>
+      <text x="280.5" y="647" text-anchor="middle">DAS · 63.5</text>
+    </g>
+    <g font-size="18" fill="#445f75">
+      <text x="345" y="679" text-anchor="middle">USB and SETUP share a centerline 29.8 mm from the rear.</text>
+    </g>
+
+    <!-- Section at 22 drawing units per mm. Screw axis at x=810. -->
+    <rect x="777" y="244.2" width="66" height="308" rx="5" fill="#ccd9e1" stroke="#29495e" stroke-width="2"/>
+    <path d="M746 552.2H874V568Q874 596 846 596H774Q746 596 746 568Z" fill="#ccd9e1" stroke="#29495e" stroke-width="2"/>
+    <path d="M750 292L763 284H857L870 292V328L857 336.6H763L750 328Z" fill="#f2e7c7" stroke="#77643a" stroke-width="2"/>
+    <rect x="744" y="407" width="132" height="110" fill="#eaf0f3" stroke="#526f83" stroke-width="2"/>
+    <rect x="744" y="354.2" width="132" height="35.2" fill="#eaf0f3" stroke="#526f83" stroke-width="2"/>
+    <rect x="884.8" y="354.2" width="126" height="35.2" fill="#266292" stroke="#153e5d" stroke-width="2"/>
+    <g fill="#f2e7c7" stroke="#77643a" stroke-width="2">
+      <rect x="711" y="336.6" width="198" height="17.6" rx="2"/>
+      <rect x="711" y="389.4" width="198" height="17.6" rx="2"/>
+    </g>
+    <rect x="700" y="517" width="302" height="35.2" fill="#a8d2e7" stroke="#366d90" stroke-width="2"/>
+    <path d="M810 224V608 M777 253V552 M843 253V552" fill="none" stroke="#60798a" stroke-dasharray="6 5" stroke-width="1.5"/>
+    <path d="M871 307H930L965 256H1016 M909 346H958L990 299H1016 M1011 372H1020 M909 398H977L995 416H1016 M876 467H1016 M1002 535H1016 M875 574H1016" fill="none" stroke="#43647c" stroke-width="1.7"/>
+    <g font-size="18">
+      <text x="1028" y="262">Nylon nut</text>
+      <text x="1028" y="305">Ø9 × 0.8 washer</text>
+      <text x="1028" y="378" font-weight="bold" fill="#266292">Booster PCB</text>
+      <text x="1028" y="423">Ø9 × 0.8 washer</text>
+      <text x="1028" y="473">5 mm standoff</text>
+      <text x="1028" y="541">1.6 mm carrier</text>
+      <text x="1028" y="580">M3 × 14 screw</text>
+    </g>
+    <text x="810" y="378" text-anchor="middle" font-size="16" font-weight="bold" fill="#253e50">Collar</text>
+    <text x="696" y="640" font-size="18">Match the collar height to the measured PCB thickness.</text>
+    <text x="696" y="668" font-size="18">Nominal washer overlap is only 1.1 mm. Check all four edges.</text>
+    <text x="42" y="735" font-size="19" font-weight="bold">Mark heights from the underside of the base, without feet</text>
+    <g font-size="19" fill="#9c420c">
+      <text x="42" y="766">USB · 19 mm</text>
+      <text x="210" y="766">J8 and J1 · 22 mm</text>
+      <text x="435" y="766">DAS harness · 25 mm</text>
+      <text x="690" y="766">SETUP above USB · 40 mm</text>
+    </g>
+    <text x="42" y="805" font-size="18" fill="#445f75">Fit plugs and restraints first. Empty the case before drilling. This drawing omits guards, wiring and electrical clearances.</text>
+  </g>
+</svg>

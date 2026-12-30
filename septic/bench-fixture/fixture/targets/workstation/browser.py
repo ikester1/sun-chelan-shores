@@ -45,6 +45,7 @@ class Browser(StationView):
         self.history = deque(maxlen=8192)
         inputs = generating_inputs(run, seed)
         self.metadata = dict(
+            station=self.tank.name,
             format=self.tank.name + "-history-v1",
             run=self.generation,
             fixture_sha256=source_id(inputs),

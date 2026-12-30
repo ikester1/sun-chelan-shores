@@ -61,6 +61,8 @@ def response(app, path, body):
     """Allow only structured fixture actions. No terminal, input link or file service."""
     if path in ASSETS:
         name, mime = ASSETS[path]
+        if path == "/" and app.tank.name == "sandfilter":
+            name = "sand.html"
         return 200, mime, chunks(name)
     if path == "/api/experiment" and app.first_record:
         return 200, "application/json", app.export(experiment=True)
@@ -78,7 +80,7 @@ def response(app, path, body):
         status, result = app.control(result)
     else:
         status, result = 404, {"error": "Unknown fixture page."}
-    return status, "application/json", iter((encode(result),))
+    return status, "application/json", encode(result)
 
 
 class Client:
@@ -96,16 +98,31 @@ class Client:
         self.last = time.ticks_ms()
 
     def reply(self, status, mime="application/json", output=None):
-        """Use HTTP close framing for flash downloads of unknown length."""
+        """Frame JSON by length so a restart need not wait for TCP close."""
         self.data = None
-        self.output = output if output is not None else iter((b'{"error":"Invalid request."}',))
+        if output is None:
+            output = b'{"error":"Invalid request."}'
+        length = ""
+        first = b""
+        if isinstance(output, bytes):
+            length = "Content-Length: %d\r\n" % len(output)
+            # Send small acknowledgements with their headers in the same write.
+            if len(output) <= 256:
+                first = output
+                output = iter(())
+            else:
+                output = iter((output,))
+        self.output = output
         self.block = (
             "HTTP/1.0 %d %s\r\nContent-Type: %s; charset=utf-8\r\n"
-            "Connection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n"
+            "%sConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n"
             "Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; "
             "frame-ancestors 'none'; base-uri 'none'\r\n\r\n"
-            % (status, "OK" if status == 200 else "Error", mime)
-        ).encode()
+            % (status, "OK" if status == 200 else "Error", mime, length)
+        ).encode() + first
+
+    _headers = staticmethod(headers)
+    _response = staticmethod(response)
 
     def receive(self, app, hosts):
         """Read at most one chunk, then admit a complete request on the owner loop."""
@@ -125,7 +142,7 @@ class Client:
                 if len(self.data) > 4096:
                     self.reply(413)
                 return
-            status, self.path, self.size = headers(self.data[:end], hosts)
+            status, self.path, self.size = self._headers(self.data[:end], hosts)
             if status != 200:
                 self.reply(status)
                 return
@@ -133,7 +150,7 @@ class Client:
         if len(self.data) >= self.size:
             if len(self.data) != self.size:
                 raise ValueError()
-            self.reply(*response(app, self.path, self.data))
+            self.reply(*self._response(app, self.path, self.data))
 
     def send(self):
         """Respect partial writes and stream small journal records in batches."""
@@ -177,6 +194,8 @@ class Client:
 class Server:
     """Bind to the station interface only, or to loopback for the Unix trial."""
 
+    client_type = Client
+
     def __init__(self, address, port, hosts):
         """Keep a small backlog for simultaneous page asset requests."""
         self.hosts = hosts
@@ -199,7 +218,7 @@ class Server:
         """Advance each browser at most one chunk per pass."""
         if len(self.clients) < 4 and self.poll.poll(0):
             conn, _ = self.listener.accept()
-            self.clients.append(Client(conn))
+            self.clients.append(self.client_type(conn))
         for client in self.clients[:]:
             try:
                 if client.service(app, self.hosts):

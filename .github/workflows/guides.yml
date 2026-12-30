@@ -81,11 +81,10 @@ jobs:
           python3 -m tools.electrical.sandfilter_report --check
           python3 -m tools.field_troubleshooting validate
           python3 -m unittest tests.test_electrical_field_troubleshooting
-      - name: Check both bench fixtures against the reviewed drawings
+      - name: Check both fixture roles against the reviewed drawings
         working-directory: septic
         run: |
           python3 -B bench-fixture/tools/build_appliance.py
-          python3 -B bench-fixture/tools/build_appliance.py --sandfilter
   published-guides:
     runs-on: windows-latest
     timeout-minutes: 15

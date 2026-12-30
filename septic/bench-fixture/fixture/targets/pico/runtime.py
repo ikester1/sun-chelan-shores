@@ -1,4 +1,4 @@
-"""Run a real-time station. Only the explicit K.9 boot image may request GPIO."""
+"""Run a real-time station. Only the explicit K.9 boot image may drive command pins."""
 
 import gc
 import os
@@ -30,8 +30,14 @@ class Workstation:
         return "127.0.0.1", ("127.0.0.1:%d" % self.port, "localhost:%d" % self.port)
 
 
+class SetupRequested(Exception):
+    """Leave the station through its normal output and journal cleanup."""
+
+
 class Board:
     """Join the configured lab network only. Use the onboard LED for experiment status."""
+
+    setup_button = None
 
     def __init__(self, name="lakeside"):
         """Set up Wi-Fi and the watchdog only when running on the board."""
@@ -92,6 +98,10 @@ class Board:
         """Feed only on station progress and reconnect without restarting the appliance."""
         if advanced:
             self.watchdog.feed()
+        if app.setup_at is not None and time.ticks_diff(time.ticks_ms(), app.setup_at) >= 0:
+            raise SetupRequested()
+        if self.setup_button and self.setup_button.requested(app):
+            raise SetupRequested()
         self.heartbeat(app)
         if not self.wlan.isconnected():
             self._reconnect(app.tank.second)
@@ -113,13 +123,14 @@ def k9_outputs(name):
     return Outputs(Pin, sand=name == "sandfilter")
 
 
-def main(name, k9=False):
+def main(name, k9=False, setup_button=None):
     """Cover construction as well as the loop because startup emits the first command."""
     trial = sys.platform != "rp2"
     outputs = k9_outputs(name) if k9 else None
     app = None
     try:
         platform = Workstation() if trial else Board(name)
+        platform.setup_button = setup_button
         app = Appliance(trial, platform.reason, name, outputs)
         try:
             serve(app, platform, trial)

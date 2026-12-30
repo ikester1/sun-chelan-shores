@@ -56,7 +56,7 @@ review, builds and checks.
 For a printed copy, use the [notebook instructions](../notebook/README.md).
 Anyone can download or clone the public `sun-chelan-shores` project.
 With the tools listed below, you can rebuild the notebook, software and
-fixture packages without access to the private records.
+fixture package without access to the private records.
 Ask the HOA for write access before sending changes back to GitHub.
 
 ```sh
@@ -98,12 +98,11 @@ make -C septic test
 (cd septic && python3.9 -ESB -m tools.check_router)
 (cd septic && python3 -m unittest discover -s bench-fixture)
 (cd septic && python3 bench-fixture/tools/build_appliance.py)
-(cd septic && python3 bench-fixture/tools/build_appliance.py --sandfilter)
 ```
 
-Compare the complete notebook with the current paper copy. The two
-[fixture builds](../septic/bench-fixture/README.md#software-development)
-above leave the outputs disconnected. Use the [fixture checks](../septic/bench-fixture/README.md#what-the-workstation-checks),
+Compare the complete notebook with the current paper copy. The
+[fixture build](../septic/bench-fixture/README.md#software-development)
+checks both stations and leaves the outputs disconnected. Use the [fixture checks](../septic/bench-fixture/README.md#what-the-workstation-checks),
 [private browser checks](../septic/docs/development.md) and
 [Windows setup](../septic/targets/simulator/windows/README.md) separately.
 Check the physical installation on the equipment.

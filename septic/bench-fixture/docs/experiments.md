@@ -64,8 +64,8 @@ Removing the last pending failure leaves the station running.
 **Cancel experiment** ends only the failures and inflow pauses it owns. The station continues
 running after cancellation or completion. Use **Edit & repeat** for another trial.
 
-For a prepared trial, choose **Experiment → Built-in plans**. Each Pico
-image and its matching workstation page include the same
+For a prepared trial, choose **Experiment → Built-in plans**. The selected Pico
+role and its matching workstation page include the same
 [station trials](../experiments/README.md). Save a draft you want to keep before loading a
 different plan. You can edit a copy without changing the built-in plan.
 
@@ -100,7 +100,7 @@ keep their faster filling choice. Files that predate the choice use
 **Accelerated**.
 Keep each plan with its station. The workstation models K3 voltage on
 Lakeside IN9. **Well trip supply (CB4)** is a workstation-only fault.
-Neither Lakeside Pico image accepts a plan containing that fault.
+The Lakeside role on the Pico rejects a plan containing that fault.
 Sand Filter uses its own plan format.
 
 The file omits water level, previous operation, clock speed, manual faults
@@ -257,6 +257,13 @@ for a pump call or manual clearance, the finish time stays unknown until
 the trigger or clearance occurs. After completion or cancellation,
 **Duration** shows actual elapsed time.
 
+Check the station in the **History** heading before downloading. The filename
+begins with `lakeside-` or `sandfilter-`. If a file has been renamed, read
+`station` inside the JSON and check that `format` begins with the same name.
+Workstation histories carry these fields inside `metadata`. Older files may
+have only the format. If the station does not match, set the file aside.
+An old tab cannot save a log from a different role. Reload after a switch.
+
 Choose the download before starting a new experiment or resetting the Pico.
 
 - **Download current experiment** saves just the records from the most
@@ -317,8 +324,7 @@ electrical delivery, real-time performance or the correctness of the panel model
 ### USB setup for a disconnected board
 
 Start with the [first-day checklist](first-fixture.md#03--first-day-with-the-bare-pico)
-and a dedicated, unsoldered Pico 2 WH on USB alone. Keep the first station
-on the same Pico throughout. These steps still need a real board. An
+and a dedicated, unsoldered Pico 2 WH on USB alone. An
 installation or inspection by USB can interrupt the station. Use the
 browser to inspect a live experiment.
 
@@ -348,35 +354,29 @@ Release the button and copy `RPI_PICO2_W-20260824-v1.29.0.uf2` from
 `bench-fixture/.venv/` to its USB drive. From WSL, open that folder
 with `explorer.exe "$(wslpath -w bench-fixture/.venv)"`. Wait for the Pico
 to restart. Repeat `mpremote devs` and identify the new port. Substitute it
-for **COM5** or **COM6** everywhere below. On native Linux use the device
+for **COM5** everywhere below. On native Linux use the device
 name shown, for example `/dev/ttyACM0`. If unsure, stop and confirm the
 port with only the intended Pico attached. Never use automatic selection.
 
-For Lakeside, build the disconnected image and install it on the matching board.
+Build once for both stations. Install on one disconnected Pico at a time.
 
 ```sh
 python3 -B bench-fixture/tools/build_appliance.py
-python3 -B bench-fixture/tools/install_pico.py COM5 --configure
+python3 -B bench-fixture/tools/install_pico.py COM5
 ```
 
-For the separate Sand Filter board, select its image in both commands.
+The builder writes `build/bench-fixture/fixture.zip`. A new fixture starts
+with Lakeside selected. Use [fixture setup](#fixture-setup) to choose
+the station and enter the lab Wi-Fi credentials. Routine updates preserve
+the station, network settings, history and saved plan.
 
-```sh
-python3 -B bench-fixture/tools/build_appliance.py --sandfilter
-python3 -B bench-fixture/tools/install_pico.py COM6 --sandfilter --configure
-```
+To enter credentials privately over USB, add `--configure` to the install
+command. Enter the Wi-Fi name and password at the prompts. Leave the zone
+blank for automatic detection or enter an IANA name such as
+`America/Los_Angeles`. The installer transfers a temporary settings file
+and keeps credentials off the command line.
 
-The builder writes `lakeside-appliance.zip` or `sandfilter-appliance.zip`
-under `build/bench-fixture/`. The installer refuses a board that already
-has the other station's configuration. Check the port before first use.
-
-Enter the Wi-Fi name and password at the prompts. Leave the zone blank
-for automatic detection or enter an IANA name such as `America/Los_Angeles`
-if the provider locates the lab incorrectly. The installer uses a temporary
-settings file, copies it over USB and keeps settings off the command line.
-Protect physical access to the board. Its `wifi.json` contains the password.
-Routine updates omit `--configure` to leave settings and history in place.
-The installer checks the station, output mode, package digest and current
+The installer checks both stations, output mode, package digest and current
 drawings before copying. It sets aside the old `main.py` before the
 transfer and activates the replacement last. If interrupted, repeat the
 installation before using the board. The old boot file alone cannot
@@ -396,27 +396,89 @@ Confirm time, local address, restart behavior and history before the
 [physical checks](feasibility.md#bench-test-sequence).
 This package leaves GP0–GP11 untouched.
 
+### Fixture setup
+
+Use a phone or tablet to change the station or join a new network, even
+if the old router is gone. No computer, app or USB connection is needed.
+One box runs either station. Use two boxes for simultaneous trials.
+
+The four digits in **Fixture-####** come from the Pico hardware ID and stay
+the same for both stations. Match the name shown at restart. Write the digits
+on the box for setup without the old network. The digits can repeat across
+boxes. The network has no password. Set up one box at a time
+in a private location. Anyone nearby could join, change the station, erase
+records or read the household password in transit. The Pico stores household
+credentials in readable form in `wifi.json`. Keep that file out of Git.
+Fit the [external SETUP button and label](../enclosure/README.md#external-setup-button)
+before handing over a configured box.
+
+**Before setup**, download any experiment records you want to keep. Follow [assembly step 01](../pcb/assembly-and-test.md#01--assembly-and-test-plan).
+Keep the booster, J1 and DAS disconnected. Use the isolated J8 logic
+supply on an assembled fixture or USB alone on the disconnected Pico.
+
+1. With no saved network, setup opens automatically. On a connected Pico,
+   tap the **mountain icon** at the upper left. Confirm **Restart in setup**
+   or **Stop and restart** during a run. This ends the experiment and turns
+   inflow off.
+   Restarting resets the simulated tank and faults. It keeps the saved
+   network, role, history and last plan. If the old router is gone, hold
+   the external **SETUP** button for 15 seconds in standby and release.
+   Losing Wi-Fi alone never opens setup.
+2. The Pico leaves the home network to start setup. If the browser loses
+   the reply, look for **Fixture-####** before trying another restart.
+   Join **Fixture-####** without a password and stay connected without internet.
+   If the page does not open, browse to [the setup page](http://192.168.4.1/).
+   After five minutes without an accepted action the network closes. The box
+   restarts with saved settings or waits quietly if it has none. Hold
+   **SETUP** again to retry.
+3. Check the displayed role. To change it, open **Switch to** the other
+   station, acknowledge the deletion and choose **Erase and switch**.
+   This removes all local history and the saved experiment, even if you
+   later switch back. It keeps network settings. A reset
+   during deletion finishes the cleanup before either station can run.
+   Check the DAS assignment and wiring for the new role. The [built-in
+   plans](../experiments/README.md) follow the selected station. Both have
+   a 14-day trial, with different steps. A saved plan from the other role
+   cannot be loaded as a substitute.
+4. To keep your network, tap **Restart with saved Wi-Fi**. No password
+   entry is needed. To change networks, select a 2.4 GHz network or type
+   its name. Enter your existing Wi-Fi password (8–63 bytes) under
+   **Wi-Fi Password**. Tap **Restart with other Wi-Fi**. Stay on **Fixture-####**.
+   The page shows connection progress while the Pico waits for a router
+   address. A failed check returns to the form with the reason and leaves
+   saved settings unchanged. On success, note the address before restart.
+5. Rejoin household Wi-Fi. Open [Lakeside](http://lakeside.local/) or
+   [Sand Filter](http://sandfilter.local/) or find the address on the router.
+   Verify the role, standby, clock and output mode. The web page cannot
+   enable K.9 outputs. A supervised K.9 image drives standby signals on restart.
+
+**Handoff.** In setup, expand **Forget Wi-Fi**, acknowledge and confirm.
+Wait for confirmation, then power off. This removes saved Wi-Fi and time-zone
+settings. It retains the role and records. A role change is a
+separate action. Downloaded files on other devices are unaffected.
+These actions remove files from normal use and do not securely wipe flash.
+
 ### Leave the Pico ready for assembly
 
 **Before soldering**, save the bare Pico test history in the browser.
 The disconnected appliance still starts automatically and runs a watchdog.
 [Assembly step 08](../pcb/assembly-and-test.md#08--exercise-all-twelve-relays-at-low-voltage)
 needs the plain MicroPython console with no station running. On USB alone,
-use the actual port and add `--sandfilter` for the second station.
+substitute the actual port below.
 
 ```sh
 python3 -B bench-fixture/tools/install_pico.py COM5 --prepare-bench
 mpremote connect COM5 repl
 ```
 
-The first command checks the station and disconnected startup file, renames
-`main.py` to `main.previous` and resets the Pico. It checks that `main.py`
+The first command checks the saved role and disconnected startup file,
+renames `main.py` to `main.previous` and resets the Pico. It checks that `main.py`
 is absent and reports free flash. Settings and committed history stay on
 the board. If the check fails, stop and confirm the board, port and files.
 The second command opens the console. Press Enter and confirm the `>>>`
 prompt remains available. Exit mpremote with Ctrl+] and unplug the Pico.
 Use the temporary commands only when the assembly procedure calls for them.
-Do not save them to flash. Reinstall the selected station image to restore
+Do not save them to flash. Reinstall the fixture software to restore
 automatic startup after the electrical checks.
 
 ### Supervised K.9 image
@@ -424,28 +486,24 @@ automatic startup after the electrical checks.
 **Standby drives pins.** Even with inflow off, a healthy station presents
 signals to the DAS. Use the disconnected image above for the first Pico
 checks. Complete the [assembly and test procedure](../pcb/assembly-and-test.md)
-with its temporary commands before using a station image on the assembled
-fixture. The station image cannot replace the all-low and single-channel tests.
+with its temporary commands including the all-low and single-channel tests
+before enabling command outputs.
 
 Between runs, follow [step 01](../pcb/assembly-and-test.md#01--assembly-and-test-plan)
 to isolate the assembly and verify discharge. Keep the soldered Pico in
 place. Leave all other supplies, booster and DAS disconnected for the USB
 installation. Select `--k9-outputs` on **both** commands.
-Use only the pair for that board and substitute its actual USB port.
+Substitute the actual USB port. Confirm the selected role before reconnecting the DAS.
 
 ```sh
-# Lakeside
 python3 -B bench-fixture/tools/build_appliance.py --k9-outputs
 python3 -B bench-fixture/tools/install_pico.py COM5 --k9-outputs
-
-# Sand Filter
-python3 -B bench-fixture/tools/build_appliance.py --sandfilter --k9-outputs
-python3 -B bench-fixture/tools/install_pico.py COM6 --sandfilter --k9-outputs
 ```
 
-The files are `lakeside-k9.zip` and `sandfilter-k9.zip`. The browser
-shows **K.9 outputs enabled**. Every boot initializes GP0–GP11 low, then
-issues the healthy standby command without waiting for a browser or network.
+The builder writes `build/bench-fixture/fixture-k9.zip`. The browser
+shows **K.9 outputs enabled**. Every boot initializes GP0–GP11 low.
+They stay low during setup. When the station starts, it issues the
+healthy standby command without waiting for a browser or network.
 Expect `0x140` at Lakeside and `0x106` at Sand Filter. Verify delivery at
 the DAS independently. A controlled exit attempts to clear all commands.
 Follow the [supply and shutdown procedure](../pcb/README.md#supply-and-shutdown)
@@ -531,7 +589,7 @@ file. Run from `septic/` and substitute its actual path.
 python3 -B bench-fixture/tools/build_pico.py --scenario ~/Downloads/lakeside-plan.json --preview 1000
 ```
 
-The preview and disconnected target start the plan on a fresh four-home
+The Lakeside preview and disconnected target start the plan on a fresh four-home
 station with seed 1 at 6 a.m. These explicit offline trials enable inflow.
 With **Accelerated** selected, the suggested ten-minute Pump 1 failure
 starts at second 315 and clears at second 915. An experiment started on
@@ -556,11 +614,11 @@ The preview processes all 381 seconds without waiting for wall time.
 Check for a Pump 1 start at second 315, loss of current at 361 and
 return of current at 376. Preview checks the station's output only.
 
-The [builder](../tools/build_pico.py) writes
-`build/bench-fixture/lakeside-pico.zip`. Add `--sandfilter` to build,
-preview or replay Sand Filter with `sandfilter-pico.zip`. Use the matching
-station's plan file. Rebuilding replaces that station's local development
-package. Leaving out `--scenario` prepares an idle station.
+The [builder](../tools/build_pico.py) writes both models and schedules
+to `build/bench-fixture/fixture-replay.zip`. Use `--role sandfilter` for
+a Sand Filter scenario, preview or replay. Lakeside is the default.
+Only the selected role receives the scenario. Leaving out `--scenario`
+prepares both stations in standby.
 The preview length only controls how much the workstation runs. It does
 not stop the station or cancel remaining actions.
 
@@ -576,9 +634,9 @@ schedule repeats after 112 days. Both the preview and the Pico stream the
 same file. The ordinary interactive workstation instead generates future
 intervals on demand. The time origin is 6 a.m. Pacific on January 5, 2026.
 
-Neither development ZIP contains an automatic boot file, monitor or
+The replay ZIP omits an automatic boot file, monitor or
 desktop simulator. The [real-time appliance](#real-time-appliance)
-uses the separate appliance ZIP with automatic startup.
+starts automatically after installation.
 Use an empty working directory for the extracted files. For a Unix
 MicroPython check, these commands start a real-time run and write one
 JSON record per line. Run them from `septic/` with the interpreter on
@@ -586,7 +644,7 @@ the command path.
 
 ```sh
 session=$(mktemp -d)
-python3 -m zipfile -e build/bench-fixture/lakeside-pico.zip "$session"
+python3 -m zipfile -e build/bench-fixture/fixture-replay.zip "$session"
 (
   cd "$session" || exit 1
   micropython -c '
@@ -597,7 +655,7 @@ open_fixture(lambda row: print(json.dumps(row))).run()
 )
 ```
 
-For Sand Filter extract `sandfilter-pico.zip` and pass `name="sandfilter"`
+For Sand Filter pass `name="sandfilter"`
 as the second argument to `open_fixture`. Interrupt with Ctrl+C when finished. The adapter closes the capture on
 exit. A `KeyboardInterrupt` message is expected. For a device trial,
 use only a disconnected development board. The same extracted module layout and explicit call

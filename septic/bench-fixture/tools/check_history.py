@@ -82,7 +82,11 @@ def check_export(
     capture = json.loads(data)
     records = capture["records"]
     state = capture["state"]
-    if capture["format"] != station + "-appliance-v1" or state["health"]["revision"] != revision:
+    if (
+        capture["station"] != station
+        or capture["format"] != station + "-appliance-v1"
+        or state["health"]["revision"] != revision
+    ):
         raise ValueError("Wrong station or software revision")
     if state["health"]["outputs"] != "K.9":
         raise ValueError("Expected K.9 pin observations")
@@ -146,8 +150,8 @@ def main() -> None:
     """Run the original library plan and an ordinary fortnight for each station."""
     with ThreadPoolExecutor(max_workers=4) as pool:
         runs = []
+        files = bundle(k9=True)
         for name in ("lakeside", "sandfilter"):
-            files = bundle(sand=name == "sandfilter", k9=True)
             plan = json.loads((ROOT / "experiments" / (name + "-14-day.json")).read_bytes())
             for case in (None, plan):
                 runs.append(pool.submit(rehearse, files, name, case))

@@ -21,8 +21,7 @@ class K9Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         """Build each station from its reviewed drawings, without a device or network."""
-        cls.lake = build_appliance.bundle({"UTC"}, k9=True)
-        cls.sand = build_appliance.bundle({"UTC"}, sand=True, k9=True)
+        cls.enabled = build_appliance.bundle({"UTC"}, k9=True)
         cls.trial = build_appliance.bundle({"UTC"})
 
     def setUp(self):
@@ -36,6 +35,7 @@ class K9Tests(unittest.TestCase):
         self.writes = []
         self.machine = Mock()
         self.machine.reset_cause.return_value = 1
+        self.machine.unique_id.return_value = bytes([39, 58])
         self.led = Mock()
         self.machine.Pin = self.pin_type()
         self.network = Mock()
@@ -60,8 +60,13 @@ class K9Tests(unittest.TestCase):
         pins, writes, led = self.pins, self.writes, self.led
 
         class Probe(Pin):
-            def __new__(cls, number, mode, *, value):
+            IN = 0
+            PULL_UP = 2
+
+            def __new__(cls, number, mode, pull=None, *, value=None):
                 """Keep the onboard indicator separate from fixture command pins."""
+                if number == 21 and mode == cls.IN and pull == cls.PULL_UP:
+                    return Mock(value=Mock(return_value=1))
                 if number == "LED":
                     led.value(value)
                     return led
@@ -91,9 +96,11 @@ class K9Tests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
 
-    def boot(self, files):
+    def boot(self, files, role="lakeside"):
         """Run the boot file from the appliance image using the test peripherals."""
         self.stage(files)
+        Path("role.json").write_text(json.dumps(role))
+        Path("wifi.json").write_text('{"ssid":"test","password":"unavailable"}')
         runpy.run_path("main.py")
 
     def test_experiment_led(self) -> None:
@@ -125,16 +132,17 @@ class K9Tests(unittest.TestCase):
             self.boot(self.trial)
             app = serve.call_args.args[0]
             self.assertEqual(app.snapshot()["health"]["outputs"], "disconnected")
+            self.assertEqual(app.snapshot()["setup_ssid"], "Fixture-0042")
             self.assertEqual(
                 app.control(dict(op="k9", revision=app.snapshot()["revision"]))[0], 400
             )
         with patch.object(sys, "platform", "linux"), self.assertRaises(ValueError):
-            self.boot(self.lake)
+            self.boot(self.enabled)
         with (
             patch.object(os, "uname", return_value=SimpleNamespace(machine="Pico W")),
             self.assertRaises(ValueError),
         ):
-            self.boot(self.lake)
+            self.boot(self.enabled)
         self.assertEqual(self.pins, [])
 
     def test_lakeside_without_wifi(self):
@@ -168,11 +176,11 @@ class K9Tests(unittest.TestCase):
         observed = []
         serve = runtime.serve
         with patch.object(runtime, "serve", side_effect=offline):
-            self.boot(self.lake)
+            self.boot(self.enabled)
         self.assertEqual(len(observed), 377)
         self.assertEqual(self.machine.WDT.return_value.feed.call_count, 376)
         self.assertTrue(all(n < 9 for n, value in self.writes if value))
-        self.assertNotIn((6, 0), self.writes[12:-12])
+        self.assertNotIn((6, 0), self.writes[24:-12])
         self.assertEqual(self.word(), 0)
 
     def test_sand_filter_delay(self):
@@ -197,7 +205,7 @@ class K9Tests(unittest.TestCase):
             self.assertIn(["word", 2161, 0x57E], capture["records"])
 
         with patch.object(runtime, "serve", side_effect=run):
-            self.boot(self.sand)
+            self.boot(self.enabled, "sandfilter")
         self.assertNotIn((11, 1), self.writes)
         self.assertEqual(self.word(), 0)
 
@@ -209,8 +217,8 @@ class K9Tests(unittest.TestCase):
             {"events": [[1, "mode", "heavy"]]},
             {"plan": []},
         ):
-            config = json.loads(self.lake["lakeside.json"])
-            files = dict(self.lake)
+            config = json.loads(self.enabled["lakeside.json"])
+            files = dict(self.enabled)
             files["lakeside.json"] = json.dumps(dict(config, **bad)).encode()
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 self.boot(files)
@@ -222,7 +230,7 @@ class K9Tests(unittest.TestCase):
             format="lakeside-plan-v2", flow="normal", rows=[row("power", "off", "after", 2, 2)]
         )
         outputs = runtime.k9_outputs("lakeside")
-        self.stage(self.lake)
+        self.stage(self.enabled)
         app = runtime.Appliance(False, "test reset", outputs=outputs)
         self.addCleanup(app.close)
         app.synchronize(check_history.START, "UTC")
@@ -257,7 +265,7 @@ class K9Tests(unittest.TestCase):
             patch.object(self.machine.Pin, "value", fail),
             self.assertRaisesRegex(OSError, "pin failed"),
         ):
-            self.boot(self.lake)
+            self.boot(self.enabled)
         self.assertIn((6, 1), self.writes)
         self.assertEqual(self.writes[-12:], [(n, 0) for n in range(12)])
         self.assertEqual(self.word(), 0)
@@ -272,10 +280,10 @@ class K9Tests(unittest.TestCase):
         self.assertEqual(self.word(), 2)
 
     def test_interrupted_install(self):
-        """Reject the wrong station before retiring the old boot file. Leave no mixed boot."""
+        """A failed transfer must leave no mixed boot."""
         package = Path("test.zip")
         build_pico.save(self.trial, package)
-        Path("main.py").write_bytes(self.lake["main.py"])
+        Path("main.py").write_bytes(self.enabled["main.py"])
 
         def interrupt(command, **kwargs):
             """Run both USB checks on temporary files, then lose the transfer."""
@@ -284,15 +292,10 @@ class K9Tests(unittest.TestCase):
                 raise OSError("USB lost")
 
         with patch.object(install_pico.subprocess, "run", interrupt), patch.object(time, "sleep"):
-            Path("sandfilter.json").touch()
-            with self.assertRaisesRegex(ValueError, "other station"):
-                install_pico.install("test", False, package)
-            self.assertTrue(Path("main.py").exists())
-            Path("sandfilter.json").unlink()
             with self.assertRaisesRegex(OSError, "USB lost"):
                 install_pico.install("test", False, package)
             self.assertFalse(Path("main.py").exists())
-            self.assertEqual(Path("main.previous").read_bytes(), self.lake["main.py"])
+            self.assertEqual(Path("main.previous").read_bytes(), self.enabled["main.py"])
 
     def test_prepare_bench(self):
         """Disable only the tested station's disconnected startup. Never install code."""
@@ -306,15 +309,19 @@ class K9Tests(unittest.TestCase):
         Path("wifi.json").write_bytes(b"{}")
         Path("events-000000001").write_bytes(b"history")
         with patch.object(install_pico.subprocess, "run", console), patch.object(time, "sleep"):
-            with self.assertRaisesRegex(ValueError, "other station"):
-                install_pico.prepare_bench("test", "sandfilter")
-            for wrong in (self.lake["main.py"], b"unrelated program"):
+            with self.assertRaisesRegex(ValueError, "Missing station identity"):
+                install_pico.prepare_bench("test")
+            Path("role.json").write_text('"unknown"')
+            with self.assertRaisesRegex(ValueError, "Unknown fixture role"):
+                install_pico.prepare_bench("test")
+            Path("role.json").write_text('"sandfilter"')
+            for wrong in (self.enabled["main.py"], b"unrelated program"):
                 Path("main.py").write_bytes(wrong)
                 with self.assertRaisesRegex(ValueError, "disconnected startup"):
-                    install_pico.prepare_bench("test", "lakeside")
+                    install_pico.prepare_bench("test")
                 self.assertEqual(Path("main.py").read_bytes(), wrong)
             Path("main.py").write_bytes(self.trial["main.py"])
-            install_pico.prepare_bench("test", "lakeside")
+            install_pico.prepare_bench("test")
         self.assertFalse(Path("main.py").exists())
         self.assertEqual(Path("main.previous").read_bytes(), self.trial["main.py"])
         self.assertEqual(Path("wifi.json").read_bytes(), b"{}")
@@ -326,21 +333,20 @@ class K9Tests(unittest.TestCase):
         with patch.object(install_pico.subprocess, "run") as run, patch.object(time, "sleep"):
             for files, mode in (
                 (self.trial, True),
-                (self.lake, False),
-                (self.sand, True),
-                (dict(self.lake, **{"web/app.js": b"changed"}), True),
+                (self.enabled, False),
+                (dict(self.enabled, **{"web/app.js": b"changed"}), True),
             ):
                 build_pico.save(files, package)
                 with self.assertRaises(ValueError):
-                    install_pico.install("test", False, package, k9=mode, station="lakeside")
+                    install_pico.install("test", False, package, k9=mode)
             run.assert_not_called()
-            build_pico.save(self.lake, package)
+            build_pico.save(self.enabled, package)
             with (
                 patch.object(install_pico, "drawing_hashes", return_value=["changed"]),
                 self.assertRaisesRegex(ValueError, "Drawings changed"),
             ):
                 install_pico.install("test", False, package, k9=True)
             run.assert_not_called()
-            install_pico.install("test", False, package, k9=True, station="lakeside")
+            install_pico.install("test", False, package, k9=True)
             self.assertEqual(run.call_count, 2)
-            self.assertNotEqual(self.lake["revision.txt"], self.trial["revision.txt"])
+            self.assertNotEqual(self.enabled["revision.txt"], self.trial["revision.txt"])

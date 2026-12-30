@@ -7,6 +7,11 @@ from fixture.core.lakeside import Station
 from fixture.core.session import Session, intervals
 
 
+def data_file(name: str, filename: str) -> str:
+    """Pair a station with its own household schedule and matching day index."""
+    return ("sand-" if name == "sandfilter" else "") + filename
+
+
 def station_type(name):
     """Load the additional contact paths and filter cells only on Sand Filter."""
     if name == "lakeside":
@@ -15,7 +20,7 @@ def station_type(name):
         from fixture.core.sandfilter import SandStation
 
         return SandStation
-    raise ValueError("Unknown station package")
+    raise ValueError("Unknown fixture role")
 
 
 class Outputs:
@@ -61,7 +66,7 @@ class Pico:
     """One owner of elapsed ticks and output delivery. No network or monitor imports."""
 
     def __init__(self, config, stream, clock=time, outputs=None, trace=None):
-        """Accept a reviewed station package, with optional event capture for host replay."""
+        """Accept a reviewed station configuration, with optional event capture for host replay."""
         self.clock = clock
         model = station_type(config["station"])
         self.outputs = Outputs(sand=model.name == "sandfilter") if outputs is None else outputs
@@ -157,10 +162,10 @@ def open_fixture(trace=None, name="lakeside", outputs=None):
     with open(name + ".json") as source:
         config = json.load(source)
     if config["station"] != name:
-        raise ValueError("Station package mismatch")
+        raise ValueError("Station configuration does not match the selected role")
     if outputs is not None and (config["events"] or "plan" in config):
         raise ValueError("An appliance must boot without an experiment")
-    stream = open("households.bin", "rb")
+    stream = open(data_file(name, "households.bin"), "rb")
     try:
         if stream.seek(0, 2) != config["schedule_bytes"]:
             raise ValueError("Unexpected four-home schedule length")

@@ -1,18 +1,18 @@
-"""Keep the USB installer and image builder in agreement on station and output mode."""
+"""Keep the USB installer and image builder in agreement on fixture startup and output mode."""
 
 from hashlib import sha256
 from pathlib import Path
 
 
-def image_path(station: str, k9: bool) -> Path:
+def image_path(k9: bool) -> Path:
     """A supervised build must never replace a disconnected trial."""
     folder = Path(__file__).resolve().parents[2] / "build/bench-fixture"
-    return folder / (station + ("-k9.zip" if k9 else "-appliance.zip"))
+    return folder / ("fixture-k9.zip" if k9 else "fixture.zip")
 
 
-def startup(station: str, k9: bool) -> bytes:
+def startup(k9: bool) -> bytes:
     """Select GPIO only in the USB-installed boot file, outside all browser settings."""
-    return (f'from fixture.targets.pico.runtime import main\nmain("{station}", k9={k9})\n').encode()
+    return f"from fixture.setup.boot import boot\nboot(k9={k9})\n".encode()
 
 
 def revision(files: dict) -> bytes:

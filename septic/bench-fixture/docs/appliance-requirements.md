@@ -21,9 +21,17 @@ grades or modifies the monitor. Compare their records separately.
 
 ### Two independent fixtures
 
-Use two Rev K.9 boards. Dedicate one to **Lakeside Lift Station** and one
-to **Sand Filter**. Each Pico runs its own station package installed over
-USB and drives only its own DAS and monitor. Reuse common fixture sources.
+Every K.9 fixture runs the same software. Choose **Lakeside Lift Station**
+or **Sand Filter** during setup. Use two boards for simultaneous trials.
+Each Pico drives only its own DAS and monitor. Changing roles requires confirmation in setup and starts fresh
+with no prior history, saved experiment, faults or simulated station state.
+Keep Wi-Fi settings. Offer a confirmed restart into setup from the upper-left
+station icon even during a run. Explain in the dialog and Help that this
+ends the experiment and turns inflow off. A 15-second hold of the
+external SETUP button in standby must open the
+password-free **Fixture-####** network even when the old router is gone.
+Close setup after five minutes without an accepted action. Only USB installation may
+select the physical output mode. Reuse common fixture sources.
 Bring up Lakeside first. Either station must work alone or alongside the
 other for weeks without changing packages or restarting its neighbor.
 
@@ -66,7 +74,7 @@ must not require a reboot, a power cycle or a break in acquisition.
   without restarting the station. Opening a file, viewing status, disconnecting,
   an incomplete submission or a rejected edit must leave the run untouched.
   Explain the effect of cancellation before applying it.
-- Plan firmware and station package changes between runs. Treat a Pico
+- Plan firmware updates and role changes between runs. Treat a Pico
   reboot or loss of output power as a possible interruption of the evidence
   under test. Check the actual observations before relying on elapsed time.
 
@@ -77,8 +85,8 @@ must not require a reboot, a power cycle or a break in acquisition.
   over USB. The browser shows the output mode and cannot change it.
   Record the mode at boot. A commanded level gives no evidence that the
   DAS received it.
-- Start in **Standby** on every boot, including
-  watchdog resets. Clear injected faults, retain network settings and keep
+- Start station operation in **Standby**, including after watchdog resets.
+  During setup keep all fitted commands low. Clear injected faults, retain network settings and keep
   committed diagnostic history. On K.9 initialize all output commands low, then
   present a healthy station at rest with no pump demand or motor current.
   Start without waiting for a Wi-Fi connection. On a controlled exit,
@@ -167,7 +175,7 @@ Model a commissioned Lakeside interlock on the workstation. Present the
 K3 switched voltage on IN9 and allow loss of the separate CB4 supply.
 Keep High Water, trip voltage and actual breaker position distinct.
 Keep the [native acquisition hold](../../hardware/README.md) in force.
-Both Lakeside Pico images keep IN9–IN11 low until the additional input is
+The Pico in the Lakeside role keeps IN9–IN11 low until the additional input is
 verified and released. Sand Filter uses IN9 and IN10 and keeps IN11 low.
 
 | Fault | Required behavior |
@@ -372,10 +380,15 @@ to the workstation. The Pico obtains its own internet time and zone.
 
 ## Operation and records
 
-- Configure lab Wi-Fi over USB. Preserve credentials locally through routine
+- Configure lab Wi-Fi in [fixture setup](experiments.md#fixture-setup) or over USB.
+  Preserve credentials locally through routine
   package changes. Exclude them from Git, packages, browser responses and
   exports. Permit outbound time and zone lookups without sending station data.
-  No access point, remote access service or browser login. Anyone with network access to the appliance can operate it.
+  Use the same open **Fixture-####** network for either role. Set up one box at
+  a time. Open setup on first use when no network has been saved.
+  Keep setup separate from station operation and hold fitted outputs low.
+  A dropped connection must never start setup. No remote access service
+  or browser login. Anyone with network access to the station can operate it.
 - Serve the interface from the Pico. Use DHCP and station-specific local
   names if straightforward. Target landscape iPad Safari. The station view
   shows equipment, water, faults and controls. The engineering view shows

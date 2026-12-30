@@ -32,7 +32,10 @@ class TrialLaunchTests(unittest.TestCase):
         ):
             run.return_value.stdout = "sandfilter ready at http://localhost:8093/"
             pico_trial.start_trial(launcher.tmux, Path(root), "sandfilter", 8093)
-            build.assert_called_once_with(sand=True)
+            build.assert_called_once_with()
+            self.assertEqual(
+                json.loads((Path(root) / "appliance/role.json").read_text()), "sandfilter"
+            )
             launch, probe = run.call_args_list
             self.assertIn("sandfilter", launch.args[0])
             self.assertIn("=sandfilter:0.0", probe.args[0])

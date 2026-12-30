@@ -16,7 +16,8 @@ from fixture.targets.pico import internet
 from fixture.targets.pico.adapter import Outputs
 from fixture.targets.pico.appliance import Appliance
 from fixture.targets.pico.calendar import Calendar, MONDAY, align
-from fixture.targets.pico.runtime import Board
+from fixture.targets.pico.runtime import Board, SetupRequested
+from fixture.targets.pico.server import Client
 from fixture.targets.pico.storage import Journal, read
 from tests.test_planner import row
 from tests.test_targets import Clock, Pin
@@ -30,7 +31,6 @@ class ApplianceTests(unittest.TestCase):
     def setUpClass(cls):
         """Generate the drawing-checked package with only the two test zones."""
         cls.files = build_appliance.bundle({"UTC", ZONE.key})
-        cls.sand = build_appliance.bundle({"UTC", ZONE.key}, sand=True)
 
     def setUp(self):
         """Use only disposable station files and an elapsed timer that crosses wraps."""
@@ -60,6 +60,82 @@ class ApplianceTests(unittest.TestCase):
             (app.tank.mode, app.tank.panel.word, app.plan.state), ("standby", 0x140, "idle")
         )
         return app
+
+    def test_setup_admission(self) -> None:
+        """Stale tabs, missing consent and workstation trials cannot restart the board."""
+        app = self.boot()
+        request = dict(op="setup", revision=app.snapshot()["revision"], confirm=True)
+        for invalid in (dict(confirm=False), dict(confirm=1), dict(revision="expired")):
+            self.assertGreaterEqual(app.control(dict(request, **invalid))[0], 400)
+        app.trial = True
+        self.assertEqual(app.control(request)[0], 403)
+        self.assertIsNone(app.setup_at)
+
+    def test_setup_during_run(self) -> None:
+        """An operator may explicitly end a live run by restarting in setup."""
+        app = self.boot()
+        rev = app.snapshot()["revision"]
+        request = dict(
+            op="begin", revision=rev, rows=[row("power", "off", "after", 10, 30)], flow="normal"
+        )
+        status, state = app.control(request)
+        self.assertEqual(status, 200)
+        self.assertEqual(state["plan"]["state"], "running")
+        self.assertEqual(state["mode"], "normal")
+        self.assertEqual(app.control(dict(op="setup", revision=rev, confirm=True))[0], 409)
+        self.assertEqual(
+            app.control(dict(op="setup", revision=state["revision"], confirm=True))[0], 200
+        )
+        self.assertIsNotNone(app.setup_at)
+        self.assertIn("restart in setup", app.events[-1]["text"])
+        self.assertIsNotNone(read("last.json"))
+
+    def test_setup_with_inflow(self) -> None:
+        """Manual inflow alone does not require an extra stop operation."""
+        app = self.boot()
+        app.run.session.inflow(False)
+        app.observe()
+        self.assertNotEqual(app.tank.mode, "standby")
+        self.assertEqual(
+            app.control(dict(op="setup", revision=app.snapshot()["revision"], confirm=True))[0], 200
+        )
+
+    def test_setup_response(self) -> None:
+        """The first write includes a complete JSON acknowledgement before Wi-Fi drops."""
+        app = self.boot()
+        conn = Mock()
+        client = Client(conn)
+        body = json.dumps(
+            dict(op="setup", confirm=True, revision=app.snapshot()["revision"])
+        ).encode()
+        self.assertFalse(app.snapshot()["setup_pending"])
+        client.reply(*client._response(app, "/api/control", body))
+        conn.write.side_effect = len
+        client.send()
+        headers, data = conn.write.call_args.args[0].split(b"\r\n\r\n")
+        self.assertIn(b"Content-Length: %d" % len(data), headers)
+        self.assertEqual(json.loads(data), {"setup": True})
+        self.assertTrue(app.snapshot()["setup_pending"])
+        self.assertFalse(client.send())
+
+    def test_setup_handoff(self) -> None:
+        """Reserve the restart through tick wrap and reject a racing station change."""
+        app = self.boot()
+        rev = app.snapshot()["revision"]
+        request = dict(op="setup", revision=rev, confirm=True)
+        self.assertEqual(app.control(request), (200, {"setup": True}))
+        self.assertEqual(app.control(request)[0], 409)
+        self.assertEqual(app.control(dict(op="inflow", paused=False, revision=rev))[0], 409)
+        board = Board.__new__(Board)
+        board.heartbeat = Mock()
+        board.wlan = Mock()
+        board.wlan.isconnected.return_value = False
+        board._reconnect = Mock()
+        self.clock.wait(1499)
+        self.assertEqual(board.service(app, False), (None, ()))
+        self.clock.wait(1)
+        with self.assertRaises(SetupRequested):
+            board.service(app, False)
 
     def test_start_and_correction(self):
         """A realignment changes the next household interval, leaving pending deadlines intact."""
@@ -284,16 +360,16 @@ class ApplianceTests(unittest.TestCase):
         install_pico.install("serial-test", False, package)
         self.assertNotIn("wifi", str(run.call_args))
         for command in (copy, run.call_args.args[0]):
-            self.assertEqual(command[6:12], ["cp", "-r", "fixture", "web", ":.", "+"])
+            self.assertEqual(command[9:15], ["cp", "-r", "fixture", "web", ":.", "+"])
 
-    def test_sand_package(self):
-        """Select the drawing, plan library, host and USB guard for the dedicated board."""
-        self.assertNotIn("fixture/core/sandfilter.py", self.files)
-        self.assertNotIn("lakeside.json", self.sand)
-        self.assertNotIn(b"lakeside-plan", self.sand["web/index.html"])
-        self.assertIn(b"sandfilter-plan-v1", self.sand["web/index.html"])
-        self.assertFalse(any("monitor" in n or "workstation" in n for n in self.sand))
-        data = json.loads(self.sand["sandfilter.json"])
+    def test_station_data(self):
+        """Check the two libraries, drawings and network identities in one fixture."""
+        self.assertIn("fixture/core/sandfilter.py", self.files)
+        self.assertIn(b"lakeside-plan", self.files["web/index.html"])
+        self.assertNotIn(b"sandfilter-plan", self.files["web/index.html"])
+        self.assertNotIn(b"lakeside-plan", self.files["web/sand.html"])
+        self.assertIn(b"sandfilter-plan-v1", self.files["web/sand.html"])
+        data = json.loads(self.files["sandfilter.json"])
         self.assertEqual(data["drawings"][0], sha256(SAND_DRAWING.read_bytes()).hexdigest())
         self.assertNotEqual(data["identity"], json.loads(self.files["lakeside.json"])["identity"])
         with self.assertRaises(ValueError):
@@ -301,12 +377,6 @@ class ApplianceTests(unittest.TestCase):
                 sand_profile(),
                 dict(format="lakeside-plan-v2", flow="normal", rows=[row("power", "off")]),
             )
-        package = Path("sand.zip")
-        build_pico.save(self.sand, package)
-        with patch.object(install_pico.subprocess, "run") as run, patch.object(time, "sleep"):
-            install_pico.install("serial-test", False, package)
-        self.assertIn("if 'lakeside.json' in os.listdir()", run.call_args_list[0].args[0][4])
-        self.assertIn(":sandfilter.json", run.call_args.args[0])
         network, machine = Mock(), Mock()
         machine.reset_cause.return_value = 1
         with patch.dict(sys.modules, {"network": network, "machine": machine}):
@@ -326,8 +396,8 @@ class ApplianceTests(unittest.TestCase):
 
     def test_sand_shot(self):
         """Follow the S04 timer edges through the actual package, saved plan and history."""
-        for name, content in self.sand.items():
-            Path(name).write_bytes(content)
+        Path("households.bin").unlink()
+        Path("days.bin").unlink()
         app = Appliance(False, "test reset", "sandfilter")
         self.addCleanup(app.close)
         self.assertFalse(app.run.outputs.pins)

@@ -283,10 +283,12 @@ if __name__ == "__main__":
 
     with TemporaryDirectory() as temp:
         root = Path(temp)
+        files = bundle()
         for station in ("lakeside", "sandfilter"):
-            for name, content in bundle(sand=station == "sandfilter").items():
+            for name, content in files.items():
                 path = root / station / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(content)
+            (root / station / "role.json").write_text(json.dumps(station))
         check(root / "lakeside", root / "sandfilter")
         print("MicroPython trial passed. No board, simulator or live station used.")

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="146mm" height="102mm" viewBox="0 0 730 510">
+  <title>Fixture setup and station selection</title>
+  <rect x="2" y="2" width="726" height="506" rx="17" fill="white" stroke="#153846" stroke-width="3"/>
+  <g font-family="Arial, sans-serif" fill="#153846" font-size="21">
+    <text x="27" y="48" font-size="33" font-weight="bold">Fixture setup</text>
+    <text x="702" y="46" text-anchor="end" font-size="18" font-weight="bold">K.9   /   LAKESIDE   •   SAND FILTER</text>
+    <path d="M27 66H703 M27 404H703" stroke="#799599" stroke-width="2"/>
+    <text x="27" y="98" font-weight="bold">J8 logic power only. Disconnect J1, booster and DAS.</text>
+    <text x="27" y="129">Set up one box at a time in a private location.</text>
+    <g font-weight="bold" fill="#056253" font-size="24">
+      <text x="27" y="175">1</text><text x="27" y="220">2</text>
+      <text x="27" y="295">3</text><text x="27" y="370">4</text>
+    </g>
+    <text x="61" y="175">In standby, hold <tspan font-weight="bold">SETUP for 15 seconds</tspan> and release.</text>
+    <text x="61" y="220">Join <tspan font-weight="bold">Fixture-####</tspan> on your phone. No password.</text>
+    <text x="61" y="250">If setup does not open, go to <tspan font-weight="bold">http://192.168.4.1/</tspan></text>
+    <text x="61" y="295">Keep or switch stations. Check the monitor assignment.</text>
+    <text x="61" y="325" fill="#8d3320" font-weight="bold">Switching erases all saved experiments and history.</text>
+    <text x="61" y="370">Enter 2.4 GHz Wi-Fi details. Tap Restart with other Wi-Fi.</text>
+    <text x="27" y="438">Rejoin your Wi-Fi. Open the address for your station.</text>
+    <text x="27" y="477" font-size="22" font-weight="bold">http://lakeside.local/</text>
+    <text x="330" y="477" font-size="22" font-weight="bold">http://sandfilter.local/</text>
+  </g>
+</svg>

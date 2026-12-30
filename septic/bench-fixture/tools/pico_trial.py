@@ -1,5 +1,6 @@
 """Run the packaged MicroPython main under a separate, detachable Unix terminal."""
 
+import json
 import os
 from pathlib import Path
 import shutil
@@ -47,7 +48,11 @@ def start_trial(tmux, root: Path, name: str, port: int) -> None:
 
     app = root / "appliance"
     zone = os.environ.get("TZ") or str(Path("/etc/localtime").resolve()).split("zoneinfo/")[-1]
-    files = bundle(sand=name == "sandfilter")
+    files = bundle()
+    role = app / "role.json"
+    if role.exists() and json.loads(role.read_text()) != name:
+        raise ValueError("Trial directory belongs to another station")
+    files["role.json"] = json.dumps(name).encode()
     if zone.encode() + b" " not in files["zones.txt"]:
         zone = "America/Los_Angeles"
     for filename, content in files.items():
