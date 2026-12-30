@@ -93,7 +93,9 @@ class Handler(BaseHTTPRequestHandler):
         if pico and route.startswith("/sandfilter/"):
             destination, route = self.sand_pico_port, resource
         readable = resource in FIXTURE_FILES or (
-            pico and resource in ("/api/export", "/api/last", "/api/experiment")
+            pico
+            and resource
+            in ("/api/export", "/api/last", "/api/experiment", "/api/live", "/api/events")
         )
         if self.command == "GET" and readable and not size:
             self.forward(destination, route, 0, fixture=True)

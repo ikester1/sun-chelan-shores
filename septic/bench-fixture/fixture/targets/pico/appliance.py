@@ -23,6 +23,7 @@ class Appliance(StationView):
         if trial and outputs.pins:
             raise ValueError("A workstation trial cannot drive outputs")
         self.trial = trial
+        self.definition = 0
         self.setup_at = None
         self.setup_ssid = None
         if sys.platform == "rp2":
@@ -154,6 +155,7 @@ class Appliance(StationView):
             zone=self.calendar.zone,
             synchronized=self.calendar.synced,
             last_sync=self.calendar.last,
+            definition=self.definition,
             appliance="Pico trial" if self.trial else "Pico 2 W",
             last_plan=self.journal.last,
             started_at=self.started_at,
@@ -275,6 +277,8 @@ class Appliance(StationView):
             return 400, {"error": "Check the equipment and time settings."}
         except ValueError as exc:
             return 400, {"error": str(exc)}
+        if data["op"] in ("begin", "edit"):
+            self.definition += 1
         if begin:
             self.first_record = marker
             self.after_plan = None

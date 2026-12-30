@@ -12,12 +12,13 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
-from fixture.targets.pico import internet
+from fixture.targets.pico import internet, live
 from fixture.targets.pico.adapter import Outputs
 from fixture.targets.pico.appliance import Appliance
 from fixture.targets.pico.calendar import Calendar, MONDAY, align
 from fixture.targets.pico.runtime import Board, SetupRequested
-from fixture.targets.pico.server import Client
+from fixture.targets.pico.pages import MAX_TRANSFERS, PAGE, Pages
+from fixture.targets.pico.server import Client, response
 from fixture.targets.pico.storage import Journal, read
 from tests.test_planner import row
 from tests.test_targets import Clock, Pin
@@ -60,6 +61,78 @@ class ApplianceTests(unittest.TestCase):
             (app.tank.mode, app.tank.panel.word, app.plan.state), ("standby", 0x140, "idle")
         )
         return app
+
+    def test_live_plan_version(self) -> None:
+        """One step transition changes progress. An edit requires a new definition."""
+        app = self.boot()
+        rows = [row("power", "off", "after", 2 + 5 * i, 3) for i in range(32)]
+        status, state = app.control(
+            dict(op="begin", revision=app.snapshot()["revision"], rows=rows)
+        )
+        self.assertEqual(status, 200)
+        for _ in range(2):
+            self.clock.wait(1000)
+            app.service()
+        _, _, body = response(app, "/api/live", b"")
+        self.assertLessEqual(len(body), PAGE)
+        update = json.loads(body)
+        self.assertEqual(update["definition"], state["definition"])
+        self.assertEqual(update["steps"], "a" + "p" * 31)
+        self.assertNotIn("rows", update)
+        self.assertEqual(dict(zip(live.FIELDS, update["values"]))["word"], 0)
+        status, changed = app.control(
+            dict(op="edit", revision=app.snapshot()["revision"], index=31, row=None)
+        )
+        self.assertEqual(status, 200)
+        self.assertNotEqual(changed["definition"], state["definition"])
+
+    def test_live_times(self) -> None:
+        """Report observed pump calls, early clearance and cancelled pending steps."""
+        state = self.boot().snapshot()
+        state["plan"]["rows"] = [
+            dict(row(when="call"), due=20, state="active"),
+            dict(row(), due=3, state="done", ended=7),
+            dict(row(when="call"), due=None, state="cancelled", ended=30),
+        ]
+        change = live.readings(state)
+        self.assertEqual(change["steps"], "adc")
+        self.assertEqual(change["times"], [(0, 20, None), (1, 3, 7), (2, None, 30)])
+
+    def test_paged_export(self) -> None:
+        """Reassemble exact UTF-8 bytes across page boundaries and reject stale cursors."""
+        pages = Pages()
+        app = self.boot()
+        app._event("Station", "·" * PAGE)
+        expected = b"".join(app.export())
+        status, data, token = pages.read(app.generation, app.export())
+        self.assertEqual(status, 200)
+        self.assertEqual(len(data), PAGE)
+        app._event("Station", "Outside the snapshot")
+        while token:
+            old = token
+            status, more, token = pages.read(app.generation, key=old)
+            self.assertEqual(status, 200)
+            self.assertLessEqual(len(more), PAGE)
+            data += more
+            self.assertEqual(pages.read(app.generation, key=old)[0], 410)
+        self.assertEqual(data, expected)
+
+    def test_abandoned_pages(self) -> None:
+        """Bound slow readers and release their generators even without another request."""
+        pages = Pages()
+        sources = []
+        for _ in range(MAX_TRANSFERS + 1):
+            source = Mock()
+            source.__next__ = Mock(return_value=b"x" * (PAGE + 1))
+            sources.append(source)
+            status, _, _ = pages.read("boot", source)
+        self.assertEqual(status, 503)
+        sources[-1].close.assert_called_once()
+        self.clock.wait(16000)
+        pages.expire()
+        self.assertFalse(pages.pending)
+        for source in sources:
+            source.close.assert_called_once()
 
     def test_setup_admission(self) -> None:
         """Stale tabs, missing consent and workstation trials cannot restart the board."""

@@ -6,6 +6,8 @@ import select
 import socket
 import time
 
+from fixture.targets.pico import live
+from fixture.targets.pico.pages import Pages
 from fixture.targets.pico.storage import encode, read
 
 ASSETS = {
@@ -68,8 +70,19 @@ def response(app, path, body):
         return 200, "application/json", app.export(experiment=True)
     if path == "/api/export":
         return 200, "application/json", app.export()
+    return api_response(app, path, body)
+
+
+def api_response(app, path, body):
+    """Send the live field order with each complete browser snapshot."""
     status = 200
-    if path == "/api/state":
+    if path == "/api/live":
+        result = live.readings(app.snapshot())
+    elif path == "/api/events":
+        result = dict(
+            run=app.generation, total=app.count, events=app.events, log=app.journal.summary()
+        )
+    elif path == "/api/state":
         result = app.snapshot()
     elif path == "/api/history":
         result = app.history()
@@ -80,6 +93,8 @@ def response(app, path, body):
         status, result = app.control(result)
     else:
         status, result = 404, {"error": "Unknown fixture page."}
+    if status == 200 and path in ("/api/control", "/api/state") and "plan" in result:
+        result["live_fields"] = [live.FIELDS, live.HEALTH]
     return status, "application/json", encode(result)
 
 
@@ -90,6 +105,13 @@ class Client:
         """Start reading without waiting for a browser to finish the request."""
         self.conn = conn
         conn.setblocking(False)
+        self.pages = None
+        self.reset()
+
+    def reset(self):
+        """Forget the previous request before accepting a page acknowledgement."""
+        self.paged = False
+        self.again = False
         self.data = bytearray()
         self.path = None
         self.size = 0
@@ -97,7 +119,7 @@ class Client:
         self.block = b""
         self.last = time.ticks_ms()
 
-    def reply(self, status, mime="application/json", output=None):
+    def reply(self, status, mime="application/json", output=None, token=None):
         """Frame JSON by length so a restart need not wait for TCP close."""
         self.data = None
         if output is None:
@@ -113,12 +135,16 @@ class Client:
             else:
                 output = iter((output,))
         self.output = output
+        self.again = token is not None
+        connection = "close"
+        if self.again:
+            connection = "keep-alive\r\nX-Fixture-Next: " + token
         self.block = (
             "HTTP/1.0 %d %s\r\nContent-Type: %s; charset=utf-8\r\n"
-            "%sConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n"
+            "%sConnection: %s\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n"
             "Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; "
             "frame-ancestors 'none'; base-uri 'none'\r\n\r\n"
-            % (status, "OK" if status == 200 else "Error", mime, length)
+            % (status, "OK" if status == 200 else "Error", mime, length, connection)
         ).encode() + first
 
     _headers = staticmethod(headers)
@@ -146,11 +172,32 @@ class Client:
             if status != 200:
                 self.reply(status)
                 return
+            self.paged = (
+                self.pages is not None
+                and b"\r\nx-fixture-page: 1\r\n" in bytes(self.data[: end + 2]).lower()
+            )
             self.data = self.data[end + 4 :]
         if len(self.data) >= self.size:
             if len(self.data) != self.size:
                 raise ValueError()
-            self.reply(*self._response(app, self.path, self.data))
+            self.respond(app)
+
+    def respond(self, app):
+        """Page only opted-in station API calls. Never repeat a control to read its result."""
+        if self.paged and self.path == "/api/control" and self.pages.full():
+            self.reply(503, output=b'{"error":"Finish the download before trying again."}')
+            return
+        if self.paged and self.path.startswith("/api/next/"):
+            status, data, token = self.pages.read(
+                app.generation, key=self.path[len("/api/next/") :]
+            )
+        else:
+            status, mime, data = self._response(app, self.path, self.data)
+            if not self.paged or status != 200 or not self.path.startswith("/api/"):
+                self.reply(status, mime, data)
+                return
+            status, data, token = self.pages.read(app.generation, source=data)
+        self.reply(status, "application/octet-stream", data, token)
 
     def send(self):
         """Respect partial writes and stream small journal records in batches."""
@@ -177,7 +224,12 @@ class Client:
         if time.ticks_diff(time.ticks_ms(), self.last) > 5000:
             return False
         if self.output is not None:
-            return self.send()
+            if self.send():
+                return True
+            if not self.again:
+                return False
+            self.reset()
+            return True
         try:
             self.receive(app, hosts)
         except (ValueError, TypeError, UnicodeError, RuntimeError):
@@ -200,6 +252,7 @@ class Server:
         """Keep a small backlog for simultaneous page asset requests."""
         self.hosts = hosts
         self.clients = []
+        self.pages = Pages() if self.client_type is Client else None
         self.listener = socket.socket()
         try:
             self.listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -216,9 +269,13 @@ class Server:
 
     def service(self, app):
         """Advance each browser at most one chunk per pass."""
+        if self.pages:
+            self.pages.expire()
         if len(self.clients) < 4 and self.poll.poll(0):
             conn, _ = self.listener.accept()
-            self.clients.append(self.client_type(conn))
+            client = self.client_type(conn)
+            client.pages = self.pages
+            self.clients.append(client)
         for client in self.clients[:]:
             try:
                 if client.service(app, self.hosts):
@@ -230,6 +287,8 @@ class Server:
 
     def close(self):
         """Release all connections when the interface loses its address."""
+        if self.pages:
+            self.pages.expire(closing=True)
         for client in self.clients:
             client.close()
         self.listener.close()

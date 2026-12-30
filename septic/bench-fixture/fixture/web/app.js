@@ -862,7 +862,7 @@ function showEvents(data) {
   $("events").replaceChildren(list);
 }
 $("filter").onchange=()=>{if(historyData) showEvents(historyData);};
-let exporting=false;
+let exporting=false, readingEvents=false;
 async function downloadLog(experiment) {
   if (exporting) return;
   exporting=true;
@@ -987,8 +987,13 @@ function render(data) {
   if (restarted) notice("The fixture restarted. Check the current station before making changes.");
   if (page==="station") drawStation();
   if (page==="history") historySummary();
-  if (page==="history"&&historyData?.total!==live.history) {
-    request("history").then(data=>{if (data.state.run===live.run&&(!historyData||data.total>=historyData.total)) showEvents(data);}).catch(()=>connection(false));
+  if (page==="history"&&!readingEvents&&historyData?.total!==live.history) {
+    readingEvents=true;
+    request(live.live_fields?"events":"history").then(data=>{
+      if ((data.run??data.state?.run)!==live.run || (historyData&&data.total<historyData.total)) return;
+      if (data.log) { live.log.oldest=data.log.oldest; historySummary(); }
+      showEvents(data);
+    }).catch(()=>connection(false)).finally(()=>readingEvents=false);
   }
 }
 $("pauseBtn").onclick=()=>send({op:"speed",speed:live.speed?0:lastSpeed});
@@ -1028,14 +1033,51 @@ function connection(online) {
   $("apply").disabled=offline||busy;
   $("speed").disabled=offline||busy;
 }
+// Each next URL acknowledges the last piece. Decode UTF-8 only after joining the bytes.
 async function request(path,body) {
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),(path==='export'||path==='experiment')?60000:6000);
-  try {
-    const res=await fetch("api/"+path,{signal:controller.signal,...(body?{method:"POST",body:JSON.stringify(body),headers:{"Content-Type":"application/json"}}:{})});
-    if (!res.ok&&path!=="control") throw Error("Could not read fixture state.");
-    return await res.json();
-  } finally {clearTimeout(timeout);}
+  const headers={"X-Fixture-Page":"1"};
+  const options=body?{method:"POST",body:JSON.stringify(body),headers:{...headers,"Content-Type":"application/json"}}:{headers};
+  const parts=[];
+  let next="api/"+path;
+  while (next) {
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),(path==="export"||path==="experiment")?60000:10000);
+    try {
+      const res=await fetch(next,{...(parts.length?{headers}:options),signal:controller.signal});
+      if (!res.ok && (parts.length||path!=="control"||res.status>=500)) throw Error("Could not read fixture state.");
+      const cursor=res.headers.get("X-Fixture-Next");
+      if (!cursor&&!parts.length) return await res.json();
+      if (cursor&&!/^[a-f0-9]+-[0-9]+$/.test(cursor)) throw Error("Invalid transfer.");
+      parts.push(await res.arrayBuffer());
+      next=cursor?"api/next/"+cursor:null;
+    } finally {clearTimeout(timeout);}
+  }
+  return JSON.parse(await new Blob(parts).text());
+}
+
+function updateFields(keys,values) {
+  if (keys.length!==values.length) throw Error("Reading format changed.");
+  return Object.fromEntries(keys.map((key,i)=>[key,values[i]]));
+}
+
+async function readStation(previous) {
+  if (!previous?.live_fields) return request("state");
+  const data=await request("live");
+  if (data.run!==previous.run || data.definition!==previous.definition ||
+      data.steps.length!==previous.plan.rows.length) return request("state");
+  const [fields,healthFields]=previous.live_fields;
+  const [state,flow,end]=data.plan, [bytes,records,damaged]=data.log;
+  const names={a:"active",p:"pending",d:"done",c:"cancelled"};
+  const rows=previous.plan.rows.map((row,i)=>{
+    const status=names[data.steps[i]];
+    const ended=status==="done"?row.due+row.duration:undefined;
+    return {...row,state:status,ended};
+  });
+  for (const [i,due,ended] of data.times) Object.assign(rows[i],{due,ended});
+  const log=bytes==null?{indexing:true}:{bytes,records,damaged,oldest:previous.log.oldest};
+  return {...previous,...updateFields(fields,data.values),log,
+    health:{...previous.health,...updateFields(healthFields,data.health)},
+    plan:{...previous.plan,state,flow,end,rows}};
 }
 let sequence=0, setupRun=null;
 const lostMessage=$("offline").textContent;
@@ -1087,7 +1129,7 @@ async function poll() {
   const id=sequence;
   if (!busy) {
     try {
-      const result=await request("state");
+      const result=await readStation(live);
       if (id===sequence && (!setupRun || result.run!==setupRun || result.setup_pending===false)) {
         const stayedOnline=setupRun===result.run;
         if (setupRun) {

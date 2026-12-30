@@ -321,6 +321,29 @@ The reported sizes help [plan storage](feasibility.md#history-and-power-interrup
 This check runs without Wi-Fi, hardware or a monitor. It cannot establish
 electrical delivery, real-time performance or the correctness of the panel model.
 
+### Browser traffic during a trial
+
+The Pico page reads the station and experiment when it opens. It requests
+live readings again 750 ms after each poll finishes. A new boot or a changed
+experiment definition triggers a fresh station read. Ordinary step changes
+update the cached rows. Reload an older browser tab after installing firmware.
+
+The browser asks for large replies in pieces of at most 768 bytes. Each
+request for the next piece lets the fixture know that the previous one
+arrived. A history download uses one snapshot even if an experiment advances
+while the browser reads it. If a transfer is interrupted, request a new
+download. An unused continuation expires after about 15 seconds.
+
+For a regression check, use the [browser test](../tools/check_setup.py) to
+verify that an edit in another tab refreshes the plan. On a disconnected
+Pico, run a 32-step plan with two viewers and download both histories during
+the run. Check the run ID, missed readings and recorded step times. Direct
+tools that repeatedly fetch the full `/api/state` or use the original
+streaming export bypass the browser's limits. Use `/api/live` for polling
+and request `X-Fixture-Page: 1` for bounded replies. Follow each
+`X-Fixture-Next` token with a GET to `/api/next/<token>` using the same
+header. Join the bytes before decoding the JSON.
+
 ### USB setup for a disconnected board
 
 Start with the [first-day checklist](first-fixture.md#03--first-day-with-the-bare-pico)

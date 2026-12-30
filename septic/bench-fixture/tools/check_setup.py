@@ -110,6 +110,7 @@ def check_downloads(page, root: Path, role: str, wrong: str) -> None:
 def check_icon(page, url: str, state: dict) -> None:
     """Emulate the physical Pico in a touch browser without opening an access point."""
     requests = []
+    state.pop("live_fields", None)
     state["setup_ssid"] = "Fixture-0042"
 
     def receive(route):
@@ -174,6 +175,33 @@ def check_icon(page, url: str, state: dict) -> None:
         page.unroute("**/api/control")
 
 
+def check_plan_refresh(page, url: str, rows: list) -> None:
+    """An edit from another tab must refresh the definition once, then resume live reads."""
+    page.tap('nav [data-page="station"]')
+    count = page.locator("#trackCount")
+    expect(count).to_contain_text(f"0/{len(rows)} done")
+    paths = []
+
+    def record(response):
+        """Count browser reloads independently of the simulated second operator."""
+        paths.append(response.url)
+
+    page.on("response", record)
+    try:
+        state = page.request.get(url + "api/state").json()
+        edit = dict(op="edit", index=len(rows) - 1, row=None, revision=state["revision"])
+        result = page.request.post(url + "api/control", data=edit, headers={"Origin": url[:-1]})
+        assert result.ok
+        expect(count).to_contain_text(f"0/{len(rows) - 1} done")
+        with page.expect_response("**/api/live") as update:
+            pass
+        assert "rows" not in update.value.json()
+        assert paths.count(url + "api/state") == 1
+        assert any("/api/next/" in path for path in paths)
+    finally:
+        page.remove_listener("response", record)
+
+
 def check(page, root: Path) -> None:
     """Start a real plan, switch twice and verify neither history nor the plan reappears."""
     (root / "role.json").write_text('"lakeside"')
@@ -220,6 +248,7 @@ def check(page, root: Path) -> None:
             )
             assert result.ok and result.json()["plan"]["state"] == "running"
             assert page.request.get(url + "api/last").json() == plan
+            check_plan_refresh(page, url, plan["rows"])
             check_downloads(page, root, role, wrong)
             page.goto("about:blank")
         with setup(root) as url:
