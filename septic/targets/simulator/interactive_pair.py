@@ -6,9 +6,10 @@ import copy
 from math import ceil, ulp
 import os
 from pathlib import Path
+from core.installation_files import counter_directory, recovery_path, SNAPSHOT_FILES
 import threading
 import time
-from http.server import ThreadingHTTPServer
+from targets.simulator.http_server import BoundedHTTPServer
 from zoneinfo import ZoneInfo
 from core.configuration import load
 from core.storage import lock_file, require_ram_filesystem
@@ -65,6 +66,7 @@ class Station(adapter.SimulatorHost):
         self.clock = clock
         self.engine = None
         self.runtime_requests = 0
+        self.external_inputs = False
         self.installed = self.start_installed = installed
         self.peer_number = peer_number
         self.replacement = replacement
@@ -346,17 +348,26 @@ class Station(adapter.SimulatorHost):
         self.source_record = record
         return record
 
-    def _observation(self, state, acquired):
-        """An external sample replaces only its named station's local model."""
-        records = state.get("_input_records", {})
-        if self.physical_profile in records:
-            return records[self.physical_profile]
+    def select_inputs(self, external: bool) -> None:
+        """Break observation continuity when switching panels, preserving alarms and totals."""
+        with self.power_lock:
+            if self.external_inputs == external:
+                return
+            self.external_inputs = external
+            if self.engine is not None:
+                with self.engine.lock:
+                    self.engine._interrupt_observers()
+
+    def _observation(self, state, acquired, external):
+        """Accept only the clock owner's word when a station is externally driven."""
+        if self.external_inputs or external is not None:
+            return external
         return self.generator.activity_sample(
             self.acquire() if acquired is None else acquired, self.clock.time(), state
         )
 
     # Evaluate a normal physical observation, including scheduled visits.
-    def sample(self, state, acquired=None):
+    def sample(self, state, acquired=None, *, external: dict | None = None):
         with self.power_lock:
             self.apply_recovery()
             if self.engine is not None and self.engine.manual_reboot.requested:
@@ -370,7 +381,9 @@ class Station(adapter.SimulatorHost):
             if self.setup_required or self.engine is None:
                 return
             engine = self.engine
-            record = self._observation(state, acquired)
+            record = self._observation(state, acquired, external)
+            if record is None:
+                return  # Processing commands does not advance an external panel.
             if (
                 state.get("rate") != 0
                 and (state.get("activity") or state.get("manual_physics"))
@@ -387,30 +400,29 @@ class Station(adapter.SimulatorHost):
                 )
                 self.physical_display_at = time.monotonic()
             self.source_record = record
-            meter = self.high_meter
-            at = self.clock.monotonic()
-            if record.get("ok"):
-                active = bool(record["inputs"].get("high_water"))
-                if meter["active"] and meter["at"] is not None:
-                    meter["seconds"] += max(0, at - meter["at"])
-                if active and not meter["active"]:
-                    meter["count"] += 1
-                meter["active"] = active
-                meter["at"] = at
-            else:
-                meter["active"] = False
-                meter["at"] = None
+            self._meter_high_water(record)
             if self.clock.monotonic() - self.diagnostic_at >= 15:
                 engine.system_information.collect()
                 self.diagnostic_at = self.clock.monotonic()
             request = self.session.observe(record, self.clock.time(), self.clock.monotonic())
             if request and self.clock.monotonic() >= self.next_plan_check:
-                self.next_plan_check = self.clock.monotonic() + 15
-                from core.service_control import planned_available
+                from core.service_lifecycle import PLAN_CHECK_SECONDS
+                from core.service_control import reserve_request
 
-                if planned_available(engine.c, request) and adapter.automatic_recovery(
-                    engine.c, request["reason"], request.get("annual_year")
-                ):
+                self.next_plan_check = self.clock.monotonic() + PLAN_CHECK_SECONDS
+                try:
+                    reserved = reserve_request(
+                        engine.c,
+                        request,
+                        lambda: (
+                            self.engine is engine
+                            and not engine.manual_reboot.requested
+                            and not engine.monitor_setup.out_of_service
+                        ),
+                    )
+                except (OSError, ValueError, RuntimeError):
+                    reserved = False
+                if reserved:
                     self.last_recovery = request["reason"]
                     self.last_recovery_kind = "power_cycle"
                     engine.checkpoint_counters(shutdown=True)
@@ -420,6 +432,20 @@ class Station(adapter.SimulatorHost):
 
             engine.deadlines.finish(MAIN)
             engine.checkpoint_counters()
+
+    def _meter_high_water(self, record: dict) -> None:
+        """Count only observed high-water intervals on the simulator panel."""
+        meter = self.high_meter
+        if not record.get("ok"):
+            meter.update(active=False, at=None)
+            return
+        at = self.clock.monotonic()
+        active = bool(record["inputs"].get("high_water"))
+        if meter["active"] and meter["at"] is not None:
+            meter["seconds"] += max(0, at - meter["at"])
+        if active and not meter["active"]:
+            meter["count"] += 1
+        meter.update(active=active, at=at)
 
     # Publish a current source report before interpreting a phone request.
     def receive(self, sender, message, installation=None):
@@ -723,7 +749,7 @@ class Pair:
             peer.engine.c["simulator_peer_number"] = peer.peer_number
         replacement.set_installed(True)
 
-    # Qualify actual startup inputs before pausing; no household activity or native debounce bypass.
+    # Begin normal acquisition before pausing. Further polls can confirm with the plant frozen.
     def prepare_startup(self):
         state = {**read_control(self.stations[0].c), "activity": False, "manual_physics": False}
         self.drain(state)
@@ -875,13 +901,21 @@ class Pair:
                     station.phone_info.update(recipients=[], subscribers=[], subscriber_names={})
             return {"applied": True}
 
+    def service_paused(self) -> None:
+        """Keep the real-time watchdog alive without manufacturing an input poll."""
+        from core.stall_watch import MAIN
+
+        for station in self.stations:
+            if station.engine is not None:
+                station.engine.deadlines.finish(MAIN)
+
     # Under the pair clock lock, run one poll per station and drain work at that instant.
-    def drain(self, state=None, observations=None):
+    def drain(self, state=None, observations=None, *, external: dict | None = None):
         second = round(self.clock.mono - self.clock.started_mono, 6)
         for turn in range(10000):
             progress = adapter.deliver_due()
             # Keep queue admission, priority and retry eligibility with their core owners.
-            jobs = ("receive", "service")
+            jobs: tuple[str, ...] = ("receive", "service")
             if turn == 0 and state is not None:
                 jobs = ("poll", "receive", "progress", "send")
             ready = [(station, job) for station in self.stations for job in jobs]
@@ -889,7 +923,11 @@ class Pair:
                 station.apply_recovery()
                 engine = station.engine
                 if job == "poll":
-                    station.sample(state, observations.get(station) if observations else None)
+                    station.sample(
+                        state,
+                        observations.get(station) if observations else None,
+                        external=(external or {}).get(station.physical_profile),
+                    )
                     progress = True
                 elif engine is not None:
                     if job == "receive":
@@ -1045,18 +1083,12 @@ def reset_run_statistics(config, *, reset_saved=True):
     if config.get("target") != "simulator":
         raise ValueError("Statistics reset is simulator-only")
     runtime = Path(config["volatile_directory"])
-    counters = Path(config["counter_snapshot_directory"]).expanduser()
+    counters = counter_directory(config)
     if reset_saved:
         from core.durable_records import erase
 
-        erase(Path(config["subscriptions_file"]).expanduser().parent / "recovery.json")
-        for name in (
-            "counters-a.txt",
-            "counters-b.txt",
-            "software-starts.json",
-            "software-starts.json.bak",
-            "alert-episodes.json",
-        ):
+        erase(recovery_path(config))
+        for name in SNAPSHOT_FILES:
             (counters / name).unlink(missing_ok=True)
     for name in ("link-traffic.json", "exchange-history.json", "simulated-device-sms.json"):
         (runtime / name).unlink(missing_ok=True)
@@ -1096,9 +1128,9 @@ def initialize_sources(paths, *, reset_switches=False):
             (runtime / name).unlink(missing_ok=True)
 
 
-class PairedHTTPServer(ThreadingHTTPServer):
-    # Join active handlers on close before retiring their station or Preview.
-    daemon_threads = False
+class PairedHTTPServer(BoundedHTTPServer):
+    # Allow a final browser reply before interrupting incomplete network requests.
+    grace_seconds = 0.5
 
 
 # Run the interactive pair without adding processes, flags or clocks to native packages.
@@ -1123,14 +1155,12 @@ def run(
         os.environ["SEPTIC_VIRTUAL_SYSTEM"] = str(
             Path(config["subscriptions_file"]).expanduser().parent / "virtual-system.json"
         )
-    servers = []
-    threads = []
     stop = stop_event or threading.Event()
     with ExitStack() as stack:
         for path in paths:
             config = load(path)
             runtime = require_ram_filesystem(config["volatile_directory"])
-            counters = Path(config["counter_snapshot_directory"]).expanduser()
+            counters = counter_directory(config)
             counters.mkdir(parents=True, exist_ok=True)
             stack.enter_context(lock_file(runtime / "simulator-host.lock", blocking=False))
             stack.enter_context(lock_file(counters / "owner.lock", blocking=False))
@@ -1161,37 +1191,41 @@ def run(
         pair.input_source = input_source
         from targets.simulator.simulation_clock import start_paused
 
-        start_paused(pair.stations[0].c)
-        for station in pair.stations:
-            endpoint = handler(station, station.source, station)
-            if handler_factory is not None:
-                endpoint = handler_factory(endpoint)
-            endpoint = pair.http_handler(endpoint)
-            server = PairedHTTPServer(
-                (station.c["web"]["host"], station.c["web"]["port"]), endpoint
-            )
-            thread = threading.Thread(target=server.serve_forever, daemon=True)
-            thread.start()
-            servers.append(server)
-            threads.append(thread)
-            print(f"Simulator: http://{station.c['web']['host']}:{server.server_port}", flush=True)
-        # Handlers only set a flag; request_stop() runs here, outside the handler.
-        from core.shutdown import SignalStop
-
-        signals = SignalStop().install()
+        servers = []
         try:
-            while not stop.is_set():
-                if signals.signalled:
-                    request_stop()
-                    break
-                pair.advance()
-                stop.wait(0.002)
+            # Stop both listeners first. Drain every server even if its peer fails to close.
+            with ExitStack() as drains, ExitStack() as listeners:
+                start_paused(pair.stations[0].c)
+                for station in pair.stations:
+                    endpoint = handler(station, station.source, station)
+                    if handler_factory is not None:
+                        endpoint = handler_factory(endpoint)
+                    endpoint = pair.http_handler(endpoint)
+                    server = PairedHTTPServer(
+                        (station.c["web"]["host"], station.c["web"]["port"]), endpoint
+                    )
+                    thread = threading.Thread(target=server.serve_forever, daemon=True)
+                    drains.callback(server.server_close)
+                    servers.append(server)
+                    thread.start()
+                    listeners.callback(thread.join, 3)
+                    listeners.callback(server.shutdown)
+                    print(
+                        f"Simulator: http://{station.c['web']['host']}:{server.server_port}",
+                        flush=True,
+                    )
+                # Handlers only set a flag; request_stop() runs here, outside the handler.
+                from core.shutdown import SignalStop
+
+                signals = SignalStop().install()
+                while not stop.is_set():
+                    if signals.signalled:
+                        request_stop()
+                        break
+                    pair.advance()
+                    stop.wait(0.002)
         finally:
-            for server in servers:
-                server.shutdown()
-            for server in servers:
-                server.server_close()
-            for thread in threads:
-                thread.join(timeout=3)
-            pair.close()
+            # On drain failure propagate the timeout without checkpointing a busy station.
+            if all(server.drained for server in servers):
+                pair.close()
     return 0

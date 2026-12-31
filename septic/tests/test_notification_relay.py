@@ -2,9 +2,40 @@
 
 import copy
 from core.administration import Control
-from core.sms_text import USE_NORMALLY
+from core.panel_logic import PumpSignals
+from core.sms_text import USE_NORMALLY, warning_context
+from tests.delivery_fixture import PairedDelivery
 from tests.station_fixture import A, B, OTHER, OWNER, StationPair
 from tests.observations import sample, sand
+
+
+class PumpAdvisoryTests(PairedDelivery):
+    def test_idle_pump_with_old_partner_readings(self) -> None:
+        """Keep the local diagnosis when the last routine exchange is over five minutes old."""
+        self.a.c["pumping_watch"].update(same_pump_seconds=8, same_pump_starts=3)
+        self.a.station_link.ping(None)
+        self.flush()
+        for t in range(1, 392):
+            on = t in (340, 350, 360)
+            self.tick(t, dict(lead_request=on, s1_request=on, pump2_running=on))
+        self.assertEqual(len(self.delivered), 1)
+        self.assertIn("\nPUMP CHECK\n", self.delivered[0])
+        self.assertIn("Pump 2 started repeatedly", self.delivered[0])
+
+    def test_idle_pump_heading_with_missing_or_restricting_partner(self) -> None:
+        """Only a stronger household instruction takes precedence over the advisory."""
+        state = self.a.snapshot()
+        state["station_link"] = {"configured": True, "active": True}
+        names = ["pump1_idle"]
+        self.assertTrue(
+            warning_context("Check pumps.", state, names, "raise").startswith("PUMP CHECK\n")
+        )
+        peer = self.b.snapshot()
+        peer["alarms"] = {"high_water": {}}
+        state["station_link"]["remote"] = {"status": peer, "received_mono": 0}
+        self.assertTrue(
+            warning_context("Check pumps.", state, names, "raise").startswith("STOP WATER USE\n")
+        )
 
 
 class NotificationRelayTests(StationPair):
@@ -41,6 +72,7 @@ class NotificationRelayTests(StationPair):
         self.sand_pump_one()
         subscriber = self.personal(self.a, OTHER)
         self.assertEqual(sum("Pump 1 started repeatedly" in text for text in subscriber), 1)
+        self.assertTrue(any("\nPUMP CHECK\n" in text for text in subscriber))
         self.assertFalse(any("PUMP 2 OFF" in text or "LIMIT WATER" in text for text in subscriber))
         hint = next(text for text in self.personal(self.a) if "intentionally switched" in text)
         self.assertIn("PUMP 2 OFF to Sand Filter at (206) 555-0181.", hint)
@@ -153,7 +185,8 @@ class NotificationRelayTests(StationPair):
         before = self.b.clock.monotonic()
 
         def check(offset, **overrides):
-            self.b.check_alternating_relay({**x, **overrides}, now + offset, before + offset)
+            pumps = PumpSignals({**x, **overrides}, None)
+            self.b.check_alternating_relay(pumps, now + offset, before + offset)
             self.flush()
 
         def received(engine, number):
@@ -317,9 +350,9 @@ class NotificationRelayTests(StationPair):
         watch = PumpConcern()
         watch.require_available(c)
         x = sand(lead_request=True, stop_supply=True, s1_request=True, pump1_running=True)["inputs"]
-        watch.observe(x, [[True, False], [False, True]], c, x)
+        watch.observe(PumpSignals(x, x), False, c)
         paused = {**x, "s1_request": False, "pump1_running": False}
-        self.assertFalse(watch.observe(paused, [[False, False]], c, x))
+        self.assertFalse(watch.observe(PumpSignals(paused, x), False, c))
         self.assertEqual(watch.water, 0)
         watch.interrupt()
         self.assertEqual(watch.responses, 0)
@@ -345,9 +378,9 @@ class NotificationRelayTests(StationPair):
         watch = PumpConcern()
         watch.required = 1
         x = sample(lead_request=True, s1_request=True, pump1_running=True)["inputs"]
-        watch.observe(x, [[True, False], [False, True]], c, None)
+        watch.observe(PumpSignals(x, None), False, c)
         low = sample()["inputs"]
-        self.assertTrue(watch.observe(low, [[False, False]], c, x))
+        self.assertTrue(watch.observe(PumpSignals(low, x), False, c))
         self.assertEqual(watch.water, 1)
 
     def test_shared_unexpected_message_interval_in_fresh_report(self):

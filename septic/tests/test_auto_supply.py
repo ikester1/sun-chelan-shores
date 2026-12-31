@@ -2,7 +2,7 @@
 
 import copy
 from core.configuration import load
-from core.monitoring_engine import Engine
+from tests.observations import SettledEngine
 from core.homeowner_status import homeowner_message, RECOVERED
 from core.configuration import release_reader
 from tests.delivery_fixture import SandFilterDelivery
@@ -29,6 +29,8 @@ class AutoSupplyTests(SandFilterDelivery):
         self.assertEqual(self.log, [])
         hold_inputs(self.step, range(10, 41), redundant_off_float=False, auto_supply=False)
         self.assertNotIn("automatic_supply_failure", self.e.s["alarms"])
+        self.assertEqual(self.log, [])
+        self.step(41, redundant_off_float=False, auto_supply=False)
         self.assertEqual(len(self.log), 1)
         self.assertIn("septic tank level is unusually low", self.log[0])
 
@@ -79,7 +81,7 @@ class AutoSupplyTests(SandFilterDelivery):
         hold_inputs(self.step, range(101, 200))
         self.step(250)  # Successful read after a long stall starts another wait.
         hold_inputs(self.step, range(251, 300))
-        self.e = Engine(copy.deepcopy(self.c), clock=self.clock)
+        self.e = SettledEngine(copy.deepcopy(self.c), clock=self.clock)
         hold_inputs(self.step, range(300, 600))
         self.assertEqual(len(self.log), 1)
         hold_inputs(self.step, range(600, 661))
@@ -184,7 +186,7 @@ class AutoSupplyTests(SandFilterDelivery):
         self.clock.t = 200
         self.e.step({"ok": False, "error": "gap"})
         hold_inputs(self.step, range(201, 400))
-        self.e = Engine(copy.deepcopy(self.c), clock=self.clock)
+        self.e = SettledEngine(copy.deepcopy(self.c), clock=self.clock)
         hold_inputs(self.step, range(400, 700))
         self.assertIn("high_water", self.e.s["alarms"])
         hold_inputs(self.step, range(700, 761))
@@ -205,7 +207,7 @@ class AutoSupplyTests(SandFilterDelivery):
     def test_reboots_keep_one_supply_episode(self):
         hold_inputs(self.step, range(37), auto_supply=False)
         for t in range(37, 47):
-            self.e = Engine(copy.deepcopy(self.c), clock=self.clock)
+            self.e = SettledEngine(copy.deepcopy(self.c), clock=self.clock)
             self.step(t, auto_supply=False)
         self.assertEqual(len(self.log), 1)
 

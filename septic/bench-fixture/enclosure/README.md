@@ -1,53 +1,114 @@
 # K.9 printable enclosure
 
 **Unpowered fit trial only.** The booster can reach 230 V DC and restart
-automatically. Follow [assembly sheet 01](../pcb/assembly-and-test.md)
+automatically. Follow [assembly page 1](../pcb/assembly-and-test.md)
 to isolate all sources and verify zero before handling either board.
 Keep the booster disconnected. A qualified person must check insulation,
 barriers, terminal guards, restrained wiring, protected measurement access
-and cooling before any powered use. See assembly sheet 09. Give the printed
+and cooling before any powered use. See assembly page 15. Give the printed
 ABS and vent baffles no credit as electrical protection.
 
-The 170 × 130 × 57 mm shell holds the K.9 board below a removable booster
-carrier on the right. Dimensions exclude feet, fasteners and cables.
-The base has 0.8 mm walls, a 1 mm floor, reinforced cable entries and
-baffled side vents. The ribbed 1 mm lid takes one screw in each corner.
+The 170 × 130 × 59 mm shell holds the K.9 board below a removable booster
+carrier on the right. Dimensions exclude fasteners and cables.
+The base has 0.8 mm walls, a continuous 1 mm floor, four integral 8 mm board
+standoffs, reinforced cable entries and baffled side vents. The ribbed
+1 mm lid takes one screw in each corner.
+
+The upright corners have a 5.2 mm radius. A 0.6 mm bevel runs around the
+outside bottom of the base and the top of the lid. The mating faces stay
+flat. Each vent has rounded ends and a 0.3 mm bevel at the outside edge.
+The slot stays 2 mm wide through the rest of the wall.
 
 ![Proposed cable marks and section through a booster edge clamp](fit.svg)
 
-## Print the two small parts first
+## Try the screw and gauge first
 
-Use the Ultimaker 2+ profile in Cura with your own ABS settings. The
-estimate assumes a 0.4 mm nozzle and 2.85 mm filament. Print one STL at a
-time, centered at 100% in millimetres. Use 0.20 mm layers including the
-first, 0.40 mm lines, two walls, four top and bottom layers each, about
+Open each STL in Cura separately, centered at 100% in millimetres.
+Keep the long side of the gauge and base along the same printer axis as
+the last gauge with integral standoffs. Use the same Ultimaker 2+ ABS settings.
+The estimate assumes a 0.4 mm nozzle and 2.85 mm filament.
+Use 0.20 mm layers including the first, 0.40 mm lines, two walls,
+four top and bottom layers each, about
 10% infill, a 6 mm outer brim and no supports. Use suitable ventilation
 and control drafts to limit [ABS warping](https://help.prusa3d.com/article/abs_2058).
 Inspect the wall paths in Cura before printing.
 
 | Order | Part | Face on glass | Estimated ABS |
 | --- | --- | --- | ---: |
-| 1 | `gauge.stl` | Flat frame with the test post up | 4 g |
-| 2 | `carrier.stl` | Flat underside with the two end stops up | 6 g |
-| 3 | `base.stl` | Outside bottom | 75 g |
-| 4 | `lid.stl` | Smooth outside with the ribs up | 27 g |
+| 1 | `screw-test.stl` | Flat pad and separate test ring, post up | 0.9 g |
+| 2 | `gauge.stl` | Frame flat with four short standoffs and one taller test post up | 5.6 g |
+| 3 | `carrier.stl` | Flat underside with the two end stops up | 6 g |
+| 4 | `base.stl` | Outside bottom, standoffs up | 79 g |
+| 5 | `lid.stl` | Smooth outside with the ribs up | 27 g |
 
-CuraEngine estimates 15.44 m of filament for the three installed parts,
-about 108 g at 1.10 g/cm³ including brims. The optional gauge is extra.
-The largest print with brim needs about 182 × 142 mm. These are slicing
-estimates. Physical fit, ABS shrinkage, stiffness and heat performance
-remain untested.
+CuraEngine estimates 15.91 m of filament for the three installed parts,
+about 112 g at 1.10 g/cm³ including brims. The two trials are extra.
+The largest print with brim needs about 181 × 141 mm. These are slicing
+estimates. Verify fit, ABS shrinkage, stiffness and heat performance on
+the actual parts.
+
+### Try the screw off the board
+
+The test pad has the same 6.4 mm diameter standoff as the base.
+Rest the separate 1.6 mm ring on it to simulate the PCB. With an 8 mm
+pan-head screw measured under the head, the tip enters 6.4 mm into an
+8 mm deep blind hole. That leaves 1.6 mm to the floor and 2.6 mm to the
+outside. **Do not use 12 mm screws on these posts.**
+
+![Screw depth and clearance above the closed floor](standoff.svg)
+
+For a self-tapping trial use a [3 × 8 mm thread-forming screw for
+plastics](https://psmfasteners.com/product/thread-forming-pt-screws-for-plastics-3-0-x-8-pan-phillips-steel-zinc-plated-wn1412ka30x8z/).
+The 2.4 mm pilot is a starting point from the
+[ABS design table](https://www.stanleyengineeredfastening.com/-/media/Web/SEF/Resources/Docs/STANLEY-Engineered-Fastening/Threaded_Fasteners_for_Plastics.pdf#page=14).
+Check the cooled hole against the screw maker's dimensions. Hand drive
+through the ring only until snug. Reject splitting, whitening, spinning
+or a bulge underneath. Keep metal test screws off the fixture.
+
+For the board, use **nylon M3 × 8** pan heads. Prepare a fresh test
+post for M3 × 0.5 first. Use a 2.5 mm tap drill with a depth stop and
+a bottoming tap. Keep the tool tip within the 8 mm pilot. Verify the
+ring seats without the screw bottoming. A nylon machine screw needs
+matching threads. Never reuse a coarse plastic screw thread for M3.
 
 ### Check the mounting pattern
 
-1. Let the gauge cool flat. Check the four hole centers against the
-   [150 × 110 mm board](../pcb/README.md#layout-review). The pitch is
-   141.5 × 101.5 mm. Try four loose nylon M3 screws together. Stop if
-   they bind or the board bows. Correct printer calibration or shrinkage
-   before printing the base.
-2. Try an M3 × 0.5 tap and nylon screw in the gauge post. The nominal
-   pilot is 2.5 mm wide and 11 mm deep. Check that the tap starts straight
-   and the screw seats without bottoming or splitting the post.
+1. Let the gauge cool flat. Set the bare [K.9 board](../pcb/README.md#layout-review)
+   on the four short standoffs. Inspect all four pilot centers through
+   the board holes. Remove the board before preparing the threads.
+   Start all four nylon screws loosely from above before tightening any.
+   Stop if the board rocks, bows or binds. Never pull the frame into
+   alignment with the screws. Check the base again after printing it.
+2. For this board, aim for **141.51 × 101.52 mm** between centers after cooling.
+   Check both long and both short spans. Measure across the outside of
+   two cylindrical standoffs and then between their inside faces, above
+   the flared feet. Average the two readings to get the center distance.
+3. Use the tall post on the side tab to try the lid and carrier screws.
+   Its 2.5 mm pilot is 11 mm deep. Check that the M3 × 0.5 tap starts
+   straight and the screw seats without bottoming or splitting the post.
+
+#### Ultimaker 2+ fit trial
+
+The [KiCad drawing](../pcb/README.md#layout-review) specifies 141.50 ×
+101.50 mm. The trial uses the measured board and the gauge with the
+same blind standoffs as the base.
+
+| Center spacing in mm | Long | Short |
+| --- | ---: | ---: |
+| Measured board | 141.51 | 101.52 |
+| Previous gauge STL | 141.76 | 101.98 |
+| Measured print of that gauge | 141.00 | 101.24 |
+| Revised gauge and base STLs | 142.27 | 102.26 |
+
+For each axis, multiply the previous STL spacing by the measured board
+spacing and divide by the measured gauge spacing. Round to 0.01 mm and
+split the change equally between opposite standoffs. This keeps the
+board centered without resizing the case or the pilot holes.
+
+The revised gauge (Fit 3) fit the measured board on the Ultimaker 2+.
+**Print the matching base at 100%** with the same orientation and settings.
+Check all four holes again after the base cools. Its solid floor may
+shrink differently from the open frame.
 
 ### Fit the booster to the carrier
 
@@ -73,10 +134,13 @@ leads to exit toward the right.
 
 ## Fit the case
 
-- **Board.** Use four nylon M3 × 12 screws from below, 6 mm nylon
-  standoffs and compact nylon nuts above. Fit insulating feet tall enough
-  to clear the screw heads. Keep the Pico USB port on the left and J8
-  and J1 at the rear. Check the antenna opening and all twelve slots.
+- **Board.** Rest the board directly on the four printed standoffs.
+  Fit the four nylon screws from above as tested. No separate spacers,
+  nuts or screw heads underneath are needed. Keep the Pico USB port on the
+  left and J8 and J1 at the rear. Check the antenna opening and all
+  twelve slots. The printed supports are for this unpowered fit trial.
+  [Assembly page 15](../pcb/assembly-and-test.md) still specifies nylon
+  supports for powered testing. The booster keeps its separate standoffs.
 - **Carrier.** Tap the three short posts and four corner posts as tested.
   Fit the carrier to the short posts with three nylon M3 × 8 screws. The
   underside is 19.4 mm above the main board's top surface before screw
@@ -95,11 +159,11 @@ of the base, excluding feet. The [fit drawing](fit.svg) shows the centers.
 
 | Lead | Wall | Center along wall | Height |
 | --- | --- | --- | ---: |
-| Pico USB | Left | 29.8 mm from rear | 19 mm |
-| SETUP button | Left | 29.8 mm from rear | 40 mm |
-| J8 supply | Rear | 43.5 mm from left | 22 mm |
-| J1 supply | Rear | 108 mm from left | 22 mm |
-| 13-conductor DAS harness | Front | 63.5 mm from left | 25 mm |
+| Pico USB | Left | 29.8 mm from rear | 21 mm |
+| SETUP button | Left | 29.8 mm from rear | 42 mm |
+| J8 supply | Rear | 43.5 mm from left | 24 mm |
+| J1 supply | Rear | 108 mm from left | 24 mm |
+| 13-conductor DAS harness | Front | 63.5 mm from left | 27 mm |
 
 Try the actual plug, header height, cable bends and restraints first.
 The USB plug body must reach through the wall to the recessed socket.
@@ -127,27 +191,30 @@ connecting it. Follow the disconnected checks before powered trials.
 
 ## Change or rebuild the model
 
-Open [k9.scad](k9.scad) in OpenSCAD. Choose `gauge`, `carrier`, `base` or
+Open [k9.scad](k9.scad) in OpenSCAD. Choose `screw-test`, `gauge`, `carrier`, `base` or
 `lid` for `part`, render with F6 and export the STL. The `open`, `closed`
 and `exploded` views include simplified components for orientation. They
 omit wiring and guards. The printable parts contain only the plastic.
 
-For example, from this folder with OpenSCAD on the command path, export
-to a separate build folder.
+To reproduce the measured trial from this folder, export all parts with
+the same `pitch_trim` setting. For a nominal set on a different printer,
+omit the `pitch_trim` option. Only the base and gauge use this adjustment.
 
 ```sh
-out=../../build/bench-fixture/k9-case/print
+out=../../build/bench-fixture/k9-case/bevel
 mkdir -p "$out"
-for p in gauge carrier base lid
+for p in screw-test gauge carrier base lid
 do
-    openscad --export-format binstl -D "part=\"$p\"" -o "$out/$p.stl" k9.scad
+    openscad --export-format binstl -D "part=\"$p\"" \
+        -D 'pitch_trim=[0.77,0.76]' -o "$out/$p.stl" k9.scad
 done
 ```
 
 The [KiCad board](../pcb/das-fixture.kicad_pcb) owns the hole and
 connector positions. The model maps KiCad coordinates to the front left
 of the base with `(x − 30, 155 − y)`. For example, H1 at (44.25, 39.25)
-lands at (14.25, 115.75) on the base. Check H1 through H4 on the gauge
-and base after edits. Adjust `usb_z`, `setup_z`, `power_z` and `das_z` to move the
+lands at (14.25, 115.75) before compensation. Its trial seat is at
+(13.865, 116.13). Check H1 through H4 on the gauge and base after edits.
+Adjust `usb_z`, `setup_z`, `power_z` and `das_z` to move the
 marks vertically. If the sides flex too much, try `wall = 1.2`. Recheck
 clearances, the drawing and the slice after any change.

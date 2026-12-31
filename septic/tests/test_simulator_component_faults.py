@@ -119,6 +119,8 @@ class ComponentFaultTests(unittest.TestCase):
                 p.water = 60 * self.c[prefix + "_gallons_per_inch"]
                 p.float_faults = {"high": True}
                 p.evaluate(1000)
+                engine.step({"ok": True, "inputs": self.model.signals(prefix)}, 999, -1)
+                self.assertNotIn("high_water", engine.s["alarms"])
                 engine.step({"ok": True, "inputs": self.model.signals(prefix)}, 1000, 0)
                 self.assertIn("high_water", engine.s["alarms"])
                 p.water = 0

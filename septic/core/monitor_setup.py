@@ -5,6 +5,7 @@ import hmac
 import json
 import os
 from pathlib import Path
+from core.installation_files import counter_directory, SNAPSHOT_FILES
 import re
 import secrets
 import threading
@@ -744,14 +745,8 @@ class MonitorSetup:
         with self.e.counter_store.lock, self.e.episodes.writer:
             self.e.counter_store.retired = True
             self.e.episodes.enabled = False
-            directory = Path(c["counter_snapshot_directory"]).expanduser()
-            for name in (
-                "counters-a.txt",
-                "counters-b.txt",
-                "alert-episodes.json",
-                "software-starts.json",
-                "software-starts.json.bak",
-            ):
+            directory = counter_directory(c)
+            for name in SNAPSHOT_FILES:
                 (directory / name).unlink(missing_ok=True)
             if directory.exists():
                 descriptor = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)

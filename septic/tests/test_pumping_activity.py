@@ -4,6 +4,7 @@ from datetime import datetime
 import unittest
 from zoneinfo import ZoneInfo
 
+from core.panel_logic import PumpSignals
 from core.pumping_activity import PumpingActivity
 from core.sms_text import activity_lines
 from tests.observations import sample, sand
@@ -31,7 +32,7 @@ class ActivityTests(unittest.TestCase):
         self.now += step
         self.mono += step
         x = record["inputs"]
-        self.calendar.observe(self.previous, x, modes, self.now, self.mono, step)
+        self.calendar.observe(PumpSignals(x, self.previous), modes, self.now, self.mono, step)
         self.previous = x
         return self.calendar.rows[0]
 

@@ -114,7 +114,7 @@ Verify actual inputs against the drawing and indicators. Check each pump separat
 
 Use **Cellular Test → Text a Subscriber** with a real phone. Reply TEST and check the acknowledgment. In **Service tools → Panel timing and monitor power recovery**, leave reset disabled until the timer and output polarity have been measured and qualified. A router reboot alone cannot prove a full power cycle.
 
-High Water triggers STOP immediately. High Water and untimed Lag must both stay off for five powered minutes to ease STOP. If either station still requires STOP, check the other station’s warnings, reminders and recovery texts. The heading and advice must agree. Allow 30 seconds for qualified pump or control warnings and 60 for recoveries. Check LOG for brief faults.
+High Water triggers STOP on the second matching one-second poll. Allow one more for common alarm, low level or float conflicts. Pump and supply checks take five seconds. To ease STOP, High Water and untimed Lag must stay off for five powered minutes. Texts wait 30 seconds for routine warnings and 60 for recovery. A contrary reading holds recovery. Check LOG and both stations’ texts.
 
 ## Before leaving the site
 

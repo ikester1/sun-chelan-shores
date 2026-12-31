@@ -17,6 +17,7 @@ import threading
 import unittest
 from unittest.mock import patch
 from core.monitoring_engine import Engine
+from tests.observations import SettledEngine
 from core.panel_inputs import valid_record
 from core.monitor_service import read_once
 from core.sms_text import alarm_message, local_status_message as status_message, warning_context
@@ -41,7 +42,6 @@ class AlarmTests(unittest.TestCase):
         """Isolate each test from the live monitor and shorten alarm thresholds."""
         self.c = copy.deepcopy(CONFIG)
         self.c.update(long_run_seconds=2, lag_start_limit=2)
-        self.c["panel"]["float_sequence_grace_seconds"] = 0
         self.c["reminders"]["critical_intervals_seconds"] = [10]
         self.c["reminders"]["warning_intervals_seconds"] = [10]
         self.temp = tempfile.TemporaryDirectory(dir="/dev/shm")
@@ -49,7 +49,7 @@ class AlarmTests(unittest.TestCase):
         self.c["volatile_directory"] = self.temp.name
         self.c["counter_snapshot_directory"] = self.temp.name + "/counter-snapshots"
         self.c.pop("subscriptions_file", None)
-        self.e = Engine(self.c)
+        self.e = SettledEngine(self.c)
 
     # Advance wall and monotonic clocks explicitly; no real-time waiting.
     def step(self, record, t):
@@ -58,12 +58,13 @@ class AlarmTests(unittest.TestCase):
 
     # Setup takes precedence over a visit. A visit publishes status but ignores the reader.
     def test_setup_then_visit_then_fresh_baseline(self):
+        self.e = Engine(self.c)
         self.e.visits.times = (0, 900, 950, 1002)
         self.e.c["setup_pending"] = True
         with patch.object(self.e, "publish") as publish:
             self.step(sample(high_water=True), 0)
             publish.assert_not_called()
-            self.assertEqual(self.e.sample_sequence, 0)
+            self.assertFalse(self.e.confirmation.raw)
             self.e.c["setup_pending"] = False
             self.step(sample(high_water=True), 1)
             publish.assert_called_once_with()
@@ -72,12 +73,17 @@ class AlarmTests(unittest.TestCase):
             self.assertIsNone(self.e.previous)
             self.assertNotIn("high_water", self.e.s["alarms"])
         self.step(sample(pump1_running=True), 2)
+        self.assertIsNone(self.e.previous)
+        self.step(sample(pump1_running=True), 3)
         self.assertEqual(self.e.s["monitor_mode"], "NORMAL")
-        self.assertEqual(self.e.sample_sequence, 2)
+        self.assertTrue(self.e.current_sample_valid)
+        self.assertTrue(self.e.s["inputs"]["pump1_running"])
         self.assertEqual(self.e.s["pumps"]["pump1"]["starts"], 0)
 
     # Retirement can finish during validation. Discard the reading when the lock is retaken.
     def test_retirement_during_validation_discards_sample(self):
+        self.e = Engine(self.c)
+        self.step(sample(high_water=True), 0)
         validating, resume = threading.Event(), threading.Event()
 
         # Let the main thread retire the monitor while the reader has a complete result.
@@ -104,13 +110,16 @@ class AlarmTests(unittest.TestCase):
                 resume.set()
                 task.result(timeout=5)
             publish.assert_not_called()
-        self.assertEqual(self.e.sample_sequence, 0)
+        self.assertFalse(self.e.confirmation.confirmed)
         self.assertNotIn("high_water", self.e.s["alarms"])
         self.assertIsNone(self.e.previous)
 
     # High water takes priority. No other thread may read a half-updated pump decision.
     def test_panel_observation_runs_once_under_lock_before_pump_warnings(self):
+        self.e = Engine(self.c)
+        self.step(sample(pump1_running=True), -1)
         self.step(sample(pump1_running=True), 0)
+        self.step(sample(high_water=True, pump1_running=True), 1)
         observe = self.e.panel.observe
 
         # Try the lock from another thread because the polling thread can reacquire it.
@@ -137,6 +146,8 @@ class AlarmTests(unittest.TestCase):
 
     # While a status write is blocked, another thread can already see the complete decision.
     def test_slow_report_releases_lock_after_decisions(self):
+        self.e = Engine(self.c)
+        self.step(sample(high_water=True, pump1_running=True), 0)
         writing, resume = threading.Event(), threading.Event()
 
         # Hold only the report writer, leaving the engine available for a status request.
@@ -163,27 +174,33 @@ class AlarmTests(unittest.TestCase):
                 resume.set()
                 task.result(timeout=5)
 
-    # The exact cutoff still earns time. A later valid sample starts a new interval immediately.
+    # The exact cutoff still earns time. After a stall the baseline needs reconfirmation.
     def test_stall_boundary_preserves_panel_count_but_excludes_missing_time(self):
+        self.e = Engine(self.c)
         limit = self.e.c["reader_timeout_seconds"] + 2 * self.e.c["poll_seconds"]
         active = sample(panel_alarm=True, pump1_running=True)
+        self.step(active, -1)
         self.step(active, 0)
         self.step(active, limit)
         self.assertEqual(self.e.s["panel_alarm"]["seconds"], limit)
         self.assertEqual(self.e.s["pumps"]["pump1"]["observed_runtime_seconds"], limit)
         late = 2 * limit + 1
         self.step(active, late)
+        self.assertEqual(self.e.s["quality"], "unknown")
+        self.step(active, late + 1)
         self.assertEqual(self.e.s["quality"], "good")
         self.assertEqual(self.e.s["panel_alarm"]["count"], 1)
         self.assertEqual(self.e.s["panel_alarm"]["seconds"], limit)
-        self.assertEqual(self.e.run_seconds["pump1"], 0)
+        self.assertEqual(self.e.s["pumps"]["pump1"]["current_observed_run_seconds"], 0)
         self.assertFalse(self.e.float_history["panel_alarm"]["change_observed"])
-        self.step(active, late + 1)
+        self.step(active, late + 2)
         self.assertEqual(self.e.s["pumps"]["pump1"]["observed_runtime_seconds"], limit + 1)
         self.assertEqual(self.e.s["panel_alarm"]["seconds"], limit + 1)
 
     # One gap can span many failures. Wall-clock changes must not move the timeout.
     def test_failed_reads_use_elapsed_time_and_preserve_other_alarms(self):
+        self.e = Engine(self.c)
+        self.step(sample(high_water=True, panel_alarm=True), -1)
         self.step(sample(high_water=True, panel_alarm=True), 0)
         failed = {"ok": False, "error": "lost contact"}
         self.e.step(failed, 1001, 1)
@@ -192,10 +209,13 @@ class AlarmTests(unittest.TestCase):
         self.e.step(failed, 1002, 31)
         self.assertIn("input_communication_failure", self.e.s["alarms"])
         self.assertIn("high_water", self.e.s["alarms"])
-        self.assertEqual(self.e.sample_sequence, 1)
+        self.assertEqual(self.e.s["last_good"], 1000)
+        self.assertFalse(self.e.confirmation.raw)
         self.assertIsNone(self.e.s["panel_alarm"]["active"])
         self.assertEqual([e["kind"] for e in self.e.events].count("observation_gap"), 1)
         self.step(sample(panel_alarm=True), 32)
+        self.assertIn("input_communication_failure", self.e.s["alarms"])
+        self.step(sample(panel_alarm=True), 33)
         self.assertNotIn("input_communication_failure", self.e.s["alarms"])
         self.assertIn("high_water", self.e.s["alarms"])
         self.assertEqual(self.e.s["panel_alarm"]["count"], 2)
@@ -204,8 +224,10 @@ class AlarmTests(unittest.TestCase):
     # An active alarm survives data gaps; restart is a fresh session and re-alerts.
     def test_high_water_startup_gap_reminder_clear_and_restart_realerts(self):
         """An active alarm survives data gaps; restart is a fresh session and re-alerts."""
+        self.e = Engine(self.c)
         high = sample(high_water=True)
         self.step(high, 0)
+        self.assertFalse(self.e.s["alarms"])
         self.step(high, 1)
         self.assertEqual(
             sum(
@@ -222,6 +244,8 @@ class AlarmTests(unittest.TestCase):
         # A new process does not reload status output or restore old alarms.
         e2 = Engine(self.c)
         e2.step(high, 1003, 3)
+        self.assertFalse(e2.s["alarms"])
+        e2.step(high, 1004, 4)
         self.assertEqual(
             sum(
                 r["message"].partition("\n")[2]
@@ -242,7 +266,8 @@ class AlarmTests(unittest.TestCase):
             ),
             1,
         )
-        e2.step(high, 1014, 14)
+        for t in range(5, 16):
+            e2.step(high, 1000 + t, t)
         self.assertEqual(
             sum(
                 "Please stop all water use now. Please make sure someone has called the plumber."
@@ -251,9 +276,9 @@ class AlarmTests(unittest.TestCase):
             ),
             1,
         )
-        e2.step(sample(), 1015, 15)
+        e2.step(sample(), 1016, 16)
         self.assertIn("high_water", e2.s["alarms"])
-        for t in range(16, 316):
+        for t in range(17, 318):
             e2.step(sample(), 1000 + t, t)
         self.assertNotIn("high_water", e2.s["alarms"])
 
@@ -273,7 +298,7 @@ class AlarmTests(unittest.TestCase):
         for t in range(101, 403):
             self.step(sample(), t)
         self.assertNotIn("pump1_long_run", self.e.s["alarms"])
-        e2 = Engine(self.c)
+        e2 = SettledEngine(self.c)
         self.assertEqual(e2.s["pumps"]["pump1"]["starts"], 0)
 
     # Check high water duration in reminder recovery and status.
@@ -317,7 +342,7 @@ class AlarmTests(unittest.TestCase):
         self.assertTrue(self.e.s["high_water_condition"]["start_observed"])
         self.assertEqual(self.e.s["high_water_condition"]["observed_seconds"], 0)
         self.assertNotIn("Septic tank alarm lasted", status_message(self.e.snapshot()))
-        restarted = Engine(self.c)
+        restarted = SettledEngine(self.c)
         self.assertIsNone(restarted.s["high_water_condition"])
 
     # Check high water gap does not count unknown time or sum separate segments.
@@ -394,16 +419,18 @@ class AlarmTests(unittest.TestCase):
 
     # Check latest problem retained without expiry and reset on restart.
     def test_latest_problem_retained_without_expiry_and_reset_on_restart(self):
-        self.step(sample(high_water=True), 0)
+        self.step(sample(panel_alarm=True), -1)
+        self.step(sample(panel_alarm=True), 0)
         self.step(sample(), 1)
         last = self.e.s["last_abnormal"].copy()
+        self.assertEqual(last["name"], "panel_alarm")
         self.step(sample(), 86401)
         report = status_message(self.e.snapshot(now=87401, mono=86401))
         self.assertIn("Previous problem (detected 1 day ago); has ended:", report)
         self.assertIn(last["description"], report)
         self.assertNotIn("System operating normally", report)
         self.assertEqual(self.e.s["last_abnormal"], last)
-        new = Engine(self.c)
+        new = SettledEngine(self.c)
         self.assertIsNone(new.s["last_abnormal"])
 
     # Check clearing older alarm does not replace latest.
@@ -455,10 +482,12 @@ class AlarmTests(unittest.TestCase):
         self.e.c["pumping_watch"] = {"enabled": False}
         self.step(sample(), 0)
         self.step(sample(s2_request=True), 1)
+        self.assertNotIn("float_sequence", self.e.s["alarms"])
+        self.step(sample(s2_request=True), 2)
         self.assertIn("float_sequence", self.e.s["alarms"])
         self.assertNotIn("lag_float", self.e.s["alarms"])
-        self.step(sample(), 2)
-        self.step(sample(lead_request=True, s1_request=True, s2_request=True), 3)
+        self.step(sample(), 3)
+        self.step(sample(lead_request=True, s1_request=True, s2_request=True), 4)
         self.assertNotIn("float_sequence", self.e.s["alarms"])
         self.assertIn("frequent_lag_float", self.e.s["alarms"])
 

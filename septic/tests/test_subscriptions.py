@@ -45,9 +45,9 @@ class SubscriptionTests(unittest.TestCase):
     def test_independent_phones_and_unsubscribed_status(self):
         e = Engine(self.station_config())
         e.step(sample())
+        e.step(sample())
         a, b = "+12065550101", "+12065550102"
         self.assertEqual("", e.receive_sms(b, "STATUS"))
-        e.step(sample())
         self.assertTrue(any(m["recipient"] == b and REASSURANCE in m["message"] for m in e.outbox))
         e.receive_sms(a, "subscribe Member")
         e.receive_sms(b, "SUBSCRIBE OtherMember")
@@ -60,7 +60,6 @@ class SubscriptionTests(unittest.TestCase):
         self.assertEqual([m["recipient"] for m in e.outbox], [b])
         self.assertIn("Your number is not subscribed.", e.receive_sms(a, "LIST"))
         self.assertEqual("", e.receive_sms(a, "STATUS"))
-        e.step(sample())
         self.assertTrue(any(m["recipient"] == a and REASSURANCE in m["message"] for m in e.outbox))
         self.assertEqual(Engine(self.station_config()).subscriptions.recipients(), [b])
 
@@ -112,14 +111,15 @@ class SubscriptionTests(unittest.TestCase):
         e = Engine(self.station_config())
         number = "+12065550101"
         for command in ("SUBSCRIBE", "UNSUBSCRIBE", "LIST", "HELP", "STATUS", "unknown"):
+            e.outbox.clear()
             reply = e.receive_sms(number, "SUBSCRIBE Member" if command == "SUBSCRIBE" else command)
             if command == "STATUS":
                 self.assertEqual(reply, "")
-                e.step(sample())
                 self.assertEqual(e.outbox[-1]["recipient"], number)
+                self.assertIn("Readings unavailable", e.outbox[-1]["message"])
             else:
                 self.assertEqual(
-                    e.outbox[-1]["message"],
+                    e.outbox[0]["message"],
                     (
                         "Sun Chelan Shores Septic Monitor"
                         if command in ("HELP", "LIST")
@@ -128,6 +128,9 @@ class SubscriptionTests(unittest.TestCase):
                     + "\n"
                     + reply,
                 )
+                if command == "SUBSCRIBE":
+                    self.assertEqual(len(e.outbox), 2)
+                    self.assertIn("Readings unavailable", e.outbox[1]["message"])
         e.receive_sms(number, "SUBSCRIBE Member")
         e.sms(1, "URGENT: High water")
         self.assertEqual(
@@ -282,6 +285,7 @@ class SubscriptionTests(unittest.TestCase):
             engine.step(sample(), wednesday + elapsed + 1, elapsed + 1)
             self.assertEqual([m["recipient"] for m in engine.outbox], [b])
             engine.outbox.clear()
+        engine.step(sample(high_water=True), wednesday + 7 * 86400, 7 * 86400)
         engine.step(sample(high_water=True), wednesday + 7 * 86400 + 1, 7 * 86400 + 1)
         self.assertEqual({m["recipient"] for m in engine.outbox}, {a, b})
         engine.outbox.clear()

@@ -38,14 +38,14 @@ def decode_word(reader: dict, word: int) -> dict:
     return modbus.decode(reader, bytes((2, 2, word & 255, word >> 8)))
 
 
-def monitor(directory: Path, clock: BenchClock) -> OfflineEngine:
+def monitor(directory: Path, clock: BenchClock, profile: str = "lakeside") -> OfflineEngine:
     """Bind every file to this run, with no live installation, peer or subscriber."""
     config = materialize(
         dict(
             target="simulator",
             station_role="standalone",
-            panel_profile="lakeside",
-            system_name="Lift Station",
+            panel_profile=profile,
+            system_name="Lift Station" if profile == "lakeside" else "Sand Filter",
             volatile_directory=str(directory),
             counter_snapshot_directory=str(directory / "counters"),
             subscriptions_file=str(directory / "subscribers"),
@@ -62,14 +62,14 @@ def monitor(directory: Path, clock: BenchClock) -> OfflineEngine:
 class Receiver:
     """Consume one complete poll at a time. Never reuse the fixture's output map."""
 
-    def __init__(self, directory: Path, epoch: int) -> None:
+    def __init__(self, directory: Path, epoch: int, profile: str = "lakeside") -> None:
         """Get the release reader independently of the test-only engine transport."""
-        self.reader = release_reader({"target": "advantech", "panel_profile": "lakeside"})
+        self.reader = release_reader({"target": "advantech", "panel_profile": profile})
         modbus.validate(self.reader)
         if (self.reader["address"], self.reader["function"], self.reader["count"]) != (0, 2, 16):
             raise ValueError("Review the virtual DAS against the changed release read")
         self.clock = BenchClock(epoch)
-        self.engine = monitor(directory, self.clock)
+        self.engine = monitor(directory, self.clock, profile)
         self.texts = []
         self.engine.messages.maintenance_send = self._capture
 

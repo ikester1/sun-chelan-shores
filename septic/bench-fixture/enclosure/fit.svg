@@ -5,7 +5,7 @@
   <g font-family="Arial, Helvetica, sans-serif" fill="#162f42">
     <rect x="38" y="28" width="9" height="60" fill="#12847b"/>
     <text x="68" y="56" font-size="32" font-weight="bold">K.9 enclosure</text>
-    <text x="69" y="85" font-size="19">170 × 130 × 57 mm   /   Dimensions in mm   /   Do not drill from this drawing</text>
+    <text x="69" y="85" font-size="19">170 × 130 × 59 mm   /   Dimensions in mm   /   Do not drill from this drawing</text>
     <rect x="979" y="35" width="299" height="47" rx="7" fill="#fff2d8"/>
     <text x="1128" y="65" text-anchor="middle" font-size="19" font-weight="bold" fill="#844008">UNPOWERED FIT ONLY</text>
     <path d="M38 107H1282 M655 131V676 M38 699H1282" fill="none" stroke="#b6cad4" stroke-width="2"/>
@@ -25,15 +25,17 @@
       <circle cx="105.6" cy="235.6" r="10"/><circle cx="584.4" cy="235.6" r="10"/>
       <circle cx="105.6" cy="594.4" r="10"/><circle cx="584.4" cy="594.4" r="10"/>
     </g>
-    <g fill="#317764">
-      <circle cx="132.75" cy="262.75" r="5"/><circle cx="557.25" cy="262.75" r="5"/>
-      <circle cx="132.75" cy="567.25" r="5"/><circle cx="557.25" cy="567.25" r="5"/>
+    <g fill="white" stroke="#317764" stroke-width="6">
+      <circle cx="132.75" cy="262.75" r="6.6"/><circle cx="557.25" cy="262.75" r="6.6"/>
+      <circle cx="132.75" cy="567.25" r="6.6"/><circle cx="557.25" cy="567.25" r="6.6"/>
     </g>
     <rect x="121.5" y="277.9" width="153" height="63" rx="4" fill="#24745e"/>
     <rect x="117" y="298.9" width="18" height="21" fill="#adc0c6"/>
     <text x="198" y="316" font-size="19" text-anchor="middle" fill="white">Pico</text>
     <text x="266" y="429" text-anchor="middle" font-size="24" font-weight="bold" fill="#155445">K.9 board</text>
     <text x="266" y="459" text-anchor="middle" font-size="19" fill="#155445">150 × 110</text>
+    <text x="266" y="503" text-anchor="middle" font-size="17" fill="#155445">4 integral 8 mm standoffs</text>
+    <text x="266" y="530" text-anchor="middle" font-size="17" fill="#155445">Blind holes · Fasten from above</text>
     <g fill="none" stroke="#88b7d0" stroke-width="19" stroke-linecap="round">
       <path d="M477 235.6V594.4 M556 415H584.4"/>
     </g>
@@ -99,10 +101,10 @@
     <text x="696" y="668" font-size="18">Nominal washer overlap is only 1.1 mm. Check all four edges.</text>
     <text x="42" y="735" font-size="19" font-weight="bold">Mark heights from the underside of the base, without feet</text>
     <g font-size="19" fill="#9c420c">
-      <text x="42" y="766">USB · 19 mm</text>
-      <text x="210" y="766">J8 and J1 · 22 mm</text>
-      <text x="435" y="766">DAS harness · 25 mm</text>
-      <text x="690" y="766">SETUP above USB · 40 mm</text>
+      <text x="42" y="766">USB · 21 mm</text>
+      <text x="210" y="766">J8 and J1 · 24 mm</text>
+      <text x="435" y="766">DAS harness · 27 mm</text>
+      <text x="690" y="766">SETUP above USB · 42 mm</text>
     </g>
     <text x="42" y="805" font-size="18" fill="#445f75">Fit plugs and restraints first. Empty the case before drilling. This drawing omits guards, wiring and electrical clearances.</text>
   </g>

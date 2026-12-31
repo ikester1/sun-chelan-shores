@@ -2,7 +2,6 @@
 
 from collections import deque
 from datetime import datetime, timedelta
-from itertools import islice
 from secrets import token_hex
 from zoneinfo import ZoneInfo
 
@@ -43,6 +42,8 @@ class Browser(StationView):
             else self.tank.name + "-inputs-v1"
         )
         self.history = deque(maxlen=8192)
+        self.das_changes = deque(maxlen=512)
+        self.das_count = 0
         inputs = generating_inputs(run, seed)
         self.metadata = dict(
             station=self.tank.name,
@@ -66,6 +67,8 @@ class Browser(StationView):
     def _inputs(self, data):
         """Adopt the simulator calendar once and return that exact first DAS sample."""
         if data is not None:
+            if set(data) != {"run", "calendar", "wall", "zone"}:
+                return 400, {"error": "Only clock synchronization is allowed."}
             if (
                 data.get("run") != self.generation
                 or type(data.get("calendar")) is not int
@@ -84,33 +87,29 @@ class Browser(StationView):
                 "Clock",
                 f"Simulator time adopted · {before.isoformat()} ({old_zone}) → {self.run.local_time().isoformat()} ({zone.key})",
             )
-        # Keep the input stream bounded regardless of the plan and exported history size.
-        recent = list(islice(reversed(self.history), 512))
-        events = [{k: e[k] for k in ("id", "kind", "second", "word")} for e in reversed(recent)]
-        state = self.snapshot()
-        keys = (
-            "run",
-            "calendar",
-            "zone",
-            "wall",
-            "second",
-            "word",
-            "speed",
-            "mode",
-            "level",
-            "faults",
-            "running",
-            "inflow_until",
-        )
+        # Even sequence numbers must be independent of operator actions and hidden faults.
         return 200, dict(
             metadata={"format": self.input_format, "run": self.generation},
-            total=self.count,
-            state={key: state[key] for key in keys},
-            events=events,
+            total=self.das_count,
+            state=dict(
+                run=self.generation,
+                calendar=self.calendar,
+                zone=self.run.zone.key,
+                wall=self.run.origin + self.tank.second,
+                second=self.tank.second,
+                word=self.tank.panel.word,
+                speed=self.previous["speed"],
+            ),
+            events=[edge.copy() for edge in self.das_changes],
         )
 
     def _event(self, kind, text):
         """Keep each observed transition in elapsed order even over a calendar correction."""
+        if kind == "DAS":
+            self.das_count += 1
+            self.das_changes.append(
+                dict(id=self.das_count, second=self.tank.second, word=self.tank.panel.word)
+            )
         self.count += 1
         self.history.append(
             dict(

@@ -472,23 +472,24 @@ class Control:
     # Consume a valid confirmation once, before resetting counters and past problems.
     def _reset_totals(self, data: dict) -> dict:
         code = data.get("confirmation")
-        if not code:
-            self.reset_confirmation = (
-                secrets.token_hex(3).upper(),
-                self.engine.clock.monotonic() + 300,
-            )
-            return {
-                "confirmation": self.reset_confirmation[0],
-                "message": "Reset pump counts, runtimes and past problems? Settings and subscriptions are retained.",
-            }
-        pending = self.reset_confirmation
-        if (
-            not pending
-            or self.engine.clock.monotonic() > pending[1]
-            or not secrets.compare_digest(str(code), pending[0])
-        ):
-            raise ValueError("Reset confirmation invalid or expired")
-        self.reset_confirmation = None
+        with self.lock:
+            if not code:
+                self.reset_confirmation = (
+                    secrets.token_hex(3).upper(),
+                    self.engine.clock.monotonic() + 300,
+                )
+                return {
+                    "confirmation": self.reset_confirmation[0],
+                    "message": "Reset pump counts, runtimes and past problems? Settings and subscriptions are retained.",
+                }
+            pending = self.reset_confirmation
+            if (
+                not pending
+                or self.engine.clock.monotonic() > pending[1]
+                or not secrets.compare_digest(str(code), pending[0])
+            ):
+                raise ValueError("Reset confirmation invalid or expired")
+            self.reset_confirmation = None
         return {"message": self.engine.reset_totals()}
 
     # A paired read-only copy must direct both kinds of edit to the list owner.
@@ -610,6 +611,8 @@ class Control:
 
     # Serialize the overview with settings changes and omit the setup approval.
     def _state(self, _data: dict) -> dict:
+        from core.diagnostics import UNIT_TESTS_INCLUDED
+
         with self.lock:
             raw = self.acquisition()
             status_result = self.engine.homeowner.web_status()
@@ -618,6 +621,7 @@ class Control:
                 "setup": self.setup_progress(),
                 "restart_required": self.engine.c.get("_restart_required", False),
                 "software_version": VERSION,
+                "unit_tests_available": UNIT_TESTS_INCLUDED,
                 "input_channels": input_channels(self.engine.c),
                 "diagnostics": self.handle("diagnostics", csrf=self.csrf),
                 "mode": self.engine.s.get("monitor_mode", "NORMAL"),

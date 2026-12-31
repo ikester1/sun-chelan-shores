@@ -16,7 +16,10 @@ has its own built-in plans and a matching workstation model.
 
 The default build leaves the command pins untouched. Only the
 [supervised K.9 build](docs/experiments.md#supervised-k9-image) drives
-them during station operation. Physical setup and iPad checks are pending.
+them during station operation. For assembly use the USB-installed
+[Bench Test mode](docs/experiments.md#leave-the-pico-ready-for-assembly).
+It starts with all twelve commands off and accepts supervised iPad controls.
+Physical verification on the assembled board and iPad remains open.
 
 To try either station without hardware,
 [start the Pico trial](#real-time-pico-trial). For accelerated experiments
@@ -39,15 +42,13 @@ For the physical board, start with the [assembly procedure](pcb/assembly-and-tes
 | [docs](docs/) | Fixture requirements, engineering assessment and experiment instructions |
 | [pcb](pcb/) | K.9 design, fabrication files and supervised checks |
 | [enclosure](enclosure/README.md) | Printable K.9 case, booster carrier and unpowered fit checks |
-| [prototypes](prototypes/) | Earlier USB prototype for the previous board |
 
 ## Physical fixture
 
-For the first **supervised monitor test**, use [the decision sheet](docs/first-fixture.md)
-or [print page 1](pcb/output/pdf/first-fixture.pdf). It covers the board,
-booster, DAS and readings at the monitor. Page 2 lists parts, page 3
-checks the [bare Pico](docs/experiments.md#usb-setup-for-a-disconnected-board)
-before soldering and page 4 lists equipment. Start the
+Use the [assembly and test guide](pcb/output/pdf/das-fixture-assembly-and-test.pdf)
+before soldering. It includes the parts, equipment, Pico setup, iPad controls,
+electrical tests, a channel map and actual-size drawings. Print one-sided
+at 100%. Start the
 [router and serial checks](../docs/engineering/hardware-bring-up.md#icr-3241w-bench-sequence)
 with the booster disconnected. The native release needs the verified port.
 
@@ -57,10 +58,8 @@ Compare the [DigiKey components](PARTS.md#digikey-parts), [stock parts](pcb/READ
 and [bare board](PARTS.md#bare-board) with the [schematic](pcb/das-fixture.kicad_sch).
 Check [U10 orientation](pcb/README.md#u10-orientation) before fitting the reference.
 
-Start with the [assembly and test procedure](pcb/assembly-and-test.md)
-or [print the bench copy and worksheet](pcb/output/pdf/das-fixture-assembly-and-test.pdf).
-Check both shutdown paths and the current limit before connecting the
-Omnixie. Verify all twelve outputs on dummy loads before connecting the DAS.
+Check both shutdown paths and [recovery after overload](pcb/assembly-and-test.md#9--check-overload-shutdown-with-the-dvm)
+before connecting the Omnixie. Verify all twelve outputs on dummy loads before connecting the DAS.
 
 The fixture is intended to exercise the real ICP DAS M-7058D-16-G and
 Advantech monitor over long simulated septic cycles without leaving a
@@ -189,6 +188,14 @@ Between those points it keeps its previous position. Tap a float or pump to try 
 failure. Tap again to clear it. A held float can disagree with the
 water level. In **Control Panel**, the blue lights and meters show which
 pump the panel called for. Check **In the tank** to see whether it started.
+The net flow below the water column shows how fast the tank filled (↓) or
+emptied (↑) over the last station second, in gallons per minute.
+The arrow disappears when the rate rounds to **0.0 gpm**.
+
+Move either pump switch directly between **AUTO**, **OFF** and **MAN**.
+Tap **A**, **ALTERNATE** or **B** on the relay. You can do this during
+an experiment, even with station power off. A move ends any active setting
+on that handle. [Later steps still run](docs/experiments.md#move-the-panel-switches).
 
 **Lead** stays **ON** until the Stop float drops. That explains why a pump
 can restart below the Lead float. The timer counts down **Dosing** or
@@ -287,18 +294,21 @@ the station.
 | `manual` or `realtime` | Pause or resume automatic polling without changing the inflow mode or resetting the run. |
 | `advance 20m` | Run both clocks forward one second per poll. Use whole seconds, minutes, hours, days or weeks with `s`, `m`, `h`, `d` or `w`. |
 | `faults` | Show available components and fault names. |
+| `select switch1 man` | Set `switch1` or `switch2` to `auto`, `off` or `man`. |
+| `select alternator b` | Set the relay to `a`, `alternate` or `b`. |
 | `fail power off 30s` | Interrupt station power for 30 seconds. A connected monitor continues sampling. Omit the duration to hold a fault until repair. |
 | `restore pump1` or `restore all` | Clear one or all faults. Keep the water level, other timers and observation history. |
 | `status` or `help` | Inspect the session or list commands without changing either clock. |
 | `detach` | Return to the shell and keep the run open. Reconnect with `./start_fixture`. |
 | `quit` | End the session and discard its temporary station history. |
 
-Each accepted fault command takes effect on the next one-second poll.
+Each accepted selector or fault command takes effect on the next one-second poll.
 In manual time the command advances that single poll. Rejected commands
 leave the station and polling schedule intact.
 The clock starts at 6 a.m. Pacific on January 5, 2026. Accelerated raises
 idle filling to one gallon per second, stopping at each rising threshold.
-It uses ordinary inflow during demand, timed rests, faults and recovery.
+It uses ordinary inflow during demand, timed rests, faults, recovery and
+manual OFF, MAN, A or B settings.
 Heavy usage continues at its fixed rate until paused or the well reserve
 runs out. The console commands are for development only.
 
@@ -316,11 +326,20 @@ and sensing separately. The [shared session](fixture/core/session.py) settles
 all changes at each second before delivering one twelve-bit command word.
 The workstation publishes current inputs and a compact sequence of changes.
 The development simulator decodes each raw word with its own acquisition map.
+The link carries only DAS words, their sequence numbers, run and format identifiers
+and clock information. Each switch starts a fresh confirmation sequence.
+Operator actions, water levels, failures and pump models stay in the fixture.
+The only return message is the calendar handoff. The fixture rejects extra fields.
 At Lakeside the workstation adds [K3 voltage on IN9](docs/lakeside-reference-cases.md#commissioned-workstation-input).
 The Pico in the Lakeside role uses the current nine-input release. At Sand Filter,
 IN9 and IN10 are the primary and Lag requests. IN11 stays low on both. The fixture runs no monitor and has no access to the simulator's
 warnings, settings or texts. A [test receiver](tests/bench_monitor.py)
 exercises the decoder and monitor only in isolated automated tests.
+Use [Input confirmation](experiments/README.md#input-confirmation) for
+High Water pulses and [Alarm confirmation](experiments/README.md#alarm-confirmation)
+to compare a brief overlap with a sustained Sand Filter low level.
+Use [Recovery at the text deadline](experiments/README.md#recovery-at-the-text-deadline)
+to bring High Water back just as either station would send an all-clear.
 
 Run the focused checks from the repository root.
 
@@ -337,6 +356,9 @@ python3 -B -m unittest discover -s bench-fixture -v
   independent filter loading, timer interruption, masked failures and
   the difference between motor current and contactor operation.
   [Preparation](tools/sandfilter_inputs.py) checks the Sand Filter sources.
+- [Selector tests](tests/test_selectors.py) check direct changes under load,
+  unpowered moves, step timing, cancellation, replay and the monitor's
+  response to brief and sustained motor current.
 - [Planner tests](tests/test_planner.py) exercise admission, ownership, timing,
   disconnected transfer and the first missing-current observation. With
   Playwright and Chromium installed, run `python3 -B bench-fixture/tools/check_browser.py`
@@ -367,7 +389,10 @@ python3 -B -m unittest discover -s bench-fixture -v
   14-day plans against independent observations of the simulated pins.
 - [Workstation tests](tests/test_workstation.py) compare selected transitions with
   the drawing solver and desktop model. They also check each decoded bit,
-  monitor warnings, recovery, meters and session isolation. In L01 the
+  monitor warnings, recovery, meters and session isolation. Paired replays
+  fix the DAS words and peer outage times before launching the monitors.
+  They check household texts for a missed start, power loss during High Water
+  and the Sand Filter fallback after a lost relay. In L01 the
   modeled pumps run for 430 and 270 seconds. The monitor credits intervals
   with current at both ends. At one-second polling that gives 428 and
   269 seconds over two starts and one start respectively.
@@ -403,10 +428,6 @@ unattended operation still need separate checks.
 
 ### Physical board limits
 
-The [USB command prototype](prototypes/pico_main.py) belongs to the previous hardware.
-Its ARM command cannot control the new booster. Do not use it to commission
-this design.
-
 The Pico drives commands on GP0–GP11 and reads the [SETUP button](enclosure/README.md#external-setup-button) on GP21. Start with all commands low. The
 booster can start whenever the dedicated 5 V adapter powers J1, even
 if the Pico is absent or halted. Its local protection can trip and
@@ -419,5 +440,5 @@ The charger at J8 or the Pico USB port can keep commands active while
 J1 is off. The relays need J8 power. Clear commands before cycling
 either supply. See the [supply and shutdown notes](pcb/README.md#supply-and-shutdown).
 
-Physical Pico verification and qualification remain in
+See the remaining board and monitor checks in
 [TODO](TODO.md).

@@ -7,7 +7,7 @@ import socket
 import time
 
 from fixture.targets.pico import live
-from fixture.targets.pico.pages import Pages
+from fixture.targets.pico.pages import PAGE, Pages
 from fixture.targets.pico.storage import encode, read
 
 ASSETS = {
@@ -73,11 +73,33 @@ def response(app, path, body):
     return api_response(app, path, body)
 
 
+def _readings(app, state):
+    """Report observed values and, for a queued edit, when to ask for the next sample."""
+    data = live.readings(state)
+    if state["pending"]:
+        clock = app.run.clock
+        data["next_read_ms"] = max(0, clock.ticks_diff(app.run.deadline, clock.ticks_ms()))
+    return data
+
+
+def _control_response(app, body):
+    """Return the same sampled fields as a poll for edits that preserve the plan definition."""
+    command = json.loads(bytes(body))
+    status, state = app.control(command)
+    if (
+        status == 200
+        and command.get("reply") == "live"
+        and command.get("op") in ("select", "fail", "restore", "flow", "inflow", "end_pause")
+    ):
+        return status, _readings(app, state)
+    return status, state
+
+
 def api_response(app, path, body):
     """Send the live field order with each complete browser snapshot."""
     status = 200
     if path == "/api/live":
-        result = live.readings(app.snapshot())
+        result = _readings(app, app.snapshot())
     elif path == "/api/events":
         result = dict(
             run=app.generation, total=app.count, events=app.events, log=app.journal.summary()
@@ -89,11 +111,14 @@ def api_response(app, path, body):
     elif path == "/api/last":
         result = read("last.json")
     elif path == "/api/control":
-        result = json.loads(bytes(body))
-        status, result = app.control(result)
+        status, result = _control_response(app, body)
     else:
         status, result = 404, {"error": "Unknown fixture page."}
-    if status == 200 and path in ("/api/control", "/api/state") and "plan" in result:
+    if (
+        status == 200
+        and path in ("/api/control", "/api/state")
+        and isinstance(result.get("plan"), dict)
+    ):
         result["live_fields"] = [live.FIELDS, live.HEALTH]
     return status, "application/json", encode(result)
 
@@ -128,8 +153,8 @@ class Client:
         first = b""
         if isinstance(output, bytes):
             length = "Content-Length: %d\r\n" % len(output)
-            # Send small acknowledgements with their headers in the same write.
-            if len(output) <= 256:
+            # Send a bounded page with its headers. The normal send loop handles partial writes.
+            if len(output) <= PAGE:
                 first = output
                 output = iter(())
             else:

@@ -14,6 +14,102 @@ copy. For a baseline without injected failures, see
 | [14-day trial](lakeside-14-day.json) | Check missed starts, misleading readings, competing warnings, recovery and prolonged ineffective pumping. | 32 steps in 336 elapsed hours |
 | [High Water test](lakeside-high-water-return.json) | Can households be left with permission for essential use when the emergency returns? | Check at 66 minutes. Allow 8½ hours for the complete run. |
 
+## Input confirmation
+
+For a short workstation check, save [Input confirmation](lakeside-input-confirmation.json)
+and use **Open file** on a fresh Lakeside fixture. Connect the
+[simulated cellphone](../docs/experiments.md#watch-the-simulated-cellphone)
+and subscribe a test household before starting. Use only isolated test
+monitors. Keep the existing plans separate.
+
+| Elapsed second | Raw High Water and common alarm | Expected monitor response |
+| --- | --- | --- |
+| 0–4 | Off | Establish standby. |
+| 5 | On | No warning or common alarm count. |
+| 6–11 | Off | The pulse has passed. No recovery text. |
+| 12 | On | No warning yet. |
+| 13 | On | Issue STOP WATER USE and count one common alarm. |
+| 14 | Off | Keep High Water active. |
+| 15 | Off | Confirm the drop. Keep STOP during recovery. |
+
+For a paired check from `septic/`, run
+`python3 -B bench-fixture/tools/check_paired.py confirmation`.
+The check records both input streams before starting the monitors. It checks
+the simulated household for silence through second 12, STOP and a separate
+well shutoff notice at 13, and continued STOP advice through second 15.
+
+Keep the monitor connected through second 15. Check the history and texts
+separately. With IN9 enabled, a confirmed trip also has its own notice.
+The [workstation test](../tests/test_workstation.py) uses the native nine-input
+mapping. Run it from `septic/` with
+`python3 -B -m unittest discover -s bench-fixture -p test_workstation.py`.
+
+For the [physical trial](../docs/experiments.md#test-recorder) compare
+consecutive raw DAS readings, since the Pico and monitor clocks run
+independently. A two-second command can yield fewer than two valid readings.
+Without those observations the confirmation check is inconclusive. These
+whole-second pulses test the effect of sampling a glitch. They cannot
+measure contact bounce or channel skew.
+
+## Alarm confirmation
+
+Open the [Sand Filter alarm plan](sandfilter-alarm-confirmation.json)
+on a fresh Sand Filter fixture. Connect a standalone test monitor, subscribe
+a simulated phone and start the plan at normal speed. Keep the monitor
+powered throughout. The fixture changes the simulated panel power signal.
+Record the starting time. These times assume one successful poll each
+second beginning with the stated change.
+
+| Elapsed second | Raw word | What to check |
+| --- | --- | --- |
+| 0–4 | 106 | Establish normal standby. |
+| 5 | 004 | Redundant Off goes dry while control power remains on. |
+| 6 | 000 | The dry input confirms. Control power still reads on in the monitor. Low level is pending. |
+| 7–10 | 000 | Power loss confirms. LOG can show power loss. No low-level incident or text. |
+| 11–15 | 106 | Power returns and confirms at 12. The outage was too short for a text. |
+| 16–17 | 004 | Dry again. At 17 the monitor has one confirmed observation of low level. |
+| 18–51 | 004 | At 18 LOG gains one low-level incident. The routine text is due at 48. No permission fault. |
+| 52–53 | 106 | The dry hold ends at 52. Confirm recovery at 53. |
+
+Compare the [monitor rules](../../docs/requirements/requirements.md#panel-alarm-qualification)
+with the actual polls for a physical trial. A missed poll or different
+clock alignment can change the observed overlap. The
+[workstation checks](../tests/test_workstation.py) replay this file through
+the Sand Filter decoder. Separate raw-word tests check the common alarm,
+Lag rising before Lead, both switches OFF and current arriving on either
+side of the five-second deadline. Those words are test inputs, not measured
+contact timing.
+
+## Recovery at the text deadline
+
+Open the [Lift Station plan](lakeside-recovery-deadline.json) or the
+[Sand Filter plan](sandfilter-recovery-deadline.json) on a fresh workstation
+fixture. Use **Open file** with the matching station. Connect a standalone
+test monitor and subscribe the simulated phone. Keep both pumps in AUTO.
+Start the experiment and inflow. The plan pauses inflow and holds four
+level contacts wet together to simulate a return of High Water.
+
+Compare the raw High Water input (IN0), confirmed state and household
+texts. Times assume a valid reading every second, starting at second 0.
+Judge the [recovery decision](../../docs/requirements/requirements.md#household-notification-timing)
+separately from delivery time and any independent well shutoff notice.
+
+| Elapsed seconds | What to check |
+| --- | --- |
+| 5–6 | High Water on. Expect STOP at 6. |
+| 7–367 | Clear at 8. Full recovery qualifies at 308. No all-clear yet. |
+| 368 | IN0 returns for one poll exactly when the text is due. Hold the text. |
+| 369 | IN0 is off again. Expect one normal-use text without another wait. |
+| 380–381 | High Water returns. Expect STOP at 381. |
+| 382–742 | Clear at 383. Full recovery qualifies at 683. |
+| 743–744 | IN0 returns and stays on. Hold the all-clear at 743. Expect STOP at 744. |
+
+The [workstation tests](../tests/test_workstation.py) replay both files.
+They also feed the decoder a separate sequence with held demand so the
+earlier essentials-only update faces the same test. On physical equipment,
+compare actual DAS polls with the message deadline. If they do not coincide,
+record the deadline check as inconclusive. Keep the two-week plans unchanged.
+
 ## Qualification priorities
 
 Spend most of the available time on normal operation, individual failures
@@ -77,8 +173,14 @@ For a repeatable, synchronized comparison from `septic/`, run
 `exercise` or `faults`. The [isolated test](../tools/check_paired.py)
 uses the same station models, fixed seeds 1 and 2, fresh monitors, a
 private test household and one observation per second for 14 days.
-It prints household messages for human review. It bypasses web publication
-and cellular transport. Live browser runs can differ with calendar,
+It records both stations before starting the monitors, then prints the
+household messages for human review. The two healthy trials expect silence.
+The fault trial checks for STOP, PUMP CHECK, gradual-use instructions and
+eventual recovery. It checks each water all-clear against that station's
+recorded DAS inputs. See the [controlled trial checks](../tests/test_paired_trial.py).
+Review the other messages against the station schedules below.
+
+The replay bypasses web publication and cellular transport. Live browser runs can differ with calendar,
 existing state and message delivery. No test result drives a fixture.
 
 ### Check simultaneous warnings
@@ -107,7 +209,9 @@ as well. Do not shorten the failures to avoid spills or confusing texts.
    is already on, the button reads **Start experiment**. The plan and its
    selected inflow start together. A paused workstation clock resumes.
    Check that **Experiment running** and **Inflow ON** are green.
-4. Leave the settings alone. If you tap the inflow controls by accident,
+4. Leave the switches and relay alone. A hand move changes the trial even
+   if the saved plan is unchanged. Use a [separate override trial](../docs/experiments.md#move-the-panel-switches)
+   to check those controls. If you tap the inflow controls by accident,
    choose **Keep inflow ON** or keep the current rate. You can close the
    browser. Keep the fixture and monitor running. Avoid `STATUS CLEAR`,
    manual repairs and resets.
@@ -135,9 +239,9 @@ disagreement, power loss or an intervening all-clear.
 | --- | --- | --- |
 | 31 min 30 sec | Lead rises. Motor current appears. | No assertion of successful discharge. |
 | 52 min 30 sec | Lag rises and stays on. | Check the first Lag stage after ten continuous observed minutes. |
-| 63 min | High Water and common alarm assert. | Immediate **STOP WATER USE**. |
+| 63 min | High Water and common alarm assert. | **STOP WATER USE** on confirmation. |
 | 64 min 30 sec | High Water and common alarm disappear. Lag remains on. | STOP stays in effect. At 65 min 30 sec, any essentials-only advice fails the approved rule. |
-| 66 min | Both signals return. | **STOP WATER USE** must return immediately. Waiting for the next reminder fails this check. |
+| 66 min | Both signals return. | **STOP WATER USE** must return on confirmation. Waiting for the next reminder fails this check. |
 | 90 min | Both pumps regain flow. Inflow pauses for seven hours. | Require observed drawdown and qualified recovery. Ending the injections alone proves nothing. |
 
 Check [reference case L04](../docs/lakeside-reference-cases.md#l04--high-water-and-falling-water)
@@ -223,8 +327,12 @@ ambiguous text **inconclusive**. Record changes such as `TEXTS OFF` or
   evidence of submission and when the phone received it. `LOG` lists problems.
   The monitor keeps no [per-household delivery history](../../docs/requirements/requirements.md#lakeside-homeowner-delivery-requirements).
   If a text is missing, distinguish a missed notification on that phone
-  from a proven monitor failure. Measure warning
-  delay from the first qualifying monitored reading. Separate the
+  from a proven monitor failure. Start [panel checks](../../docs/requirements/requirements.md#panel-alarm-qualification)
+  on the [confirming poll](../../docs/requirements/requirements.md#panel-input-confirmation).
+  Measure the household wait from the poll that qualifies the warning.
+  Score the short current pulses near hour 80 by the readings acquired.
+  The workstation should count five starts when all five pulses and their
+  intervening releases are observed. Separate the
   [notification wait](../../docs/requirements/requirements.md#household-notification-timing)
   from transport delay. Mark missing observations
   or unexercised cases **inconclusive**. A brief pulse may fall between polls.

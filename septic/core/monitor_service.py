@@ -1,11 +1,8 @@
 """Main service entry point: startup, panel polling loop and I/O worker lifecycle.
 
-This is the program's main loop, not a collection of runtime hooks. It invokes
-the panel input reader and passes observations to monitoring_engine.Engine.
-
-Both targets use this entry point. Only target.start(), target.send() and the
-reader's acquisition boundary vary. A cellular send must not block the observation loop. Command processing has its
-own worker; subscription-file lookup still uses the common store. Router enablement still requires validation.
+The router and standalone simulator run this threaded service. The paired simulator
+drives the same RuntimeSession from its own scheduler. Cellular sends run separately
+from observations in the threaded service.
 """
 
 import argparse
@@ -16,11 +13,18 @@ import sys
 import threading
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING, Optional, Callable
+from core.installation_files import counter_directory
+
+if TYPE_CHECKING:
+    from core.interfaces import ObservationReader
+
 from core.monitoring_engine import Engine
 from core.storage import require_ram_filesystem, lock_file
 from core.target_selection import target_for, default_config_path
 from core import configuration
 from core.administration import LocalServer
+from core.service_lifecycle import HEALTH_REPORT, RECOVERY_REQUEST, MonitorExit
 from core.runtime_session import RuntimeSession
 from core.shutdown import SignalStop, MONITOR_SHUTDOWN_SECONDS, command_cleanup_failed
 from core.target_selection import capable
@@ -29,20 +33,22 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 # Call the standard reader directly; explicitly supplied external readers retain their contract.
-def read_once(c):
-    command = c.get("reader_command")
-    if not command or command[1:3] == ["-m", "core.panel_input_reader"]:
-        from core.panel_input_reader import acquire
+def read_once(config: dict) -> dict:
+    from core.panel_input_reader import acquire, assignment_unavailable
 
-        return acquire(c)
-    if "commissioning" in c.get("recovery_flags", []) and c.get("station_role") == "standalone":
-        return {"ok": False, "error": "Station assignment is unavailable"}
+    command = config.get("reader_command")
+    if (
+        not command
+        or command[1:3] == ["-m", "core.panel_input_reader"]
+        or assignment_unavailable(config)
+    ):
+        return acquire(config)
     try:
         from core.system_information import command_output
 
         command = [sys.executable if part == "@python" else part for part in command]
         result = command_output(
-            command, timeout=c["reader_timeout_seconds"], limit=65536, separate_stderr=True
+            command, timeout=config["reader_timeout_seconds"], limit=65536, separate_stderr=True
         )
         record = json.loads(result["output"])
         if not isinstance(record, dict):
@@ -107,9 +113,7 @@ def main():
             validate_target(c)
         c["subscriptions_file"] = str(Path(c["subscriptions_file"]).expanduser())
         # Claim persistent counters even when separate services use different RAM directories.
-        counter_dir = Path(
-            c.get("counter_snapshot_directory", str(runtime / "counter-snapshots"))
-        ).expanduser()
+        counter_dir = counter_directory(c)
         counter_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         try:
             ownership.enter_context(lock_file(counter_dir / "owner.lock", blocking=False))
@@ -119,7 +123,10 @@ def main():
 
 
 # Keep both installation leases held through startup, worker drain and the final checkpoint.
-def run_owned(config_path, c, target, runtime, once):
+def run_owned(
+    config_path, c, target, runtime, once, *, reader: Optional["ObservationReader"] = None
+):
+    read = reader or read_once
     # Remove obsolete RAM-only reports from the former separate commands.
     for name in ("floats.txt", "pumps.txt"):
         (runtime / name).unlink(missing_ok=True)
@@ -128,9 +135,10 @@ def run_owned(config_path, c, target, runtime, once):
     # Until a fresh read succeeds, status must explicitly say UNKNOWN.
     engine.publish()
     if once:
-        # Observation diagnostic only: do not start receivers or submit real SMS.
-        engine.step(read_once(c))
-        print(json.dumps(engine.s, indent=2))
+        # Expose the one raw result separately. A diagnostic cannot invent a prior poll.
+        record = read(c)
+        engine.step(record)
+        print(json.dumps({**engine.s, "acquisition": record}, indent=2))
         return
     from core.stall_watch import (
         DeadlineWatch,
@@ -148,11 +156,9 @@ def run_owned(config_path, c, target, runtime, once):
         from core.storage import write_text_report
 
         try:
-            write_text_report(
-                runtime / "recovery-request.json", json.dumps({"reason": reason}), 1024
-            )
+            write_text_report(runtime / RECOVERY_REQUEST, json.dumps({"reason": reason}), 1024)
         finally:
-            os._exit(86)
+            os._exit(MonitorExit.STALLED)
 
     engine.deadlines = DeadlineWatch(stalled)
     # Continuous workers renew their slots; the reader and local requests arm per operation.
@@ -201,16 +207,16 @@ def run_owned(config_path, c, target, runtime, once):
             stop.wait(0.2)
 
     # Prepare the fixed worker group before exposing either local endpoint.
-    workers = [
-        ("sms-sender", engine.messages.run, engine.transport.send, engine.lock, stop),
-        ("sms-incoming", incoming.run, stop),
-        ("counter-snapshots", save_counters),
-        ("system-diagnostics", engine.system_information.run, stop),
-        ("communication-progress", progress),
+    workers: list[tuple[str, Callable, tuple]] = [
+        ("sms-sender", engine.messages.run, (engine.transport.send, engine.lock, stop)),
+        ("sms-incoming", incoming.run, (stop,)),
+        ("counter-snapshots", save_counters, ()),
+        ("system-diagnostics", engine.system_information.run, (stop,)),
+        ("communication-progress", progress, ()),
     ]
     sender, receiver, writer, diagnostic_worker, progress_worker = [
-        threading.Thread(target=run_worker, args=worker, name=worker[0], daemon=True)
-        for worker in workers
+        threading.Thread(target=run_worker, args=(name, work, *args), name=name, daemon=True)
+        for name, work, args in workers
     ]
     listeners = []
     started = []
@@ -238,7 +244,7 @@ def run_owned(config_path, c, target, runtime, once):
             if not engine.monitor_setup.out_of_service or engine.monitor_setup.reinitializing():
                 engine.deadlines.arm(READER)
                 try:
-                    record = read_once(c)
+                    record = read(c)
                 finally:
                     engine.deadlines.finish(READER)
                 if stop.is_set():
@@ -262,7 +268,7 @@ def run_owned(config_path, c, target, runtime, once):
                 "plan_id": plan_id,
             }
             write_text_report(
-                Path(c["volatile_directory"]) / "health.json", json.dumps(report), 512
+                Path(c["volatile_directory"]) / HEALTH_REPORT, json.dumps(report), 512
             )
             # Aim for start-to-start poll cadence, accounting for reader time.
             # An Event makes the remaining wait interruptible during shutdown.
@@ -279,7 +285,7 @@ def run_owned(config_path, c, target, runtime, once):
         if not engine.deadlines.close():
             # Recovery already owns this exit. Its RAM report is best effort.
             engine.deadlines.thread.join(timeout=remaining())
-            os._exit(86)
+            os._exit(MonitorExit.STALLED)
         clean = True
         for listener in listeners:
             try:
@@ -311,7 +317,7 @@ def run_owned(config_path, c, target, runtime, once):
             # The process, not a surviving daemon thread, owns these locks.
             # Do not checkpoint or publish a graceful stop with an active worker.
             print("Monitor shutdown incomplete; forced process exit", file=sys.stderr, flush=True)
-            os._exit(87)
+            os._exit(MonitorExit.INCOMPLETE_SHUTDOWN)
         system_information.command_stop = previous_command_stop
     if worker_failed.is_set() or command_cleanup_failed.is_set():
         raise SystemExit(1)
@@ -324,7 +330,7 @@ def run_owned(config_path, c, target, runtime, once):
     engine.publish()
     if engine.manual_reboot.requested:
         # The owning service must first disarm its firmware watchdog, then reboot.
-        raise SystemExit(85)
+        raise SystemExit(MonitorExit.MANUAL_REBOOT)
 
 
 if __name__ == "__main__":

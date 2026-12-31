@@ -6,7 +6,7 @@ from unittest.mock import patch
 from core.stall_watch import MAIN
 from simulator_link.fixture_input import Feed, Source, GAP, UNAVAILABLE, source_for
 from targets.simulator.introduction import IntroductionSession
-from targets.simulator.simulation_clock import read_control
+from targets.simulator.simulation_clock import read_control, view
 from tests.simulator_fixture import SimulatorPair
 
 
@@ -30,7 +30,7 @@ def snapshot(second=10, word=0x140, events=(), run="A", total=None):
             monitor={"alarms": ["wrong"]},
         ),
         total=len(events) if total is None else total,
-        events=[dict(id=i + 1, kind="DAS", second=t, word=w) for i, (t, w) in enumerate(events)],
+        events=[dict(id=i + 1, second=t, word=w) for i, (t, w) in enumerate(events)],
     )
 
 
@@ -45,6 +45,24 @@ class LinkTests(SimulatorPair):
         self.engine.subscriptions.command("+12065550101", "SUBSCRIBE Morgan")
         with patch.object(self.feed, "adopt"):
             self.link.select(self.pair, 0, self.feed)
+
+    def test_clock_and_applied_inputs_share_one_instant(self):
+        """Advance during page assembly. The reported time and fixture cursor must agree."""
+        session = IntroductionSession(self.paths, lambda _: self.pair, None, None)
+        session.input_source = self.link
+        before = self.pair.clock.wall
+
+        def progress():
+            """Model a poll while the page is reading introductory presentation state."""
+            with self.pair.clock.lock:
+                self.feed.advance(self.pair, snapshot(11))
+            return {}
+
+        with patch.object(session, "snapshot", side_effect=progress):
+            page = view(self.c)
+        cursor = page["fixture"]
+        self.assertEqual(self.pair.clock.wall, before + 1)
+        self.assertEqual(page["now"] - before, cursor["second"] - cursor["lag"] - 10)
 
     def test_private_source(self):
         """A missing test address must never fall back to the workstation's live session."""
@@ -136,6 +154,20 @@ class LinkTests(SimulatorPair):
             before, (self.link.snapshot(), self.pair.clock.wall, read_control(self.c)["rate"])
         )
 
+    def test_only_raw_words_affect_monitor_readings(self):
+        """Absent or contradictory diagnostic fields cannot change a single poll."""
+        packet = snapshot()
+        clean = snapshot()
+        clean["state"] = {
+            k: clean["state"][k]
+            for k in ("run", "calendar", "wall", "zone", "second", "word", "speed")
+        }
+        expected = Feed(8090, clean)
+        packet["state"].update(faults={"power": True}, running=None, level="bad", mode="faults")
+        other = Feed(8090, packet)
+        self.assertEqual(other.snapshot(), expected.snapshot())
+        self.assertEqual(other.records(), expected.records())
+
     def test_fractional_speed(self):
         """Continuous speed changes must not relax the whole-second observation boundary."""
         data = snapshot(11)
@@ -148,6 +180,33 @@ class LinkTests(SimulatorPair):
                 Feed(8090, data)
         with self.assertRaises(ValueError):
             Feed(8090, snapshot(11.5))
+
+    def test_admin_cannot_insert_a_local_poll(self):
+        """Two fixture highs must confirm even when a browser cancels a visit in between."""
+        with (
+            self.pair.clock.lock,
+            patch.object(self.lift.session, "observe", wraps=self.lift.session.observe) as polls,
+        ):
+            edge = [(11, 0x1FF)]
+            self.feed.advance(self.pair, snapshot(11, 0x1FF, edge))
+            self.lift.web_admin("plumber", {"argument": "CANCEL"}, self.engine.control.csrf)
+            self.feed.advance(self.pair, None)
+            self.assertEqual(polls.call_count, 1)
+            self.assertFalse(self._stop_texts())
+            self.feed.advance(self.pair, snapshot(12, 0x1FF, edge))
+            self.assertEqual(polls.call_count, 2)
+            self.assertEqual(len(self._stop_texts()), 1)
+            self.feed.advance(self.pair, {})
+            self.lift.web_admin("plumber", {"argument": "CANCEL"}, self.engine.control.csrf)
+            self.assertEqual(polls.call_count, 2)
+
+    def _stop_texts(self) -> list[str]:
+        """Check only messages that reached the test phone."""
+        return [
+            item["message"]
+            for item in self.lift.phone_snapshot()["messages"]
+            if "STOP WATER USE" in item["message"]
+        ]
 
     def test_between_refreshes(self):
         """Deliver both edges of a short hold even when the next snapshot is healthy."""
@@ -174,10 +233,10 @@ class LinkTests(SimulatorPair):
                     for m in self.lift.phone_snapshot()["messages"]
                 )
             )
-            # The mismatch qualifies at 16. The household warning waits another 30 seconds.
-            self.feed.advance(self.pair, snapshot(46, 0x15C, total=2))
+            # Confirm at 12, diagnose at 17 and allow 30 seconds for the household warning.
+            self.feed.advance(self.pair, snapshot(47, 0x15C, total=2))
             self.assertFalse(self.feed.error)
-            while self.feed.second < 46:
+            while self.feed.second < 47:
                 self.feed.advance(self.pair, None)
             self.assertTrue(
                 any(
@@ -187,10 +246,29 @@ class LinkTests(SimulatorPair):
             )
             self.link.select(self.pair, 1, None)
             self.assertIs(self.engine, self.lift.engine)
-            self.assertEqual(clock.mono, t + 36)
+            self.assertEqual(clock.mono, t + 37)
             self.assertEqual(read_control(self.c)["rate"], 0)
             with self.assertRaises(ValueError):
                 self.link.select(self.pair, 0, Feed(8090, snapshot()))
+
+    def test_handoff_requires_two_fresh_words(self):
+        """Neither station may count a pre-handoff high as the first fixture reading."""
+        with self.pair.clock.lock:
+            self.feed.advance(self.pair, snapshot(11, 0x1FF, [(11, 0x1FF)]))
+            self.link.select(self.pair, 1, None)
+            packet = simultaneous(12, [(12, 0x1FF)], [(12, 0x106)])
+            feed = Feed(8090, packet, "both")
+            with patch.object(feed, "adopt"):
+                self.link.select(self.pair, 2, feed)
+            self.assertFalse(self._stop_texts())
+            with (
+                patch.object(self.lift, "acquire", side_effect=AssertionError("Local lift")),
+                patch.object(self.sand, "acquire", side_effect=AssertionError("Local filter")),
+            ):
+                self.pair.drain(read_control(self.c))
+                self.assertFalse(self._stop_texts())
+                feed.advance(self.pair, simultaneous(13, [(12, 0x1FF)], [(12, 0x106)]))
+            self.assertEqual(len(self._stop_texts()), 1)
 
     def test_lost_then_recovered(self):
         """Suspend elapsed time, keep host deadlines serviced and pick up only contiguous data."""
@@ -210,7 +288,10 @@ class LinkTests(SimulatorPair):
 
     def test_missing_evidence(self):
         """A new fixture, missing history, bad command or partial batch cannot trigger a handoff."""
+        mixed = snapshot(11, 0x1FF, [(11, 0x1FF)])
+        mixed["events"][0]["kind"] = "Experiment"
         for invalid in (
+            mixed,
             snapshot(9),
             snapshot(12, run="B"),
             snapshot(12, total=513),
@@ -283,11 +364,18 @@ class PairedInputTests(SimulatorPair):
             for n in range(1, 5):
                 feed.advance(self.pair, simultaneous(10 + n, lake[:n], sand[:n]))
                 self.assertFalse(feed.error)
-                self.assertIs(a.engine.s["inputs"]["shunt_trip_voltage"], n in (1, 3))
-                self.assertIs(a.engine.s["inputs"]["high_water"], n < 4)
-                self.assertIs(b.engine.s["inputs"]["s1_request"], n == 2)
-                self.assertIs(b.engine.s["inputs"]["s2_request"], n == 4)
+                self.assertIs(a.source_record["inputs"]["shunt_trip_voltage"], n in (1, 3))
+                self.assertIs(a.source_record["inputs"]["high_water"], n < 4)
+                self.assertIs(b.source_record["inputs"]["s1_request"], n == 2)
+                self.assertIs(b.source_record["inputs"]["s2_request"], n == 4)
                 self.assertNotIn("shunt_trip_voltage", b.engine.s["inputs"])
+                self.assertIs(a.engine.s["inputs"]["high_water"], n >= 2)
+                self.assertFalse(a.engine.s["inputs"].get("shunt_trip_voltage"))
+                self.assertFalse(b.engine.s["inputs"]["s1_request"])
+                self.assertFalse(b.engine.s["inputs"]["s2_request"])
+            feed.advance(self.pair, simultaneous(15, lake, sand))
+            self.assertFalse(a.engine.s["inputs"]["high_water"])
+            self.assertTrue(b.engine.s["inputs"]["s2_request"])
             self.assertNotIn(
                 "shunt_trip_voltage", Feed(8090, snapshot()).records()["lakeside"]["inputs"]
             )

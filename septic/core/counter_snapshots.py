@@ -12,6 +12,7 @@ import binascii
 import json
 import math
 from pathlib import Path
+from core.installation_files import COUNTER_FILES
 from core.daily_status import validate_schedule
 from core.pumping_activity import validate_activity
 import threading
@@ -136,7 +137,7 @@ class CounterSnapshots:
                 raise ValueError("Snapshot intervals must be positive and finite")
         self.directory = Path(directory).expanduser()
         self.storage, self.interval, self.retry = storage, interval, retry
-        self.paths = [self.directory / "counters-a.txt", self.directory / "counters-b.txt"]
+        self.paths = [self.directory / name for name in COUNTER_FILES]
         # Administrative reset checkpoints both generations while retaining ownership.
         self.lock = threading.RLock()
         self.retired = False

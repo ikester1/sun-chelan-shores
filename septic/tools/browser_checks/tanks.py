@@ -307,7 +307,7 @@ def check_presentation_review(browser, bases):
                     lines,
                 )
             view.screenshot(path=str(artifact / ("welcome-" + str(width) + ".png")))
-        view.get_by_role("button", name="Let’s Get Started!", exact=True).click(timeout=60000)
+        view.get_by_role("button", name="Explore the equipment →", exact=True).click(timeout=60000)
         view.locator("#water-view").wait_for(state="visible")
         assert view.locator("#intro-system-image").is_hidden()
         view.wait_for_function(

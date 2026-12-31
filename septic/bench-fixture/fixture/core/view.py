@@ -1,9 +1,14 @@
 """The same station observations, meter edges and graphical controls on both targets."""
 
-from fixture.core.lakeside import GALLON, HEAVY_GPM
+from fixture.core.lakeside import GALLON, HEAVY_GPM, SELECTORS
 from fixture.core.planner import FORMAT, LIMIT, MAX_SPAN, plan_flow
 
 FLOW_NAMES = {"normal": "Normal", "exercise": "Accelerated", "heavy": "Heavy usage"}
+HANDLES = {
+    "switch1": "Pump 1 switch",
+    "switch2": "Pump 2 switch",
+    "alternator": "Alternating relay",
+}
 
 
 def label(value):
@@ -23,6 +28,8 @@ def inflow(tank) -> str:
         return "%d gal/min · stress test" % HEAVY_GPM
     if tank.faults:
         return "Normal inflow during failure"
+    if tank.manual:
+        return "Normal inflow with manual settings"
     if tank.recovering:
         return "Normal inflow during recovery"
     if (
@@ -44,6 +51,7 @@ def station(tank) -> dict:
         inflow=inflow(tank),
         inflow_until=tank.inflow_until,
         level=round(tank.volume / tank.per_inch, 2),
+        net_gpm=tank.net_gpm,
         depth=tank.capacity / tank.per_inch,
         rise={k: v / tank.per_inch for k, v in tank.rise.items()},
         fall={k: v / tank.per_inch for k, v in tank.fall.items()},
@@ -51,6 +59,7 @@ def station(tank) -> dict:
         contacts=tank.contacts,
         running=panel.running,
         calls=panel.coils,
+        positions={part: tank.position(part) for part in SELECTORS},
         faults=tank.faults,
         expiry=tank.expiry,
         word=panel.word,
@@ -115,6 +124,7 @@ class StationView:
             inflow_until=tank.inflow_until,
             speed=speed,
             run_speed=self.run.speed,
+            selection=tank.last_selection,
             faults=dict(tank.faults),
             plan=plan.state,
             rows=[r.copy() for r in plan.rows],
@@ -126,7 +136,17 @@ class StationView:
         for row in changes["rows"]:
             row.pop("was_on", None)
         before = self.previous
-        controls = ("mode", "flow", "inflow_until", "speed", "run_speed", "faults", "rows", "plan")
+        controls = (
+            "mode",
+            "flow",
+            "inflow_until",
+            "speed",
+            "run_speed",
+            "selection",
+            "faults",
+            "rows",
+            "plan",
+        )
         if any(before.get(k) != changes[k] for k in controls):
             self.revision += 1
         if changes != before:
@@ -167,6 +187,9 @@ class StationView:
 
     def _transitions(self, before, now):
         """Keep fault and float transitions independent of the monitor's diagnostics."""
+        if before.get("selection") != now["selection"]:
+            _, part, position = now["selection"]
+            self._event("Station", "Operator set " + HANDLES[part] + " to " + position.upper())
         for key in ("wet", "faults"):
             old = before.get(key, {})
             for part in sorted(set(old) | set(now[key])):
@@ -239,6 +262,8 @@ class StationView:
             self.run.session.edit(data["index"], data["row"])
         elif op == "cancel":
             self.run.change(("cancel",))
+        elif op == "select":
+            self.run.change(("select", data["part"], data["position"]))
         elif op == "restore":
             self.run.change(("restore", data["part"]))
         elif op == "fail":

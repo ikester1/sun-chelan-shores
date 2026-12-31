@@ -5,6 +5,11 @@ Adapters follow the contract in core/target_protocol.py, checked on first select
 """
 
 from importlib import import_module
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from core.interfaces import Storage, SmsTransport
+
 from core.target_protocol import check, hook, check_provider, check_transport
 
 from core.build_target import (
@@ -37,7 +42,7 @@ def capable(config, capability):
 
 
 # Let an adapter supply host storage, retaining Linux as the installed default.
-def storage_for(config):
+def storage_for(config: dict) -> "Storage":
     adapter = target_for(config)  # Refuse unsupported hardware before creating any files.
     factory = hook(adapter, "create_storage")
     if factory is not None:
@@ -58,7 +63,7 @@ def storage_for(config):
 
 
 # Create the selected target’s SMS transport.
-def sms_for(config):
+def sms_for(config: dict) -> "SmsTransport":
     target = target_for(config)
     factory = hook(target, "create_transport")
     return check_transport(factory(config) if factory is not None else target)

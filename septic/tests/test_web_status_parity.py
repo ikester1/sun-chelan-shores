@@ -52,17 +52,11 @@ class WebStatusParityTests(StandaloneDelivery):
                     if mode == "recovery":
                         state["alarms"] = {"high_water": {}}
                         state["high_water_condition"] = {"active": False}
-                    self.e.homeowner.web_result = {
-                        "sequence": self.e.sample_sequence - 1,
-                        "remote": None,
-                        "brief": False,
-                        "weekly": False,
-                        "at": 0,
-                    }
                     with patch.object(self.e, "snapshot", return_value=state):
+                        self.control.visitor("visitor_status")
                         web = self.control.visitor("visitor_state")
                         service = self.control.handle("state")
-                        expected = sms_text.status_report(state, refreshed=(True, True))
+                        expected = sms_text.status_report(state, peer_replied=True)
                         self.assertEqual(web["status"], expected)
                         self.assertEqual(service["status_text"], expected)
                         self.assertEqual(
@@ -111,12 +105,10 @@ class WebStatusParityTests(StandaloneDelivery):
     # A completed web check has no private subscriber, weekly broadcast or progress-text side effect.
     def test_local_web_request_is_bounded_and_never_sends_sms(self):
         before = len(self.e.outbox)
-        self.e.homeowner.request_web()
         for _ in range(110):
-            self.e.homeowner.request_web()
-        self.assertEqual(len(self.e.homeowner.pending), 1)
-        self.clock.t = 1
-        self.e.step({"ok": True, "inputs": self.normal})
+            result = self.e.homeowner.request_web()
+            self.assertFalse(result["checking"])
+            self.assertEqual(result["advice"], "normal")
         self.assertFalse(self.e.homeowner.web_status()["checking"])
         self.assertEqual(len(self.e.outbox), before)
         self.assertEqual(self.e.homeowner.pending, {})

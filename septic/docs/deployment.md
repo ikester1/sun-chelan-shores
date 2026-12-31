@@ -16,7 +16,10 @@ The procedure for a factory-new ICR-3241W still needs a bench test.
    router use `/module/septic_monitor/index.cgi` at the configured HTTPS address.
 
 Use the [Monitor Installation & Service Guide](../../guides/monitor_service_guide.pdf)
-for the full field procedure, including new-router preparation.
+for installation worksheets and service checks. New-router preparation
+still needs [hardware qualification](engineering/hardware-bring-up.md) and
+[complete instructions](../../TODO.md#documentation). Verify the serial device
+on the bench before assigning it. The release leaves that path blank.
 
 Firmware calls `etc/install`, `etc/init defaults` and `etc/init start`.
 Installation seeds an empty data directory. Defaults leaves site records alone.

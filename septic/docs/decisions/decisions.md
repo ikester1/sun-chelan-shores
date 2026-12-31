@@ -38,6 +38,20 @@ overlap, prefer a clear, conservative instruction over special wording for
 every combination. Preserve [STOP priority and recovery evidence](../requirements/requirements.md#water-level-warnings-and-recovery)
 and [checks before sending](../requirements/requirements.md#automatic-recovery-send-time-claims).
 
+## Confirming Panel Conditions
+
+Two independently settled signals can briefly disagree when one changes
+before the other. Check the complete [panel condition](../requirements/requirements.md#panel-alarm-qualification)
+on successive confirmed polls before recording a problem or issuing the
+both-OFF warning. This also protects LOG when a brief conflict ends
+before a household text is due. High Water has its own input and needs
+no corroborating signal.
+
+Keep elapsed response time for a pump or supply fault. A request can
+precede a current indication. Once a missed response qualifies, seeing
+current alone cannot resolve the concern. The allowance is a design
+choice pending field measurements.
+
 ## Timing Household Notices
 
 A brief control interruption can end before anyone needs to act.
@@ -561,8 +575,10 @@ or Sand Filter's notice. Do not add delivery machinery to promise otherwise.
 
 ### STATUS and Service Information
 
-* STATUS checks fresh local and peer evidence and returns one result. The check
-uses a five-minute freshness limit and up to 30 seconds plus cellular delivery.
+* STATUS uses the latest confirmed local state immediately. Waiting for one
+more poll cannot guarantee that a change has settled. A paired monitor
+still requests a current report because routine partner exchanges are much
+less frequent than local polls. Apply the [reading age and response limits](../requirements/requirements.md#monitoring).
 See [Slow Request Progress Notice](../requirements/requirements.md#slow-request-progress-notice)
 for the one interim notice on slow requests.
 * Keep existing repeat handling: the same phone's STATUS while its check is pending

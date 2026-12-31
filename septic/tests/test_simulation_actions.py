@@ -142,6 +142,7 @@ class SimulationActionTests(SimulatorPair):
         self.assertIn("high_water", self.pair.clock.physical.signal_overrides["sand"])
         self.pair.reset()
 
+        self.pair.advance()  # Ordinary paused polling confirms the reset plant.
         state = read_control(self.c)
         self.assertEqual(state["faults"], {})
         self.assertFalse(state.get("manual_physics", False))

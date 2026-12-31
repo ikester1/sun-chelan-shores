@@ -152,14 +152,17 @@ class AdministratorTests(unittest.TestCase):
     # Restricted clears must preserve ended history until an authorized clear.
     def test_status_clear_authorization_and_active_warning(self):
         engine = Engine(self.config)
+        engine.step(sample(high_water=True), 999, -1)
         engine.step(sample(high_water=True), 1000, 0)
         engine.step(sample(), 1001, 1)
+        engine.step(sample(), 1002, 2)
         self.assertIn("permission", engine.receive_sms(A, "STATUS CLEAR"))
         self.assertIsNotNone(engine.s["high_water_condition"])
         engine.subscriptions.set_administrator(A, True)
         self.assertIn("cleared", engine.receive_sms(A, "STATUS CLEAR"))
         self.assertFalse(engine.s["high_water_condition"]["active"])
-        engine.step(sample(high_water=True), 1002, 2)
+        engine.step(sample(high_water=True), 1003, 3)
+        engine.step(sample(high_water=True), 1004, 4)
         engine.receive_sms(A, "STATUS CLEAR")
         self.assertIn("high_water", engine.s["alarms"])
         self.assertTrue(engine.s["high_water_condition"]["active"])
@@ -207,6 +210,7 @@ class AdministratorTests(unittest.TestCase):
         )
         control.handle("administrator", {"number": B, "granted": False}, control.csrf)
         self.assertEqual(len(engine.subscriptions.load()), 3)
+        engine.step(sample(high_water=True), 999, -1)
         engine.step(sample(high_water=True), 1000, 0)
         control.handle("clear_history", {}, control.csrf)
         self.assertIn("high_water", engine.s["alarms"])
@@ -303,6 +307,38 @@ class AdministratorTests(unittest.TestCase):
             control.handle("subscription", removal, control.csrf)
             notify.assert_called_once_with()
         self.assertNotIn(A, engine.subscriptions.load())
+
+    def test_concurrent_totals_confirmation(self):
+        """Two requests racing the expiry check must admit only one counter reset."""
+        engine = Engine(self.config, clock=Clock())
+        control = Control(engine, self.path)
+        prompt = control.handle("reset_totals", {}, control.csrf)
+        entered, release = Event(), Event()
+
+        def expiry_check():
+            """Stop the first request between loading the code and consuming it."""
+            entered.set()
+            self.assertTrue(release.wait(5))
+            return 0
+
+        with (
+            concurrent.futures.ThreadPoolExecutor(2) as pool,
+            patch.object(engine.clock, "monotonic", side_effect=expiry_check),
+            patch.object(engine, "reset_totals", return_value="done") as reset,
+        ):
+            first = pool.submit(control.handle, "reset_totals", prompt, control.csrf)
+            try:
+                self.assertTrue(entered.wait(3))
+                second = pool.submit(control.handle, "reset_totals", prompt, control.csrf)
+                if control.lock.acquire(blocking=False):
+                    control.lock.release()
+                    self.fail("The pending reset was visible to a second request")
+            finally:
+                release.set()
+            self.assertEqual(first.result(timeout=3)["message"], "done")
+            with self.assertRaisesRegex(ValueError, "invalid"):
+                second.result(timeout=3)
+            reset.assert_called_once_with()
 
     # The five-minute reset code works at the deadline, expires after it and cannot be reused.
     def test_totals_confirmation_deadline_and_reuse(self):

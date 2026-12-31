@@ -270,6 +270,21 @@ class PumpingWatchTests(StandaloneStation):
         )
         self.assertFalse(self.c.get("_restart_required", False))
 
+    def test_switch_change_restarts_response_check(self) -> None:
+        """A one-OFF timer cannot count as a both-OFF observation or vice versa."""
+        self.e.control.pump_mode(1, "off")
+        self.demand(0)
+        self.demand(4)
+        self.e.control.pump_mode(2, "off")
+        self.demand(5)
+        self.assertIsNone(self.e.relay_warning)
+        self.e.control.pump_mode(2, "auto")
+        self.demand(6)
+        self.demand(10)
+        self.assertIsNone(self.e.relay_warning)
+        self.demand(11)
+        self.assertEqual(self.e.relay_warning["settings"], ("off", "auto"))
+
     # A declared OFF pump still warns when its contactor indicates operation.
     def test_off_pump_indication_and_high_water(self):
         self.e.receive_sms(self.admin, "PUMP 1 OFF")

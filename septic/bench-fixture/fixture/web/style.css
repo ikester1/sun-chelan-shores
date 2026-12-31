@@ -2,6 +2,7 @@
 *{box-sizing:border-box}
 body,h1,h2,p{margin:0}
 [hidden],.icons{display:none!important}
+main.awaiting > :not(#offline){visibility:hidden}
 svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
 button,select,input{font:inherit;color:inherit;background:white;border:1px solid #c9d7dd;border-radius:9px;padding:9px 14px;min-height:44px;min-width:0}
 button,select{cursor:pointer;touch-action:manipulation}

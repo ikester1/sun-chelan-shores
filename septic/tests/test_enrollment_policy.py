@@ -207,11 +207,11 @@ class EnrollmentPolicyTests(unittest.TestCase):
     # Welcome uses the brief formatter, one recipient and fresh observations, not detailed STATUS.
     def test_welcome_is_brief_once_and_not_broadcast(self):
         self.engine.step(sample())
+        self.engine.step(sample())
+        self.engine.outbox.clear()
         reply = self.engine.receive_sms(A, "SUBSCRIBE Bill")
         self.assertNotIn("UPDATES ON", reply)
         self.assertIn("You are subscribed as Bill.", reply)
-        self.engine.outbox.clear()
-        self.engine.step(sample())
         summaries = [
             m for m in self.engine.outbox if m["recipient"] == A and REASSURANCE in m["message"]
         ]

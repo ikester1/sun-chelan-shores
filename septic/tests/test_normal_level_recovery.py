@@ -2,7 +2,7 @@
 
 import unittest
 from unittest.mock import patch
-from core.monitoring_engine import Engine
+from tests.observations import SettledEngine
 from core.homeowner_status import RECOVERED
 from tests.private_station import Clock, private_root, standalone
 from tests.observations import hold_inputs, sample, sand
@@ -14,7 +14,7 @@ class NormalLevelRecoveryTests(unittest.TestCase):
         self.c = standalone(private_root(self))
         self.c["recipients"] = ["+12065550101"]
         self.clock = Clock()
-        self.engine = Engine(self.c, clock=self.clock)
+        self.engine = SettledEngine(self.c, clock=self.clock)
 
     # Feed a fresh valid observation with controlled elapsed time.
     def step(self, t, **changes):
@@ -63,7 +63,7 @@ class NormalLevelRecoveryTests(unittest.TestCase):
     # Sand Filter recovery waits for Stop when raw Lead is not observed.
     def test_sand_filter_waits_for_stop_and_latch_clear(self):
         self.c["panel_profile"] = "sand_filter"
-        self.engine = Engine(self.c, clock=self.clock)
+        self.engine = SettledEngine(self.c, clock=self.clock)
         self.step(
             0,
             high_water=True,
@@ -95,17 +95,19 @@ class NormalLevelRecoveryTests(unittest.TestCase):
     # Both consumers share one qualification update; invalid reads cannot advance it.
     def test_qualification_has_one_owner_per_sample(self):
         with patch.object(
-            self.engine, "qualify_normal_level", wraps=self.engine.qualify_normal_level
+            self.engine.water_levels, "observe", wraps=self.engine.water_levels.observe
         ) as qualify:
             self.step(0, lead_request=True, s1_request=True, s2_request=True, high_water=True)
-            self.assertEqual(qualify.call_count, 1)
+            levels = ["normal", "relief"]
+            self.assertEqual([c.args[0] for c in qualify.call_args_list], levels)
             self.step(1)
-            self.assertEqual(qualify.call_count, 2)
-            self.assertEqual(self.engine.high_water_clear_since, 1)
+            self.assertEqual([c.args[0] for c in qualify.call_args_list], levels * 2)
+            self.assertEqual(self.engine.water_levels["normal"], 1)
+            qualify.reset_mock()
             self.clock.t = 2
             self.engine.step({"ok": False})
-            self.assertEqual(qualify.call_count, 2)
-            self.assertIsNone(self.engine.high_water_clear_since)
+            qualify.assert_not_called()
+            self.assertFalse(self.engine.water_levels)
             self.step(3)
-            self.assertEqual(qualify.call_count, 3)
-            self.assertEqual(self.engine.high_water_clear_since, 3)
+            self.assertEqual([c.args[0] for c in qualify.call_args_list], levels)
+            self.assertEqual(self.engine.water_levels["normal"], 3)

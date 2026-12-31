@@ -2,7 +2,7 @@
 
 import unittest
 from unittest.mock import patch
-from core.monitoring_engine import Engine
+from tests.observations import SettledEngine
 from core.homeowner_status import RECOVERED, HIGH_FELL, HIGH_RECOVERING, homeowner_message
 from core.panel_inputs import names_for
 from core.sms_text import ALARM_TEXT, alarm_message, LAG_CLEARED, report_text, warning_context
@@ -21,7 +21,7 @@ class LagAdvisoryTests(unittest.TestCase):
         c = standalone(self.folder, sand=sand)
         c.update(recipients=["+12065550101"], long_run_seconds=7200)
         c["panel"]["pump_modes"] = {"pump1": "unknown", "pump2": "unknown"}
-        self.e = Engine(c, clock=self.clock)
+        self.e = SettledEngine(c, clock=self.clock)
         self.e.subscriptions.command("+12065550101", "UPDATES OFF")
         self.sand = sand
 

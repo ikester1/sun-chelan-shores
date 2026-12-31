@@ -46,6 +46,24 @@ class LocalAccessTests(unittest.TestCase):
             adapter.start(SimpleNamespace(c={"local_wifi_enabled": False}), None)()
             start.assert_not_called()
 
+    def test_slow_headers_expire_even_with_continuous_input(self):
+        """Each underlying read must honor the original deadline, including within a line."""
+        import io
+        from targets.advantech.local_wifi import _TimedInput
+
+        class Trickle(io.BytesIO):
+            """Supply one more byte on every socket read without triggering idle timeout."""
+
+            def readinto(self, buffer):
+                """Keep the request line open across the deadline."""
+                return super().readinto(memoryview(buffer)[:1])
+
+        peer = SimpleNamespace(settimeout=lambda value: None)
+        with patch("targets.advantech.local_wifi.time.monotonic", side_effect=[0, 1, 9, 11]):
+            with io.BufferedReader(_TimedInput(Trickle(b"GET /"), peer)) as reader:
+                with self.assertRaises(TimeoutError):
+                    reader.readline()
+
     def test_listener_binds_fixed_port(self):
         from targets.advantech.local_wifi import start_listener
 

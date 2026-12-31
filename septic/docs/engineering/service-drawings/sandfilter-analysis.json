@@ -2663,7 +2663,7 @@
  "limits": [
   "Local panel has no documented horn.",
   "Motor current does not prove rotation or delivered flow.",
-  "Offline monitor replay assumes documented pickoffs, continuous sampling and AUTO recorded."
+  "Offline monitor replay uses documented pickoffs, AUTO and one poll per second through five seconds after the final command."
  ],
  "operation": [
   {
@@ -4698,7 +4698,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -4711,7 +4711,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -5136,7 +5136,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 28
+       "second": 26
       },
       {
        "alarms": [
@@ -5148,7 +5148,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. A pump didn't start and should be checked."
         }
        ],
-       "second": 60
+       "second": 56
       },
       {
        "alarms": [
@@ -5161,7 +5161,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -5175,7 +5175,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -5586,7 +5586,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -5599,7 +5599,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -6010,7 +6010,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -6023,7 +6023,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -6923,7 +6923,7 @@
         "float_sequence"
        ],
        "queued": [],
-       "second": 24
+       "second": 23
       },
       {
        "alarms": [
@@ -6935,7 +6935,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The monitor can't reliably tell how full the septic tank is. The septic system should be checked."
         }
        ],
-       "second": 56
+       "second": 53
       },
       {
        "alarms": [
@@ -6948,7 +6948,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -6962,7 +6962,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -7363,7 +7363,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -7376,7 +7376,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -8493,7 +8493,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 0
+       "second": 2
       },
       {
        "alarms": [
@@ -8517,7 +8517,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Reminder: The septic tank level is unusually low. A plumber should check it.\n  First noticed 1 hour ago."
         }
        ],
-       "second": 3600
+       "second": 3602
       }
      ],
      "states": [
@@ -8858,7 +8858,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 28
+       "second": 26
       },
       {
        "alarms": [
@@ -8870,7 +8870,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. A pump didn't start and should be checked."
         }
        ],
-       "second": 60
+       "second": 56
       },
       {
        "alarms": [
@@ -8883,7 +8883,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -8897,7 +8897,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -9313,7 +9313,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 28
+       "second": 26
       },
       {
        "alarms": [
@@ -9325,7 +9325,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. A pump didn't start and should be checked."
         }
        ],
-       "second": 60
+       "second": 56
       },
       {
        "alarms": [
@@ -9338,7 +9338,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -9352,7 +9352,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -9934,7 +9934,7 @@
         "automatic_supply_failure"
        ],
        "queued": [],
-       "second": 8
+       "second": 6
       },
       {
        "alarms": [
@@ -9946,7 +9946,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The pumps could not start automatically. A plumber should check the system."
         }
        ],
-       "second": 40
+       "second": 36
       },
       {
        "alarms": [
@@ -9958,7 +9958,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Reminder: Please limit water use. The pumps could not start automatically. A plumber should check the system.\n  First noticed 1 hour ago."
         }
        ],
-       "second": 3608
+       "second": 3606
       }
      ],
      "states": [
@@ -10297,7 +10297,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -10310,7 +10310,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -10780,7 +10780,7 @@
         "float_sequence"
        ],
        "queued": [],
-       "second": 564
+       "second": 562
       },
       {
        "alarms": [
@@ -10792,7 +10792,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The monitor can't reliably tell how full the septic tank is. The septic system should be checked."
         }
        ],
-       "second": 596
+       "second": 592
       },
       {
        "alarms": [
@@ -10805,7 +10805,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -10819,7 +10819,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -11213,7 +11213,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -11226,7 +11226,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -11639,7 +11639,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -11652,7 +11652,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -12100,7 +12100,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -12113,7 +12113,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -12519,7 +12519,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -12532,7 +12532,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -12948,7 +12948,7 @@
         "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
        }
       ],
-      "second": 1824
+      "second": 1822
      },
      {
       "alarms": [
@@ -12961,7 +12961,7 @@
         "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
        }
       ],
-      "second": 2724
+      "second": 2722
      }
     ],
     "states": [
@@ -13545,7 +13545,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -13558,7 +13558,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -13978,7 +13978,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -13991,7 +13991,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -14404,7 +14404,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -14417,7 +14417,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -14830,7 +14830,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -14843,7 +14843,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -15743,7 +15743,7 @@
         "float_sequence"
        ],
        "queued": [],
-       "second": 24
+       "second": 23
       },
       {
        "alarms": [
@@ -15755,7 +15755,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The monitor can't reliably tell how full the septic tank is. The septic system should be checked."
         }
        ],
-       "second": 56
+       "second": 53
       },
       {
        "alarms": [
@@ -15768,7 +15768,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -15782,7 +15782,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -16183,7 +16183,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -16196,7 +16196,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -17313,7 +17313,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 0
+       "second": 2
       },
       {
        "alarms": [
@@ -17337,7 +17337,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Reminder: The septic tank level is unusually low. A plumber should check it.\n  First noticed 1 hour ago."
         }
        ],
-       "second": 3600
+       "second": 3602
       }
      ],
      "states": [
@@ -17673,7 +17673,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -17686,7 +17686,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -18103,7 +18103,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -18116,7 +18116,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -18700,7 +18700,7 @@
         "automatic_supply_failure"
        ],
        "queued": [],
-       "second": 8
+       "second": 6
       },
       {
        "alarms": [
@@ -18712,7 +18712,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The pumps could not start automatically. A plumber should check the system."
         }
        ],
-       "second": 40
+       "second": 36
       },
       {
        "alarms": [
@@ -18724,7 +18724,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Reminder: Please limit water use. The pumps could not start automatically. A plumber should check the system.\n  First noticed 1 hour ago."
         }
        ],
-       "second": 3608
+       "second": 3606
       }
      ],
      "states": [
@@ -19063,7 +19063,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -19076,7 +19076,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -19546,7 +19546,7 @@
         "float_sequence"
        ],
        "queued": [],
-       "second": 564
+       "second": 562
       },
       {
        "alarms": [
@@ -19558,7 +19558,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The monitor can't reliably tell how full the septic tank is. The septic system should be checked."
         }
        ],
-       "second": 596
+       "second": 592
       },
       {
        "alarms": [
@@ -19571,7 +19571,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -19585,7 +19585,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -19979,7 +19979,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -19992,7 +19992,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -20405,7 +20405,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -20418,7 +20418,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -20866,7 +20866,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -20879,7 +20879,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -21285,7 +21285,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
         }
        ],
-       "second": 1824
+       "second": 1822
       },
       {
        "alarms": [
@@ -21298,7 +21298,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
         }
        ],
-       "second": 2724
+       "second": 2722
       }
      ],
      "states": [
@@ -21714,7 +21714,7 @@
         "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is higher than usual. Please limit water use and put off showers, laundry and dishwashing."
        }
       ],
-      "second": 1824
+      "second": 1822
      },
      {
       "alarms": [
@@ -21727,7 +21727,7 @@
         "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  Please limit water use. The septic tank level is still high and the system needs checking now."
        }
       ],
-      "second": 2724
+      "second": 2722
      }
     ],
     "states": [
@@ -22253,7 +22253,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -22266,7 +22266,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -22284,13 +22284,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -22300,7 +22310,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -22315,7 +22325,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -22324,7 +22334,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -22611,7 +22621,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -22624,7 +22634,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -22658,7 +22668,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -22668,7 +22678,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -22683,7 +22693,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -22692,7 +22702,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -22966,7 +22976,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -22979,7 +22989,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -22997,13 +23007,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -23013,7 +23033,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -23028,7 +23048,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -23037,7 +23057,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -23347,7 +23367,15 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
+      },
+      {
+       "alarms": [
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
+       "queued": [],
+       "second": 36
       },
       {
        "alarms": [
@@ -23360,7 +23388,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -23368,14 +23396,14 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -23646,7 +23674,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -23659,7 +23687,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -23677,13 +23705,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -23693,7 +23731,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -23708,7 +23746,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -23717,7 +23755,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -24007,7 +24045,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -24020,7 +24058,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -24038,13 +24076,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -24054,7 +24102,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -24069,7 +24117,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -24078,7 +24126,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -24356,7 +24404,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -24369,7 +24417,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -24387,13 +24435,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -24403,7 +24461,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -24418,7 +24476,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -24426,7 +24484,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -24733,7 +24791,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -24746,7 +24804,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -24764,13 +24822,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -24780,7 +24848,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -24795,7 +24863,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -24804,7 +24872,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -25091,7 +25159,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 0
+       "second": 2
       },
       {
        "alarms": [
@@ -25104,7 +25172,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -25127,7 +25195,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 30
+       "second": 32
       },
       {
        "alarms": [
@@ -25147,7 +25215,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -25162,7 +25230,16 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch"
+       ],
+       "queued": [],
+       "second": 51
       },
       {
        "alarms": [
@@ -25172,7 +25249,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 50
+       "second": 52
       }
      ],
      "states": [
@@ -25450,7 +25527,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -25463,7 +25540,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -25497,7 +25574,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -25507,7 +25584,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -25522,7 +25599,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -25531,7 +25608,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -25811,7 +25888,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -25824,7 +25901,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -25858,7 +25935,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -25868,7 +25945,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -25883,7 +25960,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -25892,7 +25969,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -26177,7 +26254,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -26190,7 +26267,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -26208,13 +26285,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -26224,7 +26311,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -26239,7 +26326,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -26248,7 +26335,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -26549,7 +26636,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -26562,7 +26649,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -26591,13 +26678,24 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "automatic_supply_failure",
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -26608,7 +26706,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -26624,7 +26722,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -26634,7 +26732,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -26911,7 +27009,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -26924,7 +27022,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -26942,13 +27040,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -26958,7 +27066,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -26973,7 +27081,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -26982,7 +27090,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -27251,7 +27359,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -27264,7 +27372,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -27282,13 +27390,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -27298,7 +27416,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -27313,7 +27431,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -27322,7 +27440,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -27598,7 +27716,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -27611,7 +27729,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -27629,13 +27747,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -27645,7 +27773,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -27660,7 +27788,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -27669,7 +27797,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -27956,7 +28084,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -27969,7 +28097,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -27987,13 +28115,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -28003,7 +28141,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -28018,7 +28156,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -28027,7 +28165,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -28299,7 +28437,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -28312,7 +28450,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -28330,13 +28468,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -28346,7 +28494,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -28361,7 +28509,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -28370,7 +28518,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -28648,7 +28796,7 @@
        "redundant_off_low_level"
       ],
       "queued": [],
-      "second": 5
+      "second": 7
      },
      {
       "alarms": [
@@ -28661,7 +28809,7 @@
         "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
        }
       ],
-      "second": 10
+      "second": 11
      },
      {
       "alarms": [
@@ -28679,13 +28827,23 @@
        "pump_response_mismatch",
        "redundant_off_low_level"
       ],
+      "queued": [],
+      "second": 36
+     },
+     {
+      "alarms": [
+       "float_sequence",
+       "high_water",
+       "pump_response_mismatch",
+       "redundant_off_low_level"
+      ],
       "queued": [
        {
         "kind": "operational",
         "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
        }
       ],
-      "second": 36
+      "second": 37
      },
      {
       "alarms": [
@@ -28695,7 +28853,7 @@
        "pump_response_mismatch"
       ],
       "queued": [],
-      "second": 40
+      "second": 41
      },
      {
       "alarms": [
@@ -28710,7 +28868,7 @@
         "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
        }
       ],
-      "second": 44
+      "second": 42
      },
      {
       "alarms": [
@@ -28719,7 +28877,7 @@
        "pump_response_mismatch"
       ],
       "queued": [],
-      "second": 50
+      "second": 51
      }
     ],
     "states": [
@@ -29112,7 +29270,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -29125,7 +29283,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -29143,13 +29301,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -29159,7 +29327,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -29174,7 +29342,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -29183,7 +29351,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -29465,7 +29633,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -29478,7 +29646,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -29501,7 +29669,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -29510,7 +29678,7 @@
         "high_water"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -29524,7 +29692,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -29532,7 +29700,7 @@
         "high_water"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -29807,7 +29975,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -29820,7 +29988,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -29838,13 +30006,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -29854,7 +30032,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -29869,7 +30047,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -29878,7 +30056,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -30189,7 +30367,15 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
+      },
+      {
+       "alarms": [
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
+       "queued": [],
+       "second": 36
       },
       {
        "alarms": [
@@ -30202,7 +30388,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nLIMIT WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -30210,14 +30396,14 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -30488,7 +30674,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -30501,7 +30687,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -30519,13 +30705,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -30535,7 +30731,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -30550,7 +30746,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -30559,7 +30755,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -30849,7 +31045,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -30862,7 +31058,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -30880,13 +31076,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -30896,7 +31102,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -30911,7 +31117,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -30920,7 +31126,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -31198,7 +31404,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -31211,7 +31417,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -31229,13 +31435,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -31245,7 +31461,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -31260,7 +31476,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -31268,7 +31484,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -31575,7 +31791,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -31588,7 +31804,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -31606,13 +31822,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -31622,7 +31848,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -31637,7 +31863,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -31646,7 +31872,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -31933,7 +32159,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 0
+       "second": 2
       },
       {
        "alarms": [
@@ -31946,7 +32172,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -31969,7 +32195,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 30
+       "second": 32
       },
       {
        "alarms": [
@@ -31989,7 +32215,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -32004,7 +32230,16 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch"
+       ],
+       "queued": [],
+       "second": 51
       },
       {
        "alarms": [
@@ -32014,7 +32249,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 50
+       "second": 52
       }
      ],
      "states": [
@@ -32287,7 +32522,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -32300,7 +32535,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -32323,7 +32558,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -32332,7 +32567,7 @@
         "high_water"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -32346,7 +32581,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -32354,7 +32589,7 @@
         "high_water"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -32632,7 +32867,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -32645,7 +32880,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -32668,7 +32903,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -32677,7 +32912,7 @@
         "high_water"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -32691,7 +32926,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -32699,7 +32934,7 @@
         "high_water"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -32985,7 +33220,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -32998,7 +33233,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -33016,13 +33251,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -33032,7 +33277,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -33047,7 +33292,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -33056,7 +33301,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -33357,7 +33602,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -33370,7 +33615,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -33399,13 +33644,24 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "automatic_supply_failure",
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -33416,7 +33672,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -33432,7 +33688,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -33442,7 +33698,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -33719,7 +33975,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -33732,7 +33988,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -33750,13 +34006,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -33766,7 +34032,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -33781,7 +34047,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -33790,7 +34056,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -34059,7 +34325,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -34072,7 +34338,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -34090,13 +34356,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -34106,7 +34382,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -34121,7 +34397,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -34130,7 +34406,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -34406,7 +34682,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -34419,7 +34695,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -34437,13 +34713,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -34453,7 +34739,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -34468,7 +34754,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -34477,7 +34763,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -34764,7 +35050,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -34777,7 +35063,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -34795,13 +35081,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -34811,7 +35107,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -34826,7 +35122,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -34835,7 +35131,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -35107,7 +35403,7 @@
         "redundant_off_low_level"
        ],
        "queued": [],
-       "second": 5
+       "second": 7
       },
       {
        "alarms": [
@@ -35120,7 +35416,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
         }
        ],
-       "second": 10
+       "second": 11
       },
       {
        "alarms": [
@@ -35138,13 +35434,23 @@
         "pump_response_mismatch",
         "redundant_off_low_level"
        ],
+       "queued": [],
+       "second": 36
+      },
+      {
+       "alarms": [
+        "float_sequence",
+        "high_water",
+        "pump_response_mismatch",
+        "redundant_off_low_level"
+       ],
        "queued": [
         {
          "kind": "operational",
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
         }
        ],
-       "second": 36
+       "second": 37
       },
       {
        "alarms": [
@@ -35154,7 +35460,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 40
+       "second": 41
       },
       {
        "alarms": [
@@ -35169,7 +35475,7 @@
          "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
         }
        ],
-       "second": 44
+       "second": 42
       },
       {
        "alarms": [
@@ -35178,7 +35484,7 @@
         "pump_response_mismatch"
        ],
        "queued": [],
-       "second": 50
+       "second": 51
       }
      ],
      "states": [
@@ -35456,7 +35762,7 @@
        "redundant_off_low_level"
       ],
       "queued": [],
-      "second": 5
+      "second": 7
      },
      {
       "alarms": [
@@ -35469,7 +35775,7 @@
         "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  Please stop all water use, including flushing toilets. A septic tank is too full.\n  Please alert the other homes and agree who will call the plumber now."
        }
       ],
-      "second": 10
+      "second": 11
      },
      {
       "alarms": [
@@ -35487,13 +35793,23 @@
        "pump_response_mismatch",
        "redundant_off_low_level"
       ],
+      "queued": [],
+      "second": 36
+     },
+     {
+      "alarms": [
+       "float_sequence",
+       "high_water",
+       "pump_response_mismatch",
+       "redundant_off_low_level"
+      ],
       "queued": [
        {
         "kind": "operational",
         "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  The septic tank level is unusually low. A plumber should check it."
        }
       ],
-      "second": 36
+      "second": 37
      },
      {
       "alarms": [
@@ -35503,7 +35819,7 @@
        "pump_response_mismatch"
       ],
       "queued": [],
-      "second": 40
+      "second": 41
      },
      {
       "alarms": [
@@ -35518,7 +35834,7 @@
         "text": "Sun Chelan Shores - Sand Filter\nSTOP WATER USE\n  An earlier tank sensor warning is still unresolved. The septic system should be checked."
        }
       ],
-      "second": 44
+      "second": 42
      },
      {
       "alarms": [
@@ -35527,7 +35843,7 @@
        "pump_response_mismatch"
       ],
       "queued": [],
-      "second": 50
+      "second": 51
      }
     ],
     "states": [
@@ -35801,63 +36117,65 @@
  "scope": "Sand Filter control-circuit analysis",
  "source_fingerprints": {
   "core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "core/administration.py": "f2c48aeb8210dd82a44e2bf2fafaee5f4910a4188da3a75190b52c02f363f0df",
+  "core/administration.py": "19161af753f85c1b5297384e9efd9501dd9a41fe4e3c6cb4a90ae7063c0f7db9",
   "core/alarm_reminders.py": "8fe2655b4e2224cc3d95668bb52d5802459afd813f8986f359fbbc6222702ae8",
-  "core/alert_episodes.py": "479d6dd13f17a62c11da5977b034e307e01a5386e3d2176e005c53c437aa0dc1",
+  "core/alert_episodes.py": "02dd618d466fa9dd0252e33cda22aff81749d93bbc09bdf8065aa414b3a21d9b",
   "core/build_target.py": "38fb76e163fb8c1825bc752f21bd27114969e95203e09c6642db2783ad7baa37",
   "core/clocks.py": "9d9dabf5c7cd5e959d3893207915f5624554001f63234f2a21dc2121ff889b25",
   "core/communication_tests.py": "b5b66daee3cc7ff0ff8a26e1e030ec5c1365bf0948bdce1067367a2236cabcb6",
-  "core/configuration.py": "3e25a2d8f192f04ad89b2f71d94e675437a5b25346c2f85e476c191b228cba2f",
+  "core/configuration.py": "b06c9d30442e5e02cd2bb6d5f02a109703b799df43c1c28a5b143764ccc3deec",
   "core/controller_timing.py": "511b7ebcb2b98cdaaeab5d7808acad40685202eff69a449420dd58dd644c6574",
-  "core/counter_snapshots.py": "da22054015add488af6089d606331f3fe0901920e13a45cd8b82b3a278e9dcb8",
+  "core/counter_snapshots.py": "9dbdb33620247ee62ea83f52a02a94c3880117f50483fa5882666bb895db63dd",
   "core/daily_status.py": "ff210509dfa6bead51f9bdafcea0be18d8a1f24294ca1c349c6ba473071f0ede",
-  "core/defaults.json": "8b4d8c0c9fa211ebd2b1fe57c2edd13d04ac674f7b67ae05c8e75038fd363da3",
-  "core/diagnostics.py": "71f35263abe210189f47a3434af3e85be90a715a91294eb2b8d64be8715554bb",
+  "core/defaults.json": "e197dde1e820e023f5a089b119fd88f346fc539271a8b9111d700afcde307060",
+  "core/diagnostics.py": "a6c4bcbd86ce09f4fa4939569a228cfd901df828d81b10b152de6ec1f8dc1138",
   "core/durable_records.py": "5358aae1dd0022ddde5c7ce42824bac2064fa6e23ef6386108f0144c29481069",
-  "core/homeowner_status.py": "8f84d8b20335f841321c2950bff3dad2bdd137c998325f4fca88dfa7a4adfda2",
-  "core/household_notifications.py": "024db56a83714628c29841f56a4c1dc3df378040e9a04d4ac185adcec79da7d1",
+  "core/homeowner_status.py": "ae05d42e5b0e9db3d635835e6e1a63bb4e23494220bd51a09b3d5fa193a4f5af",
+  "core/household_notifications.py": "58ea5a538f72076f7ffa404834c5bc619b3e733e6f5bd76ee099ae5ea034a2e0",
   "core/identity_recovery.py": "37979dc582c66d767c765895a44c76897d251a021a9df3697222b05007c5bd32",
+  "core/installation_files.py": "f4b4c3e24b29678de37d06f1e9c1464f0214cfc80486d8978197de5e99a5dbd2",
   "core/inter_monitor_protocol.py": "82d2a424d1eeb7bac6515bc6acfe6c2b601619f918232167100725f8a7fe8477",
   "core/intervals.py": "b2dee49081d72bfcfa89648864e5ac8ab0b3a2d2c84ac730e8365c469858806c",
   "core/lakeside_r1.py": "08eddb289b6fd450d27942fc674f8448ba2f882425e5c1af166cb9fddb589a66",
   "core/link_statistics.py": "7a920355ab151486ea2bc7527f49f41b569f0c5e96b45b6f6cb3efa0fa8c679a",
-  "core/linux_storage.py": "2a7043abdde437223ba524a47f59652aed5d912afb80fa1352a263e1fceee557",
+  "core/linux_storage.py": "94b29005b67dcadabca59d352975227da13670185a62b077415f60343897d4fb",
   "core/local_access.py": "c3e9d61e213a219ac7ebf6fbe860fbd7128c5a688d7d29ddba184962981a1af9",
   "core/manual_reboot.py": "8e3c71e4a0f5401207ee32f0095131382da8a02c609b11f552b110f38eda18ac",
   "core/modbus.py": "c3645081f93a13a381437a633669df901f116f2bbf5e1122a718bf05013651bb",
-  "core/monitor_service.py": "7612c6a6ae15f7f7dcdf76a5a2944fa12d2898aa961793cfaf7c3a08cf6b1313",
-  "core/monitor_setup.py": "0d6a72808aff59969445c7db947a6758903328b8285450c64f4bb6719712a180",
-  "core/monitoring_engine.py": "34ffcb434b1ba91bec9d815c38fa443388242b764985742fe50e6551b27d67c0",
+  "core/monitor_service.py": "39f4c99bb511dbf0f97feb3d4645d3c65fb15d98d566af3cd4a62104879e97a9",
+  "core/monitor_setup.py": "963f9b22590d3f28db70296e8b465ce2fb8811956c7fe3ed79764ffed4beb882",
+  "core/monitoring_engine.py": "72b27198425db033dbd1af7727696c14a9be7923085e6f60a3857edc997dadd1",
   "core/pairing.py": "6b3f53ff17857ea084c616df5d0697eee30d90aa3a88afded6ed7cb70eb189cb",
-  "core/panel_input_reader.py": "e27b8c17d95cac5e2a3949d1f759a6455e8fffcba28048bb99eeed6279a88fb6",
-  "core/panel_inputs.py": "862131cf02cc1221e14e5103884a3e128d86cd66c70ac85c1e117250c729e57a",
-  "core/panel_logic.py": "2a326a498f5e6dfa90fed5b1497f7e4dff07d0fe40279af4d5f22ae774cef4c3",
+  "core/panel_input_reader.py": "df2e68a8c05d3f98570ba7fa1565fd6ff8decba162ca745368055c724f171a57",
+  "core/panel_inputs.py": "ff9ce6ea1b855af7f33b319b56ae2ac9a21a5f55650d44bdab65705a0768d6bf",
+  "core/panel_logic.py": "73b48428b3dee7c6567f2775002c28ca83e81fd7b6b386427f92c64db21afae4",
   "core/phone_list_recovery.py": "be67fe9524a99650e92eda4e099ca8cb7b282928515d16f61a0c1d389fa2e06e",
-  "core/power_cycle.py": "bca832913191e305e5093e7a06e3b817664380d1b9f82bbd5359e03fdacc2f89",
+  "core/power_cycle.py": "21f95b9cdc1c6c0b9bf063da9d3c940f8c117950f685368fdd0d69cdb3db59ff",
   "core/problem_details.py": "b75c9597503f4400959698b7facef9e2648e71272e5f0b222eda21efe7e5deeb",
-  "core/pumping_activity.py": "cf1d4e141949d81fb15cb3d0f9c156f2a88a739398e8b8ef7d6be6a717e603d6",
-  "core/pumping_watch.py": "69d4eba29632e9492ae28324a77d6d1a0db3ce459dd3e4a35e3043ecc3a1faf5",
+  "core/pumping_activity.py": "8598afb14bb5f664866cb3fc1fab6fc1ae23215fabd1d855dd9134161ff2ee90",
+  "core/pumping_watch.py": "2b240b9bb11a81775cbe49372efff3510f4a900713b3a3f3813b9bc5a30a0c2c",
   "core/request_progress.py": "3c562c8c5dd5b1d0d794a3f6794110e97750f937a3461301bbc459f561e3bdc4",
-  "core/runtime_session.py": "fd0747e9626518f866229eb3598e54f38590a7c2c9dee2315cca0c011b65edf9",
+  "core/runtime_session.py": "17f40ae085c425be2d5d3eaca2403f79e697310a95c8b029a1a274f11766b966",
   "core/sand_filter_logic.py": "86aa7dd75afe177acd6c21b31ba9b459596fe6a1ace03d22fcb0ebb5b6db74f6",
   "core/self_text.py": "9d22ce2abf9716f56951ae19c1bc0964c4eeba77f7d2c00bb3ddc162f7d797f7",
-  "core/service_control.py": "cdb908821b2f40e62b8139442681bbff997e6441aca80e394a8502c9bd0d523a",
-  "core/service_requests.py": "6179b356b85c3b0fe4928007941238ee39435c2811da14e8198ff49e225da1c9",
+  "core/service_control.py": "453f401c1239b3333d688a3e2633f60f65e261254cabc872a752562555316135",
+  "core/service_lifecycle.py": "ba202389d80b26378461c2a63d66be6dec65e30a257c63496036ac6d7ab27c87",
+  "core/service_requests.py": "8e3e75f92852f9b1e15231d57b6dab6fa0fa6cbce8d6487ac9cba3c68e6c9d2e",
   "core/setup_status.py": "c5a20d68006c9fff2967107765129e808c571f4c630671bcf84dbefbec681f71",
   "core/shutdown.py": "ce649d9e7d92c37c06c9b8b1e7663c2d7c09ab546719ef333b7869bf466afab0",
   "core/sms_commands.py": "65af0af3e98a1b332a392a2657db20e6eccf3a7991cd0b90ff00c9311b3c0f3b",
-  "core/sms_queues.py": "b47d7bd5b50892a4f98ab16ed4e532a5c5e09eabad3f47e668d08fda5e105c43",
+  "core/sms_queues.py": "448a36967275aeaa51ab1035b6205213fe86b66a78ce14716518b793fa5943b8",
   "core/sms_receive.py": "4758afe8392ed7b96eb239028f800ccc82832246cd327247aa6ddbae792866de",
-  "core/sms_text.py": "5e77489458ec1456f29b184c8d53f7d0fdf2c81f2991c0b8aa191aa8c224c58f",
-  "core/software_starts.py": "c9e8c834e0a1481210057e3b0e687c5ffed942feee3c1e4aa98ac4f9d26e33dc",
-  "core/software_version.py": "ffcbdb34ccba4580c7045bc2b3cba8b29421d303d6bbc5f49e934f1f19482eec",
+  "core/sms_text.py": "287044594be4efa4d8b5ae67d331c0ab0038e68356c5feb72f42d5b2af10f6b6",
+  "core/software_starts.py": "c125682f65be09ee82dc06545e3fa5cec1f9b61356d7983db49a14db374f5838",
+  "core/software_version.py": "6ff96ec6314fd8ae019808560ac67b862d11c3c591161e62d3f920b525e94fc1",
   "core/stall_watch.py": "d62c4d2292de8adb6077ac1e606c69824acb49e984cb88ec4d3114a49bf3039e",
   "core/station_link.py": "6a18a52f732d27866f475814b13a56fd339dc9e546a9d19e3726b6b0e08620f2",
   "core/storage.py": "89514ca82de788556959ae978564dd4442b4d535cc5854be28767ab5b1f318d2",
-  "core/subscriptions.py": "ed38609cdf77f4079f040d3e907feccd6a5ad6ce5fe116614c49860cbcdf2e10",
-  "core/system_information.py": "ef1f5ff13608c97c28c5389fa656e0a4a923a01b97ae1fb21f378068f382daca",
+  "core/subscriptions.py": "890d3ce237e9f3cf690f2c5266313e0e092b0aa0572f516b54ad50d1a2b2f967",
+  "core/system_information.py": "53c668e44ecd241704f5043ccb6c1dd0337877740d63e7b172361972af84d60b",
   "core/target_protocol.py": "dab23fcf11d6a3be6e3f01450e9ba64f53326f29d7a6a28f3a259b1754ac3647",
-  "core/target_selection.py": "f5cd19252fa245f1e59cc4f1ff92aa609452fd53c4a0aa7491ea8c80365d5615",
+  "core/target_selection.py": "a985541985d90e68a67637bed8893155fd7b426e3b995aa1c8a3c26ea077f663",
   "core/visits.py": "7ed27f129a9fd822d3407379ea214b8fc0a7aeca902def3869f60caf6299f550",
   "core/volatile_status.py": "0fa346cc33fb89f456abf7ba67ddf351d86b84949273fa5f31005ca57b01d188",
   "core/web_pages.py": "7e2a7991dc9673ceff7dabf3c8b1ebe821d38b98459e5a938f76c029ccfaf0ee",
@@ -35871,16 +36189,16 @@
   "docs/engineering/sandfilter-schematic/sym-lib-table": "cb0fdf8bd27f308d59402feb4a8c6156fda5528ca9dd4ad11c0ed78d4a8c77d7",
   "docs/sources/notebook/electrical.txt": "6d1970895f67c646d74614fe056b98bb0a56be127df373c8da0e62b738a6e827",
   "targets/simulator/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "targets/simulator/adapter.py": "245da725c2fe76fedcae4a1a6e0c7dd5bc1410aba6bf70eae1a76d5291822768",
+  "targets/simulator/adapter.py": "4774cb8c851d243104d3a574ef34f28848283ca1a2b81e5147e510004708ee6c",
   "targets/simulator/bindings.py": "8a80e13efd76856b7370a4c125b0a15fe1cc8be0a4b74eec9476120265034a92",
   "targets/simulator/config.json": "212e314134c35b50a4ad98c5a8d408c8e1a69c4b11412ba6dc199be65f308f14",
   "targets/simulator/distribution.py": "cebef6c66eed704d8a03c87089fbabc5854dae8c9fd023d49f62bc9d71f4b424",
   "targets/simulator/exchange_view.py": "b8a23bc0fc2f4f9735afcbd14358ac12d38c90543cd8cb46d570e94634a05f8b",
-  "targets/simulator/http_server.py": "b7e6e7eaea2a0508021e6db7d05e651030744317ef3ae2b42039e8bf482ec7ac",
+  "targets/simulator/http_server.py": "9c63e2627a90877d553f6b82e413450b421b050e65458480f02b337fd6c00765",
   "targets/simulator/installation.py": "81a5c0ca372357f827add9268d92750261afe05de6527a36aece91e411e91a5f",
-  "targets/simulator/interactive_pair.py": "6e0be8976459b41ffd3de6e39cbc0809a9742d3eebd6a57a450404ee08db5fee",
+  "targets/simulator/interactive_pair.py": "59252f7df2f933e41873f68881047afab761ab58ea4efbbe4d24ede3e71d3940",
   "targets/simulator/introduction.py": "22fd4d2c9d7e7e953ccf788a64605d666eebb824dedcab655b07b042dde992d3",
-  "targets/simulator/introduction_history.py": "d87bd24e89a2788525fd06ace31c6d777def35453ace4e6880dd78a30e04fb33",
+  "targets/simulator/introduction_history.py": "b139e0cd6b4ea4cb5557b3067445efbf5847c151339a8586a20f449badbc3894",
   "targets/simulator/introduction_preview.py": "492af7e8ee62ea3985341dc06bdb6af6cec1ba7eb9c88bdb818de52d5254962d",
   "targets/simulator/lakeside_r1.py": "6e671f5c5e17040ec583654dab3ee425af1b802f0faf03b02bd5805a5ce05bf2",
   "targets/simulator/mountainside-config.json": "57a3f6734fa53953a7ed3c89099f3d8f0d2df9bbbc333172efeb372a30528f40",
@@ -35889,7 +36207,7 @@
   "targets/simulator/scheduler.py": "d91e0eb6703a176b45b67a00c2ecc9ec034f459c22a521b92301d42ee23090e0",
   "targets/simulator/service_access.py": "173eda181f50e09b6906c433dff60dc003e171023788fc043225ba1c261d634c",
   "targets/simulator/simulate.py": "f626c870781ce93abc6a3136171e4cf7bb322114de150e4f6ce44d5a35f97f96",
-  "targets/simulator/simulation_clock.py": "a3215c1f589346afb719bea668975654b6564cc918bdfaa284b8e98ccca8c74c",
+  "targets/simulator/simulation_clock.py": "259d89679de2e1227662d9f30cb42a186e90ec565ec7d1df84080ff375460f7b",
   "targets/simulator/tank_reference.py": "e0034dff5a8c96cf0fbdddbe2c6b9a037a740b4199c09a5b9ddcac053325e195",
   "targets/simulator/virtual_system.py": "e18164f517fc7126ba03ee21c19d447df93c804d8b9ed8545616fbc7e2d0f279",
   "targets/simulator/web_content.py": "28a1ef0071131044283a1d7ed0d1b4a16dc1d77549ea10d32b5fb5700a374858",
@@ -35899,17 +36217,17 @@
   "targets/simulator/windows/check_installation.py": "4d068b0e1f6dcc6837d4660b4649f00f07ffd78dbd36c5b1e91469b33592b441",
   "targets/simulator/windows/launch.py": "fabe7772423016631d11b53717b238c664c1641a745beff9bce100541ce98beb",
   "targets/simulator/windows/runtime.py": "fb0c96670c215378c1e38c62db0f6bc7ff21001f19e9c48e9b76eff3dd6326a4",
-  "targets/simulator/windows/storage.py": "6ddddd38c4f36981ff355b890ac982ae50bcad99f3632b6ab6b482fb64c53935",
+  "targets/simulator/windows/storage.py": "5e592e166c7c8e5f8b0ecb91bd4d7d6a19a122f39e549f2aeb6b5007566917d6",
   "tools/build_service_set.py": "18d5ba912b9c93c072c436c1947428dd733e4edfe26e941c7eeb8d611f9863ef",
   "tools/check_kicad.py": "0dfba8e1ac980bafb3d01265e2ecbf4122760bb99b1c19db0a2050db6cb047ba",
   "tools/electrical/connectivity.py": "c1ed944e9712d89ccb361f081882a2a02e483c924256f3b29b55fea17423cfc8",
   "tools/electrical/evidence.py": "738556df74206368450e436b257c541dd5a0103ca897ef6421863d89a7b93bbb",
   "tools/electrical/lakeside.py": "4f804a8b6428c853adde1ebb138e3010a3093f2e905023e0fad5b104d91091f8",
-  "tools/electrical/lakeside_report.py": "674c557ebf3e36c2af16f8b9463319f5602fa25688838f3470895ede7dc51ed0",
+  "tools/electrical/lakeside_report.py": "d09cede46b879b7171feb0c7da39d815acf976fbff60f7181fbbe62a31929233",
   "tools/electrical/monitor_wiring.py": "bb4a9f67588ff000b87d2970d43f1baba0cd819d1faef25eb67a3269399e6b5f",
   "tools/electrical/operating.py": "2896346beeea7f71a7c4e0e312040794c9ba02a6cbe40a7fa087ef0a0c501f7d",
   "tools/electrical/sandfilter.py": "87e734f02d818281385e5ffcb6f96a230d7e1fa74ae7b68854ef46369b7644b1",
-  "tools/electrical/sandfilter_report.py": "3cf674ca7ce10b3d590dca8c894ca40b6f17535859f87e7663112e0189849c68",
+  "tools/electrical/sandfilter_report.py": "241264d6e637142f5edb791a2ac24c11c634aa94700e78f2cf024ef72e1ecff5",
   "tools/electrical/sequence_pdf.py": "26b48b9ddb6bde7673b295a9fb2b527388dd3309c2cd08e861df3dbc7286e2fa",
   "tools/electrical/verify.py": "1445e92691c07d351d94611ef8f0b50d7a58ce7a3c90d93285fc93575c836266"
  },

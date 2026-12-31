@@ -9,18 +9,26 @@ import tempfile
 import unittest
 from core.administration import Control
 from core.configuration import load
-from core.monitoring_engine import Engine
 from targets.simulator.adapter import prepare_incoming_sms
-from tests.observations import sample, sand
+from tests.observations import SettledEngine, sample, sand
 from tests.private_station import Clock, private_root, standalone
 
 
 class PairedDelivery(unittest.TestCase):
+    engine_type = SettledEngine
+
     # Isolate both stations and use the ordinary protocol and message queue.
     def setUp(self):
+        self.prepare_pair()
+        self.tick(0)
+        self.b.subscriptions.save(self.a.subscriptions.cached_records())
+        self.delivered.clear()
+
+    def prepare_pair(self, origin: int | None = None) -> None:
+        """Build a private subscribed pair before any observations or synthetic test samples."""
         self.temp = tempfile.TemporaryDirectory(dir="/dev/shm")
         self.addCleanup(self.temp.cleanup)
-        self.clock = Clock()
+        self.clock = Clock(origin)
         self.engines = []
         self.delivered = []
         for i, filename in enumerate(("config.json", "mountainside-config.json")):
@@ -33,14 +41,11 @@ class PairedDelivery(unittest.TestCase):
                 counter_snapshot_directory=d + "/totals",
                 recipients=[],
             )
-            self.engines.append(Engine(c, clock=self.clock))
+            self.engines.append(self.engine_type(c, clock=self.clock))
         self.a, self.b = self.engines
         self.phone = "+12065550101"
         self.a.subscriptions.command(self.phone, "SUBSCRIBE Owner")
         self.a.subscriptions.command(self.phone, "UPDATES OFF")
-        self.tick(0)
-        self.b.subscriptions.save(self.a.subscriptions.cached_records())
-        self.delivered.clear()
 
     # Deliver complete protocol packets across the target boundary, recording human texts only.
     def flush(self, disconnected=False, *, failed_sender=None):
@@ -89,12 +94,14 @@ class PairedDelivery(unittest.TestCase):
 
 
 class StandaloneDelivery(unittest.TestCase):
+    engine_type = SettledEngine
+
     # Use one real configuration, private files and four subscribed households.
     def setUp(self):
         self.root = private_root(self)
         self.clock = Clock(origin=1794600000)
         self.c = standalone(self.root)
-        self.e = Engine(self.c, clock=self.clock)
+        self.e = self.engine_type(self.c, clock=self.clock)
         self.phones = ["+1206555010" + str(i) for i in range(1, 5)]
         for i, number in enumerate(self.phones):
             self.e.subscriptions.command(number, "SUBSCRIBE Owner" + str(i))
@@ -138,7 +145,7 @@ class StandaloneDelivery(unittest.TestCase):
 
     # Abruptly discard the engine without a shutdown checkpoint.
     def reboot(self):
-        self.e = Engine(self.c, clock=self.clock)
+        self.e = self.engine_type(self.c, clock=self.clock)
 
     # Return only one household's actual successful submissions.
     def personal(self):
@@ -160,7 +167,7 @@ class SandFilterDelivery(unittest.TestCase):
             counter_snapshot_directory=self.temp.name + "/totals",
             recipients=[],
         )
-        self.e = Engine(copy.deepcopy(self.c), clock=self.clock)
+        self.e = SettledEngine(copy.deepcopy(self.c), clock=self.clock)
         self.phone = "+12065550101"
         self.e.subscriptions.command(self.phone, "SUBSCRIBE Owner")
         self.e.subscriptions.command(self.phone, "UPDATES OFF")

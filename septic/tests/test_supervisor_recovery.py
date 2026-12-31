@@ -223,3 +223,35 @@ else:
         ):
             self.assertFalse(service.recover_router(self.config, "stall", stopping=stopping.is_set))
         reboot.assert_not_called()
+
+
+class LifecycleTests(unittest.TestCase):
+    def test_only_explicit_requests_escalate_and_reasons_are_bounded(self):
+        """A stale or malformed marker cannot convert an ordinary failure into a reset."""
+        from core.service_lifecycle import exit_request, MonitorExit, RECOVERY_REQUEST
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            marker = folder / RECOVERY_REQUEST
+            marker.write_text('{"reason":"reader"}')
+            self.assertEqual(exit_request(86, folder), (False, "reader"))
+            self.assertEqual(exit_request(85, folder), (True, None))
+            for code in (0, 1, -9, MonitorExit.INCOMPLETE_SHUTDOWN):
+                self.assertEqual(exit_request(code, folder), (False, None))
+                self.assertEqual(exit_request(code, folder, "deadline"), (False, "deadline"))
+            marker.unlink()
+            for bad in (None, "{", "[]", '{"reason":null}', '{"reason":"' + "x" * 1024 + '"}'):
+                if bad:
+                    marker.write_text(bad)
+                self.assertEqual(exit_request(86, folder), (False, "Monitor requested recovery"))
+
+    def test_restart_delay_caps_and_resets_only_after_sustained_progress(self):
+        """Long stalls must not be mistaken for a healthy run."""
+        from core.service_lifecycle import restart_delays
+
+        delay = 1
+        for expected in (1, 2, 4, 8, 16, 32, 60, 60):
+            wait, delay = restart_delays(delay, 1, stalled=False)
+            self.assertEqual(wait, expected)
+        self.assertEqual(restart_delays(delay, 301, stalled=True), (60, 60))
+        self.assertEqual(restart_delays(delay, 61, stalled=False), (1, 2))

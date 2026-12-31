@@ -1,4 +1,4 @@
-"""Build one fixture for both stations, with separate disconnected and K.9 modes."""
+"""Build one fixture for both stations, with disconnected, Bench Test and supervised station modes."""
 
 import argparse
 from datetime import datetime, timezone
@@ -70,7 +70,7 @@ def day_index(schedule: bytes) -> bytes:
     return bytes(index)
 
 
-def bundle(names=None, *, k9: bool = False) -> dict:
+def bundle(names=None, *, k9: bool = False, bench: bool = False) -> dict:
     """Include both roles and their plan libraries in every fixture installation."""
     files = combine(
         prepare(profile(), {"seed": 1, "events": []}),
@@ -92,19 +92,30 @@ def bundle(names=None, *, k9: bool = False) -> dict:
     files["web/station-parts.js"] = (
         ROOT.parent / "targets/simulator/web/station-parts.js"
     ).read_bytes()
-    files["main.py"] = startup(k9)
+    if bench:
+        for name in ("bench.html", "bench.js"):
+            files["web/" + name] = (ROOT / "fixture/web" / name).read_bytes()
+    else:
+        del files["fixture/targets/pico/bench.py"]
+    files["main.py"] = startup(k9, bench)
     files["revision.txt"] = revision(files)
     return files
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--bench-test", action="store_true", help="iPad relay tests, all off at boot"
+    )
+    modes.add_argument(
         "--k9-outputs", action="store_true", help="Separate image for supervised K.9 GPIO tests"
     )
     args = parser.parse_args()
-    files = bundle(k9=args.k9_outputs)
-    output = image_path(args.k9_outputs)
+    files = bundle(k9=args.k9_outputs, bench=args.bench_test)
+    output = image_path(args.k9_outputs, args.bench_test)
     save(files, output)
     mode = "K.9 outputs enabled on boot." if args.k9_outputs else "Outputs disconnected."
+    if args.bench_test:
+        mode = "Bench Test. Manual outputs only."
     print(mode, sum(map(len, files.values())), "bytes in", output)

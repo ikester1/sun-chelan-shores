@@ -2,7 +2,22 @@
 
 from collections.abc import Callable
 
-from core.panel_inputs import NAMES
+from core.monitoring_engine import Engine
+from core.panel_inputs import CONFIRMATION_READINGS, NAMES
+
+
+class SettledEngine(Engine):
+    """Policy tests specify the instant of confirmation, often skipping intermediate polls.
+
+    Supply the preceding matching reading to the real filter. Run policy once at the
+    specified time. Acquisition, simulator, router and fixture tests use Engine directly.
+    """
+
+    def _confirm_inputs(self, inputs: dict) -> dict:
+        """Model the preceding polls without scheduling extra rounds of timers or messages."""
+        for _ in range(CONFIRMATION_READINGS - 1):
+            self.confirmation.observe(inputs)
+        return super()._confirm_inputs(inputs)
 
 
 # Keep polling at each simulated second so qualification and reminder deadlines still run.

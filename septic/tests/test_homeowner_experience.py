@@ -2,7 +2,7 @@
 
 import copy
 from tests.status_expectations import BOTH_HEALTHY, REASSURANCE
-from core.monitoring_engine import Engine
+from tests.observations import SettledEngine
 from core.homeowner_status import homeowner_message, UNKNOWN, RECOVERED, RESTORED, PARTIAL
 from core.subscriptions import display_phone
 from core.sms_text import STORAGE_RESTORED, ALARM_TEXT
@@ -96,11 +96,14 @@ class HomeownerTests(PairedDelivery):
         self.assertIn("2 hours", description("pumping_recovery", evidence))
         self.assertNotIn("2 hours", alarm_message("pumping_recovery", "raise", state=evidence))
 
-    # Public status waits for new samples and a real peer exchange, then emits one concise reply.
+    # The current local reading and a real peer reply suffice without a new panel poll.
     def test_status_refresh_and_diagnostics(self):
         self.assertEqual(self.a.receive_sms(self.phone, "STATUS"), "")
         self.assertTrue(self.a.homeowner.pending)
-        self.tick(2)
+        self.flush()
+        self.a.homeowner.poll()
+        self.flush()
+        self.assertFalse(self.a.homeowner.pending)
         replies = [m for m in self.delivered_bodies if m.startswith("NORMAL\n")]
         self.assertEqual(len(replies), 1)
         self.assertNotIn("Pump 1 ", replies[0])
@@ -339,7 +342,7 @@ class HomeownerTests(PairedDelivery):
         self.b.messaging_progress()
         self.assertEqual(sum("A septic tank is too full." in m for m in self.delivered_bodies), 1)
         self.clock.t = 2
-        self.b = Engine(self.b.c, clock=self.clock)
+        self.b = SettledEngine(self.b.c, clock=self.clock)
         self.engines[1] = self.b
         self.b.current_mono = 2
         self.b.alarm("high_water", True, self.clock.time())
@@ -377,7 +380,7 @@ class HomeownerTests(PairedDelivery):
         self.b.send_reminders(self.clock.time(), 30)
         self.flush()
         self.b.messaging_progress()
-        self.b = Engine(self.b.c, clock=self.clock)
+        self.b = SettledEngine(self.b.c, clock=self.clock)
         self.engines[1] = self.b
         self.clock.t = 3600
         self.b.current_mono = 3600

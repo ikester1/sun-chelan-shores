@@ -49,7 +49,7 @@ class Transport:
         self.config = config
 
     # Submit one recipient through firmware with bounded execution and no shell.
-    def send(self, recipient, message, timestamp):
+    def send(self, recipient: str, message: str, timestamp: float) -> str:
         if not self.config.get("commissioning_enabled"):
             raise RuntimeError("Native SMS is disabled until commissioning is enabled")
         return self.send_maintenance(recipient, message, timestamp)
@@ -81,7 +81,7 @@ class Transport:
 
 
 # Read supported firmware status without taking ownership of the cellular module.
-def system_observations(config, observation):
+def system_observations(config: dict, observation: dict) -> dict:
     import re
     from core.system_information import command_output
 
@@ -174,7 +174,7 @@ def validate_config(config):
 
 
 # Direct unsupported acquisition modes to a clear error, never simulated readings.
-def read_inputs(config):
+def read_inputs(config: dict) -> dict:
     raise ValueError("Advantech acquisition requires shared RTU or TCP reader mode")
 
 
@@ -477,7 +477,7 @@ CUT_CONFIRM_SECONDS = 15
 
 
 # Reset the commissioned monitor with a one-second pulse; otherwise use firmware reboot.
-def reboot_router(config):
+def reboot_router(config: dict) -> None:
     if config.get("target") != "advantech":
         raise ValueError("Router reboot is hardware-only")
     from core.shutdown import CommandCleanupError

@@ -117,10 +117,10 @@ class LakesideAnalysisTests(unittest.TestCase):
         transitions = case["healthy"]["monitor_transitions"]
         self.assertEqual(
             [row["second"] for row in transitions if "panel_alarm" in row["alarms"]],
-            [20, 28],
+            [22, 26],
         )
         self.assertNotIn("panel_alarm", transitions[-1]["alarms"])
-        self.assertEqual(transitions[-1]["second"], 30)
+        self.assertEqual(transitions[-1]["second"], 31)
         self.assertFalse(any(row["queued"] for row in transitions))
         self.assertFalse(
             any(

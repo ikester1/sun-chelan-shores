@@ -26,7 +26,7 @@ The paired simulator runs differently from native threads. For concurrent change
 <!-- pagebreak -->
 ## Native Input Path
 
-The input reader polls the ICP DAS M-7058D-16 over RS-485 Modbus without writing to it. Compare the delivered module and wiring with the release assignments, panel-monitor-interconnect.md and the station schedules.
+The input reader polls the ICP DAS M-7058D-16 over RS-485 Modbus without writing to it. Service diagnostics show raw inputs. InputConfirmation in core/panel_inputs.py confirms each input independently on consecutive matching polls. See Panel input confirmation in docs/requirements/requirements.md and tests/test_input_confirmation.py. Compare the delivered module and wiring with the release assignments, panel-monitor-interconnect.md and the station schedules.
 
 The one-second loop calls the reader directly. Each station translates its assigned inputs into common observations. Offline diagnostics need the installation lease and must use those same assignments. Changing them requires a new release and field verification. A local breaker supplies the monitor.
 
@@ -38,7 +38,7 @@ For each native RTU read the adapter claims the SDK port lock in RAM before open
 
 ## Following a warning through the system
 
-Start with the input map for the affected station. Follow the measured request and motor-current evidence through the observer, then inspect the notice submitted to the sender. A relay acknowledgment confirms queue acceptance. To verify delivery, compare the result with the message received on the phone.
+Follow the measured inputs through the observer to the sender. If High Water returns as a recovery text comes due, Engine.clearance_pending holds permission on the first reading. The next high reading requires STOP. See PendingWaterReturn in tests/test_high_water_return.py. A relay acknowledgment confirms queue acceptance. Check delivery on the phone.
 
 <!-- pagebreak -->
 # Text Messages & Pairing
@@ -73,7 +73,7 @@ Trace a text request first through `core/sms_commands.py` for permissions, then 
 
 Menu visibility does not grant access. Public requests include SUBSCRIBE, UNSUBSCRIBE, STATUS, LOG, UPDATES, LIST, STATUS DETAILS and PING. Use UPDATES ON/OFF for Wednesday 10 AM in the configured zone (Pacific by default). New subscriptions start ON. Administrator HELP points to ADMIN and SERVICE, then PUMPS and TEXTS OFF/ON. Administrators manage permissions, pump records, text checks and past warnings. The local .texts-off marker lasts until cleared or retired. STATUS names disabled stations. Pairing changes require service sign-in. SMS administrator permission does not grant installation access. A registered administrator can approve a pending request from the running station.
 
-STATUS allows 30 seconds plus delivery time. Requests received while a check is pending share that check. A later request starts another. Distinguish silence from a reply that lacks readings. Use verified last-contact time, name unavailable stations in their sections and omit verification age after a successful reply. Never present an old reading or an earlier “working” summary as current.
+STATUS uses the latest confirmed local readings immediately. A pair allows 30 seconds for a partner report, plus delivery time. Concurrent requests share the check. Distinguish silence from a reply that lacks readings. Name unavailable stations and show the last verified contact only when the partner fails to reply.
 
 `core/homeowner_status.py` assesses freshness and advice. Queued replies recheck current evidence before each attempt. Preserve urgent warnings and request confirmation. During plumber visits retain restrictions and report each station’s outcome without claiming fresh readings. Normal range alone cannot prove recovery. Keep link diagnostics and restart details in STATUS DETAILS.
 
@@ -103,7 +103,7 @@ Corrupt subscribers recover validated whole RAM, trusted-peer or SHA-256 backups
 
 Choose the clock according to the failure being timed. Reading age, courtesy notices and their STATUS, STATUS DETAILS and PING deadlines follow the target’s operational clock. The native target uses real time and the simulator can advance its own clock. Calendar corrections do not change elapsed reading age. Subprocess limits and stall supervision always use real monotonic time. Communication progress continues while the single SMS sender waits.
 
-Fresh STATUS requires five-minute readings including transit; urgent warnings bypass the wait. High-water recovery requires five minutes of Stop-supported recovery at both stations, with High Water off and sensing supply confirmed. Time High Water and untimed Lag clearance together for five continuous powered minutes before easing STOP. Run that check alongside full recovery. Omit the intermediate text if full recovery qualifies first.
+Local readings go stale after five seconds by default. STATUS also rejects readings older than five minutes including transit. High Water bypasses the partner wait. Full recovery requires five powered minutes with Stop clearance. Time High Water and untimed Lag clearance together for five continuous powered minutes before easing STOP. Run that check alongside full recovery. Omit the intermediate text if full recovery qualifies first.
 
 Supply recovery requires five minutes of restored control power and permission, with five-second initial grace: Lakeside IN6 at R4:8 and IN8 at IR4 NC; Sand Filter IN2 and IN8 ahead of Stop. Gaps, stalls, plumber visits and reboot restart waits. Normal-use permission requires fresh healthy local/peer readings.
 
@@ -197,9 +197,9 @@ uses 30 and 45 minutes to allow its delayed extra dose. No dose count accelerate
 
 Both stations use `core/household_notifications.py` under the engine lock. Hold ordinary pump, panel and sensor warnings 30 seconds after diagnosis and automatic septic recoveries 60 seconds after qualification. Recheck current observations and use the existing local or relay path. Record changes immediately. Pending decisions are volatile. One local submission permits follow-up for the group, even when the warning ends before the next send. Check the exceptions in Household Notification Timing in `docs/requirements/requirements.md`.
 
-High Water takes priority immediately. Allow one settled falling-water update per episode. Only the observing station can qualify relief. Lift rechecks the shared advice against both stations before forwarding it. If High Water returns while the controls have power, send STOP WATER USE immediately through the existing warning queue. Preserve the incident start and reminder schedule. Require five valid minutes of powered, Stop-supported clearance before ending the episode. Supply/read failures reset timing. Check both stations and continuing restrictions before advising normal use. Use the STATUS decision for both the warning heading and the advice. During a household STOP, keep local observations without suggesting limited use. At either Lag stage and on local recovery, name the station whose High Water warning still requires STOP. Before advising limited use for Lag, refresh a missing or stale partner report. Allow up to 30 seconds. Never delay STOP.
+Confirmed High Water takes priority immediately. Allow one settled falling-water update per episode. Only the observing station can qualify relief. Lift rechecks the shared advice against both stations before forwarding it. If High Water returns while the controls have power, send STOP WATER USE immediately through the existing warning queue. Preserve the incident start and reminder schedule. Require five valid minutes of powered, Stop-supported clearance before ending the episode. Supply/read failures reset timing. Check both stations and continuing restrictions before advising normal use. Use the STATUS decision for both the warning heading and the advice. During a household STOP, keep local observations without suggesting limited use. At either Lag stage and on local recovery, name the station whose High Water warning still requires STOP. Before advising limited use for Lag, refresh a missing or stale partner report. Allow up to 30 seconds. Never delay STOP.
 
-High Water episode evidence records the falling update as `[0,1]` and a renewed warning as `[1,1]`. Both prevent a second falling update. After reboot, a fresh High Water reading following `[0,1]` requires an immediate warning. Save the change on submission or accepted relay.
+High Water episode evidence records the falling update as `[0,1]` and a renewed warning as `[1,1]`. Both prevent a second falling update. After reboot, confirmed High Water following `[0,1]` requires an immediate warning. Save the change on submission or accepted relay.
 
 The compact protocol carries `lag_check` and phase `high_fell`. Lakeside’s continuous-run limit is 60 minutes to allow for the tested shared storage bound. The Lead-demand watch is separate.
 
@@ -235,7 +235,7 @@ Do not infer a physical Lead position or precise remaining interval from these.
 
 ## Pump Response and Requested Diagnostics
 
-The running inputs are isolated motor-current switches. A true sample establishes
+The running inputs are isolated motor-current switches. A confirmed indication establishes
 threshold current only. It cannot establish rotation, delivery or contactor position.
 The simulator exposes contactor commands separately from actual motor operation and delivered flow.
 One RAM-only response/water mask retains a pump concern across timer pauses. Positive
@@ -299,7 +299,7 @@ Simulator-only SMS-part delay uses a bounded 1,000-part RAM queue and the simula
 
 Use `core/panel_inputs.py` to interpret float signals. Preserve unknown positions in the ordered readings. Neither panel exposes raw Lead, and Lakeside does not expose raw Stop. Lakeside Lag requires permission and a Stop sensing return. At Sand Filter, Stop needs upstream permission and Lag needs Stop supply. Keep the five-float diagram off visitor pages and live wiring tests off service pages. Simulator tooltips belong in the phone-row context option, outside the monitor pages.
 
-Check independently available pairs even if another supply is missing. High Water against Redundant Off at both panels, and High Water against supplied Stop at Sand Filter, add coverage without pickoffs. Partial agreement cannot clear an unresolved conflict. No new grace period, stored history or timer is needed.
+Check each observable pair, including High Water against Redundant Off and Sand Filter Stop supply. Partial agreement cannot clear a conflict. See Panel alarm qualification in the requirements and ConditionFilters.observe in core/panel_inputs.py. Follow a pump handover and the separate water and panel checks in Trace One Reading in docs/architecture.md.
 
 The common status renderer retains nonrestricting maintenance and counter-storage concerns in brief weekly updates. Water-use advice remains separate. Reuse the outstanding-condition wording for requested STATUS and weekly notes, with configured station names. Preparing a queued reply rereads current alarms; no new flags, polling or recovery rules are added.
 

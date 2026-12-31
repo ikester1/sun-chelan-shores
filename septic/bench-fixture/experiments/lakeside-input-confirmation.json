@@ -1,0 +1,8 @@
+{
+  "format": "lakeside-plan-v2",
+  "flow": "normal",
+  "rows": [
+    {"part": "high", "fault": "wet", "when": "after", "value": 5, "duration": 1},
+    {"part": "high", "fault": "wet", "when": "after", "value": 12, "duration": 2}
+  ]
+}

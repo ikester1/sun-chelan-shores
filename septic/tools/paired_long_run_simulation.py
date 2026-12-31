@@ -277,7 +277,12 @@ def run(output, days, seed=42, restart_days=365, start=date(2026, 1, 1), *, sche
                 next_event = boundaries[0]
                 deadlines = [next_event]
                 for i, engine in enumerate(engines):
-                    if records[i] != sample(roles[i]) or engine.s["alarms"] or engine.pending_rules:
+                    if (
+                        records[i] != sample(roles[i])
+                        or engine.s["alarms"]
+                        or engine.pending_rules
+                        or engine.confirmation.pending
+                    ):
                         deadlines.append(clock.seconds + 1)
                     deadlines.extend(
                         item["deadline"] for item in engine.station_link.pending.values()

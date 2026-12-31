@@ -263,7 +263,7 @@ class PanelObservationTests(unittest.TestCase):
 class MaskedConflictEngineTests(unittest.TestCase):
     # Confirm real notification state survives a masked Stop and a read outage at both stations.
     def test_masking_never_announces_float_repair(self):
-        from core.monitoring_engine import Engine
+        from tests.observations import SettledEngine
         from core.panel_inputs import names_for
 
         for profile in ("lakeside", "sand_filter"):
@@ -277,14 +277,14 @@ class MaskedConflictEngineTests(unittest.TestCase):
                     subscriptions_file=str(Path(root) / "phones"),
                     counter_snapshot_directory=str(Path(root) / "counters"),
                 )
-                c["panel"]["float_sequence_grace_seconds"] = 0
-                e = Engine(c)
+                e = SettledEngine(c)
                 x = dict.fromkeys(names_for(c), False)
                 x.update(control_power_ok=True, auto_supply=True)
                 if profile == "sand_filter":
                     x.update(redundant_off_float=True, stop_supply=True, lag_output=True)
                 else:
                     x["s2_request"] = True
+                e.step({"ok": True, "inputs": x}, 1799999999, -1)
                 e.step({"ok": True, "inputs": x}, 1800000000, 0)
                 self.assertIn("float_sequence", e.s["alarms"])
                 masked = {**x, "auto_supply": False}
@@ -335,7 +335,7 @@ class ServiceInputReviewTests(unittest.TestCase):
     def test_verification_completion_uses_selected_panel_channels(self):
         import json
         from core.administration import Control
-        from core.monitoring_engine import Engine
+        from tests.observations import SettledEngine
 
         for filename in ("config.json", "mountainside-config.json"):
             with self.subTest(filename=filename), tempfile.TemporaryDirectory() as root:
@@ -349,7 +349,7 @@ class ServiceInputReviewTests(unittest.TestCase):
                 )
                 path = Path(root) / "config.json"
                 path.write_text(json.dumps(c))
-                e = Engine(c)
+                e = SettledEngine(c)
                 control = Control(e, path)
                 for action in ("verify_input", "confirm_readings"):
                     with self.assertRaises(ValueError):

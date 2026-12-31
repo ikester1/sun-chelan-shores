@@ -20,6 +20,17 @@ def ready(config):
     )
 
 
+def ready_for_plan(config: dict) -> bool:
+    """Require a commissioned station at both observation and reservation time."""
+    return (
+        ready(config)
+        and not config.get("setup_pending")
+        and not config.get("simulator_setup_required")
+        and "commissioning" not in config.get("recovery_flags", [])
+        and (config.get("target") != "advantech" or config.get("commissioning_enabled") is True)
+    )
+
+
 # Only the site's assigned morning window is eligible; never catch up later.
 def annual_window(config, wall):
     day = ANNUAL_DAYS.get(config.get("station_role"))
@@ -56,13 +67,9 @@ class Planner:
 
         c = engine.c
         if (
-            not ready(c)
+            not ready_for_plan(c)
             or engine.monitor_setup.out_of_service
-            or c.get("simulator_setup_required")
-            or (c.get("target") == "advantech" and not c.get("commissioning_enabled"))
-            or "commissioning" in c.get("recovery_flags", [])
             or engine.visits.active(wall)
-            or c.get("setup_pending")
         ):
             self.das_since = None
             return None
@@ -80,6 +87,7 @@ class Planner:
         with engine.lock:
             if (
                 engine.s.get("quality") != "good"
+                or engine.confirmation.pending
                 or engine.s["alarms"]
                 or engine.pairing.op
                 or engine.station_link.failed

@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 
 WARNING_SECONDS = 30
 RECOVERY_SECONDS = 60
+NORMAL_LEVEL_SECONDS = 300
 WATER = frozenset(("high_water", "lag_float", "lag_check"))
 MONITOR = "input_communication_failure"
 
@@ -43,8 +44,14 @@ class HouseholdNotifications:
 
     @property
     def water_pending(self) -> bool:
-        """Pump updates wait until the combined High Water recovery is admitted."""
-        return "high_water" in self.recoveries
+        """Combine pump updates only while a qualified High Water recovery is settling."""
+        return "high_water" in self.recoveries and self.water_qualified()
+
+    def water_qualified(self, *, settled: bool = False) -> bool:
+        """Read the input loop's uninterrupted normal interval without advancing it."""
+        start = self.engine.water_levels.get("normal")
+        required = NORMAL_LEVEL_SECONDS + (RECOVERY_SECONDS if settled else 0)
+        return start is not None and self.engine.current_mono - start >= required
 
     def covers(self, name: str) -> bool:
         """Use the same pump cover at detection, settling and reminder time."""
@@ -133,7 +140,11 @@ class HouseholdNotifications:
         announced = self.falling is not None and mono >= self.falling and self._falling(now)
         if self.recoveries:
             self._recoveries(now, mono)
-        if self.release and mono >= self.release[0]:
+        if (
+            self.release
+            and mono >= self.release[0]
+            and not self.engine.clearance_pending(full=True)
+        ):
             _, modes, generation = self.release
             self.release = None
             e = self.engine
@@ -167,6 +178,8 @@ class HouseholdNotifications:
         if not (e.s["high_water_condition"] or {}).get("relief"):
             self.falling = None
             return False
+        if e.clearance_pending(full=False):
+            return False
         if e.station_link.active and e.station_link.refresh_notice_peer() is False:
             return False
         if not e.homeowner.falling_allowed(e.snapshot()):
@@ -179,6 +192,13 @@ class HouseholdNotifications:
             return False
         self.falling = None
         return True
+
+    def _ready(self, name: str, due: float, mono: float) -> bool:
+        """Keep a one-poll hold brief. Confirmed loss requires fresh clearance and settling."""
+        e = self.engine
+        if mono < due or not e.current_sample_valid or e.clearance_pending(full=True):
+            return False
+        return name not in WATER or self.water_qualified(settled=True)
 
     def _recoveries(self, now: float, mono: float) -> None:
         """Drop superseded changes and avoid a bare sensor reassurance during High Water."""
@@ -203,7 +223,7 @@ class HouseholdNotifications:
                 )
             ):
                 e.episodes.close(names)
-            elif mono < due or not e.current_sample_valid:
+            elif not self._ready(name, due, mono):
                 continue
             elif name == "high_water":
                 if not e._announce_water_recovery(now, mono):

@@ -7,7 +7,7 @@ Storage and SMS integration are selected through core.target_selection.
 
 from __future__ import annotations
 
-from core import sms_text as wording, household_notifications as household
+from core import panel_inputs, sms_text as wording, household_notifications as household
 from core.stall_watch import monitored, MAIN, RECEIVE, PROGRESS
 import copy
 import json
@@ -18,15 +18,21 @@ import time  # noqa: F401
 from collections import deque
 from contextlib import nullcontext
 from pathlib import Path
-from typing import Optional
+from core.installation_files import counter_directory, recovery_path
+from typing import Optional, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from core.administration import Control
+    from core.stall_watch import DeadlineWatch
+
 from core.target_selection import storage_for, sms_for, capable
 from core.sms_queues import Outgoing, Submission
 from core.clocks import clock_for
 from core.counter_snapshots import CounterSnapshots
 from core.daily_status import DailyStatus
 from core.pumping_activity import PumpingActivity
-from core.panel_inputs import SHUNT_TRIP_VOLTAGE, valid_record, names_for
-from core.panel_logic import PanelObserver, OPTIONAL_INPUTS, request_responses
+from core.panel_inputs import InputConfirmation, SHUNT_TRIP_VOLTAGE, valid_record, names_for
+from core.panel_logic import PanelObserver, OPTIONAL_INPUTS, PumpSignals
 from core.alarm_reminders import ReminderPolicy
 from core.volatile_status import write_status
 from core.sms_commands import incoming_reply
@@ -50,6 +56,10 @@ class Engine:
     Current-run readings/timing stay unknown until sampled. The status file is output only.
     The lock protects the brief shared-memory snapshot used by HTTP threads.
     """
+
+    # The runtime session binds control. Only supervised runs attach a deadline inspector.
+    control: "Control"
+    deadlines: "DeadlineWatch"
 
     # Initialize shared monitoring rules, pump meters and bounded diagnostics.
     def __init__(self, config, clock=None):
@@ -109,22 +119,19 @@ class Engine:
 
         self.cycling = CyclingWatch()
         self.pumping_watch = PumpingWatch()
-        self.pending_rules = {}
+        # Pump setting changes interrupt panel checks. Water levels need only continuous readings.
+        self.pending_rules = panel_inputs.ConditionFilters()
+        self.water_levels = panel_inputs.ConditionFilters()
         self.problem_details = ProblemDetails()
-        self.last_panel_signature = None
         self.current_sample_valid = False
         self.startup_status_pending = True
         self.previous = self.last_mono = None
+        self.confirmation = InputConfirmation()
         self.last_good_mono = None
-        self.run_seconds = {"pump1": 0, "pump2": 0}
         self.float_history = {}
-        self.relief_since: float | None = None
-        self.high_water_clear_since = None
         self.shunt_trip_notified = False
         self.shunt_attempt = None
-        self.extra_pumping_since = None
         self.input_failure_since = None
-        self.sample_sequence = 0
         self.alarm_generation = {}
         self.status_path = Path(config["volatile_directory"]) / "status.txt"
         self.s = {
@@ -161,10 +168,7 @@ class Engine:
         self.storage_episode = 0
         self.storage_restore_remote = None
         self.counter_store = CounterSnapshots(
-            config.get(
-                "counter_snapshot_directory",
-                str(Path(config["volatile_directory"]) / "counter-snapshots"),
-            ),
+            counter_directory(config),
             self.storage,
             config.get("counter_snapshot_seconds", 43200),
             config.get("counter_snapshot_retry_seconds", 300),
@@ -225,7 +229,7 @@ class Engine:
                 from core.durable_records import read_pair
 
                 saved = read_pair(
-                    Path(self.c["subscriptions_file"]).expanduser().parent / "recovery.json",
+                    recovery_path(self.c),
                     legacy=True,
                 )[1]
                 if not saved.get("blocked") and 0 <= self.clock.time() - saved["at"] <= 600:
@@ -671,11 +675,16 @@ class Engine:
                 wording.send_failure_notice(), audience="administrators", purpose="delivery_failure"
             )
 
-    # Under the engine lock, discard evidence that needs uninterrupted readings.
-    # Callers own their different timing, alarm and activity baselines.
+    # A visit, failed read or stalled poll breaks continuity under the engine lock.
     def _interrupt_observers(self):
+        self.confirmation = InputConfirmation()
+        self.previous = self.last_mono = None
+        self.pending_rules.clear()
+        self.interrupt_high_water_timing()
+        self.water_levels.clear()
+        self._withdraw_relief()
+        self.activity.interrupt()
         self.float_history.clear()
-        self.panel.reset()
         self.pumping_watch.reset()
         self.cycling.reset()
         self.maintenance_watch.interrupt()
@@ -689,16 +698,9 @@ class Engine:
             self.s["quality"] = "inspection" if mode == "PLUMBER" else "unknown"
             self.s["last_error"] = "Plumber visit in progress"
             self.current_sample_valid = False
-            self.interrupt_high_water_timing()
             self.s["panel_alarm"]["active"] = None
-            self.previous = self.last_mono = None
-            self.activity.interrupt()
-            self.run_seconds = dict.fromkeys(self.run_seconds, 0)
             self._interrupt_observers()
-            self.pending_rules.clear()
-            self.reset_water_timing()
             self.input_failure_since = None
-            self.last_panel_signature = None
             self.s["panel"] = {"quality": "unknown", "reason": "plumber visit"}
 
     # Called by the storage worker, never the input poller.
@@ -990,6 +992,16 @@ class Engine:
         last = self.last_good_mono
         return None if last is None or mono < last else mono - last
 
+    def _report_clearance(self, state: dict) -> None:
+        """Withhold permission in STATUS and peer reports without changing timed evidence."""
+        condition = state.get("high_water_condition")
+        if condition and condition.get("relief") and self.clearance_pending(full=False):
+            condition.pop("relief")
+        if household.WATER.intersection(self.household.recoveries) and (
+            not self.household.water_qualified() or self.clearance_pending(full=True)
+        ):
+            state["pending_problems"].append("water_clearance")
+
     # Copy current state for web/reporting; stale values cannot look healthy.
     def snapshot(self, now=None, mono=None):
         """Copy current state for web/reporting; stale values cannot look healthy."""
@@ -1005,6 +1017,7 @@ class Engine:
             for alarm in state["alarms"].values():
                 alarm["next_reminder_in_seconds"] = max(0, alarm["next_reminder_mono"] - clock_now)
             state["pending_problems"] = list(self.pending_rules)
+            self._report_clearance(state)
             state["float_states"] = {
                 key: {**value, "age_seconds": max(0, clock_now - value["since_mono"])}
                 for key, value in self.float_history.items()
@@ -1244,7 +1257,6 @@ class Engine:
             return ""
         if command == "STATUS":
             self.homeowner.request(sender)
-            self.homeowner.poll()
             return ""
         if command in ("TEXTS OFF", "TEXTS ON"):
             reply = self.set_texts(sender, command == "TEXTS OFF")
@@ -1317,7 +1329,6 @@ class Engine:
             and sender in self.subscriptions.cached_records()
         ):
             self.homeowner.request(sender, brief=True)
-            self.homeowner.poll()
         return reply or ""
 
     # Send role-change confirmations through the same bounded outgoing queue.
@@ -1345,7 +1356,6 @@ class Engine:
                     )
                 self.previous = self.last_mono = None
                 self.activity = PumpingActivity(self.activity.zone.key)
-                self.run_seconds = dict.fromkeys(self.run_seconds, 0)
                 self.daily_status.state = {"checked_date": None, "activity": False}
                 self.s["lag_starts"] = []
                 self.events.clear()
@@ -1533,9 +1543,8 @@ class Engine:
         ):
             self.s["high_water_condition"] = None
 
-    # Prototype inbound STATUS hook: authorize, read the file, emit test reply.
     def request_status(self, sender):
-        """Prototype inbound STATUS hook: authorize, read the file, emit test reply."""
+        """Use the same authorization and current in-memory state as a texted STATUS."""
         return self.receive_sms(sender, "STATUS")
 
     # Keep the independent bus alarm, but do not duplicate the permission warning.
@@ -1653,15 +1662,16 @@ class Engine:
             )
         message = wording.warning_context(message, state, names, phase)
         if phase == "remind":
-            identities = {
-                name: self.s["alarms"][name]["since"] for name in names if name in self.s["alarms"]
-            }
+            alarms = self.s["alarms"]
+            pending = {name: alarms[name] for name in names if name in alarms}
 
             # Only a successful logical batch advances the unchanged-reminder count.
             def submitted():
-                for name, since in identities.items():
-                    alarm = self.s["alarms"].get(name)
-                    if alarm and alarm["since"] == since:
+                # The sender has released the queue. A replacement can share the old timestamp.
+                with self.lock:
+                    for name, alarm in pending.items():
+                        if self.s["alarms"].get(name) is not alarm:
+                            continue
                         self.reminder_policy.submitted(
                             name, alarm, self.snapshot(), self.current_sample_valid
                         )
@@ -1811,28 +1821,36 @@ class Engine:
             if not active:
                 condition.update(active=False, ended_at=now, segment_started_mono=None)
 
-    # Interrupt both observed-water clocks; unobserved time never qualifies recovery.
-    def reset_water_timing(self):
-        self.high_water_clear_since = None
-        self.extra_pumping_since = None
-        self._interrupt_relief()
-
-    def _interrupt_relief(self) -> None:
-        """An interruption invalidates permission, without erasing the raw float history."""
-        self.relief_since = None
+    def _withdraw_relief(self) -> None:
+        """Remove permission while preserving the observed High Water history."""
         condition = self.s["high_water_condition"]
         if condition:
             condition.pop("relief", None)
 
+    def clearance_pending(self, *, full: bool) -> bool:
+        """Under the engine lock, withhold new permission while contrary evidence settles.
+
+        Only the confirmed inputs advance or reset timers. A change in motor
+        current cannot hold up permission, nor does Lead alone prevent relief.
+        """
+        if not self.confirmation.pending:
+            return False
+        sand = self.c.get("panel_profile") == "sand_filter"
+        current = self.confirmation.confirmed
+        latest = self.confirmation.raw
+        if below_lag(current, sand) and not below_lag(latest, sand):
+            return True
+        return full and normal_water_level(current, sand) and not normal_water_level(latest, sand)
+
     def _qualify_relief(self, inputs: dict, mono: float) -> None:
         """Time the less restrictive threshold in parallel with full Stop clearance."""
         alarm = self.s["alarms"].get("high_water")
-        if not alarm or not below_lag(inputs, self.c.get("panel_profile") == "sand_filter"):
-            self._interrupt_relief()
-            return
-        if self.relief_since is None:
-            self.relief_since = mono
-        if mono - self.relief_since < 300:
+        sand = self.c.get("panel_profile") == "sand_filter"
+        eligible = bool(alarm) and below_lag(inputs, sand)
+        ready = self.water_levels.observe("relief", eligible, mono, seconds=300)
+        if not eligible:
+            self._withdraw_relief()
+        if not ready or self.clearance_pending(full=False):
             return
         condition = self.s["high_water_condition"]
         if condition is None:
@@ -1843,51 +1861,30 @@ class Engine:
             if alarm["evidence"] is None:
                 self.household.water_fell(mono)
 
-    # Advance the shared Stop-supported qualification once per valid sample.
-    def qualify_normal_level(self, inputs, mono):
-        if not normal_water_level(inputs, self.c.get("panel_profile") == "sand_filter"):
-            self.high_water_clear_since = None
-            return False
-        if self.high_water_clear_since is None:
-            self.high_water_clear_since = mono
-        return mono - self.high_water_clear_since >= 300
-
     # Hold the warning episode independently of the current High Water float.
     def high_water_active(self, inputs, normal_ready):
         self.s["high_water_recovering"] = (
-            "high_water" in self.s["alarms"]
-            and self.high_water_clear_since is not None
-            and not normal_ready
+            "high_water" in self.s["alarms"] and "normal" in self.water_levels and not normal_ready
         )
         return inputs["high_water"] or ("high_water" in self.s["alarms"] and not normal_ready)
 
     # Issue each extra-pumping stage once; keep its episode until verified normal level.
-    def evaluate_extra_pumping(self, inputs, now, mono, normal_ready):
+    def evaluate_extra_pumping(self, pumps: PumpSignals, now, mono, normal_ready):
         sand = self.c.get("panel_profile") == "sand_filter"
-        powered = (
-            inputs.get("control_power_ok", True)
-            and inputs.get("auto_supply", False)
-            and inputs.get("redundant_off_float", True)
-        )
+        powered = pumps.supplied and pumps.inputs.get("redundant_off_float", True)
+        age = self.water_levels.elapsed("lag", powered and self.s["panel"]["lag_request"], mono)
         if not powered:
-            self.extra_pumping_since = None
             return
-        lag = inputs.get("lag_output", inputs.get("s2_request", False))
-        if lag:
-            if self.extra_pumping_since is None:
-                self.extra_pumping_since = mono
-        else:
-            self.extra_pumping_since = None
-        elapsed = mono - self.extra_pumping_since if self.extra_pumping_since is not None else 0
-        cleared = normal_ready
         ended = (
             {name: self.s["alarms"][name] for name in EXTRA_PUMPING if name in self.s["alarms"]}
-            if cleared
+            if normal_ready
             else {}
         )
         notified = any(self.household.reported(name, alarm) for name, alarm in ended.items())
         for name, delay in zip(EXTRA_PUMPING, (1800, 2700) if sand else (600, 1200)):
-            active = not cleared and (name in self.s["alarms"] or (lag and elapsed >= delay))
+            active = not normal_ready and (
+                name in self.s["alarms"] or (age is not None and age >= delay)
+            )
             self.alarm(name, active, now)
             self.reminder_ready.discard(name)
         if (
@@ -1970,61 +1967,49 @@ class Engine:
             )
             self.event(now, "reminder_sent", ", ".join(names))
 
-    # Require continuous valid mismatch; gaps never count toward grace time.
-    def delayed_alarm(self, name, condition, now, mono, delay):
-        """Require continuous valid mismatch; gaps never count toward grace time.
+    def _check_panel_condition(
+        self, name: str, condition: bool | set[tuple[str, str]], now: float, mono: float
+    ) -> None:
+        """Require consecutive evidence to raise, and a confirmed absence to clear."""
+        if name not in self.s["alarms"] and not self.pending_rules.observe(name, condition, mono):
+            return
+        self.pending_rules.pop(name, None)
+        self.alarm(name, bool(condition), now)
 
-        A non-mismatch clears the diagnostic; high-water alerts bypass
-        this helper entirely so response grace cannot delay critical alerts.
-        """
-        if condition:
-            since = self.pending_rules.setdefault(name, mono)
-            self.alarm(name, mono - since >= delay or name in self.s["alarms"], now)
-        else:
-            self.pending_rules.pop(name, None)
-            self.alarm(name, False, now)
-
-    # Apply schematic-based expectations without assuming a fixed lead motor.
-    def evaluate_panel(self, x, now, mono, panel=None):
-        """Apply schematic-based expectations without assuming a fixed lead motor."""
-        panel = self.panel.observe(x, mono) if panel is None else panel
-        self.s["panel"] = panel
-        sand = self.c.get("panel_profile") == "sand_filter"
-        from core.panel_inputs import sequence_conflicts
-
-        conflicts = sequence_conflicts(x, sand)
-        # Masked signals are unknown, never evidence that held floats were repaired.
+    def _check_float_sequence(self, x: dict, sand: bool, now: float, mono: float) -> None:
+        """Compare each observable pair independently. Masking cannot prove repair."""
+        conflicts = panel_inputs.sequence_conflicts(x, sand)
         self.s["float_conflicts_observable"] = conflicts is not None
-        if conflicts is not None:
-            self.s["float_conflicts"] = conflicts
-            self.delayed_alarm(
-                "float_sequence",
-                bool(conflicts),
-                now,
-                mono,
-                self.c["panel"]["float_sequence_grace_seconds"],
-            )
-        else:
+        if conflicts is None:
             self.pending_rules.pop("float_sequence", None)
+            return
+        self.s["float_conflicts"] = conflicts
+        pairs = {(item["higher"], item["lower"]) for item in conflicts}
+        self._check_panel_condition("float_sequence", pairs, now, mono)
+
+    def evaluate_panel(
+        self, pumps: PumpSignals, now: float, mono: float, panel: dict
+    ) -> tuple[int, bool]:
+        """Use the same panel observation as the meters and pump warnings."""
+        sand = self.c.get("panel_profile") == "sand_filter"
+        x = pumps.inputs
+        self._check_float_sequence(x, sand, now, mono)
         grace = self.c["panel"]["response_grace_seconds"]
         if sand:
-            self.alarm(
+            self._check_panel_condition(
                 "redundant_off_low_level",
                 x["control_power_ok"] and not x["redundant_off_float"],
                 now,
+                mono,
             )
         choices = panel["possible_motor_states"]
         actual = [x["pump1_running"], x["pump2_running"]]
         mismatch = actual not in choices
         name = "pump_response_mismatch"
-        if mismatch:
-            since = self.pending_rules.setdefault(name, mono)
-            if mono - since >= grace:
-                self.pump_concern.raise_concern(x, choices, self.c)
-                self.alarm(name, True, now)
-        else:
-            self.pending_rules.pop(name, None)
-        recovered = self.pump_concern.observe(x, choices, self.c, self.previous)
+        if self.pending_rules.observe(name, mismatch, mono, seconds=grace):
+            self.pump_concern.raise_concern(x, choices, self.c)
+            self.alarm(name, True, now)
+        recovered = self.pump_concern.observe(pumps, mismatch, self.c)
         # A qualified drop can also resolve an idle-pump advisory on this sample.
         water = self.pump_concern.water
         release = False
@@ -2081,7 +2066,7 @@ class Engine:
             self.alarm(name, observed or (not declared and not (water & bit)), now)
 
     # Use measured automatic requests and motor current, never the simulator relay position.
-    def check_alternating_relay(self, x, now, mono):
+    def check_alternating_relay(self, pumps: PumpSignals, now, mono):
         family = "alternating_relay"
         modes = self.c["panel"]["pump_modes"]
         settings = (modes["pump1"], modes["pump2"])
@@ -2090,30 +2075,22 @@ class Engine:
             self.relay_warning = warning = None
             self.pending_rules.pop(family, None)
 
-        if not (x["control_power_ok"] and x["auto_supply"] and "off" in settings):
-            self.pending_rules.pop(family, None)
-            return
+        x = pumps.inputs
+        grace = None
         if settings == ("off", "off"):
-            if not (x["s1_request"] or x["s2_request"]):
-                return
+            condition = pumps.requested
         elif set(settings) == {"off", "auto"}:
             # Only an exclusive S1 request distinguishes the expected lead
             # response. S2 can operate the other pump even with a wrong selection.
-            if not x["s1_request"] or x["s2_request"]:
-                self.pending_rules.pop(family, None)
-                return
+            exclusive = pumps.supplied and x["s1_request"] and not x["s2_request"]
             working = 1 + settings.index("auto")
-            if x[f"pump{working}_running"]:
+            if exclusive and x[f"pump{working}_running"]:
                 self.relay_warning = None
-                self.pending_rules.pop(family, None)
-                return
-            if any(x[p] for p in ("pump1_running", "pump2_running")):
-                self.pending_rules.pop(family, None)
-                return
-            started = self.pending_rules.setdefault(family, mono)
-            if mono - started < self.c["panel"]["response_grace_seconds"]:
-                return
+            condition = exclusive and not pumps.running
+            grace = self.c["panel"]["response_grace_seconds"]
         else:
+            condition = False
+        if not self.pending_rules.observe(family, condition, mono, seconds=grace):
             return
 
         if warning is None:
@@ -2293,12 +2270,12 @@ class Engine:
                 return
             self.current_mono = mono
             self.reminder_ready.clear()
-            self.current_sample_valid = inputs is not None
+            self.current_sample_valid = False
             self.s["last_poll"] = now
             if inputs is None:
                 self._failed_read(record, now, mono)
             else:
-                self._evaluate_sample(inputs, now, mono)
+                self._accept_reading(inputs, now, mono)
             self._schedule_reports(now, mono)
         self.homeowner.poll()
         self.publish()
@@ -2312,7 +2289,6 @@ class Engine:
                 self.messages.cancel("operational")
                 self.station_link.cancel_events(subscribers_only=True)
                 self.pause_observations("PLUMBER")
-            self.sample_sequence += 1
             self.s["last_poll"] = now
             self.daily_status.due(now, pumping=False)
         elif previous == "PLUMBER":
@@ -2329,7 +2305,11 @@ class Engine:
         if raw is None or not valid_record(record, self.c):
             return None
         trip_voltage = raw.get(SHUNT_TRIP_VOLTAGE)
-        inputs = {key: raw[key] for key in names_for(self.c) + OPTIONAL_INPUTS if key in raw}
+        inputs = {
+            key: raw[key]
+            for key in names_for(self.c) + OPTIONAL_INPUTS
+            if type(raw.get(key)) is bool
+        }
         if (
             self.c.get("panel_profile") != "sand_filter"
             and type(trip_voltage) is bool
@@ -2341,11 +2321,9 @@ class Engine:
             inputs[SHUNT_TRIP_VOLTAGE] = trip_voltage
         return inputs
 
-    # A failed read breaks continuity. Only a fresh reading can clear an existing warning.
+    # A failed read breaks continuity. Restoration needs a new confirmed baseline.
     def _failed_read(self, record: dict, now: float, mono: float) -> None:
         self.s["panel_alarm"]["active"] = None
-        self.interrupt_high_water_timing()
-        self.reset_water_timing()
         if self.input_failure_since is None:
             self.input_failure_since = mono
         error = str(record.get("error", "invalid reader output"))[:256]
@@ -2354,10 +2332,6 @@ class Engine:
         self.s.update(quality="unknown", last_error=error)
         self._reset_gap_evidence()
         self.s["panel"] = {"quality": "unknown", "reason": "input communication gap"}
-        self.activity.interrupt()
-        self.activity.partial = True
-        self.previous, self.last_mono = None, None
-        self.run_seconds = dict.fromkeys(self.run_seconds, 0)
 
         self.alarm(
             "input_communication_failure",
@@ -2378,22 +2352,23 @@ class Engine:
 
     # Keep all decisions for one valid sample together under the engine lock.
     def _evaluate_sample(self, inputs: dict, now: float, mono: float) -> None:
-        dt = self._begin_sample(now, mono)
+        dt = 0 if self.previous is None else max(0, mono - self.last_mono)
         self._record_input_changes(inputs, now, mono)
         normal_ready = self._check_water_and_panel_alarm(inputs, now, mono, dt)
 
         # Observe the panel once. Pump warnings need the causes from this reading.
         panel = self.panel.observe(inputs, mono)
-        panel["request_responses"] = request_responses(inputs, self.previous, self.s["panel"])
+        pumps = PumpSignals(inputs, self.previous)
+        panel["request_responses"] = pumps.request_responses(self.s["panel"])
         self.s["panel"] = panel
-        self._observe_pumps(inputs, now, mono, dt, normal_ready)
-        water, release = self.evaluate_panel(inputs, now, mono, panel=panel)
+        self._observe_pumps(pumps, now, mono, dt, normal_ready)
+        water, release = self.evaluate_panel(pumps, now, mono, panel)
         if self.c.get("pumping_watch", {}).get("enabled", True):
             self.evaluate_pumping(inputs, now, mono, normal_ready, water)
         else:
             self._check_lag_frequency(inputs, now, mono)
         self._check_pump_maintenance(inputs, now, mono)
-        self.evaluate_extra_pumping(inputs, now, mono, normal_ready)
+        self.evaluate_extra_pumping(pumps, now, mono, normal_ready)
         self._check_automatic_supply(inputs, panel, now, mono)
 
         # The relay check needs fresh inputs. Keep the old baseline until checks finish.
@@ -2401,7 +2376,7 @@ class Engine:
         self.last_good_mono = mono
         # Power restoration depends on permission, water level and faults from this same poll.
         self.alarm("control_power_failure", not inputs["control_power_ok"], now)
-        self.check_alternating_relay(inputs, now, mono)
+        self.check_alternating_relay(pumps, now, mono)
         self.alarm("input_communication_failure", False, now)
         self.monitor_problem("input_communication_failure", None, now)
         self.previous, self.last_mono = inputs.copy(), mono
@@ -2414,30 +2389,35 @@ class Engine:
         for stats in self.s["pumps"].values():
             stats["last_run_time_uncertain"] = True
         self._interrupt_observers()
-        self.last_panel_signature = None
-        self.pending_rules.clear()
+        self.activity.partial = True
 
-    # Start a valid sample and return the elapsed time we can credit to the meters.
-    def _begin_sample(self, now: float, mono: float) -> float:
+    def _accept_reading(self, inputs: dict, now: float, mono: float) -> None:
+        """Admit one complete raw poll under the lock, before alarms or meters see it."""
         self.input_failure_since = None
-        self.sample_sequence += 1
-        dt = 0 if self.last_mono is None else max(0, mono - self.last_mono)
-        # Even successful reads cannot justify crediting an unexpectedly
-        # long interval after a stalled process. This cutoff is provisional.
-        if (
-            self.previous is not None
-            and dt > self.c["reader_timeout_seconds"] + 2 * self.c["poll_seconds"]
-        ):
-            self.interrupt_high_water_timing()
-            self.reset_water_timing()
-            self.event(now, "observation_gap", "polling stalled; unobserved interval excluded")
-            self._reset_gap_evidence()
-            # The current reading is valid. Start a baseline now, without a failed-read alarm.
-            self.activity.partial = True
-            self.previous = None
-            self.run_seconds = dict.fromkeys(self.run_seconds, 0)
-            return 0
-        return dt
+        last = self.last_mono
+        limit = self.c["reader_timeout_seconds"] + 2 * self.c["poll_seconds"]
+        if last is not None and (mono < last or mono - last > limit):
+            self._poll_stalled(now)
+        confirmed = self._confirm_inputs(inputs)
+        if not set(names_for(self.c)).issubset(confirmed):
+            self.last_mono = mono
+            self.s.update(quality="unknown", last_error="awaiting confirmed panel readings")
+            # An unrelated unsettled input must never hold back a confirmed STOP.
+            if confirmed.get("high_water"):
+                self.alarm("high_water", True, now)
+            return
+        self.current_sample_valid = True
+        self._evaluate_sample(confirmed.copy(), now, mono)
+
+    def _confirm_inputs(self, inputs: dict) -> dict:
+        """Advance all channels once per acquisition, independent of message and UI activity."""
+        self.confirmation.observe(inputs)
+        return self.confirmation.confirmed
+
+    def _poll_stalled(self, now: float) -> None:
+        """Discard an unobserved interval without diagnosing a failed DAS transaction."""
+        self.event(now, "observation_gap", "polling stalled; unobserved interval excluded")
+        self._reset_gap_evidence()
 
     # Keep a minimum age for each signal and distinguish a baseline from a witnessed change.
     def _record_input_changes(self, inputs: dict, now: float, mono: float) -> None:
@@ -2465,7 +2445,11 @@ class Engine:
     ) -> bool:
         if "panel_alarm" in inputs:
             self._meter_panel_alarm(inputs["panel_alarm"], dt)
-        normal_ready = self.qualify_normal_level(inputs, mono)
+        sand = self.c.get("panel_profile") == "sand_filter"
+        normal = self.water_levels.observe(
+            "normal", normal_water_level(inputs, sand), mono, seconds=household.NORMAL_LEVEL_SECONDS
+        )
+        normal_ready = normal and not self.clearance_pending(full=True)
         if inputs["control_power_ok"]:
             self.observe_high_water(inputs["high_water"], now, mono)
         else:
@@ -2477,12 +2461,6 @@ class Engine:
         if trip_voltage is True and inputs["high_water"] and inputs["control_power_ok"]:
             self.s["high_water_condition"]["well_trip"] = True
         self.observe_shutoff(trip_voltage, now)
-        if "panel_alarm" in inputs:
-            if inputs["control_power_ok"] and not inputs["auto_supply"]:
-                self.pending_rules.setdefault("automatic_supply_failure", mono)
-            elif "automatic_supply_failure" not in self.s["alarms"]:
-                self.pending_rules.pop("automatic_supply_failure", None)
-            self.alarm("panel_alarm", inputs["panel_alarm"] and not inputs["high_water"], now)
         return normal_ready
 
     # Count panel alarm episodes separately from the time known to be active.
@@ -2496,45 +2474,43 @@ class Engine:
 
     # Update each pump's meter before its warning, then assess cycling across both pumps.
     def _observe_pumps(
-        self, inputs: dict, now: float, mono: float, dt: float, normal_ready: bool
+        self, pumps: PumpSignals, now: float, mono: float, dt: float, normal_ready: bool
     ) -> None:
-        self.activity.observe(self.previous, inputs, self.c["panel"]["pump_modes"], now, mono, dt)
+        self.activity.observe(pumps, self.c["panel"]["pump_modes"], now, mono, dt)
         for index, pump in enumerate(("pump1", "pump2")):
-            key = pump + "_running"
-            running = inputs[key]
+            bit = 1 << index
+            running = pumps.inputs[pump + "_running"]
             stats = self.s["pumps"][pump]
-            if self.previous is None:
-                # First sight of a running pump is not an observed start.
-                stats["run_start_observed"] = False
-            elif self.previous[key] and running:
-                # Only count intervals bracketed by running samples.
-                stats["observed_runtime_seconds"] += dt
-                self.run_seconds[pump] += dt
-            elif running:
+            elapsed = 0
+            if pumps.started & bit:
                 stats["starts"] += 1
                 self.cycling.start(index, mono)
                 stats["run_start_observed"] = True
-                self.run_seconds[pump] = 0
                 self.event(now, "pump_started", pump)
-            elif self.previous[key]:
+            elif pumps.stopped & bit:
                 # The final partial interval has unknown duration.
                 self.event(
                     now,
                     "pump_stopped",
-                    "%s observed_run_seconds=%.3f" % (pump, self.run_seconds[pump]),
+                    "%s observed_run_seconds=%.3f" % (pump, stats["current_observed_run_seconds"]),
                 )
-                self.run_seconds[pump] = 0
                 stats["run_start_observed"] = False
+            elif pumps.previous is None:
+                stats["run_start_observed"] = False
+            elif running:
+                # Only count intervals bracketed by running samples.
+                stats["observed_runtime_seconds"] += dt
+                elapsed = stats["current_observed_run_seconds"] + dt
             if running:
                 stats["last_seen_running"] = now
                 stats["last_run_time_uncertain"] = False
             stats["running"] = running
-            stats["current_observed_run_seconds"] = self.run_seconds[pump]
+            stats["current_observed_run_seconds"] = elapsed
             # A gap resets continuous runtime but cannot establish normal water level.
             alarm = pump + "_long_run"
             self.alarm(
                 alarm,
-                (running and self.run_seconds[pump] >= self.c["long_run_seconds"])
+                (running and elapsed >= self.c["long_run_seconds"])
                 or (alarm in self.s["alarms"] and not normal_ready),
                 now,
             )
@@ -2544,7 +2520,7 @@ class Engine:
 
     # With the pumping watch disabled, count rising request signals, regardless of motor current.
     def _check_lag_frequency(self, inputs: dict, now: float, mono: float) -> None:
-        lag_key = "lag_output" if self.c.get("panel_profile") == "sand_filter" else "s2_request"
+        lag_key = panel_inputs.lag_input(self.c.get("panel_profile") == "sand_filter")
         if self.previous is not None and inputs[lag_key] and not self.previous[lag_key]:
             self.s["lag_starts"].append(now)
             self.s["lag_starts"] = self.s["lag_starts"][-self.c["lag_start_limit"] :]
@@ -2579,24 +2555,20 @@ class Engine:
 
     # Keep an active warning until both supply signals have stayed healthy for five minutes.
     def _check_automatic_supply(self, inputs: dict, panel: dict, now: float, mono: float) -> None:
-        active = "automatic_supply_failure" in self.s["alarms"]
-        uncertain = not inputs["auto_supply"] or not inputs["control_power_ok"]
-        # Reuse gap/reset handling; interruptions never count as stable recovery.
-        if uncertain or not active:
-            self.pending_rules.pop("automatic_supply_recovery", None)
-        recovering = active and (
-            uncertain
-            or mono - self.pending_rules.setdefault("automatic_supply_recovery", mono) < 300
-        )
-        if not recovering:
-            self.pending_rules.pop("automatic_supply_recovery", None)
-        self.delayed_alarm(
-            "automatic_supply_failure",
-            panel["auto_supply_failed"] or recovering,
-            now,
-            mono,
-            self.c["panel"]["response_grace_seconds"],
-        )
+        name = "automatic_supply_failure"
+        active = name in self.s["alarms"]
+        recovery = "automatic_supply_recovery"
+        healthy = panel["common_motor_supply_enabled"]
+        recovered = self.pending_rules.observe(recovery, active and healthy, mono, seconds=300)
+        if recovered:
+            self.pending_rules.pop(recovery)
+        grace = self.c["panel"]["response_grace_seconds"]
+        failed = self.pending_rules.observe(name, panel["auto_supply_failed"], mono, seconds=grace)
+        # A permission problem already explains a concurrent Lakeside bus alarm.
+        if "panel_alarm" in inputs:
+            condition = inputs["panel_alarm"] and not inputs["high_water"]
+            self._check_panel_condition("panel_alarm", condition, now, mono)
+        self.alarm(name, failed or (active and not recovered), now)
 
     # Run reminders and scheduled status after every normal poll, including failed reads.
     def _schedule_reports(self, now: float, mono: float) -> None:

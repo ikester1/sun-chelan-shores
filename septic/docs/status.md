@@ -23,7 +23,8 @@ establish release or hardware acceptance.
   and [startup repair](requirements/requirements.md#startup-and-runtime-storage-recovery)
   are implemented. Both stations must confirm [scheduled plumber visits](requirements/requirements.md#scheduled-plumber-visits).
 - Both stations [settle household notices](requirements/requirements.md#household-notification-timing)
-  before delivery and send High Water stop instructions immediately.
+  before delivery and send High Water stop instructions immediately on
+  [input confirmation](requirements/requirements.md#panel-input-confirmation).
   Both apply the [five-minute check before easing STOP](requirements/requirements.md#water-level-warnings-and-recovery)
   to delayed warnings, reminders and requested advice. A pair requires
   [matching relief evidence](engineering/inter-monitor-protocol.md#notification-delivery)
@@ -42,6 +43,8 @@ establish release or hardware acceptance.
   water use automatically. Field start rates and missed short
   transitions remain unverified. Text `HELP LOG` for history examples.
 - The common one-second reader uses controller requests, demand and supply.
+  Both stations [qualify panel alarms](requirements/requirements.md#panel-alarm-qualification)
+  from confirmed observations.
   The [input schedules and current switches](../hardware/README.md) remain
   proposed. Motor current cannot establish flow.
 - [Automatic restart](engineering/stall-safeguards.md) includes a firmware

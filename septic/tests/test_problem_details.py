@@ -2,7 +2,7 @@
 
 import copy
 import unittest
-from core.monitoring_engine import Engine
+from tests.observations import SettledEngine
 from core.homeowner_status import homeowner_message
 from core.sms_commands import valid_command_syntax
 from core.station_link import packets
@@ -17,7 +17,7 @@ class ProblemDetailsTests(unittest.TestCase):
         self.clock = Clock()
         self.c = standalone(private_root(self))
         self.c["station_role"] = "lakeside"
-        self.e = Engine(copy.deepcopy(self.c), clock=self.clock)
+        self.e = SettledEngine(copy.deepcopy(self.c), clock=self.clock)
         self.phone = "+12065550199"
 
     # An arbitrary sender can request the RAM record, with no fresh sample.
@@ -112,7 +112,7 @@ class ProblemDetailsTests(unittest.TestCase):
             [r.family for r in self.e.problem_details.monitor_records],
         )
         self.assertIn("Monitor (", self.history())
-        self.e = Engine(copy.deepcopy(self.c), clock=self.clock)
+        self.e = SettledEngine(copy.deepcopy(self.c), clock=self.clock)
         self.assertFalse(self.e.problem_details.records)
         self.assertNotIn(
             "input_communication_failure",
@@ -141,7 +141,6 @@ class ProblemDetailsTests(unittest.TestCase):
 
     # Actual float conflicts, High Water changes and the conditional trip pickoff.
     def test_water_and_float_evidence(self):
-        self.e.c["panel"]["float_sequence_grace_seconds"] = 2
         hold_inputs(self.step, range(4), high_water=True, shunt_trip_voltage=False)
         self.assertIn("IR1", self.history())
         self.assertIn("float_sequence", self.e.s["alarms"])
@@ -172,7 +171,10 @@ class ProblemDetailsTests(unittest.TestCase):
     # A Sand Filter low cutoff is independent, not a missing-permission fault.
     def test_sand_filter_low_level(self):
         self.c["panel_profile"] = "sand_filter"
-        self.e = Engine(copy.deepcopy(self.c), clock=self.clock)
+        self.e = SettledEngine(copy.deepcopy(self.c), clock=self.clock)
+        self.e.step(sand(redundant_off_float=False))
+        self.assertNotIn("F5 RO", self.history())
+        self.clock.t += 1
         self.e.step(sand(redundant_off_float=False))
         self.assertIn("F5 RO", self.history())
         self.assertIn("R1 low-level relay", self.history())

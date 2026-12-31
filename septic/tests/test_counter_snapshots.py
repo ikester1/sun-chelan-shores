@@ -8,7 +8,7 @@ import threading
 import unittest
 from unittest.mock import patch
 from core.counter_snapshots import CounterSnapshots, SIZE, encode, decode, empty_totals
-from core.monitoring_engine import Engine
+from tests.observations import SettledEngine
 from core import linux_storage as storage
 from tests.observations import sample
 
@@ -125,7 +125,7 @@ class SnapshotTests(unittest.TestCase):
         c["volatile_directory"] = self.temp.name
         c["subscriptions_file"] = str(Path(self.temp.name) / "subscriptions.txt")
         c["counter_snapshot_directory"] = str(self.path)
-        return Engine(c)
+        return SettledEngine(c)
 
     # A restart before the first checkpoint must not report a storage failure.
     def test_fresh_restart_and_valid_fallback_are_quiet(self):

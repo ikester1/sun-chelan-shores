@@ -1,4 +1,4 @@
-"""Install the fixture over USB. Only an explicit K.9 installation may enable outputs."""
+"""Install the fixture over USB. Only explicit supervised installations may enable outputs."""
 
 import argparse
 from getpass import getpass
@@ -26,7 +26,7 @@ def _check_role(files, name):
         raise ValueError("Drawings changed. Review the fixture and rebuild before installation.")
 
 
-def unpack(package: Path, root: Path, k9: bool) -> list[str]:
+def unpack(package: Path, root: Path, k9: bool, bench: bool = False) -> list[str]:
     """Reject a swapped, altered or replay image before touching the board."""
     with ZipFile(package) as archive:
         files = {name: archive.read(name) for name in archive.namelist()}
@@ -46,10 +46,12 @@ def unpack(package: Path, root: Path, k9: bool) -> list[str]:
             "fixture/core/sandfilter.py",
             "fixture/core/lakeside.py",
         }
+        if bench:
+            required.update(("fixture/targets/pico/bench.py", "web/bench.html", "web/bench.js"))
         if not required.issubset(files):
             raise ValueError("Incomplete fixture image. Rebuild before installation.")
-        if files.get("main.py") != startup(k9):
-            raise ValueError("Wrong output mode. Check the image and --k9-outputs selection.")
+        if files.get("main.py") != startup(k9, bench):
+            raise ValueError("Wrong output mode. Check the image and output selection.")
         if files.get("revision.txt") != revision(files) or any(
             key in files
             for key in (
@@ -72,7 +74,7 @@ def unpack(package: Path, root: Path, k9: bool) -> list[str]:
     return list(files)
 
 
-def stop_for_transfer(port: str, bench: bool) -> list[str]:
+def stop_for_transfer(port: str, bench: bool, check_wifi: bool = False) -> list[str]:
     """Stop the watchdog with a reset and check that the console stays available."""
     remote = ["mpremote", "connect", port]
     check = (
@@ -95,6 +97,14 @@ def stop_for_transfer(port: str, bench: bool) -> list[str]:
             f"    if src.read() != {startup(False)!r}:\n"
             "        raise ValueError('Expected the disconnected startup file')\n"
         )
+    if check_wifi:
+        verify += (
+            "import json, machine\n"
+            "with open('wifi.json') as f: settings=json.load(f)\n"
+            "if not settings.get('ssid'): raise ValueError('Set up Wi-Fi first')\n"
+            "uid=machine.unique_id()\n"
+            "print('Open http://fixture-%04d.local/' % ((uid[-2]*256+uid[-1])%10000))\n"
+        )
     disable = "if 'main.py' in os.listdir(): os.rename('main.py','main.previous')"
     subprocess.run([*remote, "exec", check + verify + disable, "+", "reset"], check=True)
     time.sleep(3)
@@ -103,7 +113,7 @@ def stop_for_transfer(port: str, bench: bool) -> list[str]:
 
 
 def prepare_bench(port: str) -> None:
-    """Leave the tested bare Pico at the prompt for the temporary step 08 commands."""
+    """Leave the disconnected Pico at a plain console for USB diagnostics."""
     command = stop_for_transfer(port, True)
     command[-1] += (
         "s = os.statvfs('.')\nprint('No main.py. Flash free (KiB):', s[0] * s[4] // 1024)"
@@ -123,11 +133,15 @@ def _initialize_role():
     return ["exec", check, "+"]
 
 
-def install(port: str, configure: bool, package: Path, *, k9: bool = False) -> None:
+def install(
+    port: str, configure: bool, package: Path, *, k9: bool = False, bench: bool = False
+) -> None:
     """Disable the old boot file before copying. Activate the replacement last."""
     with TemporaryDirectory() as temp:
         root = Path(temp)
-        names = unpack(package, root, k9)
+        names = unpack(package, root, k9, bench)
+        if bench and configure:
+            raise ValueError("Configure Wi-Fi on the disconnected image first")
         if configure:
             config = dict(ssid=input("Wi-Fi name: "), password=getpass("Wi-Fi password: "))
             override = input("Time zone override (blank for automatic): ").strip()
@@ -138,8 +152,9 @@ def install(port: str, configure: bool, package: Path, *, k9: bool = False) -> N
                     raise ValueError("Choose a packaged IANA zone.")
                 config["zone"] = override
             (root / "wifi.new").write_text(json.dumps(config))
-        print("K.9 outputs enabled on boot" if k9 else "Outputs disconnected")
-        args = [*stop_for_transfer(port, False), "+", *_initialize_role()]
+        if not bench:
+            print("K.9 outputs enabled on boot" if k9 else "Outputs disconnected")
+        args = [*stop_for_transfer(port, False, check_wifi=bench), "+", *_initialize_role()]
         # Copy into the same parent on first install and update. An existing
         # :fixture/ destination would put the new code under fixture/fixture/.
         args.extend(["cp", "-r", "fixture", "web", ":.", "+"])
@@ -177,15 +192,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("port", help="Explicit USB port of a dedicated Pico 2 W")
     parser.add_argument("--configure", action="store_true", help="Replace device Wi-Fi settings")
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--bench-test", action="store_true", help="Install supervised iPad relay checks"
+    )
+    modes.add_argument(
         "--k9-outputs",
         action="store_true",
         help="Install the supervised K.9 image. Drives pins at boot.",
     )
-    parser.add_argument(
+    modes.add_argument(
         "--prepare-bench",
         action="store_true",
-        help="Set aside the disconnected startup on a bare Pico before assembly step 08.",
+        help="Leave a disconnected Pico at a USB console for diagnostics only.",
     )
     args = parser.parse_args()
     if args.prepare_bench:
@@ -196,6 +215,7 @@ if __name__ == "__main__":
     install(
         args.port,
         args.configure,
-        image_path(args.k9_outputs),
+        image_path(args.k9_outputs, args.bench_test),
+        bench=args.bench_test,
         k9=args.k9_outputs,
     )

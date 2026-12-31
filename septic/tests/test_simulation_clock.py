@@ -142,6 +142,7 @@ class SimulationClockTests(PrivateClock):
             clock = SimulationClock(c)
             engine = QuietEngine(c, clock=clock)
             record = default_record(profile)
+            engine.step(clock.activity_sample(record, base, state), base, 999)
             engine.step(clock.activity_sample(record, base, state), base, 1000)
             panel = clock.physical.lake if profile == "lakeside" else clock.physical.sand
             panel.water = 45 * 35
@@ -180,6 +181,39 @@ class SimulationClockTests(PrivateClock):
                 host.tick()
             cut.assert_not_called()
             self.assertEqual(host.snapshot()["quality"], "good")
+
+    def test_withdrawn_reset_during_shutdown_preserves_device_power(self):
+        """A final health publication can revoke a reserved cycle before the cut."""
+        from unittest.mock import Mock
+        from core.power_cycle import DAS_REASON
+        from targets.simulator.adapter import SimulatorHost
+
+        path = Path(self.temp.name) / "host-config.json"
+        path.write_text(json.dumps(self.config))
+        host = SimulatorHost(path)
+        host.child = Mock()
+        host.child.poll.return_value = None
+        health = path.with_name("health.json")
+        report = {
+            "monotonic": 1000,
+            "inspector": 1000,
+            "plan_id": 1,
+            "planned_recovery": {"reason": DAS_REASON},
+        }
+        health.write_text(json.dumps(report))
+
+        def withdraw():
+            """Model a fresh reading while the child is stopping."""
+            health.write_text(json.dumps({**report, "planned_recovery": None}))
+
+        with (
+            patch.object(host, "close", side_effect=withdraw) as close,
+            patch.object(host, "cut_power") as cut,
+        ):
+            host.tick()
+        close.assert_called_once()
+        cut.assert_called_once_with(power_removed=False)
+        self.assertEqual(host.next_start, 1000)
 
     # Administration can fail while the child keeps advancing both real-time markers.
     def test_admin_outage_ages_view_without_resetting_healthy_child(self):

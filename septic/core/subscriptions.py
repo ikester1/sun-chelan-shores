@@ -9,6 +9,7 @@ A separate lock serializes command-line helpers and the running monitor.
 
 from core import sms_text as wording
 from pathlib import Path
+from core.installation_files import counter_directory, START_FILES
 from contextlib import contextmanager
 import re
 import hashlib
@@ -767,12 +768,7 @@ def from_config(config, storage=None, clock=None):
     from core.target_selection import storage_for
 
     # Fallback keeps isolated test configurations independent of live subscribers.
-    counters = Path(
-        config.get(
-            "counter_snapshot_directory",
-            str(Path(config["volatile_directory"]) / "counter-snapshots"),
-        )
-    ).expanduser()
+    counters = counter_directory(config)
     store = Subscriptions(
         config.get(
             "subscriptions_file", str(Path(config["volatile_directory"]) / "subscriptions.txt")
@@ -781,8 +777,7 @@ def from_config(config, storage=None, clock=None):
         config.get("subscriber_limit", DEFAULT_SUBSCRIBER_LIMIT),
         storage=storage or storage_for(config),
         clock=clock,
-        known_installation=(counters / "software-starts.json").exists()
-        or (counters / "software-starts.json.bak").exists()
+        known_installation=any((counters / name).exists() for name in START_FILES)
         or bool(config.get("recovery_flags")),
     )
     store.read_only = config.get("station_role") == "sand_filter"

@@ -47,6 +47,7 @@ class SystemInformationTests(unittest.TestCase):
             diagnostic_fixture_file=str(self.fixture),
         )
         self.engine = Engine(self.config)
+        self.engine.step(sample(), 999, -1)
         self.engine.step(sample(), 1000, 0)
         self.observation = {
             "boot_id": "test-boot",
@@ -177,6 +178,7 @@ class SystemInformationTests(unittest.TestCase):
     # STATUS DETAILS remains public; ordinary HELP omits it and STATUS has no software uptime.
     def test_sms_contract_and_version(self):
         self.engine.step(sample())
+        self.engine.step(sample())
         self.info.collect()
         text = self.engine.receive_sms("2065550101", "STATUS DETAILS")
         self.assertIn("Software: " + VERSION, text)
@@ -191,6 +193,7 @@ class SystemInformationTests(unittest.TestCase):
 
     # Rendering reorganizes cached information without performing new system or modem calls.
     def test_sysinfo_single_station_has_no_appended_status_report(self):
+        self.engine.step(sample())
         self.engine.step(sample())
         with patch.object(
             self.info, "collector", side_effect=AssertionError("Unexpected collection")
@@ -242,6 +245,7 @@ class SystemInformationTests(unittest.TestCase):
                 self.assertIn(
                     "Starts: 0", details["Storage and Pump Totals"]["Approximate Pump Totals"]
                 )
+        self.engine.step(sample())
         self.engine.step(sample())
         self.engine.pending_rules["pump_response_mismatch"] = 0
         self.assertIn("Tank and Controller", self.engine.request_sysinfo())
@@ -354,6 +358,7 @@ class SystemInformationTests(unittest.TestCase):
         self.assertTrue(entered.wait(1))
         try:
             began = time.monotonic()
+            self.engine.step(sample(high_water=True))
             self.engine.step(sample(high_water=True))
             self.assertLess(time.monotonic() - began, 0.5)
             self.assertIn("high_water", self.engine.s["alarms"])

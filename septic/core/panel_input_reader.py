@@ -36,12 +36,17 @@ def failed_das(config, target, record):
     return {**record, "failure_source": "das"}
 
 
-# Read one observation in the caller, without launching an interpreter.
-def acquire(config):
-    if (
+def assignment_unavailable(config: dict) -> bool:
+    """Block both external commands and direct reads until a lost assignment is restored."""
+    return (
         "commissioning" in config.get("recovery_flags", [])
         and config.get("station_role") == "standalone"
-    ):
+    )
+
+
+# Read one observation in the caller, without launching an interpreter.
+def acquire(config: dict) -> dict:
+    if assignment_unavailable(config):
         return {"ok": False, "error": "Station assignment is unavailable"}
     try:
         target = target_for(config)

@@ -533,6 +533,11 @@ class IntroductionTests(unittest.TestCase):
                         (pair.clock.wall, pair.clock.mono, pair.clock.started_mono), before
                     )
                     self.assertEqual(read_control(station.c)["rate"], 0)
+                    self.assertFalse(station.engine.current_sample_valid)
+                    pair.advance()
+                    self.assertEqual(
+                        (pair.clock.wall, pair.clock.mono, pair.clock.started_mono), before
+                    )
                     self.assertEqual(station.engine.current_sample_valid, case == "normal")
                     if case == "fault":
                         self.assertEqual(station.engine.input_failure_since, pair.clock.mono)
@@ -619,7 +624,10 @@ class IntroductionTests(unittest.TestCase):
                     "Lift Station" if role == "lakeside" else "Sand Filter",
                 )
                 self.assertFalse(station.engine.station_link.active)
-                self.assertEqual(station.engine.current_sample_valid, rate == 0)
+                self.assertFalse(station.engine.current_sample_valid)
+                if rate == 0:
+                    self.session.active.advance()
+                    self.assertTrue(station.engine.current_sample_valid)
                 self.assertIs(peer.engine, existing_engine)
                 self.assertIs(self.session.clock, clock)
                 self.assertIs(clock.physical, model)

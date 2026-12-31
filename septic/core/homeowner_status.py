@@ -1,4 +1,4 @@
-"""Bounded, asynchronous fresh-reading requests shared by installed and simulated monitors."""
+"""Use confirmed local readings and share one bounded partner check across STATUS requests."""
 
 from __future__ import annotations
 
@@ -22,7 +22,9 @@ from core.sms_text import (
 from core.sms_text import NONRESTRICTING_ALARMS, IDLE_PUMP_ALARMS
 from core import request_progress
 from core.household_notifications import WATER as WATER_ALARMS
-from core.pumping_watch import EXTRA_PUMPING, below_lag
+from core.panel_inputs import lag_input
+from core.pumping_watch import EXTRA_PUMPING, below_lag, normal_water_level
+from core.sms_queues import DeferSubmission
 
 FRESH_SECONDS = 300
 REQUEST_SECONDS = 30
@@ -95,8 +97,8 @@ def monitoring_available(state):
     return all(readings_available(value, age) for value, age in observations(state))
 
 
-# Retain cached facts/ages, but do not present a failed partner exchange as current.
-def status_observations(state, refreshed=None):
+# Local freshness comes from the snapshot. Only the partner needs a reply to this request.
+def status_observations(state: dict, peer_replied: bool | None = None) -> list:
     values = observations(state)
     link = state.get("station_link") or {}
     return [
@@ -104,8 +106,10 @@ def status_observations(state, refreshed=None):
             value,
             age,
             readings_available(value, age)
-            and (refreshed is None or refreshed[i])
-            and (i == 0 or not (link.get("failed") or link.get("error"))),
+            and (
+                i == 0
+                or (peer_replied is not False and not link.get("failed") and not link.get("error"))
+            ),
         )
         for i, (value, age) in enumerate(values)
     ]
@@ -114,8 +118,6 @@ def status_observations(state, refreshed=None):
 # Both controllers map equivalent signals to one water condition, not their own wording.
 # Ordinary operating range does not qualify an alarm's stricter recovery completion.
 def status_water_condition(state):
-    from core.pumping_watch import normal_water_level
-
     x = state.get("inputs") or {}
     sand = "stop_supply" in x or state.get("panel_profile") == "sand_filter"
     if x.get("high_water") is True:
@@ -125,7 +127,7 @@ def status_water_condition(state):
     recovering = bool({"high_water", "lag_float", "lag_check"} & set(state.get("alarms", {})))
     if recovering and normal_water_level(x, sand):
         return "recovering"
-    lag = x.get("lag_output") if sand else x.get("s2_request")
+    lag = x.get(lag_input(sand))
     if lag is True:
         return "elevated"
     if not (
@@ -141,7 +143,6 @@ def status_water_condition(state):
 # A residual pump-service concern is not an active water-level emergency.
 def service_only(state):
     names = set(state.get("alarms", {})) - NONRESTRICTING_ALARMS
-    from core.pumping_watch import normal_water_level
 
     return bool(
         names
@@ -198,10 +199,10 @@ def gradual_use_allowed(state, confirmed=True):
     return True
 
 
-def _lag_advice(state: dict, refreshed: tuple | None) -> str:
+def _lag_advice(state: dict, peer_replied: bool | None) -> str:
     """Only describe a present rise when the station with the warning still shows Lag."""
     reason = "lag_pending"
-    for station, _, available in status_observations(state, refreshed):
+    for station, _, available in status_observations(state, peer_replied):
         if not available or status_water_condition(station) != "elevated":
             continue
         alarms = station.get("alarms", {})
@@ -213,7 +214,7 @@ def _lag_advice(state: dict, refreshed: tuple | None) -> str:
 
 
 # Choose a stable advice reason; formatting cannot change the decision.
-def homeowner_advice(state, confirmed=True, *, refreshed: tuple | None = None):
+def homeowner_advice(state, confirmed=True, *, peer_replied: bool | None = None):
     values = observations(state)
     names = {
         name
@@ -247,7 +248,7 @@ def homeowner_advice(state, confirmed=True, *, refreshed: tuple | None = None):
     if "automatic_supply_failure" in names:
         return "supply"
     if names.intersection(EXTRA_PUMPING):
-        return _lag_advice(state, refreshed)
+        return _lag_advice(state, peer_replied)
     if (
         any(service_only(value) for value, _ in values if value)
         and all(not value.get("alarms") or service_only(value) for value, _ in values if value)
@@ -274,11 +275,11 @@ def homeowner_advice(state, confirmed=True, *, refreshed: tuple | None = None):
 
 
 # Requested STATUS and its retries use the same per-source availability decision.
-def status_advice(state, refreshed=None):
+def status_advice(state: dict, peer_replied: bool | None = None) -> str:
     return homeowner_advice(
         state,
-        confirmed=all(good for _, _, good in status_observations(state, refreshed)),
-        refreshed=refreshed,
+        confirmed=all(good for _, _, good in status_observations(state, peer_replied)),
+        peer_replied=peer_replied,
     )
 
 
@@ -298,6 +299,9 @@ def warning_action(state: dict, names: list[str]) -> str:
     if len(names) == 1 and names[0] == "input_communication_failure":
         return "monitor"
     action = household_action(status_advice(state))
+    if action == "monitor" and len(names) == 1 and names[0] in IDLE_PUMP_ALARMS:
+        # An old or missing partner report cannot change a local count into a monitor fault.
+        return "service"
     return "service" if action == "normal" else action
 
 
@@ -314,8 +318,6 @@ def pump_release_advice(state: dict) -> str:
             return ""
     modes = state.get("pump_modes", {})
     if "off" in modes.values():
-        from core.pumping_watch import normal_water_level
-
         x = state["inputs"]
         if not normal_water_level(x, "stop_supply" in x):
             return ""
@@ -406,6 +408,9 @@ def _status_claim(state: dict, info: dict) -> str:
 def _relay_advice(state: dict, kind: str, expected: str) -> str:
     """Recheck the original permission using the receiving station's latest observations."""
     if kind == "water":
+        inputs = state.get("inputs") or {}
+        if not normal_water_level(inputs, "stop_supply" in inputs):
+            return "withheld"
         return recovery_advice(state)
     if expected == "relief":
         return "relief" if HomeownerStatus.falling_allowed(state) else "withheld"
@@ -477,8 +482,6 @@ def recovery_advice(state: dict) -> str:
         if remaining:
             return remaining
     if state.get("well_signal") == "ended":
-        from core.pumping_watch import normal_water_level
-
         x = state.get("inputs") or {}
         if (
             local != "normal"
@@ -581,6 +584,13 @@ class HomeownerStatus:
             return lambda: status_advice(self.e.snapshot()) != "stop"
         return self._recovery_guard(payload)
 
+    def _check_clearance(self, advice: str | None) -> None:
+        """Leave an otherwise eligible permission queued if a poll changed during delivery."""
+        if advice in (None, "stop", "power_stop", "service"):
+            return
+        if self.e.clearance_pending(full=advice not in ("relief", "essential", "gradual")):
+            raise DeferSubmission
+
     def _recovery_guard(self, payload: dict):
         """Require source evidence and the original permission before forwarding relief."""
         claim = payload.get("claim")
@@ -647,6 +657,7 @@ class HomeownerStatus:
                     "remote": {"status": state, "received_mono": 0},
                 },
             )
+            self._check_clearance(expected)
             actual = _relay_advice(reverse, kind, expected)
             return actual == expected
 
@@ -663,11 +674,14 @@ class HomeownerStatus:
         input_clear = names == ("input_communication_failure",)
         pumping_clear = bool(PUMPING_PROBLEM_ALARMS.intersection(names))
         advised_clear = pumping_clear or bool(ADVISED_CLEARS.intersection(names))
+        # Any remaining member of the pump group prevents a combined recovery.
+        blockers = set(names).union(PUMPING_PROBLEM_ALARMS if pumping_clear else ())
         tracked = _superseding_alarms(info, water_clear, pumping_clear)
         engine = self.e
         link = engine.station_link
         generation = link.relationship_generation
         episodes = {name: engine.alarm_generation.get(name, 0) for name in tracked}
+        clearance_start = engine.water_levels.get("normal")
 
         def advice_for(state):
             if water_clear:
@@ -677,29 +691,32 @@ class HomeownerStatus:
             if input_clear or phase == "restored":
                 return monitoring_restoration(state)
 
+        advises_use = water_clear or advised_clear
         state = engine.snapshot()
         expected = RESTORED if phase == "restored" else advice_for(state)
-        waiting_for_peer = (
-            (water_clear or advised_clear) and link.active and not monitoring_available(state)
-        )
+        waiting_for_peer = advises_use and link.active and not monitoring_available(state)
         local_advice = advice_for({**state, "station_link": {}}) if waiting_for_peer else None
         peer_episode = self._release_peer_episode(state, info)
 
         # The source state lock owns episode, observation and relationship checks.
         def current_state():
-            if link.relationship_generation != generation or any(
-                engine.alarm_generation.get(name, 0) != episode
-                for name, episode in episodes.items()
+            # A confirmed new demand ends the interval that justified this queued text.
+            interrupted = water_clear and engine.water_levels.get("normal") != clearance_start
+            if (
+                interrupted
+                or link.relationship_generation != generation
+                or any(
+                    engine.alarm_generation.get(name, 0) != episode
+                    for name, episode in episodes.items()
+                )
             ):
                 return None
             state = engine.snapshot()
             if not waiting_for_peer and self._release_peer_episode(state, info) != peer_episode:
                 return None
-            if not readings_available(state, state["input_age_seconds"]) or any(
-                name in state["alarms"] for name in names
+            if not readings_available(state, state["input_age_seconds"]) or blockers.intersection(
+                state["alarms"]
             ):
-                return None
-            if pumping_clear and PUMPING_PROBLEM_ALARMS.intersection(state["alarms"]):
                 return None
             return state
 
@@ -725,6 +742,8 @@ class HomeownerStatus:
         # Recheck just the claim and elapsed freshness while committing the send.
         def commit():
             state = current_state()
+            if advises_use:
+                self._check_clearance(expected)
             return not waiting_for_peer and state is not None and advice_for(state) == expected
 
         return prepare, commit
@@ -791,6 +810,7 @@ class HomeownerStatus:
             """Catch a new emergency or an ended episode even after text preparation."""
             alarms = self.e.s["alarms"]
             if phase == "high_fell":
+                self._check_clearance("relief")
                 return self.falling_allowed(self.e.snapshot())
             return any(
                 n in alarms
@@ -928,13 +948,15 @@ class HomeownerStatus:
 
         # Keep the heading and the prepared advice on the same observation.
         with self.e.lock:
+            if info["phase"] == "high_fell" and self.e.clearance_pending(full=False):
+                return False
             text = self._notice_text(info)
             if not isinstance(text, str):
                 return text
             state = self.e.snapshot()
         return warning_context(text, state, info["names"], info["phase"], info.get("prepared_at"))
 
-    # Request a fresh local sample and, when configured, an ordinary peer exchange.
+    # Queue a reply immediately unless a partner check is still outstanding.
     def request(self, recipient=None, weekly=False, brief=False, prefix=None):
         with self.e.lock:
             key = None if weekly else recipient
@@ -950,6 +972,7 @@ class HomeownerStatus:
             self._begin(key, weekly, brief)
             if prefix:
                 self.pending[key]["prefix"] = prefix
+            self.poll()
 
     # Web readers share one RAM slot and the existing exchange, never an SMS recipient.
     def request_web(self):
@@ -958,7 +981,7 @@ class HomeownerStatus:
             self.poll()
             return self.web_status()
 
-    # Coalesce all clients at the acquisition boundary without changing SMS delivery policy.
+    # Repeated requests share the same partner check and original deadline.
     def _begin(self, key, weekly, brief):
         if key in self.pending:
             if not weekly and not brief:
@@ -967,7 +990,6 @@ class HomeownerStatus:
         link = self.e.station_link
         self.pending[key] = {
             "at": self.e.clock.monotonic(),
-            "sequence": self.e.sample_sequence,
             "remote": link.remote,
             "weekly": weekly,
             "brief": weekly or brief,
@@ -980,50 +1002,25 @@ class HomeownerStatus:
                 link.pending[self.transfer]["homeowner"] = True
                 link.pending[self.transfer]["deadline"] = self.e.clock.monotonic() + REQUEST_SECONDS
 
-    # Readiness is cheap enough for each poll; render only a completed or visible report.
-    def freshness(self, request):
+    def _peer_ready(self, request: dict) -> bool:
+        """A standalone monitor needs no reply. A cached partner report cannot finish a check."""
         link = self.e.station_link
-        return (
-            self.e.sample_sequence > request["sequence"],
-            bool(not link.enabled or (link.active and link.remote is not request["remote"])),
+        return not link.enabled or (
+            link.active and link.remote is not None and link.remote is not request["remote"]
         )
-
-    # One assessment supplies requested text, public web and service overview advice.
-    def assessment(self, request, state):
-        from core.sms_text import status_report
-
-        local, peer = self.freshness(request)
-        ready = local and peer
-        advice = (
-            homeowner_advice(state, confirmed=ready, refreshed=(local, peer))
-            if request["brief"]
-            else status_advice(state, (local, peer))
-        )
-        text = status_report(
-            state,
-            advice=advice,
-            weekly=request["brief"],
-            refreshed=(local, peer),
-        )
-        return {
-            "text": text,
-            "advice": advice,
-            "refreshed": (bool(local), bool(peer)),
-            "ready": bool(ready),
-        }
 
     # Background reads rerender current facts, but never initiate another partner exchange.
     def web_status(self):
-        from core.sms_text import status_summary
+        from core.sms_text import status_report, status_summary
 
         with self.e.lock:
             pending = self.web_key in self.pending
             request = self.pending.get(self.web_key) or self.web_result
+            state = self.e.snapshot()
             if request is None or pending:
-                state = self.e.snapshot()
-                advice = status_advice(state, (False, False))
+                advice = homeowner_advice(state, confirmed=False, peer_replied=False)
                 attention = advice not in ("normal", "unknown")
-                summary = status_summary(state, advice, (False, False)) if attention else ""
+                summary = status_summary(state, advice, False) if attention else ""
                 return {
                     "text": summary or "Checking current conditions. Allow up to 30 seconds.",
                     "checking": pending,
@@ -1031,58 +1028,59 @@ class HomeownerStatus:
                     "attention": attention,
                     "requested": request is not None,
                 }
-            state = self.e.snapshot()
-            result = self.assessment(request, state)
-            summary = status_summary(state, result["advice"], result["refreshed"])
-            result.update(
-                checking=False,
-                requested=True,
-                summary=summary,
-                attention=bool(summary) and result["advice"] != "normal",
-            )
-            return result
+            peer = self._peer_ready(request)
+            advice = status_advice(state, peer)
+            summary = status_summary(state, advice, peer)
+            # Keep the web response fields without tracking a second local observation.
+            local = readings_available(state, state.get("input_age_seconds"))
+            return {
+                "text": status_report(state, advice=advice, peer_replied=peer),
+                "advice": advice,
+                "refreshed": (local, peer),
+                "ready": local and peer,
+                "checking": False,
+                "requested": True,
+                "summary": summary,
+                "attention": bool(summary) and advice != "normal",
+            }
 
-    # Check the same advice, source freshness and welcome eligibility at preparation and commitment.
-    def reply_state(self, advice, confirmed, sequence, started, weekly, refreshed, welcome):
+    # Recheck current advice, late partner replies and welcome eligibility under the engine lock.
+    def reply_state(
+        self, advice: str, peer: bool, started: float, welcome: str | None
+    ) -> tuple[dict, bool] | None:
         with self.e.lock:
             if welcome is not None and welcome not in self.e.subscriptions.cached_records():
                 return None
             link = self.e.station_link
-            confirmed = confirmed or (
-                self.e.sample_sequence > sequence
-                and (
-                    not link.enabled
-                    or (link.active and link.remote and link.remote["received_mono"] > started)
-                )
+            peer = peer or bool(
+                link.active and link.remote and link.remote["received_mono"] > started
             )
             state = self.e.snapshot()
-            refreshed = (
-                refreshed[0] or self.e.sample_sequence > sequence,
-                refreshed[1]
-                or bool(link.active and link.remote and link.remote["received_mono"] > started),
-            )
-            current = (
-                homeowner_advice(state, confirmed=bool(confirmed), refreshed=refreshed)
-                if weekly
-                else status_advice(state, refreshed)
-            )
-            return (state, refreshed) if current == advice else None
+            return (state, peer) if status_advice(state, peer) == advice else None
 
     # Render only during preparation, without another request or a retained report.
     def prepare_reply(
-        self, advice, confirmed, sequence, started, weekly, refreshed, welcome=None, prefix=None
-    ):
+        self,
+        advice: str,
+        peer: bool,
+        started: float,
+        welcome: str | None,
+        brief: bool,
+        prefix: str | None = None,
+    ) -> str | None:
         from core.sms_text import status_report
 
-        checked = self.reply_state(advice, confirmed, sequence, started, weekly, refreshed, welcome)
+        checked = self.reply_state(advice, peer, started, welcome)
         if checked is None:
             return None
-        state, refreshed = checked
-        text = status_report(state, advice=advice, weekly=weekly, refreshed=refreshed)
+        state, peer = checked
+        text = status_report(state, advice=advice, weekly=brief, peer_replied=peer)
         return prefix + "\n" + text if prefix else text
 
-    # Finish with fresh observations, an urgent known warning, or explicit uncertainty.
+    # Only the partner can hold a reply. Known High Water always bypasses the wait.
     def poll(self):
+        from core.sms_text import status_report
+
         with self.e.lock:
             if not self.pending:
                 return
@@ -1100,9 +1098,8 @@ class HomeownerStatus:
                 ):
                     del self.pending[key]
                     continue
-                local, peer = self.freshness(request)
-                ready = local and peer
-                if not ready and not urgent and now - request["at"] < REQUEST_SECONDS:
+                peer = self._peer_ready(request)
+                if not peer and not urgent and now - request["at"] < REQUEST_SECONDS:
                     if key is not self.web_key and not request["brief"]:
                         request_progress.poll(
                             self.e,
@@ -1115,19 +1112,12 @@ class HomeownerStatus:
                     self.web_result = request
                     del self.pending[key]
                     continue
-                result = self.assessment(request, state)
-                advice, text = result["advice"], result["text"]
+                brief = request["brief"]
+                advice = status_advice(state, peer)
+                text = status_report(state, advice=advice, weekly=brief, peer_replied=peer)
                 prefix = request.get("prefix")
-                welcome = key if request["brief"] and not request["weekly"] else None
-                claim = (
-                    advice,
-                    ready,
-                    request["sequence"],
-                    request["at"],
-                    request["brief"],
-                    (local, peer),
-                    welcome,
-                )
+                welcome = key if brief and not request["weekly"] else None
+                claim = (advice, peer, request["at"], welcome)
                 self.e.sms(
                     self.e.clock.time(),
                     prefix + "\n" + text if prefix else text,
@@ -1135,7 +1125,9 @@ class HomeownerStatus:
                     routine_status=request["weekly"],
                     critical=urgent,
                     heading="Weekly Update" if request["weekly"] else self.e.report_heading(),
-                    prepare=lambda claim=claim, prefix=prefix: self.prepare_reply(*claim, prefix),
+                    prepare=lambda claim=claim, brief=brief, prefix=prefix: self.prepare_reply(
+                        *claim, brief, prefix
+                    ),
                     commit_guard=lambda claim=claim: self.reply_state(*claim) is not None,
                 )
                 del self.pending[key]

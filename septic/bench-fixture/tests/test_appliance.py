@@ -62,6 +62,61 @@ class ApplianceTests(unittest.TestCase):
         )
         return app
 
+    def test_compact_control_waits_for_reported_float(self) -> None:
+        """An accepted hold and its release leave all readings unchanged until the tick."""
+        app = self.boot()
+        for op, held in (("fail", False), ("restore", True)):
+            before = app.snapshot()
+            cmd = dict(op=op, part="lead", revision=before["revision"], reply="live")
+            if op == "fail":
+                cmd.update(fault="wet", duration=0)
+            self.clock.wait(240)
+            body = json.dumps(cmd).encode()
+            status, _, raw = response(app, "/api/control", body)
+            self.assertEqual(status, 200)
+            self.assertLessEqual(len(raw), PAGE)
+            reply = json.loads(raw)
+            self.assertNotIn("live_fields", reply)
+            self.assertEqual(reply["next_read_ms"], 760)
+            data = dict(zip(live.FIELDS, reply["values"]))
+            self.assertTrue(data["pending"])
+            for key in ("contacts", "faults", "word"):
+                self.assertEqual(data[key], before[key])
+            self.assertEqual(data["contacts"]["lead"], held)
+            self.assertEqual(response(app, "/api/control", body)[0], 409)
+            self.clock.wait(759)
+            self.assertFalse(app.service())
+            self.assertEqual(app.snapshot()["contacts"]["lead"], held)
+            self.clock.wait(1)
+            self.assertTrue(app.service())
+            update = json.loads(response(app, "/api/live", b"")[2])
+            self.assertNotIn("next_read_ms", update)
+            data = dict(zip(live.FIELDS, update["values"]))
+            self.assertFalse(data["pending"])
+            self.assertEqual(data["contacts"]["lead"], not held)
+            self.assertEqual("lead" in data["faults"], not held)
+
+    def test_compact_flow_preserves_full_reply_for_older_clients(self) -> None:
+        """Only opted-in controls return a compact snapshot of the applied flow."""
+        app = self.boot()
+        for compact in (True, False):
+            flow = "exercise" if compact else "normal"
+            cmd = dict(op="flow", flow=flow, revision=app.snapshot()["revision"])
+            if compact:
+                cmd["reply"] = "live"
+            status, _, raw = response(app, "/api/control", json.dumps(cmd).encode())
+            self.assertEqual(status, 200)
+            reply = json.loads(raw)
+            if compact:
+                self.assertLessEqual(len(raw), PAGE)
+                self.assertEqual(reply, json.loads(response(app, "/api/live", b"")[2]))
+                reply = dict(zip(live.FIELDS, reply["values"]))
+            else:
+                self.assertIn("live_fields", reply)
+            self.assertEqual(reply["flow"], flow)
+            self.assertFalse(reply["pending"])
+            self.assertEqual(reply["mode"], "standby")
+
     def test_live_plan_version(self) -> None:
         """One step transition changes progress. An edit requires a new definition."""
         app = self.boot()
@@ -86,6 +141,40 @@ class ApplianceTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertNotEqual(changed["definition"], state["definition"])
 
+    def test_selector_override(self) -> None:
+        """Publish actual positions on the tick and include the final move in the export."""
+        app = self.boot()
+        rows = [row("switch1", "off"), row("alternator", "a")]
+        status, _ = app.control(dict(op="begin", revision=app.snapshot()["revision"], rows=rows))
+        self.assertEqual(status, 200)
+        self.clock.wait(1000)
+        app.service()
+        for part, position in (("switch1", "man"), ("alternator", "b")):
+            before = app.snapshot()
+            command = dict(
+                op="select", part=part, position=position, reply="live", revision=before["revision"]
+            )
+            status, _, raw = response(app, "/api/control", json.dumps(command).encode())
+            self.assertEqual(status, 200)
+            queued = dict(zip(live.FIELDS, json.loads(raw)["values"]))
+            self.assertTrue(queued["pending"])
+            self.assertEqual(queued["positions"], before["positions"])
+            self.clock.wait(1000)
+            app.service()
+            update = json.loads(response(app, "/api/live", b"")[2])
+            sampled = dict(zip(live.FIELDS, update["values"]))
+            self.assertEqual(sampled["positions"][part], position)
+            self.assertNotIn(part, sampled["expiry"])
+        self.assertLess(sampled["net_gpm"], 0)
+        self.assertEqual(update["steps"], "dd")
+        self.assertEqual(update["times"], [[0, 1, 2], [1, 1, 3]])
+        records = json.loads(b"".join(app.export(experiment=True)))["records"]
+        changes = [r[1] for r in records if r[0] == "control" and r[1][1] == "select"]
+        self.assertEqual(
+            changes, [[2, "select", "switch1", "man"], [3, "select", "alternator", "b"]]
+        )
+        self.assertEqual([r[2]["rows"] for r in records if r[0] == "plan"], [rows])
+
     def test_live_times(self) -> None:
         """Report observed pump calls, early clearance and cancelled pending steps."""
         state = self.boot().snapshot()
@@ -93,10 +182,11 @@ class ApplianceTests(unittest.TestCase):
             dict(row(when="call"), due=20, state="active"),
             dict(row(), due=3, state="done", ended=7),
             dict(row(when="call"), due=None, state="cancelled", ended=30),
+            dict(row(duration=15), due=5, state="done", ended=20),
         ]
         change = live.readings(state)
-        self.assertEqual(change["steps"], "adc")
-        self.assertEqual(change["times"], [(0, 20, None), (1, 3, 7), (2, None, 30)])
+        self.assertEqual(change["steps"], "adcd")
+        self.assertEqual(change["times"], [(0, 20, None), (1, 3, 7), (2, None, 30), (3, 5, 20)])
 
     def test_paged_export(self) -> None:
         """Reassemble exact UTF-8 bytes across page boundaries and reject stale cursors."""
@@ -594,6 +684,9 @@ class ApplianceTests(unittest.TestCase):
         board.service(app, True)
         wlan.active.assert_called_with(True)
         self.assertEqual(wlan.connect.call_count, 3)
+        wlan.config.assert_called_with(pm=wlan.PM_NONE)
+        self.assertEqual(wlan.config.call_count, 3)
+        wlan.config.side_effect = ValueError("Unsupported radio mode")
         wlan.isconnected.return_value = True
         self.assertEqual(board.service(app, False)[0], "192.0.2.10")
         wlan.isconnected.return_value = False

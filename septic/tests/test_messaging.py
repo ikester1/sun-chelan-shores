@@ -224,6 +224,7 @@ class MessagingTests(unittest.TestCase):
                 self.assertTrue(entered.wait(1))
                 self.assertTrue(engine.lock.acquire(timeout=0.2))
                 engine.lock.release()
+                engine.step(sample(high_water=True), 1000, 0)
                 engine.step(sample(high_water=True), 1001, 1)
                 self.assertIn("high_water", engine.s["alarms"])
                 self.assertTrue(any(item[0] == 0 for item in engine.messages.pending))

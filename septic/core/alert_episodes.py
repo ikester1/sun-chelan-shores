@@ -4,7 +4,7 @@ import copy
 import json
 import math
 import threading
-from pathlib import Path
+from core.installation_files import counter_directory, ALERT_EPISODES
 from core.counter_snapshots import checksum
 from core.sms_text import ALARM_TEXT, IDLE_PUMP_ALARMS
 
@@ -31,15 +31,7 @@ class AlertEpisodes:
 
     # Restore only a complete, plausible record; uncertainty favors a new alert.
     def __init__(self, config, storage, clock, enabled=True):
-        self.path = (
-            Path(
-                config.get(
-                    "counter_snapshot_directory",
-                    str(Path(config["volatile_directory"]) / "counter-snapshots"),
-                )
-            ).expanduser()
-            / "alert-episodes.json"
-        )
+        self.path = counter_directory(config) / ALERT_EPISODES
         self.storage, self.clock, self.enabled = storage, clock, enabled
         self.identity = [config.get("station_role"), config.get("panel_profile")]
         self.lock, self.writer = threading.Lock(), threading.Lock()

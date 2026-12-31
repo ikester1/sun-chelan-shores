@@ -53,10 +53,11 @@ class LiftStationRolloutTests(unittest.TestCase):
         h.tick(1)
         h.delivered.clear()
         h.tick(2, HIGH_WATER)
-        for second in range(3, 363):
+        h.tick(3, HIGH_WATER)
+        for second in range(4, 365):
             h.tick(second)
         self.assertNotIn(RECOVERED, [text.partition("\n")[2] for _, text, _ in h.delivered])
-        h.tick(363)
+        h.tick(365)
         for number in (OWNER, OTHER):
             messages = [text.partition("\n")[2] for dest, text, _ in h.delivered if dest == number]
             self.assertEqual(
@@ -86,7 +87,8 @@ class LiftStationRolloutTests(unittest.TestCase):
         self.assertIn("Morgan", h.text(OWNER, "LIST"))
         h.delivered.clear()
         h.tick(91, HIGH_WATER)
-        for second in range(92, 485):
+        h.tick(92, HIGH_WATER)
+        for second in range(93, 488):
             h.tick(second)
         messages = [text.partition("\n")[2] for number, text, _ in h.delivered if number == OWNER]
         self.assertTrue(
@@ -115,7 +117,7 @@ class LiftStationRolloutTests(unittest.TestCase):
         h.enroll()
         h.tick(1)
         h.tick(2, HIGH_WATER)
-        h.tick(3)
+        h.tick(3, HIGH_WATER)
         h.delivered.clear()
         h.restart()
         missing = {"ok": False, "error": "No sample"}
@@ -126,12 +128,12 @@ class LiftStationRolloutTests(unittest.TestCase):
         self.assertNotIn(RECOVERED, messages)
         self.assertIn("high_water", h.lift.s["alarms"])
 
-        for second in range(35, 395):
+        for second in range(35, 396):
             h.tick(second)
         messages = [text.partition("\n")[2] for dest, text, _ in h.delivered if dest == OWNER]
         self.assertIn(RESTORED, messages)
         self.assertNotIn(RECOVERED, messages)
-        h.tick(395)
+        h.tick(396)
         messages = [text.partition("\n")[2] for dest, text, _ in h.delivered if dest == OWNER]
         self.assertEqual(messages.count(RECOVERED), 1)
         self.assertFalse(h.wire)

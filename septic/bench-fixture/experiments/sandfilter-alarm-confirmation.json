@@ -1,0 +1,9 @@
+{
+  "format": "sandfilter-plan-v1",
+  "flow": "normal",
+  "rows": [
+    {"part": "ro", "fault": "dry", "when": "after", "value": 5, "duration": 6},
+    {"part": "power", "fault": "off", "when": "after", "value": 6, "duration": 5},
+    {"part": "ro", "fault": "dry", "when": "after", "value": 16, "duration": 36}
+  ]
+}

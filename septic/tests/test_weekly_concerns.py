@@ -62,15 +62,14 @@ class WeeklyConcernTests(unittest.TestCase):
         e = SimpleNamespace(
             lock=threading.RLock(),
             station_link=SimpleNamespace(enabled=False, active=False, remote=None),
-            sample_sequence=1,
             snapshot=lambda: s,
         )
         service = HomeownerStatus(e)
-        self.assertIn(REASSURANCE, service.prepare_reply("normal", True, 0, 0, True, (True, True)))
+        self.assertIn(REASSURANCE, service.prepare_reply("normal", True, 0, None, True))
         s["alarms"] = {"maintenance_pump1": {}}
         self.assertIn(
             "Pump 1 still needs checking",
-            service.prepare_reply("normal", True, 0, 0, True, (True, True)),
+            service.prepare_reply("normal", True, 0, None, True),
         )
         s["alarms"] = {}
-        self.assertIn(REASSURANCE, service.prepare_reply("normal", True, 0, 0, True, (True, True)))
+        self.assertIn(REASSURANCE, service.prepare_reply("normal", True, 0, None, True))

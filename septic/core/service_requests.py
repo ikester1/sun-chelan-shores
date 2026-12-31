@@ -149,13 +149,14 @@ def current_state(config):
                 if owned and not (Path(config["volatile_directory"]) / "supervisor.pid").exists():
                     quality = "stopped"
         from core import configuration
-        from core.diagnostics import preflight
+        from core.diagnostics import preflight, UNIT_TESTS_INCLUDED
         from core.setup_status import progress, input_channels
         from core.software_version import VERSION
         from core.system_information import offline_report
 
         response = {
             "software_version": VERSION,
+            "unit_tests_available": UNIT_TESTS_INCLUDED,
             "diagnostics": offline_report(config),
             "status": {"quality": quality, "system_name": config.get("system_name")},
             "settings": configuration.editable_settings(config),

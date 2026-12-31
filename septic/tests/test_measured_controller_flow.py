@@ -2,7 +2,7 @@
 
 import copy
 import unittest
-from core.monitoring_engine import Engine
+from tests.observations import SettledEngine
 from core.sms_text import ALARM_TEXT, RECOVERED, HIGH_FELL
 from tests.private_station import Clock, private_root, standalone
 from tests.observations import hold_inputs, sample, sand
@@ -17,7 +17,7 @@ class MeasuredFlowTests(unittest.TestCase):
         c = standalone(private_root(self), sand=sand_filter)
         c["long_run_seconds"] = 7200
         c["panel"]["pump_modes"] = {"pump1": "auto", "pump2": "off"}
-        self.e = Engine(copy.deepcopy(c), clock=self.clock)
+        self.e = SettledEngine(copy.deepcopy(c), clock=self.clock)
         for n in ("+12065550101", "+12065550102"):
             self.e.subscriptions.command(n, "SUBSCRIBE Person" + n[-1])
         self.e.subscriptions.set_administrator("+12065550101", True)

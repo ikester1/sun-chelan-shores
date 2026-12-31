@@ -80,7 +80,8 @@ and keep types once added. A bare `Any` leaves a gap. Private and nested helpers
 do not need complete signatures.
 
 `make quality` runs mypy on both revisions of those directories and
-[the clock and SMS checks](../tools/check_interfaces.py). It skips the Windows
+[the adapter checks](../tools/check_interfaces.py) for clocks, SMS, readers,
+storage, diagnostics and reset requests. It skips the Windows
 build and installer-test scripts, which need separate development dependencies.
 An older error is allowed only on the same statement in the same file with the
 same diagnostic. Moving a line is fine. After a fix reaches the comparison base,
@@ -232,7 +233,7 @@ confirm it preserves sources and local state. Report the results; record only wh
 The optional Windows simulator launchers use the default WSL distribution and
 locate the project relative to their own folder. Keep the launchers in
 [targets/simulator/windows/](../targets/simulator/windows). For a checkout inside the WSL filesystem, run
-[./start_simulator](../start_simulator) from the project root and open the browser from Windows.
+[./start_simulator](../start_simulator) from the `septic` directory and open the browser from Windows.
 
 Build individual target archives from the septic directory:
 

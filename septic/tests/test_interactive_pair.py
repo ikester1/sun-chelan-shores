@@ -27,8 +27,8 @@ class InteractivePairTests(SimulatorPair):
 
         with (
             patch.object(lift.incoming, "process", received),
-            patch.object(lift, "sample", side_effect=lambda *_: trace.append("lift")),
-            patch.object(sand, "sample", side_effect=lambda *_: trace.append("sand")),
+            patch.object(lift, "sample", side_effect=lambda *_, **kwargs: trace.append("lift")),
+            patch.object(sand, "sample", side_effect=lambda *_, **kwargs: trace.append("sand")),
         ):
             for seed in range(16):
                 self.pair.schedule = Schedule(seed)
@@ -103,6 +103,8 @@ class InteractivePairTests(SimulatorPair):
             self.c, {"physical_float": {"prefix": "lake", "name": "high", "value": True}}
         )
         self.step(0)
+        self.assertNotIn("high_water", station.engine.s["alarms"])
+        self.step(0)
         model = self.pair.clock.physical
         self.assertFalse(model.shunt_trip_voltage)
         self.assertFalse(model.well_breaker_tripped)
@@ -139,6 +141,7 @@ class InteractivePairTests(SimulatorPair):
         self.assertFalse(model.shunt_trip_voltage)
         self.assertFalse(model.well_breaker_on)
         self.step(0)
+        self.step(0)
         self.assertTrue(
             any(
                 "Please stop all water use now. Please make sure someone has called the plumber."
@@ -170,6 +173,8 @@ class InteractivePairTests(SimulatorPair):
         update_control(
             self.c, {"physical_float": {"prefix": "lake", "name": "high", "value": True}}
         )
+        self.step(0)
+        self.assertNotIn("high_water", station.engine.s["alarms"])
         self.step(0)
         messages = [m["message"] for m in reversed(station.phone_snapshot()["messages"])]
         notices = [
@@ -404,10 +409,11 @@ class InteractivePairTests(SimulatorPair):
         self.pair.stations[0].engine.station_link.next_check = now + 90
         instant = self.pair.next_instant(now + 86400, state)
         self.assertLessEqual(instant, now + 90)
-        self.pair.stations[0].engine.extra_pumping_since = now
+        levels = self.pair.stations[0].engine.water_levels
+        levels.elapsed("lag", True, now)
         self.assertFalse(self.pair.quiet())
         self.assertLessEqual(self.pair.next_instant(now + 86400, state), now + 1)
-        self.pair.stations[0].engine.extra_pumping_since = None
+        levels.elapsed("lag", False, now)
         simulation_action(self.c["reader"]["input_file"], scenario="fault")
         self.assertFalse(self.pair.quiet())
         self.step(1)
@@ -613,6 +619,8 @@ class InteractivePairTests(SimulatorPair):
         self.assertGreater(model.lake.pumped, 0)
         self.assertNotEqual(self.pair.stations[0].engine.s["quality"], "good")
         simulation_action(self.c["reader"]["input_file"], scenario="normal")
+        self.step(1)
+        self.assertEqual(self.pair.stations[0].engine.s["quality"], "unknown")
         self.step(1)
         self.assertEqual(self.pair.stations[0].engine.s["quality"], "good")
 
@@ -1211,6 +1219,7 @@ class InteractivePairTests(SimulatorPair):
         update_control(
             self.c, {"physical_float": {"prefix": "lake", "name": "high", "value": True}}
         )
+        self.step(1)
         self.step(1)
         simulation_action(lake.source, scenario="fault")
         self.step(1)

@@ -525,6 +525,7 @@ class SimulatorTests(SimulatorHTTP):
         self.assertNotIn("redundant_off_float", monitored["inputs"])
         self.assertTrue(physical["inputs"]["auto_supply"])
         self.engine.step(monitored)
+        self.engine.step(monitored)
         self.assertNotIn("redundant_off_float", self.engine.s["inputs"])
         self.assertNotIn("redundant_off_low_level", self.engine.s["alarms"])
         self.assertNotIn("Redundant", self.engine.status_path.read_text())
@@ -575,14 +576,15 @@ class PhoneDeliveryTests(SimulatorHTTP):
         self.assertEqual(code, 400)
         self.assertNotIn("+12065550111", self.engine.subscriptions.load())
 
-    # Check status reply api reads volatile report.
-    def test_status_reply_api_reads_volatile_report(self):
+    # Confirm the baseline before the phone asks. No further poll is necessary.
+    def test_status_reply_api_uses_latest_confirmed_reading(self):
+        self.engine.step(scenario_record("normal"))
         self.engine.step(scenario_record("normal"))
         code, reply, _ = self._post("sms/status", {"sender": "TEST_RECIPIENT"})
         self.assertEqual(code, 200)
         self.assertEqual(reply["status"], "TEST_ONLY")
         self.assertEqual(reply["message"], "")
-        self.engine.step(scenario_record("normal"))
+        self.assertFalse(self.engine.homeowner.pending)
         self.assertIn(REASSURANCE, self.engine.outbox[-1]["message"])
         self.assertEqual(self.engine.outbox[-1]["recipient"], "TEST_RECIPIENT")
         self.assertEqual(self._post("sms/status", {"sender": "UNAUTHORIZED"})[0], 400)

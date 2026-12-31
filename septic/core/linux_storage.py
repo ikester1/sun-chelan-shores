@@ -7,6 +7,7 @@ guarantees are not established merely by running successfully on Ubuntu.
 
 from contextlib import contextmanager
 from pathlib import Path
+from typing import IO, Iterator, Union
 import fcntl
 import os
 import tempfile
@@ -14,7 +15,7 @@ import tempfile
 
 # Serialize writers; nonblocking mode implements single-instance ownership.
 @contextmanager
-def lock_file(path, blocking=True):
+def lock_file(path: Union[Path, str], blocking: bool = True) -> Iterator[IO[str]]:
     """Serialize writers; nonblocking mode implements single-instance ownership."""
     with open(path, "a") as stream:
         fcntl.flock(stream, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
@@ -22,7 +23,7 @@ def lock_file(path, blocking=True):
 
 
 # Replace and flush a complete persistent text file.
-def replace_durable(target, text):
+def replace_durable(target: Path, text: str) -> None:
     fd, name = tempfile.mkstemp(prefix="." + target.name, dir=target.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
@@ -41,7 +42,7 @@ def replace_durable(target, text):
 
 
 # Reject accidental flash/disk writes; choose /dev/shm on Ubuntu.
-def require_ram_filesystem(directory):
+def require_ram_filesystem(directory: Union[Path, str]) -> Path:
     """Reject accidental flash/disk writes; choose /dev/shm on Ubuntu.
 
     Router /tmp may be suitable if actually mounted tmpfs/ramfs. Resolve symlinks
@@ -63,7 +64,7 @@ def require_ram_filesystem(directory):
 
 
 # Atomically replace one bounded text file; never append or keep generations.
-def write_text_report(path, text, max_bytes):
+def write_text_report(path: Path, text: str, max_bytes: int) -> None:
     """Atomically replace one bounded text file; never append or keep generations.
 
     No fsync is necessary for intentionally volatile data. A single writer owns
@@ -85,7 +86,7 @@ def write_text_report(path, text, max_bytes):
 
 
 # Overwrite one inactive counter snapshot without replacing its filename.
-def write_fixed_snapshot(path, payload):
+def write_fixed_snapshot(path: Path, payload: bytes) -> None:
     """Overwrite one inactive counter snapshot without replacing its filename.
 
     Existing correctly-sized files are not truncated. A failed/partial write

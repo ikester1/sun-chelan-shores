@@ -2,7 +2,8 @@
 
 from contextlib import contextmanager
 from pathlib import Path
-import msvcrt
+from typing import IO, Iterator, Union
+import sys
 import os
 import tempfile
 import time
@@ -10,7 +11,11 @@ import time
 
 # Serialize local processes with the OS byte-range lock; close releases ownership.
 @contextmanager
-def lock_file(path, blocking=True):
+def lock_file(path: Union[Path, str], blocking: bool = True) -> Iterator[IO[bytes]]:
+    if sys.platform != "win32":
+        raise RuntimeError("Byte-range locking requires Windows")
+    import msvcrt
+
     with open(path, "a+b") as stream:
         if not stream.seek(0, os.SEEK_END):
             stream.write(b"\0")
@@ -59,19 +64,19 @@ def replace_bytes(target, payload, durable=True):
 
 
 # Save complete UTF-8 settings using the same replacement boundary as other targets.
-def replace_durable(target, text):
+def replace_durable(target: Path, text: str) -> None:
     replace_bytes(target, text.encode("utf-8"))
 
 
 # Simulator scratch files are isolated disposable disk data, not a product RAM claim.
-def require_ram_filesystem(directory):
+def require_ram_filesystem(directory: Union[Path, str]) -> Path:
     target = Path(directory).resolve()
     target.mkdir(parents=True, exist_ok=True)
     return target
 
 
 # Publish a bounded complete report; never append an unbounded diagnostic history.
-def write_text_report(path, text, max_bytes):
+def write_text_report(path: Path, text: str, max_bytes: int) -> None:
     payload = text.encode("utf-8")
     if len(payload) > max_bytes:
         raise ValueError("Status exceeds configured byte limit")
@@ -79,7 +84,7 @@ def write_text_report(path, text, max_bytes):
 
 
 # Preserve the two-generation checksum/recovery algorithm in common code.
-def write_fixed_snapshot(path, payload):
+def write_fixed_snapshot(path: Path, payload: bytes) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     replace_bytes(path, payload)

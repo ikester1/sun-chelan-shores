@@ -145,7 +145,7 @@ class StatusPresentationTests(unittest.TestCase):
                     sms_text.status_report(state, weekly=weekly),
                     "NORMAL\n  Everything looks good at both stations.",
                 )
-                missed = sms_text.status_report(state, weekly=weekly, refreshed=(True, False))
+                missed = sms_text.status_report(state, weekly=weekly, peer_replied=False)
                 self.assertIn("MONITOR PROBLEM", missed)
                 self.assertIn("Sand Filter", missed)
                 self.assertNotIn("Everything looks good", missed)
@@ -364,7 +364,7 @@ class StatusPresentationTests(unittest.TestCase):
                     self.assertIn(
                         "still high" if alarm == "lag_check" else "higher than usual", body
                     )
-                    missed = sms_text.status_report(local, refreshed=(True, False))
+                    missed = sms_text.status_report(local, peer_replied=False)
                     self.assertIn(pending, missed)
                     peer["input_age_seconds"] = 301
                     self.assertIn(
@@ -567,7 +567,7 @@ class StatusPresentationTests(unittest.TestCase):
                 "summary": "Monitor link to " + peer_name + " working; last verified 1 hour ago",
                 "remote": {"status": p, "received_mono": 1000},
             }
-            text = sms_text.status_report(s, refreshed=(True, False))
+            text = sms_text.status_report(s, peer_replied=False)
             self.assertTrue(text.startswith("MONITOR PROBLEM\n"))
             self.assertIn(peer_name + " - No reply to this STATUS request.", text)
             self.assertIn("Last successful contact: 1 hour ago.", text)
@@ -580,7 +580,7 @@ class StatusPresentationTests(unittest.TestCase):
             p["alarms"] = {"high_water": {}}
             p["high_water_condition"] = {"active": True}
             self.assertTrue(
-                sms_text.status_report(s, refreshed=(True, False)).startswith("STOP WATER USE")
+                sms_text.status_report(s, peer_replied=False).startswith("STOP WATER USE")
             )
 
     # A responding monitor without current panel readings is not an unanswered request.
@@ -595,11 +595,11 @@ class StatusPresentationTests(unittest.TestCase):
             "summary": "Monitor link working",
             "remote": {"status": p, "received_mono": 1000},
         }
-        text = sms_text.status_report(s, refreshed=(True, True))
+        text = sms_text.status_report(s, peer_replied=True)
         self.assertIn("Ridge Filter - Monitor replied. Current readings unavailable.", text)
         self.assertNotIn("No reply", text)
         self.assertNotIn("You can text STATUS directly", text)
         self.assertNotIn("working", text)
-        text = sms_text.status_report(s, refreshed=(True, False))
+        text = sms_text.status_report(s, peer_replied=False)
         self.assertIn("No reply to this STATUS request.", text)
         self.assertNotIn("Last successful contact", text)  # No known verified contact timestamp.

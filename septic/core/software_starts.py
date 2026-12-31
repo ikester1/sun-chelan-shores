@@ -1,6 +1,6 @@
 """Persistent software starts, independent of cumulative pump meters."""
 
-from pathlib import Path
+from core.installation_files import counter_directory, STARTS, HISTORY_FILES
 from core.durable_records import read_pair, write_pair, present, ERRORS
 
 
@@ -16,22 +16,11 @@ def validate(value):
 
 # Count each actual start; a lost prior count stays visibly unavailable.
 def record_start(config):
-    path = (
-        Path(
-            config.get(
-                "counter_snapshot_directory",
-                str(Path(config["volatile_directory"]) / "counter-snapshots"),
-            )
-        ).expanduser()
-        / "software-starts.json"
-    )
+    path = counter_directory(config) / STARTS
     try:
         if present(path):
             value = read_pair(path, validate, legacy=True)[1]["starts"]
-        elif any(
-            (path.parent / name).exists()
-            for name in ("counters-a.txt", "counters-b.txt", "alert-episodes.json")
-        ):
+        elif any((path.parent / name).exists() for name in HISTORY_FILES):
             raise ValueError("Previous software start count unavailable")
         else:
             value = 0

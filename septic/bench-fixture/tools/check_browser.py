@@ -115,10 +115,11 @@ def check_cycle(browser, url: str) -> None:
     page.screenshot(path="/tmp/lakeside-stop-gradient.png")
     state.update(timer_period=4200, timer_on=300, timer=310)
     verify("ON", "Dose pause", "01:04:50", "Pump 2")
-    for key in ("latched", "timer_on", "timer_period"):
+    for key in ("latched", "timer_on", "timer_period", "positions", "net_gpm"):
         del state[key]
     state.update(timer=3599)
     verify("ON", "Dose pause", "00:00:01", "Pump 2")
+    expect(page.locator("#netFlow")).to_have_text("— gpm")
     state.update(timer=0, s1=True, faults={"alternator": "stuck", "pump2": "no_start"})
     verify("ON", "Dosing", "00:04:30", "Pump 2")
     state.update(timer=None, s1=False, faults={"power": "off"})
@@ -165,6 +166,7 @@ def check_timeline(browser, url: str, width: int) -> None:
     state["second"] = 216000
     rows[2]["state"] = "active"
     state.update(faults={"alternator": "b"}, expiry={"alternator": 259200})
+    state["positions"]["alternator"] = "b"
     expect(current).to_contain_text("Step 3")
     expect(page.locator("#previous .trackRow")).to_have_count(2)
     expect(current.locator("progress")).to_have_js_property("position", 0.5)
@@ -194,7 +196,7 @@ def check_positions(browser, url: str, width: int) -> None:
     page.goto(url)
     expect(page.locator("#link")).to_have_text("Fixture online")
     elements = page.locator(
-        "#waterColumn,#failBtn,#planBtn,#pauseBtn,#inflow,#flowMode,#switch1,#powerState"
+        "#waterColumn,#netFlow,#failBtn,#planBtn,#pauseBtn,#inflow,#flowMode,#switch1,#powerState"
     )
 
     def boxes():
@@ -202,8 +204,14 @@ def check_positions(browser, url: str, width: int) -> None:
         return elements.evaluate_all("nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON())")
 
     before = boxes()
+    flow = page.locator(".floats #waterColumn + #netFlow")
+    expect(flow).to_have_text("0.0 gpm")
+    expect(flow).to_have_css("font-size", "13px")
+    expect(flow).to_have_css("font-weight", "400")
+    expect(page.locator(".floats")).not_to_contain_text("Rises")
     state.update(
         mode="normal",
+        net_gpm=-52.186,
         faults={k: v[0] for k, v in state["choices"].items()},
         inflow="Normal inflow during recovery",
         speed=0,
@@ -211,6 +219,8 @@ def check_positions(browser, url: str, width: int) -> None:
         clock="11:59:59 PM PST",
     )
     expect(page.locator("#faultCount")).to_have_text(str(len(state["choices"])) + " active")
+    expect(flow).to_have_text("↑ 52.2 gpm")
+    assert flow.evaluate("n=>n.scrollWidth<=n.clientWidth")
     page.evaluate("notice('Review the current failures.')")
     assert boxes() == before, (width, before, boxes())
     assert page.locator(".failures .actions button").evaluate_all(
@@ -219,6 +229,8 @@ def check_positions(browser, url: str, width: int) -> None:
     page.locator("#active button").nth(6).focus()
     top = page.locator("#active").evaluate("n=>n.scrollTop")
     del state["faults"][list(state["faults"])[-1]]
+    state["net_gpm"] = 0.002
+    expect(flow).to_have_text("0.0 gpm")
     expect(page.locator("#faultCount")).to_have_text(str(len(state["faults"])) + " active")
     expect(page.locator("#active button").nth(6)).to_be_focused()
     assert page.locator("#active").evaluate("n=>n.scrollTop") == top
@@ -721,14 +733,6 @@ def check_edits(page) -> None:
     page.click("#active button")
     expect(page.locator("#faultCount")).to_have_text("None active")
     expect(page.locator("#inflow")).to_have_text("Inflow ON")
-    page.select_option("#switch1", "off")
-    expect(page.locator("#active")).to_contain_text("Pump 1 switch")
-    page.select_option("#switch1", "")
-    expect(page.locator("#faultCount")).to_have_text("None active")
-    page.click('[data-alternator="B"]')
-    expect(page.locator("#active")).to_contain_text("Locked on B")
-    page.click('[data-alternator="ALTERNATE"]')
-    expect(page.locator("#faultCount")).to_have_text("None active")
     page.click("#float-lead")
     expect(page.locator("#fields [aria-label=Equipment]")).to_have_value("lead")
     page.click("#back")
@@ -738,9 +742,54 @@ def check_edits(page) -> None:
     expect(page.locator("#powerText")).to_have_text("ON")
 
 
+def check_selectors(page) -> None:
+    """Direct moves stay available on both pumps and the relay without adding failures."""
+    for number in (1, 2):
+        switch = page.locator(f"#switch{number}")
+        for position in ("off", "man", "off", "auto"):
+            expect(switch.locator("option:disabled")).to_have_count(0)
+            switch.select_option(position)
+            expect(switch).to_have_value(position)
+            expect(page.locator(f"#p{number}")).to_have_text(
+                "Running" if position == "man" else "Stopped"
+            )
+    for position in ("B", "A", "B", "ALTERNATE"):
+        choice = page.locator(f'[data-alternator="{position}"]')
+        choice.click()
+        expect(choice).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#faultCount")).to_have_text("None active")
+
+
+def check_station_panels(browser, url: str) -> None:
+    """Test both panels with the clock paused, advancing one second for each move."""
+    page = browser.new_page(viewport={"width": 1024, "height": 768})
+    for path in ("", "sandfilter/"):
+        page.goto(url + path)
+        if not path:
+            page.click("#pauseBtn")
+        expect(page.locator("#pauseBtn")).to_contain_text("Paused")
+        check_selectors(page)
+        if not path:
+            page.select_option("#flowMode", "heavy")
+            expect(page.locator("#flowMode")).to_have_value("heavy")
+            page.click("#inflow")
+            expect(page.locator("#inflow")).to_have_text("Inflow ON")
+            page.select_option("#switch1", "man")
+            expect(page.locator("#netFlow")).to_have_text("↓ 10.0 gpm")
+            page.click('[data-alternator="A"]')
+            expect(page.locator("#netFlow")).to_have_text("↑ 16.9 gpm")
+        page.click('nav [data-page="history"]')
+        page.select_option("#filter", "Station")
+        expect(page.locator("#events")).to_contain_text("Operator set Pump 2 switch to MAN")
+        expect(page.locator("#events")).to_contain_text("Operator set Alternating relay to A")
+    page.close()
+
+
 if __name__ == "__main__":
     with console() as address, sync_playwright() as playwright, TemporaryDirectory() as temp:
         chromium = playwright.chromium.launch()
+        with console() as panels:
+            check_station_panels(chromium, panels)
         with console() as flow:
             check_flow(chromium, flow)
         with console() as fresh:
@@ -756,4 +805,4 @@ if __name__ == "__main__":
             check_positions(chromium, address, width)
         check(chromium, address, Path(temp))
         chromium.close()
-        print("Lakeside browser checks passed.")
+        print("Lakeside and Sand Filter browser checks passed.")

@@ -29,12 +29,8 @@ function renderInputSource(state){
   return;
  }
  const word='0x'+site.applied.toString(16).toUpperCase().padStart(3,'0');
- const pumps=site.running.map((on,i)=>'P'+(i+1)+(on?' on':' off')).join(' · ');
- const mode=site.mode==='standby'?'Inflow off':site.inflow_paused?'Inflow paused':
-   site.mode==='exercise'?'Accelerated':site.mode==='heavy'?'Heavy usage':'Normal inflow';
- card.querySelector('span').textContent=(f.error?'Last reading · ':'')+mode+' · '+site.level+' in · '+(site.power?pumps:'Power off');
- const failures=site.faults===1?'1 active failure':site.faults+' active failures';
- card.querySelector('small').textContent=failures+' · DAS '+word+' · Local controls disabled';
+ card.querySelector('span').textContent=(f.error?'Last reading · ':'')+'DAS '+word+' · Second '+(f.second-f.lag);
+ card.querySelector('small').textContent='Local controls disabled · Open the fixture for equipment details';
 }
 // Read physical simulation state only; monitor responses belong on the phone and exchange.
 </script>

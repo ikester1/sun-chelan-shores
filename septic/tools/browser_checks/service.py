@@ -125,9 +125,20 @@ def check_web_status(browser, bases):
         assert (view.request.get(bases[1] + "/api/access").json())["signed_in"] is False
         view.get_by_role("link", name="Set up or replace this monitor", exact=True).click()
         view.wait_for_url(bases[0] + "/admin#setup")
-        view.get_by_role("link", name="Current status", exact=True).click()
+        # Setup can leave the previous healthy report in the hidden overview.
+        # Wait for this navigation's own STATUS exchange before comparing the views.
+        view.wait_for_function("!!csrf && !refreshing")
+        with view.expect_response(
+            lambda r: (
+                r.url == bases[0] + "/api/service"
+                and r.request.method == "POST"
+                and r.request.post_data_json.get("action") == "visitor_status"
+            )
+        ) as requested:
+            view.get_by_role("link", name="Current status", exact=True).click()
+        assert requested.value.ok
         view.wait_for_function(
-            "document.querySelector('#actual').textContent.includes('Everything looks good')"
+            "!refreshing && document.querySelector('#actual').textContent.includes('Everything looks good')"
         )
         service = view.locator("#actual").inner_text()
         public = get(bases[0], "/api/visitor")["status"]

@@ -1,4 +1,4 @@
-"""Verify bounded RAM retention and the file-based STATUS reply contract.
+"""Verify bounded RAM retention, status publication and in-memory STATUS replies.
 
 All generated files live in private temporary tmpfs directories. No real SMS,
 router, or live simulator inputs are used. Publication failure is deliberately
@@ -14,7 +14,7 @@ import time
 import unittest
 from tests.status_expectations import LOCAL_HEALTHY, REASSURANCE
 from unittest.mock import patch
-from core.monitoring_engine import Engine
+from tests.observations import SettledEngine
 from core.sms_text import alarm_message, warning_context
 from core.volatile_status import read_status
 from core.linux_storage import require_ram_filesystem
@@ -39,7 +39,7 @@ class VolatileStatusTests(unittest.TestCase):
         self.c["counter_snapshot_directory"] = self.temp.name + "/counter-snapshots"
         self.c.pop("subscriptions_file", None)
         self.c["retention"] = {"events": 3, "test_messages": 2}
-        self.e = Engine(self.c)
+        self.e = SettledEngine(self.c)
         self.path = Path(self.temp.name) / "status.txt"
 
     # Check bounded events messages and payloads.
@@ -114,15 +114,14 @@ class VolatileStatusTests(unittest.TestCase):
         self.assertNotIn("No action needed.", body)
         self.assertNotIn("stop_float", body)
 
-    # Check status sender authorized and uses file.
-    def test_status_sender_authorized_and_uses_file(self):
+    # Authorization and a completed poll suffice even if the published file disappears.
+    def test_authorized_status_uses_memory_immediately(self):
         self.e.step(sample())
-        # The hook must read the emitted report, not issue another Modbus read.
+        self.path.unlink()
         with patch("core.monitor_service.read_once", side_effect=AssertionError("must not poll")):
             reply = self.e.request_status("TEST_RECIPIENT")
         self.assertEqual(reply, "")
-        self.assertIn("TEST_RECIPIENT", self.e.homeowner.pending)
-        self.e.step(sample())
+        self.assertFalse(self.e.homeowner.pending)
         self.assertEqual(self.e.outbox[-1]["recipient"], "TEST_RECIPIENT")
         self.assertIn(REASSURANCE, self.e.outbox[-1]["message"])
         before = len(self.e.outbox)
@@ -134,7 +133,7 @@ class VolatileStatusTests(unittest.TestCase):
     def test_startup_publication_replaces_previous_good_report(self):
         self.e.step(sample())
         self.assertIn(LOCAL_HEALTHY, self.path.read_text())
-        new = Engine(self.c)
+        new = SettledEngine(self.c)
         new.publish()  # main() does this before starting reader/server.
         self.assertIn("Readings unavailable", self.path.read_text())
         self.assertNotIn(LOCAL_HEALTHY, self.path.read_text())
@@ -212,7 +211,7 @@ class VolatileStatusTests(unittest.TestCase):
         self.e.step(sample(), now=1000, mono=0)
         self.e.step(sample(pump1_running=True), now=1001, mono=1)
         self.assertEqual(self.e.s["pumps"]["pump1"]["starts"], 1)
-        other = Engine(self.c)
+        other = SettledEngine(self.c)
         self.assertEqual(other.s["pumps"]["pump1"]["starts"], 0)
         self.assertEqual(len(other.outbox), 0)
         self.assertEqual(other.s["quality"], "unknown")

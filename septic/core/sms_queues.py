@@ -18,6 +18,10 @@ SUBMISSION_SUCCESS = ("TEST_ONLY", "SUBMITTED")
 UNSUCCESSFUL_SEND = ("FAILED", "QUEUE_FULL", "EXPIRED", "CANCELLED")
 
 
+class DeferSubmission(Exception):
+    """A final guard needs another ordinary poll before it can commit or cancel."""
+
+
 class Submission:
     """First local success, shared with the incident until an in-flight send resolves."""
 
@@ -101,6 +105,17 @@ class Outgoing:
             return "FAILED", "failed"
         return "FAILED", "failed"
 
+    def _guarded_text(self, guard, text: str):
+        """Reuse the preparation result convention under the source lock, before queue access."""
+        try:
+            return text if guard() else None
+        except DeferSubmission:
+            return False
+        except Exception:
+            with self.condition:
+                self.preparation_failures += 1
+            return None
+
     # Submit at most one recipient, outside engine/queue locks.
     @monitored(SEND)
     def send_one(self, send, state_lock):
@@ -144,24 +159,20 @@ class Outgoing:
                 # Guarded claims must still be true at commitment. This guard reads
                 # source state only and runs before taking the queue condition.
                 if commit_guard is not None and not superseded and text is not False:
-                    try:
-                        superseded = not commit_guard()
-                    except Exception:
-                        with self.condition:
-                            self.preparation_failures += 1
-                        superseded = True
+                    text = self._guarded_text(commit_guard, text)
+                    superseded = text is None
                 excluded = eligible is not None and not eligible(record["recipient"])
                 with self.condition:
                     if record.get("_cancelled") or superseded or excluded:
                         status = "CANCELLED"
+                    elif self.clock.monotonic() - record["_queued_mono"] > self.max_age:
+                        status = "EXPIRED"
                     elif text is False:
                         record["_due"] = self.clock.monotonic() + 1
                         self.pending.append(item)
                         self.active = 0
                         self.active_record = None
                         return True
-                    elif self.clock.monotonic() - record["_queued_mono"] > self.max_age:
-                        status = "EXPIRED"
                     else:
                         # Commit before releasing the source state lock.
                         status = "SENDING"

@@ -30,7 +30,7 @@ def reviewed(path: Path, title: str, station: str = "Lakeside") -> Drawing:
 
 
 def check_board(board: Drawing) -> None:
-    """Check each GP, driver, relay and connector against the K.9 channel worksheet."""
+    """Check each GP, driver, relay and connector against the K.9 channel map."""
     outputs = set()
     connectors = (
         "J4.2",

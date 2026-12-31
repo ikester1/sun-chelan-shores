@@ -41,6 +41,9 @@ class LagClearReassuranceTests(unittest.TestCase):
             s = self.state(sand)
             self.assertEqual(homeowner_message(s), LAG_CLEARED)
             self.assertEqual(high_water_reminder(s), LAG_CLEARED)
+            for message in (homeowner_message(s), high_water_reminder(s)):
+                self.assertIn("showers and laundry", message.lower())
+                self.assertIn("wait for the all-clear", message.lower())
             self.assertLessEqual(len(status_report(s, weekly=True)), 160)
             s["inputs"]["lag_output" if sand else "s2_request"] = True
             self.assertEqual(homeowner_advice(s), "stop")

@@ -65,16 +65,13 @@ def start_paused(config):
     )
 
 
-def input_view() -> dict:
-    """Expose one coherent source cursor only in the ordinary development workspace."""
-    from targets.simulator.adapter import PAIR_CLOCK
-
-    session = getattr(PAIR_CLOCK, "introduction", None)
+def _input_view(clock) -> dict:
+    """Copy the applied cursor under the caller's clock lock in the ordinary workspace."""
+    session = getattr(clock, "introduction", None)
     source = getattr(session, "input_source", None)
-    if PAIR_CLOCK is None or session is None or source is None or session.temporary is not None:
+    if session is None or source is None or session.temporary is not None:
         return {}
-    with PAIR_CLOCK.lock:
-        return source.view()
+    return source.view()
 
 
 # Return matching wall/elapsed times from one anchor; rate changes never jump time.
@@ -433,8 +430,11 @@ def view(config):
     wall, mono = times(state)
     from targets.simulator.adapter import PAIR_CLOCK
 
+    inputs = {}
     if PAIR_CLOCK is not None:
-        wall, mono = PAIR_CLOCK.time(), PAIR_CLOCK.monotonic()
+        with PAIR_CLOCK.lock:
+            wall, mono = PAIR_CLOCK.time(), PAIR_CLOCK.monotonic()
+            inputs = _input_view(PAIR_CLOCK)
     from targets.simulator.physical_system import display_interval
 
     elapsed = max(0, mono - PAIR_CLOCK.started_mono) if PAIR_CLOCK is not None else 0
@@ -443,7 +443,7 @@ def view(config):
         "introduction": getattr(PAIR_CLOCK, "introduction", None).snapshot()
         if getattr(PAIR_CLOCK, "introduction", None) is not None
         else None,
-        **input_view(),
+        **inputs,
         "critical_conditions": critical_conditions(include_previous=state["rate"] > 3600),
         "physical": {**physical.snapshot(state), "panel_lamps": panel_lamps(physical, wall)}
         if physical is not None

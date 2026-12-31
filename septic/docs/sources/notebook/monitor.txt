@@ -58,7 +58,7 @@ The tank can remain too full even after a pump restarts. The monitor checks the 
 
 Power messages identify the station. Continue to follow water-use instructions after power returns. A monitor that loses power with its station may miss the outage.
 
-The monitor sends **STOP WATER USE** right away, including when High Water returns. It waits 30 seconds before sending routine pump and control warnings. Brief outages may appear only in the log.
+The monitor checks once a second. It sends **STOP WATER USE** as soon as two readings in a row show High Water, including when it returns. It waits 30 seconds before sending routine pump and control warnings. Brief outages may appear only in the log.
 
 Keep water use stopped until the monitor says otherwise. Both high-level signals must stay off for five minutes. Recovery texts wait one more minute. If the monitor eases STOP, use water only as needed. Wait for a text saying you can use water normally again. Keep any limits agreed with the plumber or other homeowners.
 

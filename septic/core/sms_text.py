@@ -14,6 +14,7 @@ no cellphone recipient needs to know relay jargon.
 
 from __future__ import annotations
 
+from core.panel_inputs import lag_input
 from core.intervals import format_interval
 from datetime import date, datetime, timezone
 from core.software_version import VERSION
@@ -100,7 +101,7 @@ WELL_UNKNOWN = "The monitor cannot confirm that the well shutoff signal has ende
 FRESH_WATER_HIGH_WATER = FRESH_WATER_OFF + " The septic tank is still too full and needs attention."
 HIGH_FELL = "The septic tank level has dropped below the alarm level. Please use water only for essentials. Showers, laundry and dishwashing should wait."
 HIGH_RECOVERING = "The septic tank level is below the alarm level. Please use water only for essentials. Showers, laundry and dishwashing should wait."
-LAG_CLEARED = "The septic tank level has dropped. You can ease back into normal water use by spacing out showers and laundry."
+LAG_CLEARED = "The tank level has dropped. Space out showers and laundry. Wait for the all-clear before normal use."
 _LAG_LEVEL = "The septic tank level is higher than usual."
 _LAG_CHECK = "The septic tank level is still high and the system needs checking now."
 _ADVICE_TEXT = {
@@ -1073,7 +1074,7 @@ def float_lines(state):
     good = state.get("quality") == "good"
     fields = [
         ("high_water", "High Water alarm", "ON", "OFF"),
-        ("lag_output" if sand else "s2_request", "Lag demand", "ON", "OFF"),
+        (lag_input(sand), "Lag demand", "ON", "OFF"),
         ("lead_request", "Pumping cycle", "ACTIVE", "IDLE"),
         ("s1_request", "Scheduled pumping signal", "ON", "OFF"),
     ]
@@ -1110,7 +1111,7 @@ def float_lines(state):
             )
         lines.append(line)
     # A scheduled pause is normal only when supplied, demanded and not overridden by Lag.
-    lag = inputs.get("lag_output" if sand else "s2_request")
+    lag = inputs.get(lag_input(sand))
     if (
         good
         and inputs.get("control_power_ok") is True
@@ -1765,7 +1766,7 @@ def status_recent_line(values, names, now):
 
 
 # A cached visit cannot establish that an unreachable partner is paused.
-def paused_stations(state, rows, refreshed):
+def paused_stations(state: dict, rows: list, peer_replied: bool | None) -> list[int]:
     link = state.get("station_link") or {}
     return [
         i
@@ -1776,7 +1777,7 @@ def paused_stations(state, rows, refreshed):
             or (
                 not link.get("failed")
                 and not link.get("error")
-                and (refreshed[1] if refreshed else state.get("visit_confirmed"))
+                and (peer_replied if peer_replied is not None else state.get("visit_confirmed"))
             )
         )
     ]
@@ -1809,12 +1810,12 @@ def _level_detail(value: dict, name: str, reason: str, available: bool, brief: b
 
 
 # Share the exact requested-report headline with web banners, without another advice table.
-def status_summary(state, reason, refreshed=None):
+def status_summary(state: dict, reason: str, peer_replied: bool | None = None) -> str:
     if reason == "unknown" and not state.get("storage_recovery"):
         from core.homeowner_status import status_observations
 
-        rows = status_observations(state, refreshed)
-        if paused_stations(state, rows, refreshed):
+        rows = status_observations(state, peer_replied)
+        if paused_stations(state, rows, peer_replied):
             return ""
     if reason in ("monitor", "unknown") and state.get("configuration_recovery"):
         return CONFIG_STORAGE_PROBLEM
@@ -1840,17 +1841,19 @@ def action_label(reason):
 
 
 # Keep action, origin and uncertainty visible without routine pump telemetry.
-def status_report(state, advice=None, weekly=False, refreshed=None):
+def status_report(
+    state: dict, advice: str | None = None, weekly: bool = False, peer_replied: bool | None = None
+) -> str:
     from core.homeowner_status import status_advice, status_observations
     from core.subscriptions import display_numbers
 
-    reason = advice or status_advice(state, refreshed)
-    rows = status_observations(state, refreshed)
+    reason = advice or status_advice(state, peer_replied)
+    rows = status_observations(state, peer_replied)
     link = state.get("station_link") or {}
     names = [state.get("system_name", "Monitor"), link.get("name", "Other monitor")]
     details = []
     paired = len(rows) > 1
-    visiting = paused_stations(state, rows, refreshed)
+    visiting = paused_stations(state, rows, peer_replied)
     if visiting:
         both = len(visiting) == 2 and state.get("visit_confirmed")
         where = "both stations" if both else " and ".join(names[i] for i in visiting)
@@ -1862,7 +1865,7 @@ def status_report(state, advice=None, weekly=False, refreshed=None):
     if reason == "normal" and not all(available for _, _, available in rows):
         reason = "unknown"
     label = action_label(reason)
-    summary = status_summary(state, reason, refreshed)
+    summary = status_summary(state, reason, peer_replied)
     if not summary:
         label = "PLUMBER VISIT"
         summary = details.pop(0)
@@ -1879,7 +1882,7 @@ def status_report(state, advice=None, weekly=False, refreshed=None):
                 else name + " - Automatic texts were OFF at last report."
             )
         if not available and index not in visiting:
-            if index and refreshed and not refreshed[1]:
+            if index and peer_replied is False:
                 details.append(name + " - No reply to this STATUS request.")
                 verified = link.get("last_verified_at")
                 if verified is not None and state.get("generated_at", 0) >= verified:
@@ -1889,7 +1892,7 @@ def status_report(state, advice=None, weekly=False, refreshed=None):
                         + " ago."
                     )
                 details.append(direct_status(name, link.get("number")))
-            elif index and refreshed and refreshed[1]:
+            elif index and peer_replied is True:
                 details.append(name + " - Monitor replied. Current readings unavailable.")
             elif index and link.get("active") is False:
                 details.append(name + " - Readings unavailable. Monitor marked out of service.")
@@ -3209,7 +3212,7 @@ def problem_observation(family, names, state, config):
             return None
         flags = sum(1 << i for i, name in enumerate(PROBLEM_WATER_NAMES) if name in names)
         lag = (
-            (x.get("lag_output") if sand else x.get("s2_request"))
+            x.get(lag_input(sand))
             if (x.get("auto_supply") and (not sand or x.get("stop_supply")))
             else None
         )

@@ -136,9 +136,19 @@ def preflight(config):
     }
 
 
+# Only the router distribution and a full development checkout ship these tests.
+_TESTS = Path(__file__).resolve().parents[1] / "tests"
+UNIT_TESTS_INCLUDED = all(
+    (_TESTS / name).is_file() for name in ("__init__.py", "test_router_units.py")
+)
+
+
 # Run the bundled isolated suite with a bounded report and no production side effects.
 def run_units():
     import subprocess
+
+    if not UNIT_TESTS_INCLUDED:
+        return {"passed": False, "report": "This installation does not include the router tests."}
 
     result = subprocess.run(
         [sys.executable, "-m", "unittest", "tests.test_router_units"],

@@ -2,7 +2,6 @@
 
 [Assembly and test procedure](assembly-and-test.md) ·
 [Printable bench copy](output/pdf/das-fixture-assembly-and-test.pdf) ·
-[First fixture checklists](output/pdf/first-fixture.pdf) ·
 [Single-sheet schematic PDF](output/pdf/das-fixture.pdf) ·
 [Assembly drawing at 1:1](output/pdf/das-fixture-assembly.pdf) ·
 [Color views at 1:1](output/pdf/das-fixture-color.pdf) ·
@@ -154,6 +153,28 @@ shutdown and inrush affect behavior. Test startup with the actual module.
 A current-limited fault may leave the [1 A fuse](https://www.littelfuse.com/assetdocs/fuse-251-datasheet?assetguid=F47A0BB7-8EDE-4679-9646-7114C3787688)
 intact.
 
+The [page 9 DVM check](assembly-and-test.md#9--check-overload-shutdown-with-the-dvm)
+compares the voltage drop across U11 (TP1 minus TP3) under two loads.
+After startup it should be near zero with 220 Ω and near 5 V with
+three 10 Ω resistors in parallel. The normal startup delay can also
+give a brief 5 V reading. Check recovery separately at TP3 relative to TP2.
+
+During repeated attempts TP6 spends most of the time charging from
+about 0.45 V to 1.47 V. The [timer model](#automatic-recovery) gives
+about 1 V averaged over that interval with a 10 MΩ meter. Meter sampling
+affects the reading. This supports a functional check only. It cannot
+resolve individual retries, trip current or delays. A failed switch can
+put 2.5 W into each 10 Ω resistor at 5 V. The ¼ W marking alone cannot
+establish [pulse survival](https://www.vishay.com/docs/28810/pulseloadhandling.pdf#page=1).
+
+For fault qualification, use a rated floating load with independent
+cutoff at J5 and capture TP1, TP3, FLAG_N and EN with the booster absent.
+Verify a 3.3 Ω, 20 ms step after startup. Check for a steady input,
+a current plateau after C3 discharges, shutdown before the step ends
+and recovery. Only after clean short captures, use a 0.4 s step with
+the rated load to check repeated cutoff and recovery on release.
+Keep the loose test resistors out of this test.
+
 Set J7 to **125 V DC**. U8A compares the divided output to the
 [LM385BZ-1.2 reference](https://www.ti.com/lit/ds/symlink/lm385-1.2-n.pdf#page=1).
 The nominal trip is 1.235 × (1 + 200 / 1.82) = 136.95 V. Allow for
@@ -262,25 +283,30 @@ hold current to 10 mA. The driver curves give estimates at these currents.
 ## After Assembly
 
 Start the [assembly and test procedure](assembly-and-test.md) **before soldering**.
-Print the [bench copy and channel worksheet](output/pdf/das-fixture-assembly-and-test.pdf).
+Print the [bench guide](output/pdf/das-fixture-assembly-and-test.pdf).
 Some resistance and orientation checks need empty footprints. Use the
-[one-page readiness checklist](../docs/first-fixture.md) for the complete fixture.
-Keep the Omnixie and DAS disconnected through step 08. Use the same
-guarded bank of twelve 150 kΩ loads for steps 08 and 10.
+[readiness check on page 18](assembly-and-test.md#18--confirm-readiness-for-a-monitor-test) for the complete fixture.
+Keep the Omnixie and DAS disconnected through page 14.
 
-- Steps 02–08 check the dividers, reference, both paths to EN, U11 under
-  load and all twelve channels at low voltage. A forced flag alone cannot
-  prove current limiting.
-- Steps 09–10 use one rated battery DVM for the booster and dummy loads.
+- Pages 7–8 check both cutoff paths at 5 V. A forced flag checks the
+  shutdown path only.
+- Page 9 checks overload shutdown and recovery before fitting the Pico.
+- Page 14 checks each harness wire using TP1 through 1 kΩ to J7.1.
+  With one relay closed, the 15 kΩ ballast and 10 kΩ test load form
+  a divider. Allowing for the 64.6 kΩ shunt at J7 gives about 1.9 V
+  across the test load at 5 V input.
+- Pages 15–16 use one rated battery DVM for the booster and dummy loads.
   Check steady DC readings and discharge with the DAS disconnected.
   A displayed J7 voltage above 130 V stops the test. This does not bound
   transient peaks or measure inrush. Reserve specialized high-voltage
   instruments for troubleshooting.
-- Step 11 connects the bench DAS. Use sheet 12 to compare all twelve
-  physical inputs and the monitor's assigned signals. Verify healthy
-  standby after installing the supervised K.9 build.
+- Page 17 connects the bench DAS. Use the [channel map](assembly-and-test.md#channel-map)
+  on page 12 to trace each wire and compare the twelve physical inputs
+  with the monitor's assigned signals. Verify healthy standby after
+  installing the supervised K.9 build.
 
-Keep readings and unresolved faults on the channel worksheet. Hardware qualification, fault survival and
+Stop at the first unexpected reading. Check the test connections and
+correct the problem before continuing. Hardware qualification, fault survival and
 unattended operation remain open.
 
 ## Reproduce the Review
@@ -317,11 +343,11 @@ The [color sheet script](build_color.py) uses the outline and the four
 mounting holes to calibrate each view. Print at 100% and measure the
 100 mm scale before using the sheets to check a part's fit.
 
-For both bench PDFs, run `python3 build_procedure.py` with ReportLab
+For the complete guide, run `python3 build_procedure.py` with PyMuPDF, ReportLab
 (tested with 5.1.0) and the Ubuntu and Ubuntu Mono TrueType fonts under
 `/usr/share/fonts/truetype/ubuntu`. The [print script](build_procedure.py)
 uses the Markdown procedure, the component-side KiCad rendering above
-and the separate [first fixture checklists](../docs/first-fixture.md).
+and the [actual-size drawings](output/pdf/das-fixture-color.pdf).
 Check the printed pages after editing.
 
 The [design check](check_design.py) reconciles quantities, saved prices

@@ -7,7 +7,6 @@
   "panel": {
     "timer_tolerance_seconds": 10,
     "response_grace_seconds": 5,
-    "float_sequence_grace_seconds": 2,
     "assume_control_power_ok": true,
     "assume_sand_filter_ok": true,
     "pump_modes": {

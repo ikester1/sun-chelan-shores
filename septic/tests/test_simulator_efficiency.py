@@ -79,6 +79,8 @@ class IdleRecognitionTests(SimulatorPair):
         sand = self.pair.stations[1]
         simulation_action(sand.source, updates={"stop_supply": True})
         self.step(1)
+        self.assertFalse(self.pair.quiet())
+        self.step(1)
         self.assertTrue(self.pair.quiet())
         for inputs in ({"lead_request": True}, {"lag_output": True}, {"pump1_running": True}):
             simulation_action(sand.source, updates=inputs)
@@ -97,6 +99,7 @@ class IdleRecognitionTests(SimulatorPair):
 
         sand = self.pair.stations[1]
         simulation_action(sand.source, updates={"stop_supply": True})
+        self.step(1)
         self.step(1)
         state = {**read_control(self.c), "rate": 100000}
         mono = self.pair.clock.monotonic()

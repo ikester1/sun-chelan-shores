@@ -58,10 +58,12 @@ class FloatsTests(unittest.TestCase):
     def test_missing_data_is_unknown_and_gap_does_not_preserve_exact_age(self):
         engine = Engine(self.c)
         engine.step(sample())
+        engine.step(sample())
         engine.step({"ok": False})
         text = status_message(engine.snapshot())
         self.assertEqual(text.count(": UNKNOWN"), 7)
         self.assertFalse(engine.float_history)
+        engine.step(sample(lead_request=True, s1_request=True))
         engine.step(sample(lead_request=True, s1_request=True))
         self.assertFalse(engine.float_history["lead_request"]["change_observed"])
 
@@ -70,6 +72,7 @@ class FloatsTests(unittest.TestCase):
         engine = Engine(self.c)
         record = sample()
         self.assertNotIn("redundant_off_float", record["inputs"])
+        engine.step(record)
         engine.step(record)
         self.assertEqual(engine.s["quality"], "good")
         self.assertNotIn("redundant_off_low_level", engine.s["alarms"])

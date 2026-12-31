@@ -83,3 +83,45 @@ class TargetProtocolTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AcquisitionTests(unittest.TestCase):
+    def test_injected_observation_reaches_diagnostic(self):
+        """A one-shot run uses the selected input and reports its original failure."""
+        from contextlib import redirect_stdout
+        import io
+        import json
+        from core.monitor_service import run_owned
+        from core.target_selection import target_for
+        from tests.private_station import private_root, standalone
+
+        root = private_root(self)
+        config = standalone(root)
+        record = {"ok": False, "error": "Reader unavailable"}
+
+        def read(config: dict) -> dict:
+            """Return a single synthetic failure without accessing a serial device."""
+            self.assertEqual(config["station_role"], "standalone")
+            return record
+
+        with redirect_stdout(io.StringIO()) as stream:
+            run_owned(
+                root / "config.json", config, target_for(config), root / "ram", True, reader=read
+            )
+        self.assertEqual(json.loads(stream.getvalue())["acquisition"], record)
+
+    def test_lost_assignment_blocks_external_and_direct_readers(self):
+        """An external command must not bypass the commissioning guard."""
+        from unittest.mock import patch
+        from core.monitor_service import read_once
+        from core.panel_input_reader import acquire
+
+        config = {
+            "station_role": "standalone",
+            "recovery_flags": ["commissioning"],
+            "reader_command": ["external-reader"],
+        }
+        with patch("core.system_information.command_output") as command:
+            self.assertEqual(read_once(config), acquire(config))
+            self.assertFalse(read_once(config)["ok"])
+            command.assert_not_called()

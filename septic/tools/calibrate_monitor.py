@@ -40,6 +40,13 @@ class QuietEngine(Engine):
         pass
 
 
+def _next_poll(engines: list, now: float, deadline: float) -> float:
+    """Do not compress the next poll while a panel change awaits confirmation."""
+    if any(e is not None and e.confirmation.pending for e in engines):
+        return min(deadline, now + 1)
+    return deadline
+
+
 # Measure physical response and optionally evaluate both normal monitor engines.
 def scenario(days=7, seed=42, case="seasonal", use_engines=True):
     started = time.monotonic()
@@ -151,6 +158,7 @@ def scenario(days=7, seed=42, case="seasonal", use_engines=True):
                     last_alarms[i] = names
             # Active physical observations remain one second; quiet boundaries are explicit.
             next_wall = min(epoch + days * 86400, model.deadline())
+            next_wall = _next_poll(engines, now, next_wall)
             if case == "maintenance":
                 next_wall = min(
                     next_wall,

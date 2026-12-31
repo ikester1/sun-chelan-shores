@@ -1,31 +1,41 @@
 // K.9 mechanical trial, in mm. Front = DAS, rear = supplies, left = Pico USB.
 // Print each part separately, as exported. See README before printing.
-part = "exploded"; // [base,lid,carrier,gauge,closed,open,exploded]
+part = "exploded"; // [base,lid,carrier,gauge,screw-test,closed,open,exploded]
 wall = 0.8; // [0.8,1.2]
 floor_skin = 1.0;
 lid_skin = 1.0;
 pilot = 2.5; // Finish with an M3 tap after checking the trial post.
 clearance = 3.6;
+// Total change in printed hole pitch [long, short] for a measured trial.
+// Keep this at zero for a new printer. Use the same trim on base and gauge.
+pitch_trim = [0,0];
+seat_pilot = 2.4; // Starting diameter for a 3 mm plastic thread-forming screw.
 // Blind marks only. Size the final openings to the actual cables and fittings.
-usb_z = 19;
-setup_z = 40;
-power_z = 22;
-das_z = 25;
+usb_z = 21;
+setup_z = 42;
+power_z = 24;
+das_z = 27;
 
 /* [Hidden] */
 $fn = 36;
 eps = 0.02;
 L = 170;
 W = 130;
-H = 56;
+H = 58;
 R = 5.2;
-carrier_z = 28;
+edge_bevel = 0.6;
+vent_bevel = 0.3;
+carrier_z = 30;
 tray = 1.6;
-board_z = floor_skin + 6;
+standoff_h = 8;
+board_z = floor_skin + standoff_h;
 pcb = [150,110,1.6];
 // Transform KiCad coordinates from the front view to the printing plane.
 function board(x,y) = [10+x-40, W-10-(y-35)];
 main_holes = [for(x=[44.25,185.75],y=[39.25,140.75]) board(x,y)];
+// Keep the PCB reference and all other case features at their drawing positions.
+seat_holes = [for(p=main_holes)
+    [p.x + sign(p.x-L/2)*pitch_trim.x/2, p.y + sign(p.y-W/2)*pitch_trim.y/2]];
 lid_holes = [for(x=[R,L-R],y=[R,W-R]) [x,y]];
 supports = [[129,R],[129,W-R],[L-R,W/2]];
 // Trial edge clamp positions. No holes through the Omnixie.
@@ -36,6 +46,9 @@ das_x = board(93.5,132.15).x;
 assert(wall >= 0.8 && wall <= 1.2);
 assert(floor_skin >= 1 && lid_skin >= 1);
 assert(pilot > 2 && pilot < 3 && clearance >= 3.2 && clearance <= 4);
+assert(seat_pilot > 2 && seat_pilot < 3);
+assert(standoff_h - (8 - pcb.z) >= 1.5, "Leave tip clearance for an 8 mm screw");
+assert(carrier_z - board_z - pcb.z >= 19 && H - carrier_z >= 28);
 assert(usb_z >= 12 && usb_z <= 30 && power_z >= 15 && power_z <= 35 && das_z >= 16 && das_z <= 36);
 
 module rounded(x,y,w,d,r,h) {
@@ -43,8 +56,45 @@ module rounded(x,y,w,d,r,h) {
         offset(r=r) square([w-2*r,d-2*r]);
 }
 
+// Both outside faces print on the bed. The 45 degree bevel follows the
+// 5.2 mm corners and leaves the opposite face full size for the lid joint.
+module case_blank(h) {
+    hull() for(x=[R,L-R],y=[R,W-R]) translate([x,y,0]) {
+        cylinder(r1=R-edge_bevel,r2=R,h=edge_bevel);
+        translate([0,0,edge_bevel]) cylinder(r=R,h=h-edge_bevel);
+    }
+}
+
 module bores(points,d,h) {
     for(p=points) translate([p.x,p.y,-eps]) cylinder(d=d,h=h+2*eps);
+}
+
+// The pilot stops at the intact floor. Flare the foot and ease the screw entry.
+module board_seat() {
+    difference() {
+        union() {
+            translate([0,0,floor_skin-eps]) cylinder(d1=8,d2=6.4,h=.8+eps);
+            cylinder(d=6.4,h=board_z);
+        }
+        translate([0,0,floor_skin]) cylinder(d=seat_pilot,h=standoff_h+eps);
+        translate([0,0,board_z-.4]) cylinder(d1=seat_pilot,d2=3.2+2*eps,h=.4+eps);
+    }
+}
+
+module board_seats() {
+    for(p=seat_holes) translate(p) board_seat();
+}
+
+// Separate 1.6 mm test ring substitutes for the PCB when trying a screw.
+module screw_test() {
+    union() {
+        rounded(0,0,18,14,2,floor_skin);
+        translate([9,7]) board_seat();
+    }
+    translate([28,7,0]) difference() {
+        cylinder(d=12,h=pcb.z);
+        bores([[0,0]],clearance,pcb.z);
+    }
 }
 
 // Hollow lower stem, taper and a solid roof below the blind pilot.
@@ -67,8 +117,20 @@ module screen(y,len,h) {
     translate([5,y,0]) cube([1.2,len,h]);
     for(k=[y,y+len-1.2]) translate([0,k,0]) cube([5.4,1.2,h]);
 }
+// Semicircular ends keep the 2 mm throat. Inset the two arc centers by
+// pi/4 mm each so their combined area replaces the lost rectangle.
+module vent_cut(h,depth,outer_r) {
+    hull() for(z=[PI/4,h-PI/4])
+        translate([-eps,0,z]) rotate([0,90,0])
+            cylinder(r1=outer_r,r2=1,h=depth+eps,$fn=24);
+}
+
+// Only the outer 0.3 mm of the wall flares out around the opening.
 module slots(y,n,z,h) {
-    for(i=[0:n-1]) translate([-eps,y+4+4*i,z]) cube([wall+2*eps,2,h]);
+    for(i=[0:n-1]) translate([0,y+5+4*i,z]) {
+        vent_cut(h,wall+eps,1);
+        vent_cut(h,vent_bevel,1+vent_bevel+eps);
+    }
 }
 module right() { translate([L,0,0]) mirror([1,0,0]) children(); }
 module back() { translate([0,W,0]) mirror([0,1,0]) children(); }
@@ -84,12 +146,11 @@ module mark(x,z) {
 
 module base() {
     difference() {
-        union() {
-            difference() {
-                rounded(0,0,L,W,R,H);
-                translate([0,0,floor_skin])
-                    rounded(wall,wall,L-2*wall,W-2*wall,R-wall,H);
-            }
+        case_blank(H);
+        // Keep all web and pad ends inside the chamfered outer surface.
+        difference() {
+            translate([0,0,floor_skin])
+                rounded(wall,wall,L-2*wall,W-2*wall,R-wall,H);
             // Stiffen the thin faces with a rim and short webs.
             translate([0,0,H-2]) difference() {
                 rounded(0,0,L,W,R,2);
@@ -101,15 +162,15 @@ module base() {
             }
             for(p=lid_holes) post(p,H);
             for(p=supports) post(p,carrier_z);
-            screen(14,65,24);
-            right() for(y=[12,76]) screen(y,42,51);
+            board_seats();
+            screen(14,65,26);
+            right() for(y=[12,76]) screen(y,42,53);
             pad(das_x,28,das_z);
             back() for(x=power_x) pad(x,18,power_z);
             left() pad(W-usb_y,24,setup_z);
         }
-        bores(main_holes,clearance,4);
-        slots(14,14,5,13);
-        right() for(y=[12,76]) slots(y,9,29,16);
+        slots(14,14,7,13);
+        right() for(y=[12,76]) slots(y,9,31,16);
         mark(das_x,das_z);
         back() for(x=power_x) mark(x,power_z);
         left() for(z=[usb_z,setup_z]) mark(W-usb_y,z);
@@ -120,7 +181,7 @@ module base() {
 module lid() {
     difference() {
         union() {
-            rounded(0,0,L,W,R,lid_skin);
+            case_blank(lid_skin);
             for(y=[5,125]) translate([11,y-.6,lid_skin-eps]) cube([148,1.2,2+eps]);
             for(x=[36,83,108]) translate([x-.6,5,lid_skin-eps]) cube([1.2,120,2+eps]);
         }
@@ -143,15 +204,17 @@ module shelf() {
     }
 }
 
-// Trial of the real board's four mounting centers and the lid pilot.
+// Duplicate the floor and all four blind mounting posts on a thin frame.
 module gauge() {
     difference() {
         union() {
-            translate([10,10,0]) cube([150,110,.8]);
-            translate([1,18,0]) cube([10,8,.8]);
+            translate([10,10,0]) cube([pcb.x,pcb.y,floor_skin]);
+            translate([1,18,0]) cube([10,8,floor_skin]);
+            // Support the entire flared foot when pitch trim moves it past the frame edge.
+            for(p=seat_holes) translate(p) cylinder(d=8,h=floor_skin);
+            board_seats();
         }
-        translate([0,0,-eps]) rounded(16.5,16.5,137,97,4,2);
-        bores(main_holes,clearance,2);
+        translate([0,0,-eps]) rounded(16.5,16.5,137,97,4,floor_skin+2*eps);
     }
     translate([5,22,0]) difference() {
         cylinder(r=3.7,h=12);
@@ -161,8 +224,6 @@ module gauge() {
 
 // Simplified placement references only. Never export these as print parts.
 module fixture() {
-    color("Ivory") for(p=main_holes)
-        translate([p.x,p.y,floor_skin]) cylinder(d=6,h=6);
     color("#157257") translate([0,0,board_z]) difference() {
         rounded(10,10,pcb.x,pcb.y,3.5,pcb.z);
         bores(main_holes,3.2,pcb.z);
@@ -173,7 +234,7 @@ module fixture() {
     }
     top = board_z+pcb.z;
     color("Ivory") for(p=main_holes)
-        translate([p.x,p.y,top]) cylinder(d=5.8,h=2.4,$fn=6);
+        translate([p.x,p.y,top]) cylinder(d=5.8,h=2.4);
     color("Goldenrod") for(p=concat(
             [for(x=power_x,dx=[-5,5]) [x+dx,115.8]],
             [for(i=[0:13]) [15.5+8*i,22.85]],
@@ -234,6 +295,7 @@ if(part=="base") base();
 else if(part=="lid") lid();
 else if(part=="carrier") translate([-112.6,-R+3.3,0]) shelf();
 else if(part=="gauge") translate([-1,-10,0]) gauge();
+else if(part=="screw-test") screw_test();
 else if(part=="open") preview();
 else if(part=="closed") preview(0,true);
 else if(part=="exploded") preview(55);

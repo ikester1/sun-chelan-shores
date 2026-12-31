@@ -262,8 +262,10 @@ class SandCases(unittest.TestCase):
             for _ in range(1800):
                 tank.tick(GALLON)
             self.assertEqual(tank.added, 0)
+            self.assertEqual(tank.net_gpm, 0)
             for _ in range(8400):
                 self.assertEqual(tank.tick(GALLON), 0x106)
+            self.assertGreater(tank.net_gpm, 0)
             self.assertAlmostEqual(tank.added / GALLON, (100 - deficit) * 0.9, delta=0.01)
             self.assertEqual(tank.added + sum(water.cells) + water.refill, 100 * GALLON)
 

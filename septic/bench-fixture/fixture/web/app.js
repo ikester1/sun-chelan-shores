@@ -486,6 +486,7 @@ $("help").onclick=()=>{
   for (const [name,info] of [
     ...(live?.appliance==="Pico 2 W"?[["Reset and Setup","Tap the mountain icon to change Wi-Fi or stations. Restarting ends the experiment and turns inflow off."]]:[]),
     ["Inflow","Choose a rate, then tap Inflow OFF to start filling."],
+    ["Panel switches","Move either pump switch or the relay directly. This ends a timed setting on that control. Later steps still run."],
     ["Try a failure","Tap a float or motor to add a fault. Tap again to clear it."],
     ["Experiment","Choose Built-in plans, load a trial and tap Start experiment."],
     ...(sand?[["Sand Filter","Allow time for batches to reach the filter and drain."]]:[]),
@@ -515,18 +516,20 @@ function motor(i) {
   if (state==="no_flow"&&live.running[i]) return "No flow";
   return live.running[i]?"Running":"Stopped";
 }
-// Panel shortcuts use the same checked changes as Fail now. Never replace an existing hold.
-function setPanel(part,fault) {
-  const held=live.faults[part];
-  if ((held||"")===fault) return;
-  if (held && fault) {
-    notice(part==="alternator"?"Select ALTERNATE before changing the relay.":"Select AUTO before changing the switch.");
-    return;
-  }
-  send(fault?{op:"fail",part,fault,duration:0}:{op:"restore",part});
+// A handle can move directly, even when an experiment has a step for it.
+function setPanel(part,position) {
+  if (!live.positions) return notice("Save this run’s history and restart the fixture to use direct panel controls.");
+  if (live.positions[part]!==position) send({op:"select",part,position});
+}
+// A workstation already running when the page was updated still reports holds only.
+function panelPosition(part) {
+  if (live.positions) return live.positions[part];
+  const hold=live.faults[part];
+  if (part==="alternator") return hold==="a"||hold==="b"?hold:"alternate";
+  return hold||"auto";
 }
 function faultShortcut(part) {
-  if (live.faults[part]) setPanel(part,"");
+  if (live.faults[part]) send({op:"restore",part});
   else failEquipment(part,part in live.contacts?(live.contacts[part]?"dry":"wet"):undefined);
 }
 
@@ -540,16 +543,17 @@ function buildPanel() {
     row.querySelector("strong").textContent=name;
     $("floatMarks").append(row);
   }
-  $("powerState").onclick=()=>setPanel("power",live.faults.power?"":"off");
+  $("powerState").onclick=()=>send(live.faults.power?{op:"restore",part:"power"}:
+    {op:"fail",part:"power",fault:"off",duration:0});
   $("relaySlot").innerHTML=StationParts.relay;
   $("alternator").querySelector(".relay-title").textContent="ALTERNATING RELAY";
   for(const node of document.querySelectorAll("[data-alternator]")){
     const setting=node.dataset.alternator;
-    node.onclick=()=>setPanel("alternator",setting==="ALTERNATE"?"":setting.toLowerCase());
+    node.onclick=()=>setPanel("alternator",setting.toLowerCase());
   }
   $("alternator").querySelector(".relay-knob").onclick=()=>{
-    const lock=live.faults.alternator;
-    setPanel("alternator",lock?"":live.selected.toLowerCase());
+    const locked=panelPosition("alternator")!=="alternate";
+    setPanel("alternator",locked?"alternate":live.selected.toLowerCase());
   };
   for(const i of [1,2]){
     const pump=button("",()=>faultShortcut("pump"+i),"motor");
@@ -557,8 +561,9 @@ function buildPanel() {
     pump.innerHTML='<span>Pump '+i+'<small id="p'+i+'"></small></span>'+StationParts.pump;
     $("pumps").append(pump);
     const channel=element("div",undefined,"channel");
-    const select=choices("Pump "+i+" panel switch",{"":"AUTO",off:"OFF",man:"MAN"},"",v=>{
-      setPanel("switch"+i,v);
+    const select=choices("Pump "+i+" panel switch",{auto:"AUTO",off:"OFF",man:"MAN"},"auto",v=>{
+      select.value=panelPosition(select.id);
+      setPanel(select.id,v);
     });
     select.id="switch"+i;
     const label=element("label",String(i));
@@ -611,8 +616,19 @@ function drawFloats() {
     row.setAttribute("aria-label",row.title);
   }
 }
+// The station reports signed change in stored gallons, scaled to a minute.
+function drawNetFlow(rate) {
+  if (!Number.isFinite(rate)) {
+    $("netFlow").textContent="— gpm";
+    return;
+  }
+  const value=Math.abs(rate).toFixed(1);
+  const arrow=value==="0.0"?"":rate>0?"↓ ":"↑ ";
+  $("netFlow").textContent=arrow+value+" gpm";
+}
 function drawPanel(){
   drawFloats();
+  drawNetFlow(live.net_gpm);
   const {faults,selected}=live, power=!faults.power;
   const feed=power&&(sand||!["absent","open68"].includes(faults.r1));
   $("powerState").classList.toggle("off",!power);
@@ -636,7 +652,7 @@ function drawPanel(){
       (live.word&512)?"IN9 · Trip ON":"IN9 · Trip OFF";
     $("breakerState").className=live.well?"warn":"";
   }
-  const mode={a:"A",b:"B"}[faults.alternator]||"ALTERNATE";
+  const mode=panelPosition("alternator").toUpperCase();
   for(const node of document.querySelectorAll("[data-alternator]"))
     node.setAttribute("aria-pressed",String(node.dataset.alternator===mode));
   for(const led of document.querySelectorAll("[data-led]"))
@@ -651,9 +667,7 @@ function drawPanel(){
     node.classList.toggle("blocked",fault==="no_flow");
     node.title="Pump "+i+" · "+state+" · "+(fault?"Clear failure":"Set failure");
     const selector=$("switch"+i);
-    selector.value=faults[selector.id]||"";
-    for (const option of selector.options)
-      option.disabled=!!selector.value && !!option.value && option.value!==selector.value;
+    selector.value=panelPosition(selector.id);
     const light=$("runLight"+i);
     light.classList.toggle("on",live.calls[i-1]);
     light.title="Pump "+i+" run light "+(live.calls[i-1]?"ON":"OFF");
@@ -674,7 +688,8 @@ function drawCycle() {
 
   // The alternator changes selection when S1 opens, even on a missed motor start.
   const pump=selected==="A"?1:2;
-  const next=s1&&!faults.alternator?3-pump:pump;
+  const alternates=panelPosition("alternator")==="alternate"&&faults.alternator!=="stuck";
+  const next=s1&&alternates?3-pump:pump;
   $("nextPump").textContent=supply?"Pump "+next:"—";
   const dosing=timer!==null && timer<on;
   $("timerLabel").textContent=timer===null?"Pump cycle":dosing?"Dosing":"Dose pause";
@@ -750,7 +765,8 @@ function drawTimeline(faults) {
   if (pause) currentStep(pause,interval);
   if (!active.length&&!faults.length&&next.length) {
     const row=next[0], since=done.at(-1)?.ended??plan.start;
-    interval.append(element("strong",live.mode==="standby"?"Inflow off":"Normal operation"),
+    const manual=panelPosition("switch1")!=="auto"||panelPosition("switch2")!=="auto"||panelPosition("alternator")!=="alternate";
+    interval.append(element("strong",live.mode==="standby"?"Inflow off":manual?"Manual panel setting":"Normal operation"),
       element("small","Next · Step "+row.number+" · "+reason(row)));
     if (row.due>since) interval.append(progressBar("Wait for next step",live.second-since,row.due-since));
     interval.append(element("b",countdown(row)));
@@ -1025,6 +1041,7 @@ function notice(message) {
 }
 function connection(online) {
   offline=!online;
+  if(online) document.querySelector("main").classList.remove("awaiting");
   $("offline").hidden=online;
   $("link").className=online?"live":"warn";
   $("link").textContent=online?"Fixture online":"Fixture offline";
@@ -1062,24 +1079,32 @@ function updateFields(keys,values) {
 
 async function readStation(previous) {
   if (!previous?.live_fields) return request("state");
-  const data=await request("live");
+  return unpackReadings(previous,await request("live"));
+}
+
+// Only the fixture can supply a new reading. Reuse a plan only for the same run and definition.
+function unpackReadings(previous,data) {
   if (data.run!==previous.run || data.definition!==previous.definition ||
       data.steps.length!==previous.plan.rows.length) return request("state");
   const [fields,healthFields]=previous.live_fields;
   const [state,flow,end]=data.plan, [bytes,records,damaged]=data.log;
   const names={a:"active",p:"pending",d:"done",c:"cancelled"};
-  const rows=previous.plan.rows.map((row,i)=>{
-    const status=names[data.steps[i]];
-    const ended=status==="done"?row.due+row.duration:undefined;
-    return {...row,state:status,ended};
-  });
+  const rows=previous.plan.rows.map((row,i)=>({...row,state:names[data.steps[i]]}));
   for (const [i,due,ended] of data.times) Object.assign(rows[i],{due,ended});
+  // Older firmware omitted on-time completions. Fetch the recorded time in that case.
+  if (rows.some(row=>row.state==="done"&&row.ended==null)) return request("state");
   const log=bytes==null?{indexing:true}:{bytes,records,damaged,oldest:previous.log.oldest};
-  return {...previous,...updateFields(fields,data.values),log,
+  return {...previous,...updateFields(fields,data.values),log,next_read_ms:data.next_read_ms,
     health:{...previous.health,...updateFields(healthFields,data.health)},
     plan:{...previous.plan,state,flow,end,rows}};
 }
-let sequence=0, setupRun=null;
+let sequence=0, setupRun=null, pollTimer;
+// A deadline schedules a read only. It never changes a panel indication.
+function schedulePoll() {
+  clearTimeout(pollTimer);
+  const wait=!offline && live?.pending && Number.isInteger(live.next_read_ms)?live.next_read_ms+10:750;
+  pollTimer=setTimeout(poll,wait);
+}
 const lostMessage=$("offline").textContent;
 // The radio can disappear before the final reply reaches the phone. Never repeat the POST.
 function setupHandoff(confirmed) {
@@ -1096,11 +1121,15 @@ function setupHandoff(confirmed) {
 async function send(data,revision=live.revision) {
   if (busy||offline) return;
   if (live.pending) return notice("Waiting for the next station reading. Try again in a second.");
+  clearTimeout(pollTimer);
   busy=true; $("speed").disabled=true; document.querySelector("main").inert=true; sequence++; notice(""); $("apply").disabled=true;
   try {
     let result;
     try {
-      result=await request("control",{...data,revision});
+      const command={...data,revision};
+      if(live.live_fields) command.reply="live";
+      result=await request("control",command);
+      if(Array.isArray(result.values)) result=await unpackReadings(live,result);
     } catch (error) {
       if (data.op==="setup") return setupHandoff(false);
       throw error;
@@ -1123,6 +1152,7 @@ async function send(data,revision=live.revision) {
     connection(false);notice("Could not confirm the change. Check the live state before trying again.");
   } finally {
     busy=false;$("speed").disabled=false;document.querySelector("main").inert=offline;$("apply").disabled=offline;
+    schedulePoll();
   }
 }
 async function poll() {
@@ -1141,7 +1171,7 @@ async function poll() {
       }
     } catch {if (id===sequence&&!setupRun) connection(false);}
   }
-  setTimeout(poll,750);
+  if(id===sequence && !busy) schedulePoll();
 }
 document.querySelector("main").inert=true;
 poll();

@@ -81,7 +81,7 @@ class MonitorHistoryTests(unittest.TestCase):
         self.clock.t = 32
         control.process_reading(changed)
         self.assertEqual(self.incidents("input_communication_failure")[0].latest, ("invalid",))
-        for t in (33,):
+        for t in (33, 34):
             self.clock.t = t
             control.process_reading(sample())
         self.assertEqual(self.incidents("input_communication_failure")[0].ended, self.clock.time())

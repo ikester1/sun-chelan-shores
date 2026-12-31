@@ -2,7 +2,7 @@
 
 import struct
 
-from fixture.core.lakeside import FLOWS, Station
+from fixture.core.lakeside import FLOWS, Station, check_position
 from fixture.core.planner import MAX_SPAN, Planner
 
 
@@ -19,7 +19,7 @@ def intervals(stream):
 
 
 def check(station, action):
-    """Reject invalid mode, failure and repair requests before a clock or output change."""
+    """Reject invalid controls before a clock or output change."""
     if len(action) == 2 and action[0] == "mode" and action[1] in ("standby",) + FLOWS:
         return
     if len(action) == 2 and action[0] == "pause_inflow":
@@ -29,6 +29,9 @@ def check(station, action):
             raise ValueError("An inflow pause is already active.")
         return
     if len(action) == 1 and action[0] == "resume_inflow":
+        return
+    if len(action) == 3 and action[0] == "select":
+        check_position(action[1], action[2])
         return
     if len(action) == 4 and action[0] == "fail":
         station.check_fault(action[1], action[2], action[3])
@@ -50,6 +53,8 @@ def apply(station, action):
         station.inflow_until = station.second + action[1] if action[1] else 0
     elif action[0] == "resume_inflow":
         station.inflow_until = None
+    elif action[0] == "select":
+        station.select(action[1], action[2])
     elif action[0] == "fail":
         station.fail(action[1], action[2], action[3])
     else:

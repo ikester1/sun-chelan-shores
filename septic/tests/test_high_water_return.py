@@ -2,6 +2,7 @@
 
 from unittest.mock import patch
 
+from core.monitoring_engine import Engine
 from core.sms_text import HIGH_FELL
 from targets.simulator.simulate import simulation_action
 from tests.delivery_fixture import DeliveryRace, PairedDelivery, StandaloneDelivery
@@ -27,8 +28,10 @@ class SimulatorHighWater(SimulatorPair):
         ):
             simulation_action(source, scenario=scenario)
             self.step(1)
+            self.step(1)
             if scenario == "lag":
-                self.step(60)
+                for _ in range(60):
+                    self.step(1)
             if action:
                 expected.insert(0, action + " WATER USE")
             texts = [
@@ -45,6 +48,223 @@ class SimulatorHighWater(SimulatorPair):
     def test_sand_filter_phone(self):
         """The actual relay to Lift must deliver the new Sand Filter instruction."""
         self.check_return(1)
+
+
+class PendingWaterReturn(StandaloneDelivery, DeliveryRace):
+    """Drive the actual acquisition filter through a delivery deadline."""
+
+    engine_type = Engine
+
+    def begin_recovery(self, full: bool) -> None:
+        """Return below Lag at second 3 and wait until just before the text is due."""
+        self.tick(0)
+        self.tick(1)
+        self.log.clear()
+        self.low = dict(self.normal, lead_request=not full)
+        for second in range(2, 363):
+            self.tick(second, self.low)
+        self.assertFalse(self.log)
+
+    def queue_recovery(self, full: bool) -> dict:
+        """Keep the sender idle at the second 363 delivery deadline."""
+        self.begin_recovery(full)
+        self.clock.t = 363
+        self.e.step({"ok": True, "inputs": self.low})
+        return self.e.messages.pending[0][2]
+
+    def interrupt_send(self, full: bool) -> None:
+        """One contrary poll at commit must hold every recipient without losing the batch."""
+        record = self.queue_recovery(full)
+
+        def first_high() -> None:
+            """The sender has already checked the earlier clear reading."""
+            self.clock.t = 364
+            self.e.step({"ok": True, "inputs": self.high})
+
+        self.assertFalse(self.between_validation_and_commit(self.e, record, first_high))
+        self.flush()
+        self.assertFalse(self.log)
+        self.tick(365, self.low)
+        self.assertCountEqual([number for number, _ in self.log], self.phones)
+        self.assertIn("NORMAL" if full else HIGH_FELL, self.personal()[0])
+
+    def test_normal_at_commit(self) -> None:
+        """Revalidate full clearance under the state lock."""
+        self.interrupt_send(True)
+
+    def test_confirmed_lead_at_commit(self) -> None:
+        """A new dose between preparation and submission invalidates every queued all-clear."""
+        record = self.queue_recovery(True)
+
+        def start_dose() -> None:
+            """Confirm the new request while the sender is out of the engine lock."""
+            for t in (364, 365):
+                self.clock.t = t
+                self.e.step(sample(lead_request=True, s1_request=True, pump1_running=True))
+
+        self.assertFalse(self.between_validation_and_commit(self.e, record, start_dose))
+        self.flush()
+        self.assertFalse(self.log)
+        self.assertEqual(self.e.messages.preparation_failures, 0)
+
+    def test_essential_at_commit(self) -> None:
+        """Revalidate relief under the state lock even with continued Lead demand."""
+        self.interrupt_send(False)
+
+    def test_confirmed_return_overrides_queued_recovery(self) -> None:
+        """A second high supersedes the waiting permission before it reaches any phone."""
+        self.queue_recovery(True)
+        self.tick(364)
+        self.assertFalse(self.log)
+        self.tick(365)
+        self.assertCountEqual([number for number, _ in self.log], self.phones)
+        self.assertTrue(all("STOP WATER USE" in text for _, text in self.log))
+
+    def test_pending_at_five_minutes(self) -> None:
+        """A contrary poll holds qualification without erasing the preceding clear interval."""
+        self.tick(0)
+        self.tick(1)
+        self.log.clear()
+        for second in range(2, 303):
+            self.tick(second, self.normal)
+        self.tick(303)
+        self.assertIn("high_water", self.e.s["alarms"])
+        self.assertEqual(self.e.water_levels["normal"], 3)
+        self.tick(304, self.normal)
+        self.assertNotIn("high_water", self.e.s["alarms"])
+        for second in range(305, 364):
+            self.tick(second, self.normal)
+        self.assertFalse(self.log)
+        self.tick(364, self.normal)
+        self.assertIn("NORMAL", self.personal()[0])
+
+    def test_held_submission_keeps_expiry(self) -> None:
+        """Deferrals spend no carrier attempts and cannot extend the queue lifetime."""
+        record = self.queue_recovery(True)
+        self.e.messages.max_age = 1
+        attempts = self.e.messages.attempt_count
+        self.tick(364)
+        self.assertEqual(record["status"], "QUEUED")
+        # A different unconfirmed contradiction keeps the hold without a second high.
+        self.tick(365, dict(self.low, auto_supply=False))
+        self.assertEqual(record["status"], "EXPIRED")
+        self.assertEqual(self.e.messages.attempt_count, attempts)
+        self.assertFalse(self.log)
+
+    def test_unconfirmed_lag_holds_relief(self) -> None:
+        """STATUS and partner reports cannot grant relief ahead of the pending text."""
+        self.begin_recovery(False)
+        self.tick(363, dict(self.low, s2_request=True))
+        self.assertFalse(self.log)
+        self.assertEqual(self.e.homeowner.request_web()["advice"], "stop")
+        self.assertNotIn("relief", self.e.station_link.status_payload()["high_water_condition"])
+        self.tick(364, self.low)
+        self.assertIn(HIGH_FELL, self.personal()[0])
+
+    def test_unconfirmed_loss_of_power_holds_normal_use(self) -> None:
+        """Retain the existing deadline during one unpowered reading."""
+        self.begin_recovery(True)
+        self.tick(363, dict(self.low, control_power_ok=False))
+        self.assertFalse(self.log)
+        self.assertEqual(self.e.homeowner.request_web()["advice"], "pending")
+        self.assertTrue(self.e.station_link.status_payload()["pending_problems"])
+        self.tick(364, self.low)
+        self.assertIn("NORMAL", self.personal()[0])
+
+    def test_gap_during_final_wait(self) -> None:
+        """A lost observation breaks the interval even when the next reading looks normal."""
+        self.begin_recovery(True)
+        self.clock.t = 363
+        self.e.step({"ok": False, "error": "gap"})
+        for t in range(364, 725):
+            self.tick(t, self.low)
+        self.assertFalse(self.personal())
+        self.tick(725, self.low)
+        self.assertEqual(len(self.personal()), 1)
+        self.assertIn("NORMAL", self.personal()[0])
+
+    def test_current_change_does_not_hold_clearance(self) -> None:
+        """Only contrary evidence about the required clearance can delay a text."""
+        self.begin_recovery(True)
+        self.tick(363, dict(self.low, pump2_running=True))
+        self.assertIn("NORMAL", self.personal()[0])
+        self.assertEqual(self.e.s["pumps"]["pump2"]["starts"], 0)
+
+
+class PendingRelay(PairedDelivery):
+    """Deliver Sand Filter's qualified recovery through a real Lift Station input filter."""
+
+    engine_type = Engine
+
+    def check_new_dose(self, index: int, *, stop_only: bool = False) -> None:
+        """After five clear minutes, interrupt the one-minute wait and require fresh evidence."""
+        source = self.engines[index]
+        # Recovery is due at 741. Allow two more polls for partner refresh and forwarding.
+        for t in range(1, 744):
+            self.clock.t = t
+            # High clears at 4. Demand returns at 320, then clears at 381.
+            demand = 319 <= t < 380
+            high = t <= 2
+            self.a.step(
+                sample(
+                    high_water=high and index == 0,
+                    lead_request=index == 0 and (high or demand),
+                    s2_request=high and index == 0,
+                    pump2_running=high and index == 0,
+                )
+            )
+            self.b.step(
+                sand(
+                    high_water=high and index == 1,
+                    lag_output=high and index == 1,
+                    stop_supply=index == 1 and (high or demand),
+                    lead_request=index == 1 and (high or (demand and not stop_only)),
+                )
+            )
+            for engine in self.engines:
+                engine.messaging_progress()
+            self.flush()
+            for engine in self.engines:
+                engine.homeowner.poll()
+            self.flush()
+            if t == 364:
+                self.assertIn("water_clearance", source.snapshot()["pending_problems"])
+                self.assertTrue(source.station_link.status_payload()["pending_problems"])
+            if t == 740:
+                self.assertEqual(len(self.delivered), 1)
+                self.assertIn("STOP WATER USE", self.delivered[0])
+        self.assertEqual(len(self.delivered), 2)
+        self.assertIn("\nNORMAL\n", self.delivered[1])
+
+    def test_lift_demand_during_settling(self) -> None:
+        """Lead can return without another High Water alarm."""
+        self.check_new_dose(0)
+
+    def test_sand_demand_during_settling(self) -> None:
+        """Check Sand Filter's own clearance before it hands off to Lift Station."""
+        self.check_new_dose(1)
+
+    def test_sand_stop_during_settling(self) -> None:
+        """Stop supply alone rules out a full Sand Filter clearance."""
+        self.check_new_dose(1, stop_only=True)
+
+    def test_unconfirmed_lift_high_at_relay(self) -> None:
+        """An accepted handoff must wait for the next poll at the receiving station."""
+        for t in range(1, 365):
+            self.clock.t = t
+            self.a.step(sample(high_water=t == 364))
+            self.b.step(
+                sand(high_water=t <= 2, lag_output=t <= 2, stop_supply=True, lead_request=True)
+            )
+            if t == 340:
+                self.b.station_link.start("status", self.b.station_link.exchange())
+            self.flush()
+        self.assertEqual(len(self.delivered), 1)
+        self.assertIn("STOP WATER USE", self.delivered[0])
+        self.assertTrue(any(HIGH_FELL in r["message"] for _, _, r in self.a.messages.pending))
+        self.tick(365)
+        self.assertEqual(len(self.delivered), 2)
+        self.assertIn(HIGH_FELL, self.delivered[-1])
 
 
 class HighWaterReturn(StandaloneDelivery, DeliveryRace):
@@ -95,7 +315,8 @@ class HighWaterReturn(StandaloneDelivery, DeliveryRace):
         self.assertEqual(sum(HIGH_FELL in text for text in self.personal()), 1)
         self.tick(1201, self.normal)
         self.assertEqual(len(self.personal()), 4)
-        self.tick(1261, self.normal)
+        for t in range(1202, 1262):
+            self.tick(t, self.normal)
         self.assertNotIn("high_water", self.e.s["alarms"])
         self.assertIn("resume normal water use", self.personal()[-1])
 

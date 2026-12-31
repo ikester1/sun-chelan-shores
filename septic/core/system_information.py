@@ -11,6 +11,7 @@ import json
 import math
 import os
 from pathlib import Path
+from core.installation_files import recovery_path
 import threading
 from core.intervals import format_interval
 from core.software_version import VERSION
@@ -478,7 +479,7 @@ class SystemInformation:
             from core.power_cycle import ANNUAL_REASON
 
             recovery = read_pair(
-                Path(self.engine.c["subscriptions_file"]).expanduser().parent / "recovery.json",
+                recovery_path(self.engine.c),
                 legacy=True,
             )[1]
             report["annual_power_cycle_year"] = recovery.get("annual_year")

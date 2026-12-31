@@ -4,7 +4,7 @@ import copy
 import unittest
 from tests.status_expectations import REASSURANCE
 from unittest.mock import patch
-from core.monitoring_engine import Engine
+from tests.observations import SettledEngine
 from core.inter_monitor_protocol import encode
 from tests.delivery_fixture import PairedDelivery, StandaloneDelivery
 
@@ -213,7 +213,7 @@ class BatchTests(StandaloneDelivery):
         self.e.messages.failure_count = 12
         self.e.episodes.path.parent.mkdir(parents=True, exist_ok=True)
         self.e.episodes.path.write_text("{broken")
-        e = Engine(self.c, clock=self.clock)
+        e = SettledEngine(self.c, clock=self.clock)
         self.assertEqual(e.messages.failure_count, 0)
         self.assertIsNotNone(e.episodes.error)
 
@@ -343,7 +343,7 @@ class FailedReportTests(PairedDelivery):
     def test_restart_preserves_suppression(self):
         self.report()
         self.clock.t = 100
-        self.b = Engine(self.b.c, clock=self.clock)
+        self.b = SettledEngine(self.b.c, clock=self.clock)
         self.engines[1] = self.b
         self.report()
         self.assertEqual(len(self.notices()), 1)

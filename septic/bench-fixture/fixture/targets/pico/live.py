@@ -5,7 +5,7 @@ FIELDS = (
     "revision second mode inflow inflow_until level contacts running calls faults expiry "
     "word selected s1 s2 alarm well latched timer flow base_flow rises starts seconds "
     "history date clock zone synchronized last_sync pending setup_pending last_plan "
-    "lag delay shot transit retained"
+    "lag delay shot transit retained positions net_gpm"
 ).split()
 HEALTH = "busy_pct free_min flash_free_kib missed worst_ms storage_error".split()
 
@@ -18,9 +18,8 @@ def readings(state: dict) -> dict:
     for i, row in enumerate(plan["rows"]):
         ended = row.get("ended")
         due = row["due"]
-        # A call has no scheduled time. Other deadlines are already in the definition.
-        expected = due + row["duration"] if due is not None and row["duration"] else None
-        if (row["when"] == "call" and due is not None) or (ended is not None and ended != expected):
+        # The fixture supplies actual end times even when a step ended on schedule.
+        if (row["when"] == "call" and due is not None) or ended is not None:
             changes.append((i, due, ended))
     return dict(
         run=state["run"],

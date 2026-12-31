@@ -44,6 +44,68 @@ subscriber messages. Simulator inspection graphics may show physical model
 state separately. Simulation results do not establish field sensing or hardware
 acceptance.
 
+### Panel input confirmation
+
+At both stations require **two consecutive valid readings of the same value
+per input**. Apply this to every initial value, assertion and release, including
+High Water, panel power, motor current and any enabled shunt-trip input. Use
+the ordinary one-second polls. Never request another read to confirm a change.
+The second reading establishes the observation time. Start any applicable
+[condition check](#panel-alarm-qualification) on that poll. Do not backdate
+events or shorten a response, recovery or notification interval.
+
+Keep the last confirmed value while a change is pending. One differing reading
+cannot raise or clear an alarm, add a start or reset a recovery interval.
+Defer [new water-use permission](#household-notification-timing) if the latest
+reading contradicts the required clearance. A steady input can confirm while another changes. At startup keep
+overall quality unknown until all required inputs have a baseline. Issue a
+confirmed High Water warning even if another input has no baseline yet.
+
+A failed or invalid acquisition, polling stall, restart or monitoring suspension
+breaks continuity. Require fresh confirmation and keep unresolved warnings.
+A missing optional input loses its evidence immediately and cannot establish
+a release. Count no pump start across a gap. Keep raw readings available for
+service checks. Short events can be missed, including a genuine brief run or
+trip signal. This rule applies to monitor observations only. Physical controls,
+fixture outputs and simulator panel indications keep their own timing.
+
+### Panel alarm qualification
+
+Evaluate each condition once per ordinary poll using confirmed inputs.
+For a counted condition use the same count as for individual inputs.
+The poll that first shows the complete condition counts as observation
+one. Require the same condition on the next valid poll to raise a warning.
+For a timed condition measure continuous elapsed time from observation
+one without an additional count.
+
+| Condition | Required evidence before raising |
+| --- | --- |
+| Lakeside common alarm active with High Water inactive | Two consecutive observations |
+| Sand Filter control power present with Redundant Off dry | Two consecutive observations |
+| Observable float conflict | Two consecutive observations of the same conflicting pair |
+| Both switches recorded OFF with powered automatic permission and S1 or S2 demand | Two consecutive observations |
+| Expected automatic supply missing | Five seconds |
+| Motor currents inconsistent with permitted responses | Five seconds |
+| One switch OFF and one AUTO, powered exclusive S1 request with neither motor drawing current | Five seconds |
+
+With a sustained change first read at second 10, confirm the input at 11.
+High Water, control power loss, an enabled shunt-trip indication and
+meter changes use that input immediately. A counted combination can
+qualify at 12 and a five-second check at 16. Apply the
+[household notification wait](#household-notification-timing) from
+qualification. The separate pump-switch warning uses its existing direct
+delivery and reminder schedule. Recording a switch setting still takes
+effect immediately.
+
+An absent or unobservable condition breaks its pending run. A reading gap,
+stall, monitoring suspension or restart discards pending evidence.
+STATUS may report a check in progress. A request cannot advance the check.
+Enter only qualified problems in alarm history and LOG. Preserve active
+warnings across gaps. Clear the common alarm and low level on confirmed
+absence. Require observable agreement to clear a float conflict.
+Keep the existing pump and supply recovery evidence, Lag stages and longer
+operating checks. No additional confirmation of recovery is required.
+
 ## Alternator and Pump-Switch Operating Assumption
 
 Operating assumption adopted November 15, 2026, for both stations: the alternating
@@ -91,7 +153,7 @@ including S1 at IN9, S2 at IN10 and untimed Lag at IN5. The two Boolean
 pump-running keys indicate current above threshold on the corresponding motor
 branch, in order at Lakeside IN4/IN5 and Sand Filter IN6/IN7. Preserve the
 separate contactor-driven panel lights and meters. A start for monitor totals
-is a rising current indication. Time totals follow detected current.
+is a rising [confirmed current indication](#panel-input-confirmation). Time totals follow confirmed current.
 
 Do not reconstruct timer phase or count completed cycles to accelerate Lag
 deadlines. The separately approved fixed-size Stop-anchored maintenance watch
@@ -169,8 +231,8 @@ enrollment. Send connection confirmation with normal STATUS to the approving pho
 
 ## Monitoring
 
-* Immediate high-water detection/message generation is highest priority; actual
-cellular delivery and acceptable latency must be established on hardware.
+* Give confirmed High Water the highest priority. Generate the warning on
+the confirming poll. Establish actual cellular delivery and latency on hardware.
 * Use the [water-level warning stages](#water-level-warnings-and-recovery) for
 persistent Lag. Detect observable float disagreement, unexpected or missing pump
 operation, long runs and repeated Lag demand.
@@ -214,7 +276,7 @@ An occurrence belongs to the date its response began. Exclude gaps, downtime
 and scheduled plumber visits. Resume from a fresh baseline without counting
 an already active request as a start. No ratio alarm or change to continuous
 Lag detection. Retain all nine totals in the existing snapshots. Old histories
-start calendar accounting with the first valid reading after upgrade.
+start calendar accounting with the first confirmed reading after upgrade.
 * Show when calendar counting began during a partial first year. Show elapsed
 active pumping time or the last observation this session when known. Qualify
 the duration as a minimum if the monitor missed the start. Omit
@@ -235,8 +297,14 @@ groups each named station's septic readings and monitor/software diagnostics,
 includes version, and presents the link once rather than appending a full STATUS.
 * Do not broadcast ordinary pump starts or separate pump-total storage warnings.
   Keep storage concerns available in [monitor fault reporting](#monitor-fault-identification-and-administrator-reboot).
-* Homeowner STATUS and check-ins request fresh local/paired readings. Allow at most
-30 monotonic seconds for the request; known urgent warnings bypass that wait.
+* Homeowner STATUS, welcome summaries and weekly check-ins use the latest
+[confirmed local readings](#panel-input-confirmation) in memory. Answer a
+standalone request immediately, even when current readings are unavailable.
+Never wait for or initiate another local poll. Apply the local age limit
+(`status_max_age_seconds`, five seconds by default). A pending change leaves
+the last confirmed value in effect. A paired request still needs a new
+partner report. Allow up to 30 monotonic seconds for it. Known High Water
+bypasses the wait.
 Healthy reassurance requires every configured participating monitor to have good,
 non-suspended readings no older than five minutes, no operational warnings,
 no pending local rule qualification and no other condition requiring restrictions. One correctly selected working
@@ -516,8 +584,9 @@ both pumps qualify, without claiming a repair.
 Read common alarm ahead of horn silence at IN7 in addition to direct High Water.
 Count observed alarm episodes and active time, saving with existing alternating
 snapshots; a plumber visit never adds to actual totals. Unknown/missing alarm input
-is not inactive. A common alarm without High Water requests a panel check without
-assuming its cause. Simulator shows oval Alarm indicator plus count/duration only
+is not inactive. A [qualified common alarm](#panel-alarm-qualification)
+without High Water requests a panel check without assuming its cause.
+Simulator shows oval Alarm indicator plus count/duration only
 after the first event; use the common duration formatter and stable-width layout.
 Paused edits/presets must retain water and input state across refreshes; resume
 continues physical operation. Regression tests must cover every edit entry path.
@@ -581,7 +650,7 @@ than a guessed physical installation.
   system at 20. At Sand Filter use 30 and 45 minutes. Send each stage once per
   episode. Lag clearing cancels further escalation. Lag alone neither proves a
   pump fault nor completes recovery.
-* Send the High Water warning immediately. Start the warning and each
+* Send the High Water warning immediately on [confirmation](#panel-input-confirmation). Start the warning and each
   reminder with **STOP WATER USE** while that restriction applies. An
   actual spill requires stopping all use until fixed. Estimated space cannot
   justify ordinary use. Tell recipients to alert the other households and
@@ -621,12 +690,12 @@ than a guessed physical installation.
   falling-water update per episode. Allow essential use only and postpone
   showers, laundry and dishwashing. Cancel pending relief if the qualifying
   conditions fail.
-  If High Water returns before the all-clear, immediately send another
+  If High Water is confirmed again before the all-clear, immediately send another
   **STOP WATER USE** text. Keep the same episode and reminder schedule.
   A regular reminder due on that reading can carry the instruction once.
 * The [Lakeside fresh water interlock](../../../docs/field-guides/well-pump-interlock.md#monitor-the-shunt-trip-voltage)
   uses a separate notice on observed shunt-trip voltage. Send it once per observed
-  assertion, independently of the immediate High Water alert. Rearm on a valid
+  confirmed assertion, independently of the High Water alert. Rearm on a confirmed
   inactive reading. An inactive reading ends the trip command. Fresh water service
   restoration requires its own evidence. For homeowner messages and reminder
   cadence, assume the commissioned shunt-trip breaker works as intended. While
@@ -1010,6 +1079,21 @@ carrier delay. Do not restart it for an unchanged reading. Recheck the
 complete current sample at the deadline and retain the
 [submission checks](#automatic-recovery-send-time-claims).
 
+For both stations, check the latest valid reading against the required
+[water-level clearance](#water-level-warnings-and-recovery) when the interval
+qualifies, when a recovery text comes due and before each submission. This
+includes a handoff, forwarding to each household and retries. A single
+contrary reading holds permission. Keep the original deadline and recheck
+on the next ordinary poll. A return to the confirmed value permits the
+still-valid update without another wait. A confirmed High Water return
+supersedes the update and requires STOP immediately.
+
+Apply this check to essentials-only advice and the all-clear. Lead demand
+alone prevents full clearance but can coexist with essential use. Changes
+in motor current alone do not delay either message. During recovery, STATUS
+and reports to the other station must also withhold unverified permission.
+Keep the confirmed inputs and recovery timers intact during the brief hold.
+
 * A short station outage that ends before its warning goes out produces
   neither a warning nor a restoration. If the outage returns during the
   recovery wait, keep the original instruction in effect.
@@ -1079,8 +1163,8 @@ No new motor-breaker signals, reset tracking or hints.
 
 Revalidate requested STATUS and weekly summaries before every carrier attempt.
 Discard an obsolete summary or healthy advice that can no longer be confirmed.
-Keep fresh-request confirmation semantics. A failed request cannot authorize a
-healthy reply from cached readings. A later fresh observation can supersede a
+Use the latest eligible local state. A failed partner check cannot authorize a
+healthy reply from a cached partner report. A later fresh observation can supersede a
 queued uncertainty reply. Use the existing request flow without a replacement
 text, extra polling or a new peer request. The requester can try STATUS again.
 
@@ -1089,8 +1173,10 @@ text, extra polling or a new peer request. The requester can try STATUS again.
 Automatic recovery texts must revalidate their specific claim before each carrier
 attempt/retry, with fresh source observations. Later alarm episodes supersede
 earlier recoveries even after resolving again. Normal-use permission requires
-fresh healthy participating stations; monitoring-restored does not imply septic
-health. Drop superseded/unverifiable texts without replacement. Source delivery
+fresh healthy participating stations. Monitoring restoration alone cannot
+establish septic health. Keep a [pending clearance](#household-notification-timing)
+within the original queue lifetime. Drop superseded or unverifiable texts
+without replacement. Source delivery
 keeps validation local without modifying warning routes or schedules. Previously
 accepted carrier messages cannot be recalled. See the
 [delivery decision](../decisions/decisions.md).
@@ -1158,8 +1244,10 @@ Hardware acceptance, target revisions and Windows distribution numbers are separ
 
 ### Ready While Paused
 
-Fresh simulator startup and Reset must qualify actual input observations
-through the common acquisition path before pausing. STATUS must answer while the
+Fresh simulator startup and Reset must begin ordinary acquisition before
+pausing. Let scheduled polls confirm the input baseline while paused. Each
+poll must acquire fresh data. Repainting a screen or replaying a cached
+fixture word at the same fixture instant supplies no new observation. STATUS must answer while the
 clock remains stopped, without household inflow or added elapsed run time.
 
 When a new monitor receives its station role while paused, qualify its readings without
@@ -1333,8 +1421,8 @@ prohibition on Lakeside intrinsically safe connections.
 
 Evaluate available consistency comparisons independently: High Water against
 Redundant Off at both stations and supplied Stop at Sand Filter add coverage even
-when Lag is masked. Retain the existing grace and unresolved-warning lifecycle;
-partial agreement cannot establish recovery.
+when Lag is masked. Apply [panel alarm qualification](#panel-alarm-qualification)
+to each pair independently. Partial agreement cannot establish recovery.
 
 The simulator's physical tree follows liquid and holds. Raw contacts feed circuit
 logic; panel graphics derive solely from its outputs/relay/timer state. Never add
@@ -1553,9 +1641,9 @@ a native injection path. The real-time reboot quota is not accelerated by Clock.
 ## STATUS Request Outcome and Prior Contact
 
 A paired STATUS reply must distinguish a reply without current panel readings
-from no reply to that request. Use existing per-request refresh facts at both
-stations, not the background outage flag or a previously successful diagnostic
-summary. Retain the available station's details, known restrictions, reported
+from no reply to that request. Use the current exchange to establish whether
+the partner replied. Check the age and quality of each station's observations
+separately. Retain the available station's details, known restrictions, reported
 pump settings and unresolved warnings. Identify unavailable information in each
 station's section without a duplicate availability introduction. For an unanswered
 request, show the known last successful contact and suggest STATUS directly to

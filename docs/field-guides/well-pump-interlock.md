@@ -205,9 +205,10 @@ Verify the direct wet AC pickoff, shared neutral termination and interlock
 operation using the [commissioning checklist](../../septic/docs/engineering/hardware-bring-up.md)
 before enabling the channel in a native release.
 
-Send the high-water alert immediately on high-water detection and tell households
-to stop all water use. Send a separate subscriber text when trip voltage becomes
-active. Explain that the septic system has signaled the well pump to shut off.
+Apply [panel input confirmation](../../septic/docs/requirements/requirements.md#panel-input-confirmation)
+to both signals independently. Send the high-water alert immediately on
+confirmation and tell households to stop all water use. Send a separate
+subscriber text when trip voltage is confirmed active. Explain that the septic system has signaled the well pump to shut off.
 Tap water may continue briefly. Keep the pump off until the monitor confirms
 qualified recovery and an ended signal. If the problem is resolved and no
 restrictions remain, notify the other homes before restarting and follow the
@@ -223,7 +224,7 @@ restoration requires separate evidence.
 Model CB4, K3's switched output and the well breaker's trip and manual reset in
 the Lakeside simulator. Give the monitor the modeled trip-voltage input. Exercise
 high water with CB4 closed and open, followed by the end of the trip request and
-manual reset. Verify immediate high-water alerts in both cases and verify that
+manual reset. Verify immediate alerts on confirmed high water in both cases and verify that
 the fresh water shutoff alert follows an asserted trip-voltage input. Keep the
 modeled breaker position separate from the observed trip voltage.
 

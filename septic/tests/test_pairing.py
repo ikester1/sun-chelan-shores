@@ -577,7 +577,9 @@ class PairingTests(StationPair):
         self.assertFalse(self.b.station_link.active)
         self.assertTrue(any("could not be saved" in r["message"] for r in self.b.outbox))
         self.assertEqual("", self.a.receive_sms(OTHER, "STATUS"))
-        self.assertIn(OTHER, self.a.homeowner.pending)
+        self.assertFalse(self.a.homeowner.pending)
+        self.assertEqual(self.a.outbox[-1]["recipient"], OTHER)
+        self.assertIn("Everything looks good", self.a.outbox[-1]["message"])
 
     # SMS Administrator permission cannot initiate or approve any pairing change.
     def test_sms_pairing_changes_rejected_even_for_administrator(self):

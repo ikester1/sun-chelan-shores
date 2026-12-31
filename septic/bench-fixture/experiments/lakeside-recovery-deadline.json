@@ -1,0 +1,23 @@
+{
+  "format": "lakeside-plan-v2",
+  "flow": "normal",
+  "rows": [
+    {"part": "inflow", "fault": "pause", "when": "after", "value": 1, "duration": 760},
+    {"part": "high", "fault": "wet", "when": "after", "value": 5, "duration": 2},
+    {"part": "stop", "fault": "wet", "when": "after", "value": 5, "duration": 2},
+    {"part": "lead", "fault": "wet", "when": "after", "value": 5, "duration": 2},
+    {"part": "lag", "fault": "wet", "when": "after", "value": 5, "duration": 2},
+    {"part": "high", "fault": "wet", "when": "after", "value": 368, "duration": 1},
+    {"part": "stop", "fault": "wet", "when": "after", "value": 368, "duration": 1},
+    {"part": "lead", "fault": "wet", "when": "after", "value": 368, "duration": 1},
+    {"part": "lag", "fault": "wet", "when": "after", "value": 368, "duration": 1},
+    {"part": "high", "fault": "wet", "when": "after", "value": 380, "duration": 2},
+    {"part": "stop", "fault": "wet", "when": "after", "value": 380, "duration": 2},
+    {"part": "lead", "fault": "wet", "when": "after", "value": 380, "duration": 2},
+    {"part": "lag", "fault": "wet", "when": "after", "value": 380, "duration": 2},
+    {"part": "high", "fault": "wet", "when": "after", "value": 743, "duration": 12},
+    {"part": "stop", "fault": "wet", "when": "after", "value": 743, "duration": 12},
+    {"part": "lead", "fault": "wet", "when": "after", "value": 743, "duration": 12},
+    {"part": "lag", "fault": "wet", "when": "after", "value": 743, "duration": 12}
+  ]
+}

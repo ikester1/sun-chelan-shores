@@ -21,7 +21,6 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(self.panel.observe(x, 100)["timer_phase"], "measured_on")
         x["s1_request"] = False
         self.assertEqual(self.panel.observe(x, 101)["timer_phase"], "measured_off")
-        self.panel.reset()
         self.assertEqual(self.panel.observe(x, 500)["timer_phase"], "measured_off")
         self.assertFalse(hasattr(self.panel, "timer_origin"))
 

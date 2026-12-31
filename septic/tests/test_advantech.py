@@ -239,8 +239,8 @@ class AdvantechTests(unittest.TestCase):
         self.assertIn("cleared", self.engine.receive_sms("2065550101", "STATUS CLEAR"))
         self.assertIn("high_water", self.engine.s["alarms"])
         self.engine.step(sample(), 1002, 2)
-        self.assertEqual(self.engine.s["high_water_condition"]["started_at"], 1000)
-        for t in range(3, 303):
+        self.assertEqual(self.engine.s["high_water_condition"]["started_at"], 1001)
+        for t in range(3, 304):
             self.engine.step(sample(), 1000 + t, t)
         self.engine.clear_past_problems()
         self.assertIsNone(self.engine.s["high_water_condition"])
@@ -294,6 +294,7 @@ class AdvantechTests(unittest.TestCase):
             self.engine.subscriptions, "recipients", side_effect=AssertionError("disk lookup")
         ):
             self.engine.step(sample(high_water=True), 1000, 0)
+            self.engine.step(sample(high_water=True), 1001, 1)
         self.assertTrue(
             any("A septic tank is too full." in entry["message"] for entry in self.engine.outbox)
         )

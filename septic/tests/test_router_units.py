@@ -289,13 +289,14 @@ class RouterUnitTests(unittest.TestCase):
             for t, inputs in enumerate(
                 [
                     sample(high_water=True, lead_float=True, lag_float=True, stop_float=True),
+                    sample(high_water=True, lead_float=True, lag_float=True, stop_float=True),
                     sample(lead_float=True, stop_float=True),
                     sample(stop_float=True),
                     sample(stop_float=True),
                 ]
             ):
                 self.engine.step(inputs, now=1000 + t, mono=t)
-            for t in range(4, 365):
+            for t in range(5, 367):
                 self.engine.step(sample(), now=1000 + t, mono=t)
             messages = [call.args[1] for call in send.call_args_list]
         self.assertEqual(sum("below the high-water alarm point" in m for m in messages), 0)
@@ -355,6 +356,8 @@ class RouterUnitTests(unittest.TestCase):
     # Prove initial high water immediately creates a queued warning, without sending it.
     def test_high_water_generation(self):
         self.engine.step(sample(high_water=True), 1000, 0)
+        self.assertNotIn("high_water", self.engine.s["alarms"])
+        self.engine.step(sample(high_water=True), 1001, 1)
         self.assertIn("high_water", self.engine.s["alarms"])
         self.assertTrue(
             any(
@@ -377,7 +380,9 @@ class RouterUnitTests(unittest.TestCase):
         self.engine.step(sample(**readings), 1000, 0)
         self.assertFalse(self.engine.shunt_trip_notified)
         mapping[SHUNT_TRIP_VOLTAGE] = {"offset": 9}
-        for second, value in enumerate((True, "inactive", True, False, True), 1):
+        for second, value in enumerate(
+            (True, "inactive", True, True, False, True, True, False, False, True, True), 1
+        ):
             self.engine.step(sample(**{SHUNT_TRIP_VOLTAGE: value}), 1000 + second, second)
         notices = [
             entry
@@ -390,6 +395,8 @@ class RouterUnitTests(unittest.TestCase):
     # Clear retained problems without clearing a current high-water warning.
     def test_clear_preserves_active_warning(self):
         self.engine.step(sample(high_water=True), 1000, 0)
+        self.assertNotIn("high_water", self.engine.s["alarms"])
+        self.engine.step(sample(high_water=True), 1001, 1)
         self.engine.subscriptions.set_administrator("+12065550101", True)
         self.assertIn("cleared", self.engine.receive_sms("+12065550101", "STATUS CLEAR"))
         self.assertIn("high_water", self.engine.s["alarms"])
@@ -511,11 +518,14 @@ class RouterUnitTests(unittest.TestCase):
     def test_pumping_activity_saved_before_reboot(self):
         now = 1800000000
         both = sample(lead_float=True, lag_float=True, pump1_running=True, pump2_running=True)
-        self.engine.step(sample(), now, 0)
+        self.engine.step(sample(), now - 2, -2)
+        self.engine.step(sample(), now - 1, -1)
+        self.engine.step(both, now, 0)
         self.engine.step(both, now + 1, 1)
         self.engine.step(both, now + 2, 2)
         self.assertTrue(self.engine.checkpoint_counters(now + 2, 2, shutdown=True))
         restored = Engine(self.config)
+        restored.step(both, now + 59, -1)
         restored.step(both, now + 60, 0)
         self.assertEqual(restored.activity.rows, [[1, 1, 1000]] * 3)
         restored.step(both, now + 61, 1)
@@ -535,6 +545,10 @@ class RouterUnitTests(unittest.TestCase):
         self.assertIsNone(self.engine.s["last_abnormal"])
         self.engine.step(
             sample(high_water=True, lead_float=True, pump1_running=True), start + 15 * 3600, 54000
+        )
+        self.assertNotIn("high_water", self.engine.s["alarms"])
+        self.engine.step(
+            sample(high_water=True, lead_float=True, pump1_running=True), start + 54001, 54001
         )
         self.assertIn("high_water", self.engine.s["alarms"])
         self.assertEqual(self.engine.activity.rows, [[0, 0, 0]] * 3)
@@ -620,7 +634,7 @@ class RouterUnitTests(unittest.TestCase):
 
     # Count common alarm episodes independently of high-water warnings.
     def test_common_alarm_meter(self):
-        for t, on in enumerate((False, True, True, False)):
+        for t, on in enumerate((False, False, True, True, False, False)):
             self.engine.step(sample(panel_alarm=on), 1000 + t, t)
         self.assertEqual(self.engine.s["panel_alarm"]["count"], 1)
         self.assertEqual(self.engine.s["panel_alarm"]["seconds"], 1)

@@ -64,6 +64,26 @@ class ReferenceCases(unittest.TestCase):
             tank.volume = 44 * 35 * GALLON
             self.assertEqual(tank.evaluate(), other)
 
+    def test_tank_net_flow(self):
+        """Report actual inflow less delivered flow and spill, even with false indications."""
+        tank = self.call()
+        tank.mode = "normal"
+        self.assertEqual(tank.net_gpm, 0)
+        tank.tick(10000)
+        self.assertEqual(tank.net_gpm, -17)
+        tank.select("switch2", "man")
+        tank.tick(10000)
+        self.assertEqual(tank.net_gpm, -42)
+        tank.fail("pump1", "no_flow")
+        tank.fail("pump2", "no_start")
+        tank.tick(10000)
+        self.assertEqual(tank.net_gpm, 10)
+        tank.volume = tank.capacity - 500
+        tank.tick(10000)
+        self.assertEqual((tank.net_gpm, tank.overflow), (0.5, 9500))
+        tank.tick(10000)
+        self.assertEqual(tank.net_gpm, 0)
+
     def test_l02_end_rest(self):
         """Stop resets timing without a second change of lead."""
         self.trace(

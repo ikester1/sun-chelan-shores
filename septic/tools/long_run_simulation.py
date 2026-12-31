@@ -240,6 +240,7 @@ def run(
                     compress_idle
                     and record == inputs()
                     and engine.previous is not None
+                    and not engine.confirmation.pending
                     and not engine.s["alarms"]
                     and not engine.pending_rules
                     and not engine.homeowner.pending

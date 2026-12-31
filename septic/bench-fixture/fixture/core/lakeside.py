@@ -6,22 +6,33 @@ GALLON = 60000
 HEAVY_GPM = 10
 FLOWS = ("normal", "exercise", "heavy")
 FLOATS = ("ro", "stop", "lead", "lag", "high")
+SELECTORS = {
+    "switch1": ("auto", "off", "man"),
+    "switch2": ("auto", "off", "man"),
+    "alternator": ("alternate", "a", "b"),
+}
 FAULTS = {
     "power": ("off",),
     "r1": ("absent", "open13", "open68"),
     "ir3": ("open",),
     "ir4": ("open",),
     "timer": ("open", "closed"),
-    "alternator": ("stuck", "a", "b"),
+    "alternator": ("stuck",) + SELECTORS["alternator"][1:],
     "pump1": ("no_start", "no_flow"),
     "pump2": ("no_start", "no_flow"),
-    "switch1": ("off", "man"),
-    "switch2": ("off", "man"),
+    "switch1": SELECTORS["switch1"][1:],
+    "switch2": SELECTORS["switch2"][1:],
     "cs1": ("open", "closed"),
     "cs2": ("open", "closed"),
 }
 for key in FLOATS:
     FAULTS[key] = ("wet", "dry")
+
+
+def check_position(part: str, position: str) -> None:
+    """Only the three panel selectors accept direct changes."""
+    if not isinstance(part, str) or position not in SELECTORS.get(part, ()):
+        raise ValueError("Choose a valid pump switch or alternating relay position.")
 
 
 class Panel:
@@ -144,12 +155,15 @@ class Station:
         self.rise = params["rise"]
         self.fall = {k: v - params["travel"] for k, v in self.rise.items()}
         self.volume = self.fall["stop"]
+        self.net_gpm = 0
         self.wet = dict.fromkeys(FLOATS, False)
         self.contacts = {}
         self.rates = params["rates"]
         self.full_reserve = self.reserve = params["reserve"]
         self.faults = {}
         self.expiry = {}
+        self.manual = {}
+        self.last_selection = None
         self.mode = "standby"
         # None admits household water, zero holds it manually, a deadline holds it until then.
         self.inflow_until = None
@@ -167,7 +181,13 @@ class Station:
             self.contacts[key] = (
                 self.faults.get(key) == "wet" if key in self.faults else self.wet[key]
             )
-        word = self.panel.evaluate(self.second, self.contacts, self.faults)
+        # A hand setting uses the same contacts as a timed setting. Locking A or B
+        # can mask a stuck alternator without repairing it.
+        inputs = self.faults
+        if self.manual:
+            inputs = self.faults.copy()
+            inputs.update(self.manual)
+        word = self.panel.evaluate(self.second, self.contacts, inputs)
         if not self.panel.trip:
             self.reserve = self.full_reserve
         if self.recovered():
@@ -176,7 +196,34 @@ class Station:
 
     def recovered(self) -> bool:
         """An idle timer rest above Stop cannot finish a recovery."""
-        return not self.faults and self.volume <= self.fall["stop"] and not any(self.panel.running)
+        return (
+            not self.faults
+            and not self.manual
+            and self.volume <= self.fall["stop"]
+            and not any(self.panel.running)
+        )
+
+    def position(self, part: str) -> str:
+        """Report the handle position even without supply or with failed alternation."""
+        positions = SELECTORS[part]
+        hold = self.faults.get(part)
+        return hold if hold in positions else self.manual.get(part, positions[0])
+
+    def select(self, part: str, position: str) -> None:
+        """Move one handle directly, retiring only a hold on that position."""
+        check_position(part, position)
+        if position == self.position(part):
+            return
+        if self.faults.get(part) in SELECTORS[part]:
+            self.faults.pop(part)
+            self.expiry.pop(part, None)
+        if position == SELECTORS[part][0]:
+            self.manual.pop(part, None)
+        else:
+            self.manual[part] = position
+            self.recovering = True
+        self.last_selection = (self.second, part, position)
+        self.evaluate()
 
     def check_fault(self, part: str, state: str, seconds: int = 0) -> None:
         """Validate a change before the workstation advances to its next poll."""
@@ -190,6 +237,9 @@ class Station:
         self.check_fault(part, state, seconds)
         if part in self.faults:
             return
+        if state in SELECTORS.get(part, ()):
+            # A scheduled position takes over at its start, even for the same setting.
+            self.manual.pop(part, None)
         self.faults[part] = state
         if seconds:
             self.expiry[part] = self.second + seconds
@@ -242,9 +292,13 @@ class Station:
         discharged = min(self.volume, self.rates[flowing])
         self.added += incoming
         self.pumped += discharged
+        previous = self.volume
         self.volume += incoming - discharged
         self.overflow += max(0, self.volume - self.capacity)
         self.volume = min(self.volume, self.capacity)
+        # Last completed station second, including any spill. Browser refreshes
+        # and catch-up polls must not change the interval used for this rate.
+        self.net_gpm = (self.volume - previous) * 60 / GALLON
         self.second += 1
         self.expire()
         return self.evaluate()

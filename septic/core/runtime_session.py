@@ -28,10 +28,11 @@ class RuntimeSession:
         with e.lock:
             return (
                 e.previous is None
+                or e.confirmation.pending
                 or bool(e.homeowner.pending)
                 or e.input_failure_since is not None
                 or bool(e.s["alarms"])
-                or e.extra_pumping_since is not None
+                or "lag" in e.water_levels
                 or bool(e.pending_rules)
                 or e.visits.active(e.clock.time())
                 or bool(e.pairing.op)

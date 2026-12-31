@@ -61,6 +61,18 @@ def run_check(browser, bases: list, url: str, stop_fixture) -> None:
     expect(dashboard.locator("#water-view")).to_be_hidden()
     paired = control(base)
     aligned = get(url.rstrip("/"), "/api/state")
+    packet = get(url.rstrip("/"), "/api/inputs")
+    for station in (packet, packet["sand"]):
+        assert set(station["state"]) == {
+            "run",
+            "calendar",
+            "wall",
+            "zone",
+            "second",
+            "word",
+            "speed",
+        }
+        assert all(set(change) == {"id", "second", "word"} for change in station["events"])
     assert paired["now"] == before["now"] and int(paired["now"]) == aligned["wall"]
     assert paired["timezone"] == aligned["zone"]
     assert aligned["second"] == initial["second"] and not aligned["speed"]
@@ -132,6 +144,12 @@ def run_check(browser, bases: list, url: str, stop_fixture) -> None:
         "Pumping at Lift Station looks normal now."
     )
     assert "monitor" not in get(url.rstrip("/"), "/api/state")
+    # Finish replaying admitted seconds before timing detection of a disconnected source.
+    fixture.click("#pauseBtn")
+    expect(fixture.locator("#pauseBtn")).to_have_text("Paused")
+    final_second = get(url.rstrip("/"), "/api/inputs")["state"]["second"]
+    wait_for(lambda: control(base)["fixture"]["second"] == final_second, timeout=60)
+    wait_for(lambda: control(base)["fixture"]["lag"] == 0, timeout=60)
     fixture.close()
     stop_fixture()
     expect(dashboard.locator("#source-warning")).to_contain_text("Monitor time paused")

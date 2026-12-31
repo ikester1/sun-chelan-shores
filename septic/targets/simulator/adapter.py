@@ -10,9 +10,19 @@ import os
 import threading
 from targets.simulator.http_server import BoundedHTTPServer
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 # The firmware receive rule is shared in core/sms_receive.py; simulator modules use these names.
+from core.service_lifecycle import (
+    HEALTH_REPORT,
+    HOST_HEALTH_REPORT,
+    RECOVERY_REQUEST,
+    PROGRESS_STOPPED,
+    MonitorExit,
+    PLAN_CHECK_SECONDS,
+    exit_request,
+    restart_delays,
+)
 from core.sms_receive import (
     prepare as prepare_incoming_sms,
     receive_settings as sms_receive_settings,
@@ -343,7 +353,7 @@ def monitored_simulation_record(record):
 
 
 # Read the target’s configured input source.
-def read_inputs(config):
+def read_inputs(config: dict) -> dict:
     deliver_due()
     if config["mode"] != "simulation":
         raise ValueError("unsupported simulator reader mode")
@@ -370,7 +380,7 @@ def automatic_recovery(config, reason, annual_year=None):
 
 
 # Supply normalized simulated device observations to the shared diagnostic rules.
-def system_observations(config, observation):
+def system_observations(config: dict, observation: dict) -> dict:
     from pathlib import Path
     import time
     from core.system_information import read_small
@@ -394,7 +404,7 @@ def system_observations(config, observation):
                 "unit": "SMS parts per recipient",
                 "source": "simulated whole-device traffic",
             }
-    station = IN_PROCESS.get(config.get("station_number"))
+    station = IN_PROCESS.get(config.get("station_number", ""))
     if station is not None:
         result["boot_id"] = "simulated-power-" + str(station.started_at)
         result["device_uptime_seconds"] = max(0, station.clock.monotonic() - station.started_at)
@@ -514,9 +524,13 @@ def start(engine, incoming, run_worker=None):
 
     # Stop and release the target’s local services.
     def close(timeout=3):
+        import time
+
         stopped.set()
-        server.server_close()
+        deadline = time.monotonic() + timeout
         thread.join(timeout=timeout)
+        server.drain_seconds = max(0.0, deadline - time.monotonic())
+        server.server_close()
         return not thread.is_alive()
 
     return close
@@ -568,8 +582,9 @@ class SimulatorHost:
         self.progress_at = 0
         self.lock = threading.RLock()
         self.power_lock = threading.RLock()
-        self.next_start = 0
+        self.next_start = 0.0
         self.restart_delay = 1
+        self.next_plan_check = 0.0
         self.device_boot_mono = None
 
     # Publish host liveness separately from the powered monitor child's health file.
@@ -579,7 +594,7 @@ class SimulatorHost:
         from core.storage import write_text_report
 
         write_text_report(
-            Path(self.c["volatile_directory"]) / "simulator-host-health.json",
+            Path(self.c["volatile_directory"]) / HOST_HEALTH_REPORT,
             json.dumps({"monotonic": time.monotonic()}),
             256,
         )
@@ -830,7 +845,7 @@ class SimulatorHost:
         if power_removed:
             self.device_boot_mono = None
         # Never serve a pre-cut status file as a current report.
-        for name in ("status.txt", "health.json", "admin.sock") + (
+        for name in ("status.txt", HEALTH_REPORT, "admin.sock") + (
             ("admin-token", "diagnostic-baseline.json", "simulated-device-sms.json")
             if power_removed
             else ()
@@ -854,6 +869,17 @@ class SimulatorHost:
         with self.power_lock:
             return self._tick()
 
+    def _restart_child(self, manual: bool, stalled: Optional[str], outage: float) -> None:
+        """Apply process backoff separately from the simulated modem's boot interval."""
+        import time
+
+        reboot = manual or (stalled is not None and automatic_recovery(self.c, stalled))
+        wait, self.restart_delay = restart_delays(
+            self.restart_delay, time.monotonic() - self.started_at, stalled=bool(stalled)
+        )
+        self.cut_power(power_removed=reboot)
+        self.next_start = time.monotonic() + (outage if reboot else wait)
+
     # Serialize child lifecycle changes from the host loop and rotary button requests.
     def _tick(self):
         import subprocess
@@ -869,18 +895,10 @@ class SimulatorHost:
                 self.cut_power()
             return
         if self.child and self.child.poll() is not None:
-            modem_reboot = self.child.returncode == 85
-            if self.child.returncode == 86:
-                try:
-                    reason = json.loads(
-                        (Path(self.c["volatile_directory"]) / "recovery-request.json").read_text()
-                    )["reason"]
-                except (OSError, ValueError, KeyError):
-                    reason = "Monitor requested recovery"
-                modem_reboot = automatic_recovery(self.c, reason)
-            self.cut_power(power_removed=modem_reboot)
-            self.next_start = time.monotonic() + (outage if modem_reboot else self.restart_delay)
-            self.restart_delay = min(60, self.restart_delay * 2)
+            manual, stalled = exit_request(
+                self.child.returncode, Path(self.c["volatile_directory"])
+            )
+            self._restart_child(manual, stalled, outage)
         if not self.child:
             # Linux binds parent death to the launching thread. Let the host loop
             # start children, even when a short-lived HTTP handler changes power.
@@ -905,6 +923,9 @@ class SimulatorHost:
                     ),
                     1024,
                 )
+            for marker in (RECOVERY_REQUEST, HEALTH_REPORT):
+                (Path(self.c["volatile_directory"]) / marker).unlink(missing_ok=True)
+            self.next_plan_check = 0.0
             self.child = subprocess.Popen(
                 [sys.executable, "-m", "core.monitor_service", "--config", str(self.path)],
                 cwd=Path(__file__).resolve().parents[2],
@@ -922,34 +943,34 @@ class SimulatorHost:
         from core.stall_watch import HEALTH_TIMEOUT_SECONDS
 
         # A busy administration socket must neither hide progress nor renew a stalled child.
-        health = Path(self.c["volatile_directory"]) / "health.json"
+        health = Path(self.c["volatile_directory"]) / HEALTH_REPORT
         self.progress_at, report = progress_since(health, self.progress_at)
         if time.monotonic() - self.progress_at > self.c.get(
             "health_timeout_seconds", HEALTH_TIMEOUT_SECONDS
         ):
-            modem_reboot = automatic_recovery(self.c, "Monitor progress stopped")
-            self.cut_power(power_removed=modem_reboot)
-            self.next_start = time.monotonic() + (outage if modem_reboot else self.restart_delay)
-            self.restart_delay = min(60, self.restart_delay * 2)
+            self._restart_child(False, PROGRESS_STOPPED, outage)
             return
         try:
             if (
                 report
                 and report.get("planned_recovery")
-                and reserve_plan(
+                and time.monotonic() >= self.next_plan_check
+            ):
+                self.next_plan_check = time.monotonic() + PLAN_CHECK_SECONDS
+                if reserve_plan(
                     self.c,
                     health,
                     report,
                     lambda: self.position() == "OFF" or self.child.poll() is not None,
-                )
-            ):
-                self.close()
-                self.cut_power()
-                self.next_start = time.monotonic() + outage
-                return
+                ):
+                    from core.service_control import live_plan
+
+                    self.close()
+                    reboot = live_plan(health, report)
+                    self.cut_power(power_removed=reboot)
+                    self.next_start = time.monotonic() + (outage if reboot else 0)
+                    return
             self._refresh_view()
-            if time.monotonic() - self.started_at > 60:
-                self.restart_delay = 1
         except (OSError, ValueError):
             pass  # The last successful view ages independently of child progress.
 
@@ -985,8 +1006,12 @@ class SimulatorHost:
 
     # Stop a powered child normally when the user exits the simulator itself.
     def close(self):
-        with self.power_lock:
+        if not self.power_lock.acquire(timeout=5):
+            raise TimeoutError("Simulator power operation did not finish before shutdown")
+        try:
             return self._close()
+        finally:
+            self.power_lock.release()
 
     # Finish an intentional simulator exit after all button requests have stopped.
     def _close(self):
@@ -1010,29 +1035,29 @@ def run_host(config_path, config: dict):
     from targets.simulator.web_server import handler
 
     runtime = require_ram_filesystem(config["volatile_directory"])
-    with lock_file(runtime / "simulator-host.lock", blocking=False):
+    from contextlib import ExitStack
+
+    with lock_file(runtime / "simulator-host.lock", blocking=False), ExitStack() as cleanup:
         host = SimulatorHost(config_path, config)
+        cleanup.callback(host.close)
         host.tick()
         server = SimulatorServer(
             (host.c["web"]["host"], host.c["web"]["port"]), handler(host, host.source, host)
         )
+        cleanup.callback(server.server_close)
         thread = threading.Thread(target=server.serve_forever, name="simulator-web", daemon=True)
         thread.start()
+        cleanup.callback(thread.join, 3)
+        cleanup.callback(server.shutdown)
         stop = SignalStop().install()  # Handlers only set a flag (core.shutdown).
         print(
             f"Simulator: http://{config['web']['host']}:{server.server_port} | OFF–ON | SMS TEST ONLY",
             flush=True,
         )
-        try:
-            while not stop.is_set():
-                host.tick()
-                host.publish_health()
-                stop.wait(0.2)
-        finally:
-            server.shutdown()
-            server.server_close()
-            thread.join(timeout=3)
-            host.close()
+        while not stop.is_set():
+            host.tick()
+            host.publish_health()
+            stop.wait(0.2)
 
 
 # Select the simulator clock without adding simulation branches to monitoring rules.
@@ -1043,7 +1068,9 @@ def create_clock(config):
 
 
 # The simulator host restarts its monitor child; never reboot the developer's OS.
-def reboot_router(config):
+def reboot_router(config: dict) -> None:
     if config.get("target") != "simulator":
         raise ValueError("Simulator reboot requires simulator target")
-    raise SystemExit(85)  # Existing host owns the simulated modem's boot interval.
+    raise SystemExit(
+        MonitorExit.MANUAL_REBOOT
+    )  # Existing host owns the simulated modem's boot interval.

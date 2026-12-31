@@ -209,6 +209,9 @@ class RevocablePlanTests(unittest.TestCase):
         self.assertFalse(self.reserve())
         self.publish()
         self.assertFalse(self.reserve(stopping=True))
+        self.config["setup_pending"] = True
+        self.assertFalse(self.reserve())
+        self.config.pop("setup_pending")
         self.config["commissioning_enabled"] = False
         self.assertFalse(self.reserve())
         self.assertFalse(self.budget.exists())

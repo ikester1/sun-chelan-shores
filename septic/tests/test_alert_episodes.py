@@ -1,6 +1,8 @@
 """Notification continuity and uncertainty using real queues and private durable files."""
 
+from concurrent.futures import ThreadPoolExecutor
 import copy
+from threading import Event
 import json
 from unittest.mock import patch
 from core.homeowner_status import RECOVERED
@@ -333,8 +335,8 @@ class EpisodeTests(StandaloneDelivery):
         for t in range(201, 500):
             self.tick(t, self.normal)
         self.assertNotIn(RECOVERED, self.personal())
-        self.tick(500, self.normal)
-        self.tick(560, self.normal)
+        for t in range(500, 561):
+            self.tick(t, self.normal)
         self.assertEqual(self.personal().count(RECOVERED), 1)
         self.reboot()
         self.tick(561, self.normal)
@@ -375,13 +377,14 @@ class EpisodeTests(StandaloneDelivery):
         self.e.alarm("pump1_long_run", True, self.clock.time())
         self.e.send_reminders(self.clock.time() + 30, 30)
         self.flush()
-        self.clock.t = 300
-        self.e.step({"ok": True, "inputs": self.normal})
-        self.e.alarm("pump1_long_run", True, self.clock.time())
-        self.e.alarm("high_water", False, self.clock.time())
-        self.clock.t = 360
-        self.e.step({"ok": True, "inputs": self.normal})
-        self.flush()
+
+        def long_run(*args):
+            """Keep reporting the pump fault while the water readings qualify and settle."""
+            self.e.alarm("pump1_long_run", True, self.clock.time())
+
+        with patch.object(self.e, "_observe_pumps", side_effect=long_run):
+            for t in range(1, 361):
+                self.tick(t, self.normal)
         self.assertEqual(len(self.personal()), 2)
         self.assertIn("arrange for a plumber to check the pumps", self.personal()[-1])
         self.e.send_reminders(self.clock.time(), 360)
@@ -440,6 +443,50 @@ class EpisodeTests(StandaloneDelivery):
                 self.assertEqual(len(self.personal()), 1)
         self.assertEqual(len(self.personal()), 2)
         self.assertIn("The septic system needs a plumber's attention", self.personal()[-1])
+
+    def test_reminder_receipt_cannot_cross_episodes(self):
+        """Keep a late SMS success from acknowledging a replacement at the same wall time."""
+        self.tick(1)
+        engine = self.e
+        now = self.clock.time()
+        with patch.object(engine, "sms", return_value=True) as send:
+            engine.notice(["high_water"], "remind", now, "Reminder")
+            submitted = send.call_args.kwargs["on_submitted"]
+            entered, release = Event(), Event()
+            original = engine.reminder_policy.submitted
+
+            def hold_update(*args):
+                """Pause after the episode check and before creating the durable receipt."""
+                entered.set()
+                self.assertTrue(release.wait(5))
+                original(*args)
+
+            with (
+                ThreadPoolExecutor(1) as pool,
+                patch.object(engine.reminder_policy, "submitted", side_effect=hold_update),
+            ):
+                task = pool.submit(submitted)
+                try:
+                    self.assertTrue(entered.wait(3))
+                    if engine.lock.acquire(blocking=False):
+                        engine.lock.release()
+                        self.fail("A poll could replace the alarm during reminder submission")
+                finally:
+                    release.set()
+                task.result(timeout=3)
+
+            with engine.lock:
+                engine.alarm("high_water", False, now)
+                engine.episodes.close(["high_water"])
+                engine.alarm("high_water", True, now)
+                engine.notice(["high_water"], "raise", now, "New warning")
+                new_receipt = send.call_args.kwargs["on_submitted"]
+                current = engine.s["alarms"]["high_water"]
+            submitted()
+            self.assertNotIn("repeat_count", current)
+            self.assertFalse(engine.episodes.reported("high_water", current))
+            new_receipt()
+            self.assertTrue(engine.episodes.reported("high_water", current))
 
     # A late callback for an old episode cannot overwrite newer notification state.
     def test_old_receipt_cannot_resurrect_cleared_episode(self):

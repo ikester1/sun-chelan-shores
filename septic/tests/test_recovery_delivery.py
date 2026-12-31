@@ -263,6 +263,15 @@ class HighWaterRecoveryDeliveryTests(DeliveryRace):
             f.flush()
             self.assertFalse(any(RECOVERED in x for x in f.delivered))
 
+    def test_new_sand_stop_after_handoff(self) -> None:
+        """An updated Sand Filter reading can invalidate a claim without a new alarm."""
+        f = self.handoff()
+        f.clock.t += 1
+        f.b.step(sand(stop_supply=True))
+        f.a.station_link.accept_exchange(f.b.station_link.exchange(), verified=True)
+        f.flush()
+        self.assertFalse(any(RECOVERED in text for text in f.delivered))
+
     # Advance through the actual observation path so the power warning is sent normally.
     def lose_control_power(self, fixture, engine, reading):
         for _ in range(31):

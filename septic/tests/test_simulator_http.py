@@ -9,13 +9,16 @@ import unittest
 from unittest.mock import patch
 
 from targets.simulator.adapter import SimulatorServer
+from targets.simulator.interactive_pair import PairedHTTPServer
 from targets.simulator.web_server import handler
 
 
 class StandaloneHttpTests(unittest.TestCase):
+    server_type = SimulatorServer
+
     def setUp(self):
         """Exercise the actual standalone handler on a private ephemeral port."""
-        self.server = SimulatorServer(("127.0.0.1", 0), handler(SimpleNamespace(c={}), "unused"))
+        self.server = self.server_type(("127.0.0.1", 0), handler(SimpleNamespace(c={}), "unused"))
         self.server.idle_seconds = 0.25
         self.server.request_seconds = 0.75
         self.server.max_handlers = 2
@@ -148,9 +151,15 @@ class StandaloneHttpTests(unittest.TestCase):
                 self.assertEqual(client.recv(4096), b"")
                 self.wait_for_count(1)
                 self.assertEqual(self.connect().recv(4096), b"")
+                self.server.shutdown()
+                self.server.drain_seconds = 0.02
+                with self.assertRaises(TimeoutError):
+                    self.server.server_close()
+                self.assertFalse(self.server.drained)
             finally:
                 release.set()
         self.wait_for_count(0)
+        self.assertTrue(self.server.drained)
 
     def test_close_interrupts_partial_requests(self):
         """Shutdown must not leave an idle client occupying an admission slot."""
@@ -162,3 +171,9 @@ class StandaloneHttpTests(unittest.TestCase):
         while client.recv(4096):
             pass
         self.wait_for_count(0)
+
+
+class PairedHttpTests(StandaloneHttpTests):
+    """Run the same socket and admission checks with the two-station shutdown policy."""
+
+    server_type = PairedHTTPServer

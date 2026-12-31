@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import threading
 from unittest.mock import patch
-from core.monitoring_engine import Engine
+from tests.observations import SettledEngine
 from core.subscriptions import Subscriptions, read_records
 from core.pairing import read_pairing
 from core.homeowner_status import STORAGE_PROBLEM, homeowner_message
@@ -48,7 +48,7 @@ class CorruptStorageTests(StandaloneDelivery):
 
     # A reboot intentionally skips orderly saves and discards RAM.
     def reboot(self):
-        self.e = Engine(copy.deepcopy(self.c), clock=self.clock)
+        self.e = SettledEngine(copy.deepcopy(self.c), clock=self.clock)
         self.e.control = Control(self.e, self.path)
 
     # Poll current input, then service deadlines and storage recovery off the input path.

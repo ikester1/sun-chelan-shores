@@ -181,6 +181,7 @@ class CommunicationTestTests(unittest.TestCase):
         self.engine.communication_tests.start("Bob", A)
         self.assertEqual(self.engine.s, before)
         self.engine.step(sample(high_water=True), 1001, 1)
+        self.engine.step(sample(high_water=True), 1001, 1)
         sent = []
         self.engine.messages.send_one(
             lambda number, body, *_: sent.append(body) or "TEST_ONLY", self.engine.lock
@@ -260,6 +261,7 @@ class CommunicationTestTests(unittest.TestCase):
         sender.start()
         try:
             self.assertTrue(entered.wait(1))
+            self.engine.step(sample(high_water=True), 1000, 0)
             self.engine.step(sample(high_water=True), 1000, 0)
             self.assertIn("high_water", self.engine.s["alarms"])
             self.assertTrue(

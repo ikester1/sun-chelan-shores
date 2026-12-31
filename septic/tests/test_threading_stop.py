@@ -123,6 +123,99 @@ class ThreadedStopTests(unittest.TestCase):
         except (OSError, ValueError, KeyError):
             return None
 
+    def start_threaded_service(self, setup: str):
+        """Start all production workers in a private process with controlled target I/O."""
+        bootstrap = """
+import sys
+from pathlib import Path
+from core import monitor_service
+from core.monitoring_engine import Engine
+folder = Path(sys.argv[1]).parent
+checkpoint = Engine.checkpoint_counters
+def record_checkpoint(self, *args, **kwargs):
+    checkpoint(self, *args, **kwargs)
+    if kwargs.get("shutdown"):
+        (folder / "checkpoint").touch()
+Engine.checkpoint_counters = record_checkpoint
+"""
+        child = subprocess.Popen(
+            [
+                sys.executable,
+                "-B",
+                "-c",
+                bootstrap
+                + setup
+                + """
+sys.argv = ["core.monitor_service", "--config", sys.argv[1]]
+monitor_service.main()
+""",
+                str(self.path),
+            ],
+            cwd=ROOT,
+            env={**os.environ, "SEPTIC_SIMULATOR_HOSTED": "1"},
+            stderr=subprocess.PIPE,
+            start_new_session=True,
+        )
+
+        def cleanup():
+            """Reap the entire private process group even after a failed assertion."""
+            if child.poll() is None:
+                os.killpg(child.pid, signal.SIGKILL)
+                child.wait()
+            child.stderr.close()
+
+        self.addCleanup(cleanup)
+        wait_for(self.heartbeat, 10, "Service failed to start")
+        return child
+
+    def test_sigint_during_partial_visitor_request(self):
+        """A partial browser request cannot force exit 87 or skip the final checkpoint."""
+        child = self.start_threaded_service("""
+from http.server import HTTPServer
+from targets.advantech import local_wifi
+from targets.simulator import adapter
+def bind(address, handler):
+    server = HTTPServer(("127.0.0.1", 0), handler)
+    (folder / "port").write_text(str(server.server_port))
+    return server
+read = local_wifi._TimedInput.readinto
+def signal_read(self, buf):
+    (folder / "reading").touch()
+    return read(self, buf)
+local_wifi.HTTPServer = bind
+local_wifi._TimedInput.readinto = signal_read
+# Make both socket timeouts outlast the shutdown budget. Only explicit interruption can pass.
+local_wifi.HEADER_SECONDS = local_wifi.IDLE_SECONDS = 60
+adapter.start = lambda engine, incoming, run_worker: local_wifi.start_listener(
+    engine.c, "192.168.1.1", run_worker)
+""")
+        port = int((self.folder / "port").read_text())
+        with socket.create_connection(("127.0.0.1", port), timeout=2) as browser:
+            browser.sendall(b"GET / HTTP/1.0\\r\\nHost: ")
+            wait_for((self.folder / "reading").exists, 2, "Visitor never entered a read")
+            before = self.heartbeat()
+            wait_for(lambda: (self.heartbeat() or 0) > before, 3, "Polling stalled")
+            child.send_signal(signal.SIGINT)
+            self.assertEqual(child.wait(timeout=CHILD_STOP_SECONDS), 0, child.stderr.read())
+            self.assertEqual(browser.recv(1), b"")
+        self.assertTrue((self.folder / "checkpoint").exists())
+
+    def test_worker_failure_fences_shutdown(self):
+        """A failed progress worker must stop the service without publishing a clean shutdown."""
+        child = self.start_threaded_service("""
+import threading
+progress = Engine.messaging_progress
+def fail(self):
+    if threading.current_thread().name == "communication-progress" and (folder / "fail").exists():
+        raise RuntimeError("controlled failure")
+    progress(self)
+Engine.messaging_progress = fail
+""")
+        (self.folder / "fail").touch()
+        self.assertEqual(child.wait(timeout=CHILD_STOP_SECONDS), 1)
+        self.assertIn(b"communication-progress exited: RuntimeError", child.stderr.read())
+        self.assertFalse((self.folder / "checkpoint").exists())
+
     def test_stop_during_blocked_send(self):
         pidfile = self.folder / "fake-pdusms.pid"
         child = subprocess.Popen(

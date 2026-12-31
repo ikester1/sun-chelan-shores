@@ -2,6 +2,9 @@
 
 from collections import deque
 
+from core.panel_inputs import lag_input
+from core.panel_logic import PumpSignals
+
 
 EXTRA_PUMPING = ("lag_float", "lag_check")
 
@@ -12,7 +15,7 @@ def below_lag(inputs: dict, sand: bool) -> bool:
         inputs.get("control_power_ok") is True
         and inputs.get("auto_supply") is True
         and inputs.get("high_water") is False
-        and inputs.get("lag_output" if sand else "s2_request") is False
+        and inputs.get(lag_input(sand)) is False
         and (not sand or inputs.get("redundant_off_float") is True)
     )
 
@@ -80,7 +83,6 @@ class PumpingWatch:
     # Discard unobserved history after acquisition gaps, inspection or a mode change.
     def reset(self):
         self.demand_since = None
-        self.lag_since = None
         self.lag_seen = False
         self.reset_streak()
         self.prior = None
@@ -97,7 +99,7 @@ class PumpingWatch:
         policy = config.get("pumping_watch", {})
         sand = config.get("panel_profile") == "sand_filter"
         demand = x["lead_request"]
-        lag = x["lag_output"] if sand else x["s2_request"]
+        lag = x[lag_input(sand)]
         off = sum(mode == "off" for mode in modes.values())
         if demand:
             if self.demand_since is None:
@@ -106,13 +108,8 @@ class PumpingWatch:
         else:
             self.demand_since = None
             self.lag_seen = False
-        if lag:
-            if self.lag_since is None:
-                self.lag_since = mono
-        else:
-            self.lag_since = None
         running = [i for i, p in enumerate(("pump1", "pump2")) if x[p + "_running"]]
-        if len(running) == 2 or off or any(mode != "auto" for mode in modes.values()):
+        if len(running) == 2 or any(mode != "auto" for mode in modes.values()):
             self.reset_streak()
         elif len(running) == 1:
             number = running[0]
@@ -122,6 +119,7 @@ class PumpingWatch:
                 self.starts = 0
             if self.prior is not None and not self.prior[number]:
                 self.starts += 1
+        # Switch edits restart this streak. Resetting the lifetime meters does not.
         self.prior = tuple(x[p + "_running"] for p in ("pump1", "pump2"))
         if (
             off < 2
@@ -235,29 +233,27 @@ class PumpConcern:
         """Require actual starts after missed calls and stops after unexpected operation."""
         return self.need_start & ~self.started, self.need_stop & ~self.stopped
 
-    def observe(self, x, choices, config, prior):
-        actual = tuple(x[p + "_running"] for p in ("pump1", "pump2"))
-        supplied = x["control_power_ok"] and x["auto_supply"]
-        request = x["s1_request"] or x["s2_request"]
-        valid = supplied and request and list(actual) in choices
-        bits = sum(1 << i for i, on in enumerate(actual) if on)
+    def observe(self, pumps: PumpSignals, mismatch: bool, config):
+        """Credit shared current edges only when the controller permits this response."""
+        x, prior = pumps.inputs, pumps.previous
+        bits = pumps.running
+        valid = pumps.requested and not mismatch
         if valid:
             self.responses |= bits
-            if prior:
-                for i in range(2):
-                    if actual[i] and not prior["pump%d_running" % (i + 1)]:
-                        self.started |= 1 << i
-        if supplied and list(actual) in choices:
+            self.started |= pumps.started
+        if pumps.supplied and not mismatch:
             self.stopped |= self.need_stop & ~bits
         # A float can release the contactor in the same sample in which water falls.
         # Attribute that edge to the immediately preceding qualified exclusive path;
         # timer edges alone never count, and current on the other pump invalidates attribution.
-        if supplied and prior and self.last_active in (1, 2) and bits in (0, self.last_active):
-            keys = (
-                ("high_water", "lag_output", "lead_request")
-                if config.get("panel_profile") == "sand_filter"
-                else ("high_water", "s2_request", "lead_request")
-            )
+        if (
+            pumps.supplied
+            and prior
+            and self.last_active in (1, 2)
+            and bits in (0, self.last_active)
+        ):
+            lag = lag_input(config.get("panel_profile") == "sand_filter")
+            keys = ("high_water", lag, "lead_request")
             if any(prior.get(k) is True and x.get(k) is False for k in keys):
                 self.water |= self.last_active
         self.last_active = bits if valid else 0

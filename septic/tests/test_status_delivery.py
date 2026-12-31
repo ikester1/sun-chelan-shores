@@ -148,6 +148,11 @@ class StatusDeliveryTests(DeliveryRace, StandaloneDelivery):
         dose = dict(normal, lead_request=True, s1_request=True, pump1_running=True)
         for second in range(1300, 1342):
             self.tick(second, dose)
+        # The later Lag warning needs its own fresh clearance after the dose.
+        for second in range(1342, 1702):
+            self.tick(second, normal)
+        self.assertFalse(self.personal())
+        self.tick(1702, normal)
         self.assertEqual(self.personal(), [RECOVERED])
         self.assertIn("manual reset", self.e.current_status())
 
@@ -161,10 +166,22 @@ class StatusDeliveryTests(DeliveryRace, StandaloneDelivery):
         for second in range(322, 363):
             self.tick(second, dose)
         self.assertFalse(self.e.s["alarms"])
+        self.assertFalse(self.personal())
+        # The original hold still applies. Ask for STATUS during the new demand.
+        self.e.receive_sms(self.phones[0], "STATUS")
+        self.flush()
         (text,) = self.personal()
         self.assertIn("leave the well pump off", text)
         self.assertNotIn("Other warnings", text)
         self.assertNotIn("may be restarted", text)
+        self.log.clear()
+        for second in range(363, 723):
+            self.tick(second, normal)
+        self.assertFalse(self.personal())
+        self.tick(723, normal)
+        (recovery,) = self.personal()
+        self.assertIn("well shutoff signal has ended", recovery)
+        self.assertIn("may be restarted", recovery)
 
     def test_lag_clearance_during_partner_stop(self) -> None:
         """A partner STOP survives a Lag recovery without reviving a historical well hold."""
@@ -182,7 +199,7 @@ class StatusDeliveryTests(DeliveryRace, StandaloneDelivery):
             self.assertEqual("well pump" in text, signal != "ended")
             self.assertEqual(state["well_signal"], signal)
 
-    # Complete the normal fresh-reading path while withholding sender progress.
+    # Queue the reply immediately, withholding sender progress for the race checks.
     def queue_status(self, weekly=False):
         self.clock.t = 0
         self.e.step({"ok": True, "inputs": self.normal})
@@ -190,8 +207,7 @@ class StatusDeliveryTests(DeliveryRace, StandaloneDelivery):
             for phone in self.phones:
                 self.e.subscriptions.command(phone, "UPDATES ON")
         self.e.homeowner.request(None if weekly else self.phones[0], weekly=weekly)
-        self.clock.t = 1
-        self.e.step({"ok": True, "inputs": self.normal})
+        self.assertFalse(self.e.homeowner.pending)
         return [r for r in self.e.outbox if "_prepare" in r]
 
     # A still-true healthy reply remains useful with current readings, even after queue delay.
@@ -318,9 +334,9 @@ class StatusDeliveryTests(DeliveryRace, StandaloneDelivery):
         self.flush()
         self.assertEqual(records[0]["status"], "CANCELLED")
         self.assertEqual(self.personal(), [])
-        self.assertEqual(self.e.snapshot()["input_age_seconds"], 301)
+        self.assertEqual(self.e.snapshot()["input_age_seconds"], 302)
         self.assertEqual(self.e.snapshot()["quality"], "stale")
-        self.assertEqual(self.e.system_information.snapshot()["input_age_seconds"], 301)
+        self.assertEqual(self.e.system_information.snapshot()["input_age_seconds"], 302)
         self.e.step({"ok": True, "inputs": self.normal})
         self.assertEqual(self.e.snapshot()["input_age_seconds"], 0)
         self.assertEqual(self.e.snapshot()["quality"], "good")
@@ -333,9 +349,9 @@ class StatusDeliveryTests(DeliveryRace, StandaloneDelivery):
         self.flush()
         self.assertEqual(records[0]["status"], "TEST_ONLY")
         self.assertEqual(self.personal()[0], LOCAL_STATUS)
-        self.assertEqual(self.e.snapshot()["input_age_seconds"], 1)
+        self.assertEqual(self.e.snapshot()["input_age_seconds"], 2)
         self.assertEqual(self.e.snapshot()["quality"], "good")
-        self.assertEqual(self.e.system_information.snapshot()["input_age_seconds"], 1)
+        self.assertEqual(self.e.system_information.snapshot()["input_age_seconds"], 2)
 
     # Warnings remain unfiltered and a freshly verified recovery still sends.
     def test_automatic_warning_and_valid_recovery_still_send(self):

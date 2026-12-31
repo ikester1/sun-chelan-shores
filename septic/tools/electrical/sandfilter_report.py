@@ -117,12 +117,12 @@ def trace(drawing, settings, selected, timeline, fault, wire_sets):
     panel = SandPanel(drawing, *settings, selected=selected)
     scheduled = {second: (name, event) for second, name, event in timeline}
     states, samples = [], []
-    for second in range(max(scheduled) + 1):
+    # Keep the last command for five seconds, as in the Lakeside replay.
+    for second in range(max(scheduled) + 6):
         if second in scheduled:
             name, event = scheduled[second]
         state = panel.step(replace(event, second=second), fault)
-        if second in scheduled or second % 4 == 0:
-            samples.append((second, state["pickoffs"]))
+        samples.append((second, state["pickoffs"]))
         if second in scheduled:
             energized = state.pop("energized_nets")
             wires = sorted(key for key, net in drawing.wire_nets.items() if net in energized)
@@ -186,7 +186,7 @@ def generate():
         "limits": [
             "Local panel has no documented horn.",
             "Motor current does not prove rotation or delivered flow.",
-            "Offline monitor replay assumes documented pickoffs, continuous sampling and AUTO recorded.",
+            "Offline monitor replay uses documented pickoffs, AUTO and one poll per second through five seconds after the final command.",
         ],
     }
 

@@ -1,10 +1,11 @@
 """Serve local assets and pass bounded browser requests to the station owner."""
 
-from concurrent.futures import Future, TimeoutError
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from concurrent.futures import CancelledError, Future, TimeoutError
+from http.server import BaseHTTPRequestHandler
+from targets.simulator.http_server import BoundedHTTPServer
 import json
 import os
-from queue import Full, Queue
+from queue import Empty, Full, Queue
 from threading import Thread
 
 from fixture.web import WEB, planner_page
@@ -103,10 +104,9 @@ class Request(BaseHTTPRequestHandler):
         """Cancel requests still waiting for admission if a long console replay is underway."""
         future = Future()
         try:
-            self.server.requests.put_nowait((self.path, payload, future))
-            os.write(self.server.wake, b"x")
+            self.server.submit(self.path, payload, future)
             status, body = future.result(timeout=1 if self.path == "/api/inputs" else 4)
-        except (Full, TimeoutError):
+        except (CancelledError, Full, TimeoutError):
             future.cancel()
             status, body = (
                 503,
@@ -115,7 +115,7 @@ class Request(BaseHTTPRequestHandler):
         self._send(status, body)
 
 
-class LocalServer(ThreadingHTTPServer):
+class LocalServer(BoundedHTTPServer):
     """Move all network reads and writes outside the station loop."""
 
     def __init__(self, port: int, view) -> None:
@@ -125,13 +125,16 @@ class LocalServer(ThreadingHTTPServer):
         self.requests = Queue(maxsize=8)
         self.fd, self.wake = os.pipe()
         self.url = f"http://localhost:{self.server_port}/"
-        Thread(target=self.serve_forever, daemon=True).start()
+        self.thread = Thread(target=self.serve_forever, daemon=True)
+        self.thread.start()
 
-    def get_request(self):
-        """Bound the lifetime of a stalled partial submission."""
-        client, address = super().get_request()
-        client.settimeout(6)
-        return client, address
+    def submit(self, path: str, payload: dict | None, future: Future) -> None:
+        """Serialize admission and the wakeup against closing the owner's pipe."""
+        with self._request_lock:
+            if self._closing:
+                raise CancelledError
+            self.requests.put_nowait((path, payload, future))
+            os.write(self.wake, b"x")
 
     def handle(self) -> None:
         """Service one complete request, then check the station clock again."""
@@ -143,7 +146,19 @@ class LocalServer(ThreadingHTTPServer):
 
     def close(self) -> None:
         """Stop accepting browser work as the console exits."""
+        with self._request_lock:
+            self._closing = True
         self.shutdown()
-        self.server_close()
-        os.close(self.fd)
-        os.close(self.wake)
+        self.thread.join()
+        while True:
+            try:
+                _, _, future = self.requests.get_nowait()
+            except Empty:
+                break
+            future.cancel()
+        try:
+            self.server_close()
+        finally:
+            # Closed admission makes even a late handler unable to write to these descriptors.
+            os.close(self.fd)
+            os.close(self.wake)

@@ -99,6 +99,16 @@ class PackagingTests(unittest.TestCase):
                 check=True,
             )
             self.assertTrue(json.loads(result.stdout)["ok"])
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "from core.diagnostics import UNIT_TESTS_INCLUDED, run_units; "
+                    "assert not UNIT_TESTS_INCLUDED and 'does not include' in run_units()['report']",
+                ],
+                cwd=Path(temp) / "septic-monitor",
+                check=True,
+            )
 
     # Source delivery retains every notebook body and prepared appendix input.
     def test_source_archive_includes_notebook_inputs(self):
@@ -268,6 +278,15 @@ class PackagingTests(unittest.TestCase):
                     )
                 )
                 archive.extractall(temp, filter="data")
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "from core.diagnostics import UNIT_TESTS_INCLUDED; assert UNIT_TESTS_INCLUDED",
+                ],
+                cwd=Path(temp) / "septic_monitor",
+                check=True,
+            )
             result = subprocess.run(
                 [sys.executable, "-m", "unittest", "tests.test_router_units"],
                 cwd=Path(temp) / "septic_monitor",

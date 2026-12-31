@@ -183,6 +183,8 @@ class VisitTests(StationPair):
         restart.checkpoint_counters(shutdown=True)
         self.wall.return_value = self.end
         self.read_panel(restart, high_water=True)
+        self.assertNotIn("high_water", restart.s["alarms"])
+        self.read_panel(restart, high_water=True)
         self.assertIn("high_water", restart.s["alarms"])
         restart.visits.poll()
         self.assertFalse(Engine(self.a.c).visits.times)
@@ -260,17 +262,17 @@ class VisitTests(StationPair):
             remote={"status": peer, "received_mono": local["operational_monotonic"]},
             last_verified_at=local["generated_at"] - 60,
         )
-        text = status_report(local, refreshed=(True, True))
+        text = status_report(local, peer_replied=True)
         self.assertTrue(text.startswith("LIMIT WATER USE"))
         self.assertIn("needs checking now", text)
         self.assertIn("Sand Filter", text)
         self.assertIn("paused", text)
         peer["inputs"]["lag_output"] = False
-        text = status_report(local, refreshed=(True, True))
+        text = status_report(local, peer_replied=True)
         self.assertIn("The monitor at Sand Filter will text you", text)
         self.assertNotIn("is still high", text)
         peer["inputs"]["lag_output"] = True
-        text = status_report(local, refreshed=(True, False))
+        text = status_report(local, peer_replied=False)
         self.assertIn("LIMIT WATER USE", text)
         self.assertNotIn("is still high", text)
         for phrase in (
@@ -281,10 +283,10 @@ class VisitTests(StationPair):
         ):
             self.assertIn(phrase, text)
         peer.update(alarms={"pump1_long_run": {}})
-        self.assertIn("plumber", status_report(local, refreshed=(True, True)).splitlines()[1])
+        self.assertIn("plumber", status_report(local, peer_replied=True).splitlines()[1])
         peer.update(monitor_mode="PLUMBER", quality="inspection", alarms={"high_water": {}})
         local["visit_confirmed"] = True
-        text = status_report(local, refreshed=(True, True))
+        text = status_report(local, peer_replied=True)
         self.assertIn("STOP WATER USE", text)
         self.assertIn("both stations", text)
         self.assertNotIn("is too full", text)

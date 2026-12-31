@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from core.panel_inputs import lag_input
+
 OPTIONAL_INPUTS = (
     "panel_alarm",
     "redundant_off_float",
@@ -15,18 +17,34 @@ OPTIONAL_INPUTS = (
 )
 
 
-def request_responses(inputs: dict, previous: dict | None, panel: dict) -> int:
-    """Remember which motors answered this uninterrupted powered S1/S2 request."""
-    if not (inputs["control_power_ok"] and inputs["auto_supply"]):
-        return 0
-    if not (inputs["s1_request"] or inputs["s2_request"]):
-        return 0
-    running = int(inputs["pump1_running"]) | (int(inputs["pump2_running"]) << 1)
-    if previous is None or any(
-        inputs[key] != previous[key] for key in ("s1_request", "s2_request")
-    ):
-        return running
-    return running | panel.get("request_responses", 0)
+def _currents(inputs: dict) -> int:
+    """Use the existing response mask. Bit 0 is pump 1 and bit 1 is pump 2."""
+    return int(inputs["pump1_running"]) | (int(inputs["pump2_running"]) << 1)
+
+
+class PumpSignals:
+    """One completed poll shared by the meters, activity calendar and pump watches."""
+
+    def __init__(self, inputs: dict, previous: dict | None) -> None:
+        """A first sighting establishes current without manufacturing either edge."""
+        self.inputs = inputs
+        self.previous = previous
+        self.running = _currents(inputs)
+        prior = _currents(previous) if previous is not None else self.running
+        self.started = self.running & ~prior
+        self.stopped = prior & ~self.running
+        self.supplied = inputs["control_power_ok"] and inputs["auto_supply"]
+        self.requested = self.supplied and (inputs["s1_request"] or inputs["s2_request"])
+
+    def request_responses(self, panel: dict) -> int:
+        """Remember which motors answered this uninterrupted powered S1/S2 request."""
+        if not self.requested:
+            return 0
+        if self.previous is None or any(
+            self.inputs[key] != self.previous[key] for key in ("s1_request", "s2_request")
+        ):
+            return self.running
+        return self.running | panel.get("request_responses", 0)
 
 
 class PanelObserver:
@@ -36,10 +54,6 @@ class PanelObserver:
     def __init__(self, config, sand=False):
         self.c = config
         self.sand = sand
-
-    # No inferred phase or dose history survives or needs reconstruction.
-    def reset(self):
-        pass
 
     # Enumerate only unmeasured physical motor selection, never possible timer phases.
     def observe(self, x, mono):
@@ -101,7 +115,7 @@ class PanelObserver:
             "auto_supply_failed": power
             and (not self.sand or x["redundant_off_float"] or x["high_water"])
             and not x["auto_supply"],
-            "lag_request": x["lag_output"] if self.sand else s2,
+            "lag_request": x[lag_input(self.sand)],
             "lead_output_possible": [s1],
             "estimated_lead_output_possible": [s1],
             "expected_running_counts": sorted({sum(pair) for pair in possibilities}),

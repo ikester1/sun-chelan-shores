@@ -7,6 +7,8 @@ small rows (regular count, extra count, extra milliseconds) go to storage.
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
+from core.panel_logic import PumpSignals
+
 REQUESTS = ("s1_request", "s2_request")
 
 
@@ -39,9 +41,10 @@ def validate_activity(value):
 
 
 # Match automatic calls to measured current without guessing alternator position.
-def responses(x, modes):
+def responses(pumps: PumpSignals, modes):
+    x = pumps.inputs
     regular, extra = x["s1_request"], x["s2_request"]
-    if not (regular or extra) or not (x["control_power_ok"] and x["auto_supply"]):
+    if not pumps.requested:
         return False, False
     count = 0
     for pump in ("pump1", "pump2"):
@@ -100,7 +103,8 @@ class PumpingActivity:
             row[2] += milliseconds
 
     # Count each witnessed request once, allowing delayed or interrupted feedback.
-    def observe(self, previous, x, modes, now, mono, dt):
+    def observe(self, pumps: PumpSignals, modes, now, mono, dt):
+        previous, x = pumps.previous, pumps.inputs
         local = datetime.fromtimestamp(now, self.zone)
         today = local.date()
         if self.day and today < self.day:
@@ -110,16 +114,15 @@ class PumpingActivity:
             return
         if previous is None:
             self.interrupt()
-        active = list(responses(x, modes))
+        active = list(responses(pumps, modes))
         for index, key in enumerate(REQUESTS):
             if not x[key]:
                 self.pending[index] = False
             elif previous is not None and not previous[key]:
                 self.pending[index] = True
-            if self.pending[index] and active[index]:
-                # Do not credit an already-running motor to a new request.
-                if not any(x[k] and not previous[k] for k in ("pump1_running", "pump2_running")):
-                    active[index] = False
+            # Do not credit an already-running motor to a new request.
+            if self.pending[index] and not pumps.started:
+                active[index] = False
         # Duration needs continuous matching current. Starting with current
         # already present can establish duration but never a new occurrence.
         elapsed = (

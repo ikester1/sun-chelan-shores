@@ -2,6 +2,7 @@
 
 from contextlib import redirect_stdout
 from io import StringIO
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -9,6 +10,7 @@ import unittest
 
 from tests.bench_monitor import Receiver, decode_word
 from tools.fixture_inputs import CONTROLLER, profile, reviewed
+from tools.sandfilter_inputs import profile as sand_profile
 from fixture.core.lakeside import GALLON
 from fixture.targets.workstation.adapter import Run, START
 
@@ -200,6 +202,227 @@ class MonitorChecks(unittest.TestCase):
         for _ in range(seconds):
             self.rx.poll(self.rx.clock.second + 1, word)
 
+    def test_high_water_confirmation(self):
+        """Drive both High Water and the common alarm for one poll, then two."""
+        run = self.run_session
+        path = Path(__file__).parents[1] / "experiments/lakeside-input-confirmation.json"
+        plan = json.loads(path.read_text())
+        run.session.begin(plan["rows"], plan["flow"])
+        with redirect_stdout(StringIO()):
+            run.advance(5)
+            self.assertEqual(run.station.panel.word, 0x1C1)
+            self.assertFalse(self.alarms)
+            self.assertFalse(self.rx.texts)
+            run.advance(2)
+            self.assertEqual(run.station.panel.word, 0x140)
+            self.assertEqual(self.engine.s["panel_alarm"]["count"], 0)
+            run.advance(5)
+            self.assertEqual(run.station.panel.word, 0x1C1)
+            self.assertFalse(self.alarms)
+            self.assertFalse(self.rx.texts)
+            run.advance(1)
+            self.assertEqual(set(self.alarms), {"high_water"})
+            self.assertEqual(self.engine.s["panel_alarm"]["count"], 1)
+            self.assertEqual(len(self.rx.texts), 1)
+            self.assertIn("STOP WATER USE", self.rx.texts[0])
+            run.advance(1)
+            self.assertEqual(run.station.panel.word, 0x140)
+            self.assertTrue(self.engine.s["inputs"]["high_water"])
+            run.advance(1)
+            self.assertFalse(self.engine.s["inputs"]["high_water"])
+            self.assertIn("high_water", self.alarms)
+
+    def test_staggered_panel_signals(self):
+        """One poll of skew cannot send a separate bus text or postpone confirmed STOP."""
+        self.hold(0x140, 2)
+        self.hold(0x14C, 1)  # Lead and S1 precede current sensing.
+        self.hold(0x15C, 1)
+        self.assertIn("pump_response_mismatch", self.engine.pending_rules)
+        self.hold(0x15C, 1)
+        self.assertNotIn("pump_response_mismatch", self.engine.pending_rules)
+        self.assertFalse(self.alarms)
+        self.hold(0x17E, 2)
+        self.hold(0x1FE, 1)  # IN7 precedes High Water by one poll.
+        self.assertFalse(self.rx.texts)
+        self.hold(0x1FF, 1)
+        self.assertFalse(self.rx.texts)
+        self.assertTrue(self.engine.s["inputs"]["panel_alarm"])
+        self.assertFalse(self.engine.s["inputs"]["high_water"])
+        self.assertFalse(self.alarms)
+        self.assertIn("panel_alarm", self.engine.pending_rules)
+        self.hold(0x1FF, 1)
+        self.assertEqual(set(self.alarms), {"high_water"})
+        self.assertEqual([r.family for r in self.engine.problem_details.records], ["water"])
+        self.assertEqual(len(self.rx.texts), 1)
+        self.assertIn("STOP WATER USE", self.rx.texts[0])
+
+    def test_recovery_deadline_plans(self) -> None:
+        """Observe the portable trials through the release decoders and submission queue."""
+        for name, source, profile_name in (
+            ("lakeside", self.source, "lakeside"),
+            ("sandfilter", sand_profile(), "sand_filter"),
+        ):
+            with self.subTest(station=name), TemporaryDirectory() as directory:
+                path = (
+                    Path(__file__).parents[1] / "experiments" / (name + "-recovery-deadline.json")
+                )
+                plan = json.loads(path.read_text())
+                run = Run.from_profile(source)
+                rx = Receiver(Path(directory), START, profile_name)
+                rx.attach(run.session)
+                run.session.begin(plan["rows"], plan["flow"])
+                received = []
+                for second in range(1, 762):
+                    run.session.step()
+                    if second in (368, 743):
+                        self.assertTrue(run.station.panel.word & 1)
+                        self.assertFalse(rx.engine.s["inputs"]["high_water"])
+                    received.extend((second, text.splitlines()[1]) for text in rx.texts)
+                self.assertEqual(
+                    received,
+                    [
+                        (6, "STOP WATER USE"),
+                        (369, "NORMAL"),
+                        (381, "STOP WATER USE"),
+                        (744, "STOP WATER USE"),
+                    ],
+                )
+
+    def test_water_return_at_delivery(self) -> None:
+        """At either clearance threshold, reverse the raw contacts on the text deadline."""
+        for profile_name, high, held, idle in (
+            ("lakeside", 0x1D7, 0x144, 0x140),
+            ("sand_filter", 0x57F, 0x11E, 0x106),
+        ):
+            for low in (held, idle):
+                for sustained in (False, True):
+                    with self.subTest(station=profile_name, low=low, sustained=sustained):
+                        with TemporaryDirectory() as directory:
+                            rx = Receiver(Path(directory), START, profile_name)
+                            self.check_water_return(rx, high, low, low == idle, sustained)
+
+    def check_water_return(
+        self, rx: Receiver, high: int, low: int, full: bool, sustained: bool
+    ) -> None:
+        """Capture submissions, including the first eligible poll after a harmless glitch."""
+        rx.poll(0, high)
+        rx.poll(1, high)
+        self.assertIn("STOP WATER USE", rx.texts[0])
+        for second in range(2, 363):
+            rx.poll(second, low)
+            self.assertFalse(rx.texts, second)
+        self.assertEqual("high_water" in rx.engine.s["alarms"], not full)
+        rx.poll(363, high)
+        self.assertFalse(rx.texts)
+        self.assertFalse(rx.engine.s["inputs"]["high_water"])
+        rx.poll(364, high if sustained else low)
+        self.assertEqual(len(rx.texts), 1)
+        expected = "STOP WATER USE" if sustained else ("NORMAL" if full else "only for essentials")
+        self.assertIn(expected, rx.texts[0])
+        rx.poll(365, high if sustained else low)
+        self.assertFalse(rx.texts)
+
+    def test_independent_bus(self):
+        """The bus meter follows IN7. A standalone warning needs a second confirmed poll."""
+        self.hold(0x140, 2)
+        self.hold(0x1C0, 2)
+        self.assertEqual(self.engine.s["panel_alarm"]["count"], 1)
+        self.assertFalse(self.alarms)
+        self.hold(0x1C0, 1)
+        self.assertEqual(set(self.alarms), {"panel_alarm"})
+        self.hold(0x1C0, 29)
+        self.assertFalse(self.rx.texts)
+        self.hold(0x1C0, 1)
+        self.assertEqual(len(self.rx.texts), 1)
+
+    def test_staggered_lag_and_lead(self):
+        """Lag without Lead lasts one confirmed observation, then two on a fresh call."""
+        self.hold(0x140, 2)
+        self.hold(0x152, 1)
+        self.hold(0x156, 1)
+        self.assertIn("float_sequence", self.engine.pending_rules)
+        self.hold(0x156, 1)
+        self.assertFalse(self.engine.problem_details.records)
+        self.hold(0x152, 2)
+        self.assertFalse(self.alarms)
+        self.hold(0x152, 1)
+        self.assertEqual(set(self.alarms), {"float_sequence"})
+        self.hold(0x156, 2)
+        self.assertFalse(self.alarms)
+        self.assertFalse(self.rx.texts)
+
+    def test_both_switches_off(self):
+        """Inject one poll of request and power overlap, then a sustained powered request."""
+        self.engine.c["panel"]["pump_modes"].update(pump1="off", pump2="off")
+        self.hold(0x140, 2)
+        self.hold(0x14C, 1)
+        self.hold(0x00C, 1)
+        self.assertFalse(self.rx.texts)
+        self.assertIsNone(self.engine.relay_warning)
+        self.hold(0x000, 2)
+        self.hold(0x140, 2)
+        self.hold(0x14C, 2)
+        self.assertFalse(self.rx.texts)
+        self.hold(0x14C, 1)
+        self.assertEqual(len(self.rx.texts), 1)
+        self.assertIn("automatic pumping is unavailable", self.rx.texts[0])
+        self.hold(0x14C, 1)
+        self.assertFalse(self.rx.texts)
+
+    def test_response_deadline(self):
+        """Confirm current just before grace expires, then just after a new deadline."""
+        self.hold(0x140, 2)
+        self.hold(0x14C, 4)
+        self.hold(0x15C, 2)
+        self.assertNotIn("pump_response_mismatch", self.engine.pending_rules)
+        self.assertFalse(self.alarms)
+        self.hold(0x140, 2)
+        self.hold(0x14C, 6)
+        self.assertFalse(self.alarms)
+        self.hold(0x15C, 1)
+        self.assertIn("pump_response_mismatch", self.alarms)
+        self.hold(0x15C, 1)
+        self.assertIn("pump_response_mismatch", self.alarms)
+
+    def test_sand_filter_alarm_confirmation(self):
+        """Replay the portable plan through the independent Sand Filter release decoder."""
+        path = Path(__file__).parents[1] / "experiments/sandfilter-alarm-confirmation.json"
+        plan = json.loads(path.read_text())
+        run = Run.from_profile(sand_profile())
+        low = "redundant_off_low_level"
+        with TemporaryDirectory() as directory:
+            rx = Receiver(Path(directory), START, "sand_filter")
+            rx.attach(run.session)
+            run.session.begin(plan["rows"], plan["flow"])
+            texts = []
+            for t in range(1, 54):
+                run.session.step()
+                alarms = rx.engine.s["alarms"]
+                texts.extend((t, text) for text in rx.texts)
+                self.assertEqual(low in alarms, 18 <= t < 53, t)
+                self.assertEqual("control_power_failure" in alarms, 7 <= t < 12, t)
+                self.assertNotIn("automatic_supply_failure", alarms)
+                if t in (6, 17):
+                    self.assertIn(low, rx.engine.pending_rules)
+                if t == 12:
+                    self.assertNotIn(low, [r.family for r in rx.engine.problem_details.records])
+            self.assertEqual([t for t, _ in texts], [48])
+            self.assertIn("septic tank level is unusually low", texts[0][1])
+            self.assertEqual([r.family for r in rx.engine.problem_details.records].count(low), 1)
+
+    def test_library_current_pulses(self):
+        """The short current indications in the 14-day trial still count as separate starts."""
+        plan = Path(__file__).parents[1] / "experiments/lakeside-14-day.json"
+        pulses = json.loads(plan.read_text())["rows"][6:11]
+        self.assertEqual([p["duration"] for p in pulses], [2, 3, 2, 3, 2])
+        run = self.run_session
+        origin = pulses[0]["value"] - 5
+        run.session.begin([dict(p, value=p["value"] - origin) for p in pulses])
+        with redirect_stdout(StringIO()):
+            run.advance(250)
+        self.assertEqual(self.engine.s["pumps"]["pump1"]["starts"], 5)
+        self.assertIn("pump_cycling", self.alarms)
+
     def test_decoder(self):
         """Check individual terminal identity, polarity and native exclusion of IN9–11."""
         channels = (
@@ -231,7 +454,7 @@ class MonitorChecks(unittest.TestCase):
         tank.volume = 44 * 35 * GALLON
         tank.evaluate()
         with redirect_stdout(StringIO()):
-            self.run_session.advance(1)
+            self.run_session.advance(2)
         self.assertEqual(tank.panel.word, 0x15C)
         self.assertTrue(self.engine.s["inputs"]["pump2_running"])
         self.assertFalse(self.engine.s["inputs"]["pump1_running"])
@@ -240,8 +463,9 @@ class MonitorChecks(unittest.TestCase):
         """Count actual edges and only intervals bracketed by two active observations."""
         tank = self.source._replace(rates=(0, 27, 52)).station()
         tank.volume = 44 * 35 * GALLON
-        self.rx.poll(1, tank.evaluate())
-        for second in range(2, 7362):
+        self.hold(0x140, 1)
+        self.rx.poll(2, tank.evaluate())
+        for second in range(3, 7364):
             self.rx.poll(second, tank.tick(0))
             self.assertFalse(self.alarms)
         self.assertEqual(self.engine.s["inputs"]["lead_request"], False)
@@ -255,7 +479,7 @@ class MonitorChecks(unittest.TestCase):
         """The two Lag stages follow observed S2, independent of the timed rest."""
         self.hold(0x15C, 270)
         self.hold(0x144, 5)
-        self.hold(0x156, 600)
+        self.hold(0x156, 601)
         self.assertFalse(self.alarms)
         self.hold(0x156, 1)
         self.assertEqual(set(self.alarms), {"lag_float"})
@@ -273,6 +497,9 @@ class MonitorChecks(unittest.TestCase):
         ) as send:
             self.hold(0x17E, 5)
             self.hold(0x1FF, 1)
+            self.assertFalse(self.alarms)
+            self.assertFalse(self.rx.texts)
+            self.hold(0x1FF, 1)
             self.assertEqual(set(self.alarms), {"high_water"})
             self.assertEqual(len(self.rx.texts), 1)
             self.assertIn("STOP WATER USE", self.rx.texts[0])
@@ -281,7 +508,7 @@ class MonitorChecks(unittest.TestCase):
             self.hold(0x17E, 1)
             self.assertFalse(self.rx.texts, "Lag is still calling for both pumps")
             self.hold(0x15C, 2)
-            self.hold(0x140, 300)
+            self.hold(0x140, 301)
             self.assertIn("high_water", self.alarms)
             self.hold(0x140, 1)
             self.assertFalse(self.alarms)
@@ -292,12 +519,12 @@ class MonitorChecks(unittest.TestCase):
 
     def test_l04_lag_clears_during_timer_rest(self):
         """Hold the call through the timer rest and check the exact relief deadline."""
-        self.hold(0x1FF, 1)
+        self.hold(0x1FF, 2)
         self.assertIn("STOP WATER USE", self.rx.texts[0])
         for _ in range(361):
             self.hold(0x156, 1)
             self.assertFalse(self.rx.texts, "S2 is still active")
-        for _ in range(360):
+        for _ in range(361):
             self.hold(0x144, 1)
             self.assertFalse(self.rx.texts, "The falling update is not due yet")
         self.hold(0x144, 1)
@@ -306,28 +533,30 @@ class MonitorChecks(unittest.TestCase):
 
     def test_l05_l06_permission(self):
         """Verify grace and continuous recovery even for a silent common alarm."""
-        self.hold(0x040, 5)
+        self.hold(0x040, 6)
         self.assertNotIn("automatic_supply_failure", self.alarms)
         self.hold(0x040, 1)
         self.assertIn("automatic_supply_failure", self.alarms)
-        self.hold(0x140, 300)
+        self.hold(0x140, 301)
         self.assertIn("automatic_supply_failure", self.alarms)
         self.hold(0x140, 1)
         self.assertFalse(self.alarms)
 
     def test_l11_outage_and_gap(self):
         """A missing reading and a fresh zero word have different meanings. Both break recovery."""
-        self.hold(0x1C1, 1)
-        self.hold(0x140, 300)
+        self.hold(0x1C1, 2)
+        self.hold(0x140, 301)
         self.rx.clock.second += 1
         self.engine.step({"ok": False, "error": "deliberate reading gap"})
         self.assertEqual(self.engine.s["quality"], "unknown")
         self.assertNotIn("control_power_failure", self.alarms)
-        self.hold(0x140, 300)
+        self.hold(0x140, 301)
         self.assertIn("high_water", self.alarms)
         self.hold(0, 1)
+        self.assertNotIn("control_power_failure", self.alarms)
+        self.hold(0, 1)
         self.assertIn("control_power_failure", self.alarms)
-        self.hold(0x140, 300)
+        self.hold(0x140, 301)
         self.assertIn("high_water", self.alarms)
         self.hold(0x140, 1)
         self.assertNotIn("high_water", self.alarms)
@@ -335,6 +564,7 @@ class MonitorChecks(unittest.TestCase):
     def test_l10_off(self):
         """Declare OFF independently and check two separate A doses against the same monitor."""
         self.engine.c["panel"]["pump_modes"]["pump2"] = "off"
+        self.hold(0x140, 1)
         self.hold(0x15C, 270)
         self.hold(0x144, 3330)
         self.hold(0x15C, 270)
@@ -352,7 +582,7 @@ class MonitorChecks(unittest.TestCase):
             self.assertEqual(tank.pumped, 0)
             self.assertFalse(self.alarms)
             self.run_session.command("restore cs1")
-            self.run_session.advance(4)
+            self.run_session.advance(5)
             self.assertFalse(self.alarms)
             self.run_session.advance(1)
         self.assertIn("pump_response_mismatch", self.alarms)
@@ -376,6 +606,8 @@ class MonitorChecks(unittest.TestCase):
                 run.command("fail pump1 no_flow")
             self.assertEqual(run.station.second, started)
             run.command("advance 15s")
+            self.assertEqual(self.engine.s["pumps"]["pump1"]["starts"], 1)
+            run.command("advance 1s")
             self.assertFalse(run.station.faults)
             self.assertTrue(run.station.panel.running[0])
             self.assertEqual(run.station.second, self.rx.clock.second)
@@ -430,7 +662,8 @@ class MonitorChecks(unittest.TestCase):
         with TemporaryDirectory() as other:
             peer = Receiver(Path(other), START)
             peer.poll(0, 0x140)
-            self.hold(0x1FF, 1)
+            peer.poll(1, 0x140)
+            self.hold(0x1FF, 2)
             self.assertTrue(self.rx.texts)
             self.assertFalse(peer.engine.s["alarms"])
             self.assertNotEqual(peer.engine.subscriptions.path, self.engine.subscriptions.path)
@@ -476,10 +709,167 @@ class InterlockTests(unittest.TestCase):
 
         view = Browser(Run.from_profile(profile(shunt_trip=True)))
         for _ in range(700):
+            view._event("DAS", "Test command")
             view._event("Clock", "Paused")
-        self.assertGreater(len(view.request("/api/history", None)[1]["events"]), 700)
-        recent = view.request("/api/inputs", None)[1]["events"]
+        self.assertGreater(len(view.request("/api/history", None)[1]["events"]), 1400)
+        packet = view.request("/api/inputs", None)[1]
+        recent, total = packet["events"], packet["total"]
         self.assertEqual(len(recent), 512)
-        self.assertEqual(
-            [event["id"] for event in recent], list(range(view.count - 511, view.count + 1))
+        self.assertEqual([event["id"] for event in recent], list(range(total - 511, total + 1)))
+
+    def test_paired_confirmation(self):
+        """Replay the written pulse trial and reject missing, premature or repeated warnings."""
+        from tools.check_paired import check_messages, run
+
+        with redirect_stdout(StringIO()):
+            messages = run("confirmation")
+        check_messages("confirmation", messages)
+        stop = next(text for at, text in messages if at == 13 and "STOP WATER USE" in text)
+        for altered in (
+            [(at, text) for at, text in messages if text != stop],
+            [(5, stop)] + messages,
+            messages + [(13, stop)],
+            messages + [(15, "Lift Station\\nNORMAL")],
+        ):
+            with self.assertRaises(AssertionError):
+                check_messages("confirmation", altered)
+        with self.assertRaises(AssertionError):
+            check_messages("faults", [])
+
+    def test_power_loss_cannot_clear_high_water(self):
+        """Hold STOP through power loss and return until normal readings qualify."""
+        from array import array
+        from tools.check_paired import replay_words
+
+        # At 10 High Water and the well signal appear. Power fails at 18, returns at 138.
+        lift = array("H", [0x140] * 10 + [0x3FF] * 8 + [0] * 120 + [0x140] * 370)
+        messages = replay_words((lift, array("H", [0x106] * len(lift))))
+        stops = [at for at, body in messages if "STOP WATER USE" in body]
+        self.assertEqual(stops[0], 11)
+        self.assertTrue(any("lost power" in body for _, body in messages))
+        self.assertTrue(
+            any("Power is back" in body and "STOP WATER USE" in body for _, body in messages)
         )
+        for at, body in messages:
+            if at < 500:
+                self.assertTrue("STOP WATER USE" in body or "FRESH WATER SHUTOFF" in body, body)
+        # Two good readings, five minutes stable, one minute for the household update.
+        self.assertEqual([at for at, body in messages if "SEPTIC LEVEL NORMAL" in body], [500])
+
+    def test_sand_filter_fallback_when_peer_messages_are_lost(self):
+        """Identical High Water samples require one warning even without relay acceptance."""
+        from array import array
+        from tools.check_paired import replay_words
+
+        sand = array("H", [0x106] * 10 + [0x1FF] * 150)
+        traces = (array("H", [0x140] * len(sand)), sand)
+        for outage, expected in ((range(0), 11), (range(6, 140), 71)):
+            with self.subTest(outage=outage):
+                delivered = replay_words(traces, outage=outage)
+                self.assertEqual(
+                    [at for at, body in delivered if "STOP WATER USE" in body], [expected]
+                )
+                self.assertIn("Sand Filter", delivered[0][1])
+
+    def test_missed_start_with_and_without_pump_current(self):
+        """Only sustained demand without current should warn the household."""
+        from array import array
+        from tools.check_paired import replay_words
+
+        for demand, warned in ((0x14C, True), (0x15C, False)):
+            with self.subTest(word=demand):
+                lift = array("H", [0x140] * 10 + [demand] * 90)
+                messages = replay_words((lift, array("H", [0x106] * len(lift))))
+                self.assertEqual(
+                    any(
+                        "didn't start" in body and "LIMIT WATER USE" in body for _, body in messages
+                    ),
+                    warned,
+                )
+
+    def test_input_boundary(self):
+        """No operator history reaches the monitor and a monitor cannot submit feedback."""
+        from fixture.targets.workstation.browser import Browser
+
+        view = Browser(Run.from_profile(profile(shunt_trip=True)))
+        before = view.request("/api/inputs", None)[1]
+        self.assertEqual(set(before), {"metadata", "state", "total", "events"})
+        self.assertEqual(set(before["metadata"]), {"run", "format"})
+        self.assertEqual(
+            set(before["state"]), {"run", "calendar", "wall", "zone", "second", "word", "speed"}
+        )
+        self.assertTrue(before["events"])
+        for event in before["events"]:
+            self.assertEqual(set(event), {"id", "second", "word"})
+        view._event("Experiment", "Injected failure")
+        with patch.object(view, "snapshot", side_effect=AssertionError("Private state read")):
+            self.assertEqual(view.request("/api/inputs", None)[1], before)
+        clock = {k: before["state"][k] for k in ("run", "calendar", "wall", "zone")}
+        for key in ("alarms", "settings", "message", "op", "word"):
+            status, _ = view.request("/api/inputs", {**clock, key: "STOP"})
+            self.assertEqual(status, 400)
+            self.assertEqual(view.request("/api/inputs", None)[1], before)
+
+
+class NetworkShutdownTests(unittest.TestCase):
+    def test_exit_cancels_pending_controls_before_closing_wakeup_pipe(self):
+        """A queued operator edit must never be applied after the console exits."""
+        from concurrent.futures import CancelledError, Future
+        from unittest.mock import Mock
+        from fixture.targets.workstation.http_server import LocalServer
+
+        view = Mock()
+        server = LocalServer(0, view)
+        edit = Future()
+        try:
+            server.submit("/api/control", {"operation": "start"}, edit)
+        finally:
+            server.close()
+        self.assertTrue(edit.cancelled())
+        self.assertFalse(server.thread.is_alive())
+        with self.assertRaises(CancelledError):
+            server.submit("/api/control", {}, Future())
+        view.request.assert_not_called()
+
+    def test_gateway_shutdown_interrupts_a_silent_backend(self):
+        """Hold the upstream reply open while the real Wi-Fi gateway stops."""
+        from ipaddress import ip_network
+        import socket
+        from threading import Thread
+        from tools.wifi_gateway import Gateway, Handler
+
+        with socket.socket() as backend:
+            backend.bind(("127.0.0.1", 0))
+            backend.listen()
+            backend.settimeout(2)
+
+            class PrivateHandler(Handler):
+                """Keep both sides of the gateway on ephemeral loopback ports."""
+
+                hostname = "localhost"
+                network = ip_network("127.0.0.0/8")
+                fixture_port = backend.getsockname()[1]
+
+            with Gateway(("127.0.0.1", 0), PrivateHandler) as gateway:
+                PrivateHandler.primary = gateway.server_port
+                gateway.drain_seconds = 1
+                serving = Thread(target=gateway.serve_forever, args=(0.02,))
+                serving.start()
+                try:
+                    with socket.create_connection(gateway.server_address, timeout=2) as client:
+                        client.sendall(
+                            f"GET /fixture/api/state HTTP/1.0\r\nHost: localhost:{gateway.server_port}\r\n\r\n".encode()
+                        )
+                        with backend.accept()[0] as upstream:
+                            upstream.settimeout(2)
+                            with upstream.makefile("rb") as stream:
+                                self.assertTrue(stream.readline().startswith(b"GET /api/state "))
+                                while stream.readline() not in (b"", b"\r\n"):
+                                    pass
+                                gateway.shutdown()
+                                self.assertTrue(gateway.close_handlers(1))
+                                self.assertEqual(stream.read(1), b"")
+                            self.assertFalse(gateway.upstream)
+                finally:
+                    gateway.shutdown()
+                    serving.join(2)

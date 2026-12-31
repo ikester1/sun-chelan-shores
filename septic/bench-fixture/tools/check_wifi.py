@@ -2,7 +2,6 @@
 
 from contextlib import contextmanager
 from http.client import HTTPConnection
-from http.server import ThreadingHTTPServer
 from ipaddress import ip_network
 import json
 from threading import Thread
@@ -13,7 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from check_browser import console
 from check_connection import private_pair, setup
-from wifi_gateway import Handler
+from wifi_gateway import Gateway, Handler
 
 ADDRESS = "127.0.0.2"
 NAME = "workstation.test"
@@ -30,7 +29,7 @@ def gateway(port: int, fixture: int, primary: int | None = None):
 
     TestHandler.primary = primary or port
 
-    with ThreadingHTTPServer((ADDRESS, port), TestHandler) as server:
+    with Gateway((ADDRESS, port), TestHandler) as server:
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:

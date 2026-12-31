@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING
 
 from core import modbus
 from core.configuration import release_reader
-from core.stall_watch import MAIN
 from targets.simulator.simulation_clock import read_control, update_control
 
 if TYPE_CHECKING:
@@ -85,12 +84,6 @@ def _snapshot(data: dict, maximum: int) -> dict:
         word=_number(state["word"], maximum),
         total=_number(data["total"]),
         speed=speed,
-        mode=str(state["mode"])[:16],
-        inflow_paused=state.get("inflow_until") is not None,
-        level=round(float(state["level"]), 1),
-        faults=len(state["faults"]),
-        running=[bool(state["running"][i]) for i in (0, 1)],
-        power="power" not in state["faults"],
     )
 
 
@@ -106,18 +99,18 @@ def _transitions(previous: dict, current: dict, events: list, maximum: int) -> d
     index, second, word = previous["total"], previous["second"], previous["word"]
     edges: deque[tuple[int, int]] = deque()
     for event in events:
+        # A mixed operator history cannot serve as an electrical transition stream.
+        if not isinstance(event, dict) or set(event) != {"id", "second", "word"}:
+            raise ValueError(GAP)
         seq = _number(event["id"])
         if seq <= previous["total"]:
             continue
         stamp = _number(event["second"])
-        if seq != index + 1 or not second <= stamp <= current["second"]:
+        if seq != index + 1 or not second < stamp <= current["second"]:
             raise ValueError(GAP)
         index, second = seq, stamp
-        if event["kind"] == "DAS":
-            if stamp <= previous["second"] or (edges and stamp == edges[-1][0]):
-                raise ValueError(GAP)
-            word = _number(event["word"], maximum)
-            edges.append((stamp, word))
+        word = _number(event["word"], maximum)
+        edges.append((stamp, word))
     if index != current["total"] or word != current["word"]:
         raise ValueError(GAP)
     return edges
@@ -277,9 +270,7 @@ class Feed:
         if self.error or self.second >= self.latest["second"]:
             # Paused virtual time still services real-time workers. Never synthesize a DAS poll
             # to satisfy the host watchdog while the connection is interrupted.
-            for station in pair.stations:
-                if station.engine is not None:
-                    station.engine.deadlines.finish(MAIN)
+            pair.service_paused()
             return
         state = read_control(pair.stations[0].c, copy_settings=False)
         until = time.monotonic() + 0.02
@@ -292,7 +283,7 @@ class Feed:
             pair.clock.wall += 1
             # Keep the local model ready for handoff. No output goes to either fixture.
             pair.stations[0].generator.activity_sample({"ok": False}, pair.clock.wall, state)
-            pair.drain({**state, "_input_records": self.records()})
+            pair.drain(state, external=self.records())
 
     def snapshot(self) -> dict:
         """Distinguish the last received fixture state from the monitor's actual poll position."""
@@ -300,7 +291,7 @@ class Feed:
             **self.latest,
             "lag": self.latest["second"] - self.second,
             "selection": self.selection,
-            "stations": {k: dict(ch.latest, applied=ch.word) for k, ch in self.channels.items()},
+            "stations": {k: {"applied": ch.word} for k, ch in self.channels.items()},
             "error": self.error,
             "port": self.port,
         }
@@ -379,8 +370,10 @@ class Source:
             state = update_control(lift.c, {"paused": True})
             self.feed = feed
             self.revision += 1
+            for site in pair.stations:
+                site.select_inputs(feed is not None and site.physical_profile in feed.channels)
             if feed:
-                pair.drain({**state, "_input_records": feed.records()})
+                pair.drain(state, external=feed.records())
             return self.snapshot()
 
     def snapshot(self) -> dict:

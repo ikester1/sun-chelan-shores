@@ -123,7 +123,7 @@ class TargetTests(unittest.TestCase):
     def exercise(self):
         """Run an entire experiment with wraparound and compare each settled sample."""
         with redirect_stdout(StringIO()) as output:
-            for second in range(1, 397):
+            for second in range(1, 398):
                 self.clock.wait(999)
                 self.device.service()
                 self.assertEqual(self.device.session.station.second, second - 1)
@@ -141,11 +141,11 @@ class TargetTests(unittest.TestCase):
                     ),
                 )
                 self.assertEqual(
-                    "pump_response_mismatch" in self.rx.engine.s["alarms"], second >= 366
+                    "pump_response_mismatch" in self.rx.engine.s["alarms"], second >= 367
                 )
-                if 366 <= second < 396:
+                if 367 <= second < 397:
                     self.assertFalse(self.rx.texts)
-                if second == 396:
+                if second == 397:
                     self.assertIn("LIMIT WATER USE", self.rx.texts[0])
         self.assertNotIn("LIMIT WATER USE", output.getvalue())
         self.assertIn("DAS=0x14C", output.getvalue())

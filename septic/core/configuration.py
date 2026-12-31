@@ -211,6 +211,8 @@ def materialize(overrides):
     defaults = json.loads(Path(__file__).with_name("defaults.json").read_text())
     profile = overrides.get("panel_profile", "lakeside")
     config = merge(merge(defaults, profile_defaults(profile)), overrides)
+    # Older installations stored a timer for a check now qualified by observations.
+    config["panel"].pop("float_sequence_grace_seconds", None)
     old = config.get("reader", {})
     reader = release_reader(config)
     from core.target_selection import bindings_for
@@ -672,7 +674,6 @@ def validate(config):
         "timer_on_seconds",
         "timer_off_seconds",
         "response_grace_seconds",
-        "float_sequence_grace_seconds",
     ):
         if type(panel.get(key)) not in (int, float) or not 0 < panel[key] <= 31536000:
             raise ValueError("panel." + key + " must be a positive number")

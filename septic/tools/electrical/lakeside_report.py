@@ -166,13 +166,12 @@ def trace(drawing, timing, selected, events, fault, paths, monitor):
         raise ValueError("Scenario contained duplicate timestamps")
     rows = []
     samples = []
-    # Evaluate timer edges at one-second resolution and sample the observer
-    # at most every four seconds, within its polling-gap limit.
-    for second in range(max(event_at) + 1):
+    # Replay each second, including a five-second hold after the last command.
+    for second in range(max(event_at) + 6):
         if second in event_at:
             label, event = event_at[second]
         state = panel.step(replace(event, second=second), fault)
-        if monitor and (second in event_at or second % 4 == 0):
+        if monitor:
             samples.append((second, state.inputs))
         if second in event_at:
             result = asdict(state)
@@ -255,7 +254,7 @@ def generate(monitor=True):
         "timer_period_seconds": seconds[1],
         "monitor_replayed": monitor,
         "monitor_assumptions": "Test-only standalone monitor, AUTO recorded, documented proposed pickoffs, "
-        "continuous sampling at most every four seconds, no sender or delivery.",
+        "one poll per second through five seconds after the final command, no sender or delivery.",
         "observations": OBSERVATIONS,
         "scenarios": cases,
         "reverse_index": index,

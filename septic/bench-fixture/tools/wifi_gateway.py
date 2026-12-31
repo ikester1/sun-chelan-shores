@@ -3,15 +3,58 @@
 from contextlib import ExitStack, contextmanager
 from http.client import HTTPConnection, HTTPException
 from http.cookies import CookieError, SimpleCookie
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
+from pathlib import Path
+import sys
 from ipaddress import IPv4Network, ip_address
 from threading import Thread
 from typing import Iterator
 from urllib.parse import urlsplit
 
+# The standalone gateway can be launched with just this tools directory on sys.path.
+if not __package__:
+    sys.path.append(str(Path(__file__).resolve().parents[2]))
+
+from targets.simulator.http_server import BoundedHTTPServer
+
 LOCKED = {"/api/open-browser", "/api/simulator-stop", "/api/simulator-start"}
 FIXTURE_FILES = {"/", "/app.js", "/style.css", "/station-parts.js", "/api/state", "/api/history"}
 OMIT = {"connection", "content-length", "transfer-encoding", "server", "date", "cache-control"}
+
+
+class Gateway(BoundedHTTPServer):
+    """Pair each browser socket with its upstream connection until the reply is complete."""
+
+    def __init__(self, address, handler):
+        """Keep one upstream per admitted request, protected by the admission lock."""
+        self.upstream = {}
+        super().__init__(address, handler)
+
+    def interrupted(self, client) -> bool:
+        """The admission owner marks an expiry or shutdown before interrupting either socket."""
+        with self._request_lock:
+            return self._closing or self._requests.get(client) is None
+
+    @contextmanager
+    def forwarding(self, client, upstream):
+        """Refuse a late upstream connect if its browser has already timed out."""
+        with self._request_lock:
+            if self.interrupted(client):
+                raise ConnectionAbortedError
+            self.upstream[client] = upstream
+        try:
+            yield
+        finally:
+            with self._request_lock:
+                self.upstream.pop(client, None)
+
+    def _interrupt(self, request):
+        """Also wake handlers blocked on an unresponsive local service."""
+        with self._request_lock:
+            upstream = self.upstream.get(request)
+        if upstream is not None:
+            super()._interrupt(upstream)
+        super()._interrupt(request)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -127,15 +170,23 @@ class Handler(BaseHTTPRequestHandler):
 
     def forward(self, port: int, path: str, size: int, *, fixture: bool) -> None:
         """Send one request to the corresponding local service without following redirects."""
-        backend = HTTPConnection("127.0.0.1", port, timeout=6 if fixture else 30)
+        backend = HTTPConnection("127.0.0.1", port, timeout=2)
         try:
             headers = self.backend_headers(port, fixture)
             body = self.rfile.read(size) if size else None
-            backend.request(self.command, path, body, headers)
-            response = backend.getresponse()
-            data = response.read()
-            forwarded = [(k, v) for k, v in response.getheaders() if k.lower() not in OMIT]
+            if body is not None and len(body) != size:
+                self.reply(400)
+                return
+            backend.connect()
+            backend.sock.settimeout(6 if fixture else 30)
+            with self.server.forwarding(self.connection, backend.sock):
+                backend.request(self.command, path, body, headers)
+                response = backend.getresponse()
+                data = response.read()
+                forwarded = [(k, v) for k, v in response.getheaders() if k.lower() not in OMIT]
         except (OSError, HTTPException):
+            if self.server.interrupted(self.connection):
+                return
             if fixture:
                 self.reply(
                     503,
@@ -173,10 +224,11 @@ def serve(address: str, hostname: str, network: IPv4Network) -> Iterator[None]:
     LocalHandler.network = network
     with ExitStack() as cleanup:
         for port in (8088, 8089):
-            server = ThreadingHTTPServer((address, port), LocalHandler)
+            server = Gateway((address, port), LocalHandler)
             cleanup.callback(server.server_close)
             thread = Thread(target=server.serve_forever, daemon=True)
             thread.start()
+            cleanup.callback(thread.join)
             cleanup.callback(server.shutdown)
         print("Gateway listening on", address, flush=True)
         yield

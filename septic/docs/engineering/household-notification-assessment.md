@@ -56,7 +56,7 @@ and [warning rules](../requirements/requirements.md#household-warning-and-recove
 | One station recovers while the other still requires STOP | Stop | Name the station whose warning remains. |
 | Power returns but automatic pumping is still blocked | Keep limiting | Explain why the pumps still cannot start automatically. |
 | The falling-water update qualifies before full recovery | Essentials only | Postpone showers, laundry and dishwashing. |
-| STATUS or a reminder qualifies for gradual use | Ease back gradually | Space out showers and laundry. |
+| STATUS or a reminder qualifies for gradual use | Ease back gradually | Space out showers and laundry. Wait for the all-clear before normal use. |
 | A pump reminder concerns service alone | No change | Arrange a pump check. |
 | Full tank recovery permits normal use, with a local maintenance advisory remaining | Resume normal use | Arrange a pump check. |
 
@@ -92,6 +92,16 @@ restrictive answer. At 360 seconds the automatic update can go out. If the
 stricter normal-level check began at the same time, send only the final
 recovery. If a reminder is due with the intermediate update, keep that
 update and advance the reminder schedule once.
+
+For a full all-clear, follow the confirmed readings through the additional
+minute. In the [paired Lag test](../../bench-fixture/tests/test_paired_trial.py),
+Lakeside has 316 clear seconds before another Lead request. The first 300
+qualify the level. The confirmed request ends that interval before the text
+is due. The [notification deadline](../../core/household_notifications.py)
+then needs a fresh five minutes and one minute to settle. A single contrary
+reading holds the text while confirmation is pending. It leaves the original
+deadline intact. The [sender](../../core/homeowner_status.py) checks that a
+queued all-clear still belongs to the same uninterrupted interval.
 
 A renewed High Water indication requires another immediate warning even
 if the previous instruction was already STOP. A gap, power

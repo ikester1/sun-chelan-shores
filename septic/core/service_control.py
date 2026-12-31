@@ -1,14 +1,26 @@
 """Monitor-only supervision and explicit start/stop/restart operations."""
 
 import argparse
+from typing import Callable, Optional
 from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
+from core.installation_files import recovery_path
 import signal
 import subprocess
 import sys
 import time
+from core.service_lifecycle import (
+    HEALTH_REPORT,
+    HOST_HEALTH_REPORT,
+    RECOVERY_REQUEST,
+    PROGRESS_STOPPED,
+    PLAN_CHECK_SECONDS,
+    MAX_RESTART_SECONDS,
+    exit_request,
+    restart_delays,
+)
 from core.configuration import load
 from core.storage import lock_file, require_ram_filesystem, write_text_report
 from core.shutdown import (
@@ -37,7 +49,7 @@ def recovery_state(config, now=None, clock_offset=None):
 
     now = time.time() if now is None else now
     folder = Path(config["volatile_directory"]) if "volatile_directory" in config else None
-    path = Path(config["subscriptions_file"]).expanduser().parent / "recovery.json"
+    path = recovery_path(config)
     try:
         previous = read_pair(path, legacy=True, repair=True)[1] if present(path) else {}
     except ERRORS:
@@ -108,17 +120,11 @@ def authorize_recovery(
 
 # Recheck deployment eligibility without consulting or spending the recovery allowance.
 def plan_eligible(config, request, now=None):
-    from core.power_cycle import ANNUAL_REASON, DAS_REASON, annual_window, ready
+    from core.power_cycle import ANNUAL_REASON, DAS_REASON, annual_window, ready_for_plan
 
-    if not ready(config) or not isinstance(request, dict):
+    if not ready_for_plan(config) or not isinstance(request, dict):
         return False
     native = config.get("target") == "advantech"
-    if (
-        config.get("simulator_setup_required")
-        or "commissioning" in config.get("recovery_flags", [])
-        or (native and config.get("commissioning_enabled") is not True)
-    ):
-        return False
     if request == {"reason": DAS_REASON}:
         return True
     year = request.get("annual_year")
@@ -162,11 +168,25 @@ def live_plan(path, report):
 
 # A superseded request must not spend a slot after a slow config or history read.
 def reserve_plan(config, path, report, stopping, clock_offset=None):
-    request = report.get("planned_recovery")
+    return reserve_request(
+        config,
+        report.get("planned_recovery"),
+        lambda: not stopping() and live_plan(path, report),
+        clock_offset,
+    )
+
+
+def reserve_request(
+    config: dict,
+    request: dict,
+    still_requested: Callable[[], bool],
+    clock_offset: Optional[float] = None,
+) -> bool:
+    """Check the shared allowance around a caller's live request, including paired stations."""
 
     # Recheck just before durable reservation and after it, before asking the child to stop.
     def current():
-        return not stopping() and live_plan(path, report) and plan_eligible(config, request)
+        return still_requested() and plan_eligible(config, request)
 
     if not current() or not planned_available(config, request, clock_offset=clock_offset):
         return False
@@ -430,7 +450,7 @@ def supervise(config_path, config):
                 planned = None
                 planned_config = None
                 next_plan_check = 0
-                (folder / "recovery-request.json").unlink(missing_ok=True)
+                (folder / RECOVERY_REQUEST).unlink(missing_ok=True)
                 health.unlink(missing_ok=True)
                 with (folder / "service.log").open("ab") as log:
                     child = subprocess.Popen(
@@ -470,7 +490,7 @@ def supervise(config_path, config):
                                 report.get("planned_recovery")
                                 and time.monotonic() >= next_plan_check
                             ):
-                                next_plan_check = time.monotonic() + 15
+                                next_plan_check = time.monotonic() + PLAN_CHECK_SECONDS
                                 try:
                                     current = load(config_path, repair=False, blocking=False)
                                     if current.get("target") == config.get(
@@ -485,7 +505,7 @@ def supervise(config_path, config):
                         if time.monotonic() - max(began, heartbeat) > config.get(
                             "health_timeout_seconds", HEALTH_TIMEOUT_SECONDS
                         ):
-                            stalled = "Monitor progress stopped"
+                            stalled = PROGRESS_STOPPED
                             break
                 finally:
                     recovering = cleanup_monitor(
@@ -502,14 +522,8 @@ def supervise(config_path, config):
                     if planned and not live_plan(health, planned):
                         planned = None
                     health.unlink(missing_ok=True)
-                if child.returncode == 86:
-                    try:
-                        stalled = json.loads((folder / "recovery-request.json").read_text())[
-                            "reason"
-                        ]
-                    except (OSError, ValueError, KeyError):
-                        stalled = "Monitor requested recovery"
-                manual = child.returncode == 85 and capable(config, "automatic_reboot")
+                manual, stalled = exit_request(child.returncode, folder, stalled)
+                manual = manual and capable(config, "automatic_reboot")
                 if (stalled or manual or planned) and not recovering and not stop_requested():
                     try:
                         if manual or planned:
@@ -551,19 +565,17 @@ def supervise(config_path, config):
                                 time.sleep(0.1)
                     except Exception as exc:
                         write_text_report(folder / "recovery-error.txt", str(exc), 1024)
-                    delay = max(delay, 60)
+                    delay = MAX_RESTART_SECONDS
                 write_text_report(
                     folder / "supervisor-status.txt",
                     "Last child exit: %s\n" % child.returncode,
                     1024,
                 )
-                if not stalled and time.monotonic() - began > 60:
-                    delay = 1
-                for _ in range(delay * 10):
+                wait, delay = restart_delays(delay, time.monotonic() - began, stalled=bool(stalled))
+                for _ in range(wait * 10):
                     if stopping or (folder / "stop.request").exists():
                         break
                     time.sleep(0.1)
-                delay = min(60, delay * 2)
         finally:
             try:
                 if stop_requested() and watchdog and not watchdog.close():
@@ -578,7 +590,7 @@ def supervise(config_path, config):
 
 # Find the heartbeat written by the active target.
 def health_path(config):
-    name = "simulator-host-health.json" if capable(config, "simulated_equipment") else "health.json"
+    name = HOST_HEALTH_REPORT if capable(config, "simulated_equipment") else HEALTH_REPORT
     return Path(config["volatile_directory"]) / name
 
 
@@ -591,7 +603,7 @@ def health_report(path):
     first = report.get("monotonic")
     values = (
         first,
-        first if path.name == "simulator-host-health.json" else report.get("inspector"),
+        first if path.name == HOST_HEALTH_REPORT else report.get("inspector"),
     )
     if any(
         type(value) not in (float, int) or not 0 < value <= time.monotonic() for value in values

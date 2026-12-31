@@ -29,7 +29,7 @@ Each three-digit hexadecimal word represents IN0 through IN11. A set
 bit means the corresponding indication is present. IN.COM1 is the
 controller drawing's control neutral reference. It contributes no bit.
 Trace the [controller pickoffs](../../docs/engineering/fieldwork/mountainside-monitor-wiring-worklist.md#pickoff-schedule)
-and the [board channels](../pcb/assembly-and-test.md#12--channel-worksheet)
+and the [board channels](../pcb/assembly-and-test.md#channel-map)
 separately. The right column names the **fixture** relays and connectors.
 
 | IN | Bit | Drawn controller node and meaning | K.9 output |
@@ -191,7 +191,7 @@ deadline. Expect **57F** at 2,160 and **13F** at 2,400 for A first.
 B first gives **5BF** during the shot. High Water alone adds no S1 or S2.
 
 Open F1 at 2,500, F2 at 2,600 and F3 at 2,650. Expect **13E → 11E
-→ 11E**. Open F4 at 3,100 for **106**. Hold there through 3,460.
+→ 11E**. Open F4 at 3,100 for **106**. Hold there through 3,461.
 In a separate branch open F1, F2, F3 and F4 together at 2,600 for
 **106**. This makes both clearance checks start together.
 
@@ -221,6 +221,12 @@ For separate open-contact trials start with F5 wet and F4 open.
 
 ## S09 · MAN, OFF and alternation
 
+- During an A dose with both switches AUTO and no Lag, tap B, A, then B.
+  Expect **35E → 39E → 35E → 39E** on consecutive readings. Move Pump 2
+  from AUTO to OFF to MAN for **31E → 39E**. With Pump 2 still in MAN,
+  move Pump 1 to MAN and directly to OFF for **3DE → 39E**. Keep the
+  original timer phase. Check the [direct moves](../tests/test_selectors.py)
+  and [manual override trial](experiments.md#move-the-panel-switches) separately.
 - From standby put Pump 1 in MAN for **146**. Open F5 for **044**.
   The automatic feed is gone but MAN still runs. With F5 open, expect
   **084** for Pump 2 alone or **0C4** for both in MAN. Return both to
@@ -312,17 +318,19 @@ no word at all. A physical monitor reboot is a separate experiment.
 ## Separate monitor expectations
 
 Start with fresh, continuous observations, matching pump settings and
-no competing restrictions. Measure from the first qualifying sample.
+no competing restrictions. Measure from the [confirming poll](../../docs/requirements/requirements.md#panel-input-confirmation).
+These deadlines assume a poll each second beginning with the new value
+at the stated terminal transition. Preserve the original input times.
 Judge changes in advice separately from modem and carrier delay. A
 healthy result in one case does not clear the history of another run.
 
 | Cases | Check against the approved monitor rules |
 | --- | --- |
 | S01–S03 | Quiet healthy cycles. With a witnessed idle baseline count two regular starts in S01. Count no missed start during the rest or any start from a bare Stop closure. |
-| S04–S06 | Time Lag from IN5, count extra pumping only with witnessed S2 and corresponding current. In S04 check the first Lag stage at 2,100 and the second at 3,000, including the second before each. The first precedes the shot and the second follows it. Test loss of IN5 and an observation gap separately. Neither credits missing time. |
-| S07 | Immediate STOP at 600 and again at 750. No permission during the brief drop. At 2,899 even STATUS must retain STOP. At 2,900 the minimum for relief is met. If still eligible at 2,960, send the essential-use update. Full recovery qualifies at 3,400 and the automatic text is due at 3,460. In the simultaneous branch send only the final recovery at 2,960. |
+| S04–S06 | Time Lag from IN5, count extra pumping only with witnessed S2 and corresponding current. In S04 check the first Lag stage at 2,101 and the second at 3,001, including the second before each. The first precedes the shot and the second follows it. Test loss of IN5 and an observation gap separately. Neither credits missing time. |
+| S07 | Issue STOP at 601 and again at 751. No permission during the brief drop. At 2,900 even STATUS must retain STOP. At 2,901 the minimum for relief is met. If still eligible at 2,961, send the essential-use update. Full recovery qualifies at 3,401 and the automatic text is due at 3,461. In the simultaneous branch send only the final recovery at 2,961. |
 | S07–S08 | For full clearance require powered IN2, wet IN1 and positive IN8 with IN0, IN5, IN3 and IN4 off. A gap at second 299 restarts the five minutes. Neither a lost feed nor a released shot establishes drawdown. |
-| S08 | **004** alone is ordinary low cutoff for the permission check. With **006** check just before and at five seconds of missing expected permission. Require 300 continuous seconds of good power and permission to clear. High Water takes priority even with missing permission. |
+| S08 | **004** is ordinary low cutoff for the permission check. It also qualifies a low-level alarm on the second confirmed observation. Compare the [short alarm plan](../experiments/README.md#alarm-confirmation). With **006** check just before and at five seconds of missing expected permission. Require 300 continuous seconds of good power and permission to clear. High Water takes priority even with missing permission. |
 | S09–S12 | Match intentional OFF declarations. Apply the five-second response grace to an observed request with missing current. With no reliable identity evidence avoid naming a failed motor. Current returning by itself cannot establish hydraulic repair. An absent S2 differs from S2 present with no current. |
 | S13 | With continued acquisition, separate loss of station power from loss of communications. No healthy all-clear based on zeros. Repeat with an acquisition gap instead of a powered sample and require new evidence after recovery. |
 
@@ -333,6 +341,8 @@ Use the [measured request](../../docs/requirements/requirements.md#measured-cont
 and [settling](../../docs/requirements/requirements.md#household-notification-timing)
 requirements. An ordinary qualified pump warning waits 30 seconds.
 Automatic septic recovery waits 60 seconds after qualification.
+Repeat S07 with [High Water returning at the text deadline](../experiments/README.md#recovery-at-the-text-deadline).
+Use **11E** for held demand and **106** for full clearance in the decoder check.
 
 ## Paired monitor checks
 
@@ -368,8 +378,8 @@ takes a signal from the other.
 
 | Station clearing first | Lakeside inputs by elapsed second | Sand Filter inputs | Recovery text due |
 | --- | --- | --- | ---: |
-| Sand Filter | Standby 140. At 2,780 apply 15C, at 2,790 apply 17E, at 2,800 apply 1FF. At 3,050 S1 opens. Hold 1D7 with High Water and Lag still on. | S07 through 3,465 | 3,460 |
-| Lift Station | Standby 140. At 410 apply 15C, at 420 apply 17E, at 430 apply 1FF. At 475 return to 17E, at 480 to 15C and at 490 to 140. | S07 through 865, including renewed High Water at 750 | 850 |
+| Sand Filter | Standby 140. At 2,780 apply 15C, at 2,790 apply 17E, at 2,800 apply 1FF. At 3,050 S1 opens. Hold 1D7 with High Water and Lag still on. | S07 through 3,465 | 3,461 |
+| Lift Station | Standby 140. At 410 apply 15C, at 420 apply 17E, at 430 apply 1FF. At 475 return to 17E, at 480 to 15C and at 490 to 140. | S07 through 865, including renewed High Water at 750 | 851 |
 
 Two seconds before each deadline, complete a normal monitor link check
 from Lift Station. Verify both monitors have fresh local and partner
@@ -409,7 +419,7 @@ words fixed. The following differences must be visible.
 | Send all pumped volume straight into the tank | S02 admits water before release or loses the pipe deficit. |
 
 For physical qualification compare command, electrical output, raw DAS
-and decoded reading separately under the [supervised procedure](../pcb/assembly-and-test.md#11--connect-the-bench-das-last).
+and decoded reading separately under the [supervised procedure](../pcb/assembly-and-test.md#17--connect-the-bench-das-last).
 Keep [field holds](../../docs/engineering/hardware-bring-up.md#open-drawing-and-equipment-checks)
 open, including the AB A18 versus Schneider DPE18 contactor discrepancy.
 The drawing note about starter operation and the open auxiliary pin 14

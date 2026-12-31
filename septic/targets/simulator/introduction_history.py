@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from core.installation_files import counter_directory, COUNTER_FILES
 from core.counter_snapshots import decode
 
 PATH = Path(__file__).with_name("introduction-history.json")
@@ -69,12 +70,12 @@ def apply(session, data, *, wall=None, mono=None, retain_messages=False):
     session.clock.wall = data["wall"] if wall is None else wall
     session.clock.mono = session.history_end if mono is None else mono
     for station, history in zip(session.active.stations, data["stations"]):
-        counters = Path(station.c["counter_snapshot_directory"])
+        counters = counter_directory(station.c)
         counters.mkdir(parents=True, exist_ok=True)
         replace_durable(
-            counters / "counters-a.txt", base64.b64decode(history["counters"]).decode("ascii")
+            counters / COUNTER_FILES[0], base64.b64decode(history["counters"]).decode("ascii")
         )
-        (counters / "counters-b.txt").unlink(missing_ok=True)
+        (counters / COUNTER_FILES[1]).unlink(missing_ok=True)
         if not retain_messages:
             station.messages.clear()
             station.messages.extend(reversed(history["messages"]))

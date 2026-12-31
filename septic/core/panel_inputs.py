@@ -1,5 +1,7 @@
 """Required observable controller inputs; never substitute raw Lakeside float states."""
 
+from __future__ import annotations
+
 NAMES = (
     "high_water",
     "s2_request",
@@ -15,6 +17,86 @@ SHUNT_TRIP_VOLTAGE = "shunt_trip_voltage"
 
 # The native release will assign a channel after the isolated interface and wiring are qualified.
 NATIVE_SHUNT_TRIP_OFFSET = None
+
+
+# Both stations use this count for individual inputs and untimed panel conditions.
+CONFIRMATION_READINGS = 2
+
+
+class ConditionFilters(dict):
+    """Map each continuous match to its start time or consecutive counts.
+
+    Each group has one reset boundary. Removing a name discards its evidence.
+    Membership means the condition is present, even before it qualifies.
+    """
+
+    def elapsed(self, name: str, active: bool, mono: float) -> float | None:
+        """Time one continuous match. Two Lag thresholds can share the same interval."""
+        if not active:
+            self.pop(name, None)
+            return None
+        return mono - self.setdefault(name, mono)
+
+    def observe(
+        self,
+        name: str,
+        condition: bool | set[tuple[str, str]],
+        mono: float,
+        *,
+        seconds: float | None = None,
+    ) -> bool:
+        """Advance one condition once per confirmed poll under the engine lock.
+
+        Timed rules keep their first observation time. Counted rules keep only
+        the current matches, so different float conflicts cannot add together.
+        The caller decides what evidence can clear an established alarm.
+        """
+        if seconds is not None:
+            age = self.elapsed(name, bool(condition), mono)
+            return age is not None and age >= seconds
+        if not condition:
+            self.pop(name, None)
+            return False
+
+        required = CONFIRMATION_READINGS
+        matches = condition if isinstance(condition, set) else (name,)
+        previous = self.get(name, {})
+        counts = {key: min(required, previous.get(key, 0) + 1) for key in matches}
+        self[name] = counts
+        return required in counts.values()
+
+
+class InputConfirmation:
+    """Keep one candidate and one confirmed boolean per channel under the engine lock."""
+
+    def __init__(self) -> None:
+        """Start without evidence, including after a restart or observation gap."""
+        self.raw: dict[str, bool] = {}
+        self.confirmed: dict[str, bool] = {}
+        self.counts: dict[str, int] = {}
+
+    @property
+    def pending(self) -> bool:
+        """Keep the next poll on schedule when accelerated simulation could jump ahead."""
+        return self.raw != self.confirmed
+
+    def observe(self, inputs: dict[str, bool]) -> None:
+        """Count acquisitions, even when two fresh simulator reads share a paused clock."""
+        for key in self.raw.keys() - inputs.keys():
+            # Losing optional evidence cannot count as a negative reading.
+            self.confirmed.pop(key, None)
+            del self.counts[key]
+        for key, value in inputs.items():
+            count = self.counts[key] + 1 if self.raw.get(key) is value else 1
+            if count >= CONFIRMATION_READINGS:
+                self.confirmed[key] = value
+            self.counts[key] = min(count, CONFIRMATION_READINGS)
+        self.raw = inputs
+
+
+def lag_input(sand: bool) -> str:
+    """Sand Filter has a separate untimed Lag output. Lakeside exposes it through S2."""
+    return "lag_output" if sand else "s2_request"
 
 
 # Select the complete field-observable schema for each installed controller.

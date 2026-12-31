@@ -18,7 +18,7 @@ if __name__ == "__main__":
 from fixture.targets.workstation.browser import Workspace
 from fixture.targets.workstation.http_server import LocalServer
 from tools.fixture_inputs import Profile, START, ZONE, profile
-from fixture.core.lakeside import FLOWS, GALLON, Station
+from fixture.core.lakeside import FLOWS, GALLON, SELECTORS, Station
 from tools.sandfilter_inputs import profile as sand_profile
 from fixture.core.planner import WEEK
 from fixture.core.session import Session
@@ -29,6 +29,8 @@ HELP = """Commands
   heavy confirm              Confirm a rate change during a running experiment
   manual | realtime          Pause or resume automatic one-second polls
   advance 15m                Run ahead once in either clock mode (s, m, h, d, w)
+  select switch1 man         Set switch1 or switch2 to auto, off or man
+  select alternator b        Set the relay to alternate, a or b
   fail pump1 no_start [2h]   Apply a fault, optionally for a duration
   restore pump1 | restore all
   faults                     List the available components and faults
@@ -173,6 +175,7 @@ class Run:
         return "\n".join(
             [
                 self.summary(),
+                "Panel: " + ", ".join(f"{k} {tank.position(k).upper()}" for k in SELECTORS),
                 f"Fixture faults: {', '.join(faults) or 'none'}",
                 f"Floats wet: {wet}   Panel senses wet: {closed}",
                 f"{supply}   Recovery pending: {tank.recovering}",
@@ -272,6 +275,8 @@ class Run:
             if self.deadline is not None:
                 # Fast-forward already accounted for the interval spent replaying polls.
                 self.deadline += time.monotonic() - started
+        elif len(args) == 3 and args[0] == "select":
+            self.change(tuple(args))
         elif len(args) in (3, 4) and args[0] == "fail":
             fault = (args[1], args[2], duration(args[3]) if len(args) == 4 else 0)
             self.change(("fail", *fault))

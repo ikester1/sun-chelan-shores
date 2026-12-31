@@ -2,12 +2,12 @@
 
 [Fixture overview](../README.md) · [Approved requirements](appliance-requirements.md) · [Board and qualification](../pcb/README.md)
 
-**Recommendation.** Start in the Lakeside role on stock Pico 2 W
-MicroPython. The K.9 design has enough command channels and the static assets
-fit a plausible flash budget. The decisive test is whether the actual board
-can maintain output timing while serving Safari and committing history.
-The software runs on Unix MicroPython. Timing and capacity on a physical
-Pico remain unverified.
+The Pico 2 W runs both station roles under MicroPython. On a USB-powered
+Pico with outputs disconnected, the Lakeside [experiment LED](experiments.md#plan-a-trial)
+showed the expected patterns. Switching roles through Wi-Fi setup worked
+in both directions. These checks leave output timing at the DAS, sustained
+operation under browser traffic and history retention to verify on each
+assembled fixture.
 
 The [two fixtures](appliance-requirements.md#two-independent-fixtures)
 use the same software. Each needs a complete board, DAS and monitor.
@@ -26,7 +26,7 @@ to every shared dependency.
 ## What the board can represent
 
 The [K.9 schematic](../pcb/das-fixture.kicad_sch) and
-[channel worksheet](../pcb/assembly-and-test.md#12--channel-worksheet)
+[channel map](../pcb/assembly-and-test.md#channel-map)
 cover twelve outputs. Trace each signal from the
 [Lakeside](../../docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch)
 or [Sand Filter](../../docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch)
@@ -59,7 +59,6 @@ from the booster or relay outputs. A trip and automatic retry can change what
 the monitor reads while the command log remains constant. A watchdog reboot
 can also look like a station outage. Keep the
 [supply limitations](../README.md#physical-board-limits) visible during diagnosis.
-The USB prototype and its ARM command cannot commission K.9.
 
 ## Reuse and schematic reconciliation
 
@@ -77,7 +76,7 @@ monitor state nor delivery results feed back into the model.
 | --- | --- | --- |
 | Input preparation | [Host tools](../tools/fixture_inputs.py) check KiCad, solve pump rates and generate four-home intervals. | The [appliance builder](../tools/build_appliance.py) adds an index for each schedule, zone data, setup, web assets and startup to the [shared inputs](../tools/build_pico.py). |
 | Time and control | [Adapter](../fixture/targets/workstation/adapter.py) handles real time, manual stepping and accelerated previews. | [Adapter](../fixture/targets/pico/adapter.py) services elapsed device ticks. A late service advances the model and marks missed output times as a gap. |
-| Command delivery | The development simulator reads raw DAS commands from fixture history. The selected monitors produce simulated cellphone texts. | Only the K.9 image selects GP0–GP11. The [adapter](../fixture/targets/pico/adapter.py) updates changed pins individually. Tests supply simulated pins. |
+| Command delivery | The development simulator reads raw DAS commands from fixture history. The selected monitors produce simulated cellphone texts. | The supervised K.9 station image and [manual Bench Test](experiments.md#leave-the-pico-ready-for-assembly) have separate USB startup files for GP0–GP11. The [adapter](../fixture/targets/pico/adapter.py) updates changed pins individually. Tests supply simulated pins. |
 
 The shared source and [development replay](experiments.md) let both
 targets follow the same experiment. Keep the independent cases as the
@@ -190,12 +189,22 @@ Apply an instrumentation failure after the physical calculation and honor
 its supply dependencies.
 
 Keep faults and expiry times with the components they affect. Use the same
-operations for manual controls and planned failures. Check that a conflicting float
+operations for **Fail now** and planned failures. Apply a [panel move](appliance-requirements.md#panel-selectors)
+through `Station.select` on the same observation loop. When the move
+removes a hold, `Planner.step` sees it end before checking new pump calls.
+Check that a conflicting float
 hold cannot replace the original hold or change its expiry. Exercise both
 repair orders in [L13](lakeside-reference-cases.md#l13--a-failed-pump-and-a-false-current-indication).
 Repeat with one timed repair and one manual repair. Verify that the first
 repair leaves acceleration suspended, even if the DAS word looks healthy.
 Check that **Clear all** leaves no pending expirations.
+
+Use the [selector checks](../tests/test_selectors.py) to follow a move from
+the command through the controller to the raw DAS word. Compare the
+[Lakeside flow check](../tests/test_lakeside.py) and [Sand Filter drainage
+check](../tests/test_sandfilter.py) with the flow reading below the water column.
+Use the model's one-second volume change even when several seconds pass
+between browser readings.
 
 Schedule Pump 1 without flow for four hours, beginning after one minute.
 Set Pump 2 to fail to start after two hours for one hour. Verify both

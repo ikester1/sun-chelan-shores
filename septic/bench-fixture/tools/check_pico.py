@@ -1,7 +1,6 @@
 """Exercise the real appliance package with a private gateway and a landscape touch browser."""
 
 from contextlib import contextmanager
-from http.server import ThreadingHTTPServer
 from ipaddress import ip_network
 import json
 from pathlib import Path
@@ -15,9 +14,9 @@ from urllib.request import urlopen
 
 from playwright.sync_api import expect, sync_playwright
 
-from check_browser import check_builtins
+from check_browser import check_builtins, check_selectors
 from pico_trial import command
-from wifi_gateway import Handler
+from wifi_gateway import Gateway, Handler
 
 
 @contextmanager
@@ -57,7 +56,7 @@ def gateway(port: int, sand_port: int = 0):
         pico_port = port
         sand_pico_port = sand_port
 
-    with ThreadingHTTPServer(("127.0.0.1", 0), Local) as listener:
+    with Gateway(("127.0.0.1", 0), Local) as listener:
         Local.primary = listener.server_port
         thread = Thread(target=listener.serve_forever, daemon=True)
         thread.start()
@@ -66,6 +65,68 @@ def gateway(port: int, sand_port: int = 0):
         finally:
             listener.shutdown()
             thread.join()
+
+
+def check_confirmed_controls(page, base: str):
+    """Hold real poll replies and reject edits. A tap or timer alone cannot move a float."""
+    blocked = []
+
+    def hold(route):
+        """Let the test decide when the browser receives each response."""
+        blocked.append(route)
+
+    def take():
+        """Wait for the next intercepted request without assuming a network delay."""
+        deadline = time.monotonic() + 4
+        while not blocked and time.monotonic() < deadline:
+            page.wait_for_timeout(10)
+        return blocked.pop(0)
+
+    page.route("**/api/state", hold)
+    page.goto(base)
+    first = take()
+    expect(page.locator("#inflow")).to_be_hidden()
+    first.continue_()
+    page.unroute("**/api/state", hold)
+    expect(page.locator("#link")).to_have_text("Fixture online")
+    flow, switch = page.locator("#flowMode"), page.locator("#switch1")
+    lead = page.locator("#float-lead")
+    expect(lead).to_have_class("floatRow")
+    page.route("**/api/control", hold)
+    for selector, chosen, confirmed in ((flow, "heavy", "normal"), (switch, "off", "auto")):
+        selector.select_option(chosen)
+        edit = take()
+        expect(selector).to_have_value(confirmed)
+        edit.fulfill(status=409, json={"error": "Rejected by test fixture"})
+        expect(page.locator("#notice")).to_have_text("Rejected by test fixture")
+        expect(page.locator("main")).not_to_have_attribute("inert", "")
+        expect(selector).to_have_value(confirmed)
+    page.unroute("**/api/control", hold)
+
+    page.route("**/api/live", hold)
+    stale = take()
+    old = stale.fetch()
+    lead.tap()
+    with page.expect_response("**/api/control") as reply:
+        page.tap("#apply")
+    data = reply.value.json()
+    assert "values" in data and 0 <= data["next_read_ms"] <= 1000
+    pending = take()
+    # Withhold the reading beyond the tick. Only the actual reply can change the display.
+    page.wait_for_timeout(100)
+    expect(lead).to_have_class("floatRow")
+    pending.continue_()
+    expect(lead).to_have_class("floatRow up held")
+    stale.fulfill(response=old)
+    page.wait_for_timeout(100)
+    expect(lead).to_have_class("floatRow up held")
+    lead.tap()
+    release = take()
+    expect(lead).to_have_class("floatRow up held")
+    release.continue_()
+    page.unroute("**/api/live", hold)
+    expect(lead).to_have_class("floatRow")
+    page.goto("about:blank")
 
 
 def exercise(page, port: int, base: str):
@@ -156,6 +217,8 @@ def exercise(page, port: int, base: str):
     expect(page.locator("#planTitle")).to_have_text("Experiment steps")
     plan["rows"][-1]["duration"] = 18 * 3600
     page.screenshot(path="/tmp/lakeside-trial-plan.png")
+    page.tap('nav [data-page="station"]')
+    check_selectors(page)
     page.tap('nav [data-page="history"]')
     expect(page.locator("#health")).to_contain_text("0 missed readings")
     expect(page.locator("#recordCount")).not_to_have_text("…")
@@ -166,6 +229,9 @@ def exercise(page, port: int, base: str):
     trial = json.loads(experiment.value.path().read_text())
     assert trial["start_retained"] and trial["format"] == "lakeside-experiment-v1"
     assert all(record[0] != "boot" for record in trial["records"])
+    assert any(
+        r[0] == "control" and r[1][1:] == ["select", "alternator", "b"] for r in trial["records"]
+    )
     assert [r[2] for r in trial["records"] if r[0] == "plan"][-1] == plan
     with page.expect_download() as file:
         page.tap("#download")
@@ -180,7 +246,8 @@ def exercise(page, port: int, base: str):
     assert page.request.get(base + "api/last").json() == plan
     with page.expect_response("**/api/control") as change:
         page.tap("#apply")
-    assert change.value.json()["plan"]["flow"] == "heavy"
+    assert change.value.json()["plan"][:2] == ["running", "heavy"]
+    expect(page.locator("#flowMode")).to_have_value("heavy")
     plan["flow"] = "heavy"
     assert page.request.get(base + "api/last").json() == plan
     page.goto("about:blank")
@@ -215,6 +282,8 @@ def check_sand(page, lake: Path, sand: Path) -> None:
             expect(page.locator("#planState")).to_have_text("Experiment running")
             expect(page.locator("#flowMode")).to_have_value("normal")
             assert page.request.get(url + "api/last").json() == plan
+            page.tap('nav [data-page="station"]')
+            check_selectors(page)
             page.tap('nav [data-page="history"]')
             with page.expect_download() as saved:
                 page.tap("#download")
@@ -244,6 +313,7 @@ def check(root: Path, sand: Path):
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         with appliance(root) as port, gateway(port) as base:
+            check_confirmed_controls(page, base)
             run, revision = exercise(page, port, base)
         with appliance(root) as port, gateway(port) as base:
             page.goto(base)

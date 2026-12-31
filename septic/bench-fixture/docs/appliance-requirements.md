@@ -81,10 +81,13 @@ must not require a reboot, a power cycle or a break in acquisition.
 ## Simulation and startup
 
 - Leave GP0–GP11 untouched in the default package. Select physical output
-  only when building and installing the [K.9 image](experiments.md#supervised-k9-image)
-  over USB. The browser shows the output mode and cannot change it.
+  only by building and installing the [K.9 station image](experiments.md#supervised-k9-image)
+  or [Bench Test](experiments.md#leave-the-pico-ready-for-assembly) over USB. The browser shows the output mode and cannot change it.
   Record the mode at boot. A commanded level gives no evidence that the
   DAS received it.
+- Keep Bench Test separate from station operation. Start with all commands
+  low. Wait for a deliberate tap for each pattern. Release timed commands
+  without advancing the test. Never resume a pattern after restart.
 - Start station operation in **Standby**, including after watchdog resets.
   During setup keep all fitted commands low. Clear injected faults, retain network settings and keep
   committed diagnostic history. On K.9 initialize all output commands low, then
@@ -147,11 +150,33 @@ must not require a reboot, a power cycle or a break in acquisition.
   Under the clock, show **Elapsed** since fixture startup in completed
   seconds, minutes, hours, days or weeks. Keep experiment time separate.
 - With **Accelerated** selected, use ordinary inflow during demand, timed
-  rests, any injected fault and physical recovery. Resume faster filling
-  automatically once the last fault clears and the station recovers.
+  rests, any injected fault, manual OFF, MAN, A or B settings and physical
+  recovery. Resume faster filling once the selectors return to AUTO and
+  ALTERNATE, the last fault clears and the station recovers.
 - Separate controls for timed multipliers and filling to the next rising
   float with a timeout remain future work. Return to normal inflow on
   completion of those operations. No occupancy editor or direct level setting.
+
+## Panel selectors
+
+On both stations, allow direct moves between any two positions on either
+pump switch (AUTO, OFF, MAN) and on the alternating relay (A, ALTERNATE, B).
+Allow moves at any water level, during a call or rest, with station power
+off and during an experiment. Apply the move on the next station reading.
+Publish one settled DAS word with no intermediate position. Show the
+confirmed handle positions separately from the energized circuits. Let the
+station wiring determine whether a motor runs. Preserve water, timer phase
+and unrelated faults, including failed alternation.
+
+Treat a hand setting as a panel control. Leave it in place through **Clear all**
+and experiment cancellation. An active experiment or **Fail now** setting
+on that handle ends when the operator moves it. Retire its deadline, mark
+the active step done at the actual time and keep later steps scheduled.
+A scheduled position takes over when due, even if the handle already
+matches or a move arrives on the same reading. Clearing, cancelling or
+expiring that hold returns the handle to AUTO or ALTERNATE unless the
+operator has already moved it. Keep the planned choices in the saved
+plan and log operator moves in station history even without a DAS change.
 
 ## Faults and recovery
 
@@ -183,7 +208,7 @@ verified and released. Sand Filter uses IN9 and IN10 and keeps IN11 low.
 | Pump fails to start | Preserve the electrical request and model absent motor current and delivery. |
 | Pump runs without delivery | Retain motor current while removing that pump's flow. |
 | Float stuck wet or dry | Hold the contact independently of water level. Let the controller respond. |
-| Alternator, timer or selector | Model failed alternation, timer malfunction and OFF or HAND at the applicable component. |
+| Alternator, timer or selector | Model failed alternation and timer malfunction. Allow holds in OFF or MAN on each pump and A or B on the relay. |
 | Current switch or sensing relay | Model the failed indication independently of the underlying equipment. Respect its supply path. |
 | Station power loss | Use the browser to remove simulated station power. Continue inflow and model restoration. Test a real monitor power interruption separately by hand. |
 
@@ -224,7 +249,15 @@ to operate the fixture.
   Lead, fading to amber through Stop and Lag and red through Redundant Off
   and High Water. Keep the scale and colors fixed during a fault. A held
   float must move independently of the water. Show motor operation **In the
-  tank**. In **Control Panel**, drive the blue lights and meters from the
+  tank**. Show net flow directly below the water column in **Floats**.
+  Use the change in stored volume over the last
+  completed station second, expressed in gallons per minute. Include actual
+  inflow, delivered pumping and overflow. For Sand Filter count drainage
+  when it reaches the tank. Show only the direction arrow and the rate to
+  one decimal place in gpm. Use ↓ for a net gain and ↑ for a net loss.
+  Omit the arrow when the reading rounds to **0.0 gpm**. Keep this reading
+  independent of browser refresh and clock speed. In **Control Panel**,
+  drive the blue lights and meters from the
   contactors, including when a motor fails to start. Show **Lead** ON or
   OFF, time left in **Dosing** or **Dose pause** in station time, and the
   pump selected for the next dose. Explain why Lead stays ON after the
@@ -300,8 +333,9 @@ Run the accepted schedule on the fixture with the browser closed. Show a
 countdown until each start or clearance, or identify the pump call being
 awaited. Reconnecting restores the live view. Allow pending failures to be
 added, changed or removed, active ones to clear early and independent manual
-controls to continue. Reject overlapping holds on the same component, including
-an uncertain future call. Validate the complete change on the fixture before
+controls to continue. Reject overlapping failure holds on the same component,
+including an uncertain future call. A [panel move](#panel-selectors) does
+not reserve equipment. Validate the complete change on the fixture before
 applying it. Explain errors and reject stale edits without automatic retries.
 
 Finish when the last step ends. Cancellation drops pending actions and

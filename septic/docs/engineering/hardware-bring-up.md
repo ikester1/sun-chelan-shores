@@ -50,6 +50,13 @@ backups out of Git.
    with the M-7058D-16. Test the [release settings](../../targets/advantech/bindings.py)
    (9600 8N1, unit 1, function 02, address 0, 16 inputs). Exercise known
    input patterns, one-second polling, missing replies, disconnect and recovery.
+   Compare captured raw reads with [confirmed changes](../requirements/requirements.md#panel-input-confirmation)
+   during the [short fixture trial](../../bench-fixture/experiments/README.md#input-confirmation).
+   Check both edges. Measure which short current pulses actually reach consecutive
+   polls and record any missed starts. Use the [Sand Filter trial](../../bench-fixture/experiments/README.md#alarm-confirmation)
+   to check a brief overlap and a sustained low level against actual polls,
+   LOG and test texts. Measure request-to-current delay for each pump
+   before reassessing the [response allowance](../requirements/requirements.md#panel-alarm-qualification).
    Confirm the same device and direction behavior after cold boot. Fix the proven path in the native
    release and rerun the package checks. No field-selected port or guessed path.
 3. **Before unattended operation.** Complete the clock, internal temperature,
@@ -140,7 +147,8 @@ Pump runtime uses a monotonic clock, independent of calendar corrections. Curren
   Verify that IN.COM1 terminates on the shared non-IS neutral and that the K3
   pickoff preserves trip-circuit operation. IN9 must assert with powered K3 trip
   voltage, stay inactive when CB4 is open with K3 commanded, and return inactive
-  when the command ends. Check the physical breaker trip and manual reset separately.
+  when the command ends. Verify that the voltage lasts through consecutive
+  polls before relying on the notice. Check the physical breaker trip and manual reset separately.
 * \[ ] Confirm the [Sand Filter control-breaker replacement](mountainside-control-breaker-assessment.md)
   is compatible with the separate standard breaker box; verify controller operation
   and record actual part and rating. Apply the [shared labels and wiring convention](panel-monitor-interconnect.md#proposed-identification-and-wire-convention-both-panels) during the respective installation stages.

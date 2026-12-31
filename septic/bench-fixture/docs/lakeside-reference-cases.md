@@ -5,7 +5,7 @@
 These are hand-derived expectations for the Lakeside fixture. Use them to
 challenge the desktop model, schematic solver, Pico and monitor separately.
 No result here establishes a field measurement or a successful bench test.
-Use only the [supervised procedure](../pcb/assembly-and-test.md#11--connect-the-bench-das-last)
+Use only the [supervised procedure](../pcb/assembly-and-test.md#17--connect-the-bench-das-last)
 for physical testing. These tables are simulation inputs and expected readings.
 They do not authorize forcing outputs or connecting to a station.
 
@@ -75,7 +75,7 @@ For example, an A dose has IN2, IN3, IN4, IN6 and IN8 high. Adding
 004 + 008 + 010 + 040 + 100 in hexadecimal gives **15C**. Independently
 trace GP4 through U3 channel 5, K5 and J3.2 to IN4. GP5 goes through
 U3 channel 6, K6 and J3.3 to IN5. Check every path with the
-[channel worksheet](../pcb/assembly-and-test.md#12--channel-worksheet).
+[channel map](../pcb/assembly-and-test.md#channel-map).
 K3 on the fixture is a different component from K3 on the station drawing.
 
 ### Commissioned workstation input
@@ -274,6 +274,12 @@ A stuck raw DAS bit would be a different fault.
 
 ## L10 · Selector OFF and failed alternation
 
+- During an A dose with both switches AUTO and no Lag, tap B, A, then B.
+  Expect **15C → 16C → 15C → 16C** on consecutive readings. Move Pump 2
+  from AUTO to OFF to MAN for **14C → 16C**. With Pump 2 still in MAN,
+  move Pump 1 to MAN and directly to OFF for **17C → 16C**. The original
+  timer keeps counting. Check the [direct moves](../tests/test_selectors.py)
+  and [manual override trial](experiments.md#move-the-panel-switches) separately.
 - Start with Pump 1 deliberately OFF, Pump 2 AUTO and the selector locked
   B under the [approved operating assumption](../../docs/requirements/requirements.md#alternator-and-pump-switch-operating-assumption).
   With no Lag, two successive complete timed calls give **16C → 144 →
@@ -344,18 +350,25 @@ At 90 seconds the fixture should still list the CS1 fault in the Pump
 Compare the following outcomes only after fixing the terminal traces.
 Use a healthy standalone monitor with fresh continuous observations and
 matching recorded AUTO settings unless otherwise stated. Count time from
-the first qualifying observation. These checks concern detection and
+the [confirming poll](../../docs/requirements/requirements.md#panel-input-confirmation).
+With one poll each second and the first changed reading at second 10,
+confirmation occurs at 11. Count IN7 then. An independent bus alarm,
+the same float conflict or a powered demand with both switches recorded
+OFF must recur at 12 to qualify. A missing response or missing permission
+qualifies at 16 if it continues. See [panel qualification](../../docs/requirements/requirements.md#panel-alarm-qualification).
+Keep the raw command times above unchanged.
+These checks concern detection and
 eligibility, independent of actual message transport.
 
 | Cases | Expected interpretation from approved requirements |
 | --- | --- |
 | L01–L02 | No missed start during an ordinary rest. Count observed motor-current edges and elapsed current time. Never report a raw Stop or Lead contact from IN2 alone. |
 | L03 | Brief Lag alone needs no escalation. In the prolonged branch check just before and at 600 and 1,200 seconds for the two Lag stages. Clearing Lag cancels further escalation. |
-| L04, L12 | High Water requires immediate action even with no Lag. IN7 adds no duplicate High Water warning. Hold STOP while IN1 stays on after IN0 drops. With both off, check the [minimum interval](../../docs/requirements/requirements.md#water-level-warnings-and-recovery) at 299 and 300 seconds, separately from message settling and full recovery. Without qualified IN9, infer no shunt-trip voltage. |
+| L04, L12 | Confirmed High Water requires immediate action even with no Lag. IN7 adds no duplicate High Water warning. Hold STOP while IN1 stays on after IN0 drops. With both off, check the [minimum interval](../../docs/requirements/requirements.md#water-level-warnings-and-recovery) at 299 and 300 seconds, separately from message settling and full recovery. Without qualified IN9, infer no shunt-trip voltage. |
 | L05–L06 | With IN6 present and IN8 absent check at 4 and 5 seconds. The supply warning qualifies at 5 even for quiet IN7. After restoration check at 299 and 300 seconds of continuous good supply. High Water keeps priority. |
 | L07–L09 | Missing or unexpected current persisting beyond the five-second response grace warrants a discrepancy. With both AUTO and no independent identity evidence, avoid naming a failed pump. Running current alone cannot prove discharge. Timer rest or a returning current bit alone cannot establish repair. |
 | L10 | Match OFF declarations for intentional lock trials. No missing-start warning solely from that OFF setting. Two repeated A starts alone do not meet the repeated-single-pump warning criterion. |
-| L11 | A fresh all-low sample indicates absent control power. A missing sample establishes no terminal state. Neither can qualify water recovery. |
+| L11 | Confirmed all-low readings indicate absent control power. A missing sample establishes no terminal state. Neither can qualify water recovery. |
 | L13 | Only the CS1-first trial exposes a missed response after grace. An unchanged current indication supplies no evidence of another start or of restored flow. |
 
 Use the [measured request rules](../../docs/requirements/requirements.md#measured-controller-requests),
@@ -369,6 +382,8 @@ reading gap before qualification. Count a fresh five minutes afterward.
 Measure the [additional household notification wait](../../docs/requirements/requirements.md#household-notification-timing)
 separately. A correct deadline alone does not establish that the advice
 was justified by the physical tank level.
+Repeat with [High Water returning at the text deadline](../experiments/README.md#recovery-at-the-text-deadline).
+Use **144** for held demand and **140** for full clearance in the decoder check.
 
 ## How the checks should fail
 

@@ -231,7 +231,7 @@ def sms_examples():
         ),
         "STATUS NORMAL": status_report(normal),
         "STATUS STANDALONE": status_report(standalone),
-        "STATUS PARTIAL": status_report(partial, refreshed=(True, False)),
+        "STATUS PARTIAL": status_report(partial, peer_replied=False),
         "STATUS LAG FIRST": status_report(lag_first),
         "STATUS LAG CHECK": status_report(lag_check),
         "WEEKLY PUMP CHECK": status_report(maintenance, weekly=True),

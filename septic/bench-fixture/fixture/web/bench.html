@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bench Test · K.9</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:20px;max-width:900px;background:#edf4f2;color:#123237;font:17px/1.4 system-ui,sans-serif}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:29px}h2{font-size:23px}small{font-weight:650;color:#476669}
+section{background:white;border-radius:18px;margin:15px 0;padding:20px;box-shadow:0 2px 5px #15373212}
+#live{background:#103c40;color:white}#live.active{background:#79440e}
+#state{font-size:25px;font-weight:700}#stop{background:#ad291f;color:white;min-width:180px}
+button,select{border:1px solid #9db8b4;font:inherit;font-weight:650;border-radius:11px;min-height:52px;padding:10px 15px;color:#124946;background:white;touch-action:manipulation}
+button{cursor:pointer}button:disabled,select:disabled{opacity:.48;cursor:default}
+button:enabled:active{filter:brightness(.85)}#run{background:#006957;color:white;flex:2}#next{flex:1}
+#controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}select{width:100%;margin-top:5px}
+#guide{margin:19px 0;min-height:100px;border-left:4px solid #098275;padding-left:14px}
+#note{margin-top:10px;font-weight:600;color:#833b0b}#note:empty{display:none}
+footer{color:#6e3012}
+@media(max-width:630px){#controls{grid-template-columns:1fr}#stop{width:100%}body{padding:10px}}
+</style><script src="/bench.js" defer></script></head>
+<body>
+<header><h1>Bench Test</h1><small>K.9</small></header>
+<section id="live" class="row"><div><div id="state" role="status">Connecting…</div>
+<div id="detail">Check the fixture before proceeding.</div></div>
+<button id="stop">STOP relays</button></section>
+<section><div id="controls">
+<label>Check<select id="group" disabled>
+<option>Harness</option><option>LED current</option><option>Supply</option>
+<option>Dummy loads</option><option>DAS</option><option>Monitor</option><option>Lakeside sequence</option>
+</select></label>
+<label>Channel<select id="channel" disabled></select></label></div>
+<div id="guide"><small id="count"></small><h2 id="title"></h2><p id="hint"></p></div>
+<div class="row"><button id="back" disabled>Back</button><button id="run" disabled>Run</button><button id="next" disabled>Next</button></div>
+<p id="note" role="alert"></p></section>
+<footer><strong>STOP cannot disconnect J1.</strong> Unplug and verify zero before moving clips.</footer>
+</body></html>

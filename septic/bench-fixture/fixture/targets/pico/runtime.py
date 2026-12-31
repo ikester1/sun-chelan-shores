@@ -92,6 +92,12 @@ class Board:
         self.attempts += 1
         if not self.wlan.active():
             self.wlan.active(True)
+        # Prefer low latency on a powered bench, including after the radio has cycled.
+        if hasattr(self.wlan, "PM_NONE"):
+            try:
+                self.wlan.config(pm=self.wlan.PM_NONE)
+            except (OSError, ValueError):
+                pass  # A driver without this setting can still join with its defaults.
         self.wlan.connect(self.ssid, self.password)
 
     def service(self, app, advanced):

@@ -297,6 +297,35 @@ class K9Tests(unittest.TestCase):
             self.assertFalse(Path("main.py").exists())
             self.assertEqual(Path("main.previous").read_bytes(), self.enabled["main.py"])
 
+    def test_bench_boot(self):
+        """Boot the installed file twice without station startup or an automatic command."""
+        from fixture.targets.pico import bench
+
+        files = build_appliance.bundle({"UTC"}, bench=True)
+        self.stage(files)
+        Path("wifi.json").write_text('{"ssid":"lab"}')
+        Path("role.json").write_text('"sandfilter"')
+        sessions = []
+
+        def check(app, board):
+            """A manual IN11 command must clear even on an interrupted server."""
+            sessions.append(app.boot_id)
+            self.assertEqual(board.name, "fixture-0042")
+            self.assertEqual(self.word(), 0)
+            self.assertEqual(app.control(dict(app.snapshot(), action="solo", channel=11)), 200)
+            self.assertEqual(self.word(), 2048)
+            raise KeyboardInterrupt
+
+        with patch.object(bench, "_serve", check), patch.object(runtime, "main") as station:
+            for _ in range(2):
+                self.pins.clear()
+                with self.assertRaises(KeyboardInterrupt):
+                    runpy.run_path("main.py")
+                self.assertEqual(self.word(), 0)
+            station.assert_not_called()
+        self.assertNotEqual(sessions[0], sessions[1])
+        self.assertEqual(Path("role.json").read_text(), '"sandfilter"')
+
     def test_prepare_bench(self):
         """Disable only the tested station's disconnected startup. Never install code."""
 

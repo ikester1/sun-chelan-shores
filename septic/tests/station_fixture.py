@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 from core.administration import Control
 from core.configuration import load, merge
-from core.monitoring_engine import Engine
+from tests.observations import SettledEngine
 from targets.simulator.adapter import prepare_incoming_sms
 from tests.observations import sample, sand
 
@@ -50,7 +50,7 @@ class StationPair(unittest.TestCase):
             if i:
                 c["long_run_seconds"] = 660
             (base / "ram").mkdir(parents=True)
-            self.engines.append(Engine(c))
+            self.engines.append(SettledEngine(c))
         self.a, self.b = self.engines
         self.a.subscriptions.command(OWNER, "SUBSCRIBE Alice")
         self.a.subscriptions.command(OWNER, "UPDATES ON")
@@ -60,7 +60,7 @@ class StationPair(unittest.TestCase):
         self.read_panel(self.b)
 
     # Feed a full observation in the receiving engine's panel schema, including after restart.
-    def read_panel(self, engine: Engine, **inputs: bool) -> None:
+    def read_panel(self, engine: SettledEngine, **inputs: bool) -> None:
         reading = {"lakeside": sample, "sand_filter": sand}[engine.c["panel_profile"]]
         engine.step(reading(**inputs))
 
@@ -153,7 +153,7 @@ class StandaloneStation(unittest.TestCase):
         )
         self.path = root / "config.json"
         self.path.write_text(json.dumps(self.c))
-        self.e = Engine(self.c)
+        self.e = SettledEngine(self.c)
         self.e.control = Control(self.e, self.path)
         self.admin = "2065550101"
         self.e.subscriptions.command(self.admin, "SUBSCRIBE plumber")

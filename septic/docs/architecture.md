@@ -48,7 +48,7 @@ The endurance harnesses use the same ordering function for their own tasks.
 See [replaying simulated work](development.md#replaying-simulated-work).
 The standalone simulator child and isolated threaded tests exercise the real
 service. Virtual scheduling cannot establish native thread safety or I/O latency.
-The standalone host and direct simulator service use the same
+The standalone host, direct service, paired simulator and workstation fixture share the
 [bounded HTTP server](../targets/simulator/http_server.py): at most sixteen
 handlers, five seconds of socket inactivity and thirty seconds per accepted
 connection. The existing serving loop interrupts expired connections, including
@@ -56,6 +56,21 @@ trickled requests, and shutdown interrupts partial reads. Application work retai
 its admission slot until its handler exits; closing a socket does not cancel an
 executing command. [Focused socket tests](../tests/test_simulator_http.py) exercise
 these boundaries on private ports.
+
+The router's [local Wi-Fi listener](../targets/advantech/local_wifi.py) serves one
+visitor at a time. Requests have a two-second idle limit and ten seconds to
+complete the headers. Shutdown interrupts the active connection. A
+[threaded process test](../tests/test_threading_stop.py) stops the service
+while a visitor has sent only part of a request.
+
+The [process contract](../core/service_lifecycle.py) defines monitor exits,
+health markers and restart backoff. A stalled exit requests a budget check.
+An incomplete shutdown alone never requests a modem reboot. A paired station
+uses its virtual clock to schedule planned checks. All supervisors recheck
+eligibility around the same [durable reservation](../core/service_control.py).
+The [adapter checks](../tools/check_interfaces.py) verify readers, clocks,
+storage, SMS transports, device observations and reset calls against the
+[shared interfaces](../core/interfaces.pyi) during development.
 
 The standalone host takes its installation lock before resetting link faults or
 creating inputs. It checks the child heartbeat independently of administrative
@@ -178,18 +193,60 @@ for diagnostics and checks whether monitoring may proceed. Follow
 1. Check the visit schedule under the engine lock. During a visit, report
    inspection status and skip the reading. Otherwise, validate the inputs
    outside the lock. Recheck for retirement when taking the lock again.
-2. For a failed read, `_failed_read` marks the inputs unknown. The next good
-   reading starts a new baseline. For a late but valid read, `_begin_sample`
-   excludes the unobserved interval and uses this reading as the baseline.
-   Neither gap earns pump runtime or time toward recovery.
-3. For valid inputs, follow `_evaluate_sample` in order. High Water takes
-   priority. Observe the panel once so pump warnings can explain the current
-   cause. Update each meter before checking that pump's runtime. Keep the
-   previous inputs until all checks that need them have finished.
-4. `_schedule_reports` handles reminders and scheduled updates even after a
+2. Under the same lock, `_accept_reading` gives each valid poll to
+   [InputConfirmation](../core/panel_inputs.py). `CONFIRMATION_READINGS`
+   owns the count for both stations and both stages. Keep the current candidate, bounded
+   count and last confirmed value per channel in RAM only. A failed read,
+   stall or suspension discards the evidence. Give no credit for missing time.
+3. Follow `_evaluate_sample` in order. High Water takes priority. Use
+   [PumpSignals](../core/panel_logic.py) to compare the two motor currents
+   with the previous complete poll. An initial reading can show a running
+   pump without an observed start. The meters, calendar and pump response
+   check use the same edges. Each consumer decides what the evidence earns.
+   Keep the previous inputs until all checks have finished.
+4. [ConditionFilters.observe](../core/panel_inputs.py) advances each
+   [panel combination](requirements/requirements.md#panel-alarm-qualification)
+   once per confirmed poll. A timed check keeps its first observation time.
+   A counted check keeps bounded counts per match, so a different float
+   pair cannot complete a pending conflict. A match can be present before it
+   qualifies. Only the polling thread advances these checks.
+   - `pending_rules` holds panel checks. STATUS copies their names. Changing
+     a pump setting discards these checks, including automatic supply recovery.
+   - `water_levels` times relief below Lag and full clearance separately.
+     Both extra pumping stages use one elapsed Lag interval. Follow
+     `lag_input` in [panel_inputs.py](../core/panel_inputs.py) for the
+     station mapping. Sand Filter can still have Lag demand during an S2
+     delay. Confirmed water evidence survives a switch edit. An observation
+     gap clears both groups. Established alarms keep their own recovery rules.
+5. `_schedule_reports` handles reminders and scheduled updates even after a
    failed read. The decision block releases the lock before `homeowner.poll`
    checks pending status requests. The report writer copies the result
    under the lock and releases it before writing the file.
+
+For example, follow Lakeside IN0 from `Control.acquisition` to
+`_check_water_and_panel_alarm`. The service view shows the first high reading.
+The [raw poll tests](../tests/test_input_confirmation.py) check that the next
+high reading raises STOP even if the motor input changed in between. The
+[fixture test](../bench-fixture/tests/test_workstation.py) drives real decoder
+words. Policy tests using [SettledEngine](../tests/observations.py) describe
+already stable signals at the decision time. Neither target uses that test helper.
+
+For a combination, trace Sand Filter IN2 and IN1 into `evaluate_panel`.
+Control power with a dry Redundant Off input starts the low-level check.
+The next such observation raises the alarm. See `test_sand_filter_alarm_confirmation`
+in the fixture test for a brief overlap and a sustained fault. The raw
+poll tests also run STATUS during a blocked report write.
+
+For a pump handover during one continuous S1 call, follow
+`test_current_handover_is_one_start_and_one_stop` in the raw poll tests.
+On the confirming poll, `_observe_pumps` ends one run and counts the
+other motor's start. [PumpingActivity](../core/pumping_activity.py) still
+counts one call. [PumpConcern](../core/pumping_watch.py) credits a start
+toward recovery only when that response fits the powered request.
+`PumpingWatch` tracks its own alternation streak because switch edits reset
+that watch and resetting the meters leaves it running. See
+`test_meter_reset_preserves_alternation_history` and
+`test_switch_change_restarts_only_panel_checks` for the separate boundaries.
 
 The [monitor tests](../tests/test_monitor.py) exercise the cutoff for late
 polls and pause validation and reporting on a worker thread. The
@@ -230,6 +287,18 @@ warning went out. The observing engine measures continuous clearance of
 High Water and Lag alongside full recovery. Only the observer can supply
 that evidence to its partner. [Homeowner status](../core/homeowner_status.py)
 checks the combined advice when preparing a text and again before submission.
+
+Follow IN0 returning on the poll when a recovery text is due.
+`Engine.clearance_pending` compares the latest poll with the confirmed
+clearance under the engine lock. The confirmed inputs still own both
+five-minute intervals. The report copy withholds relief or marks the
+all-clear pending. The household deadline stays due. If the sender already
+prepared the text, its final guard can raise `DeferSubmission` under the same
+lock. [Outgoing](../core/sms_queues.py) keeps that recipient in the existing
+queue without an attempt or a new expiry. A confirmed return supersedes
+the recovery. See [PendingWaterReturn and PendingRelay](../tests/test_high_water_return.py)
+for the thread and relay checks and the [fixture trials](../bench-fixture/experiments/README.md#recovery-at-the-text-deadline)
+for both input maps.
 
 [HouseholdNotifications](../core/household_notifications.py) holds alarm names
 and elapsed-time deadlines under the engine lock. It runs once per poll after
@@ -527,11 +596,19 @@ starting with `monitor_`, even with a valid service cookie.
 
 ## Consistent Text and Web Evidence
 
-Requested STATUS, public web status and service Overview share HomeownerStatus
-freshness, timeout and advice. Diagnostic tables and septic observations retain
-their separate scopes. Renderers consume facts; diagnosis and permissions remain
-operational. Queued replies revalidate before submission/retry. Detailed STATUS DETAILS
-requests source-rendered peer diagnostics rather than reconstructing them remotely.
+Text STATUS, public web status and service Overview use
+[HomeownerStatus](../core/homeowner_status.py). Under the engine lock,
+`request` and `request_web` use the latest confirmed local snapshot.
+Only a partner check can keep a request pending. `_peer_ready` checks for
+a new partner report. `status_advice` checks both stations' reading ages,
+availability and warnings. The sender checks the advice again before
+each attempt. STATUS DETAILS requests diagnostics from the partner.
+
+Trace a standalone request between two High Water polls in the
+[input tests](../tests/test_input_confirmation.py). The request cannot advance
+the filter. The [paired test](../tests/test_homeowner_experience.py) completes
+the exchange without another local poll. The [delivery tests](../tests/test_status_delivery.py)
+check that a new warning can cancel a queued healthy reply.
 
 Static forms refresh on entry/request; visible live views poll existing results
 without forcing a Modbus transaction. Hidden simulator apps suspend polling.
