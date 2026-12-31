@@ -20,10 +20,20 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from core.configuration import merge
 from core.monitoring_engine import Engine
-from core.sms_text import ALARM_TEXT, HIGH_FELL, HIGH_RECOVERING, LIMIT_WATER_USE, STOP_WATER_USE
+from core.sms_text import (
+    ALARM_TEXT,
+    HIGH_FELL,
+    HIGH_RECOVERING,
+    LIMIT_WATER_USE,
+    REQUEST_PROGRESS,
+    STOP_WATER_USE,
+)
 from targets.simulator.exchange_view import corrupt_text
 from targets.simulator.scheduler import Schedule
+from tests.status_expectations import BOTH_HEALTHY
 from tools.long_run_simulation import Clock, QuietEngine, ZONE
+
+OWNER = "+12065550101"
 
 
 # Construct only the real readable inputs for the selected panel profile.
@@ -65,6 +75,59 @@ def sand_alarm_record(pump, active):
         if active
         else sample("sand_filter")
     )
+
+
+def _count_household_part(totals: dict, role: str, text: str) -> None:
+    """Count household traffic separately from packets exchanged between monitors."""
+    totals["homeowner_messages"] += 1
+    if role == "sand_filter" and any(
+        advice in text
+        for advice in (
+            ALARM_TEXT["high_water"][1].splitlines()[0],
+            STOP_WATER_USE,
+            LIMIT_WATER_USE,
+            HIGH_FELL,
+            HIGH_RECOVERING,
+        )
+    ):
+        totals["fallback_parts"] += 1
+    if "communications unavailable" in text:
+        totals["failure_notice_parts"] += 1
+    if "communications restored" in text:
+        totals["restoration_notice_parts"] += 1
+
+
+def _healthy_report(text: str) -> bool:
+    """Require the heading and explicit reassurance about both stations, allowing recent history."""
+    return text.splitlines()[1:3] == ["NORMAL", "  " + BOTH_HEALTHY]
+
+
+def _final_status(engines, clock, tick, replies, issues) -> int | None:
+    """Check one subscriber request through the ordinary queues and the whole reply window."""
+    previous = [engine.station_link.remote for engine in engines]
+    start = clock.seconds
+    engines[0].receive_sms(OWNER, "STATUS")
+    for second in range(start + 1, start + 31):
+        tick(second)
+    for engine, cached in zip(engines, previous):
+        if engine.station_link.remote is None or engine.station_link.remote is cached:
+            issues.append(f"{engine.c['station_role']} did not refresh its partner readings")
+    if len(replies) != 1:
+        issues.append(f"Expected one final STATUS reply, received {len(replies)}")
+        return None
+    source, recipient, text, sent = replies[0]
+    if source != 0 or recipient != OWNER or not _healthy_report(text):
+        issues.append("Final STATUS did not deliver a healthy two-station reply to the requester")
+    return sent - start
+
+
+def _save_status(engine, destination: Path, issues: list[str]) -> None:
+    """Check each published report against the subscriber's expected final result."""
+    Engine.publish(engine)
+    report = engine.status_path.read_text()
+    destination.write_text(report)
+    if not _healthy_report(report):
+        issues.append(f"{engine.c['station_role']} final report did not confirm both stations")
 
 
 # Exercise years only on explicit invocation; short tests use the same scenario.
@@ -141,10 +204,11 @@ def run(output, days, seed=42, restart_days=365, start=date(2026, 1, 1), *, sche
                 )
             )
         engines = [QuietEngine(c, clock=clock) for c in configs]
-        engines[0].subscriptions.command("2065550101", "SUBSCRIBE Owner")
-        engines[0].subscriptions.command("2065550101", "UPDATES ON")
-        engines[0].subscriptions.set_administrator("+12065550101", True)
+        engines[0].subscriptions.command(OWNER, "SUBSCRIBE Owner")
+        engines[0].subscriptions.command(OWNER, "UPDATES ON")
+        engines[0].subscriptions.set_administrator(OWNER, True)
         records = [sample(r) for r in roles]
+        status_replies = None
 
         # Keep modem submission atomic and let the production queue choose its next message.
         def send_one(i):
@@ -153,22 +217,9 @@ def run(output, days, seed=42, restart_days=365, start=date(2026, 1, 1), *, sche
             # Deliver one ordinary queue submission, including faults at the boundary.
             def send(number, text, stamp):
                 if number != numbers[1 - i]:
-                    totals["homeowner_messages"] += 1
-                    if engine.c["station_role"] == "sand_filter" and any(
-                        advice in text
-                        for advice in (
-                            ALARM_TEXT["high_water"][1].splitlines()[0],
-                            STOP_WATER_USE,
-                            LIMIT_WATER_USE,
-                            HIGH_FELL,
-                            HIGH_RECOVERING,
-                        )
-                    ):
-                        totals["fallback_parts"] += 1
-                    if "communications unavailable" in text:
-                        totals["failure_notice_parts"] += 1
-                    if "communications restored" in text:
-                        totals["restoration_notice_parts"] += 1
+                    _count_household_part(totals, engine.c["station_role"], text)
+                    if status_replies is not None and REQUEST_PROGRESS not in text:
+                        status_replies.append((i, number, text, clock.seconds))
                     return "TEST_ONLY"
                 totals["packet_attempts"] += 1
                 if faults[i] == "blocked":
@@ -348,14 +399,16 @@ def run(output, days, seed=42, restart_days=365, start=date(2026, 1, 1), *, sche
             issues.append("Not all fault windows recovered")
         if days >= 7 and totals["fallback_parts"] == 0:
             issues.append("Expected septic-warning fallback was missing")
+        # Check the link after scoring every fault window, before taking the final reports.
+        status_replies = []
+        reply_seconds = _final_status(engines, clock, tick, status_replies, issues)
         for role, engine in zip(roles, engines):
             engine.checkpoint_counters(clock.time(), clock.seconds, shutdown=True)
             restored = QuietEngine(engine.c, clock=clock)
             for p, expected in counters[role].items():
                 if any(restored.s["pumps"][p][k] != v for k, v in expected.items()):
                     issues.append("Restored totals differ")
-            Engine.publish(engine)
-            (output / (role + "-status.txt")).write_text(engine.status_path.read_text())
+            _save_status(engine, output / (role + "-status.txt"), issues)
         result = {
             "passed": not issues,
             "issues": issues,
@@ -363,6 +416,7 @@ def run(output, days, seed=42, restart_days=365, start=date(2026, 1, 1), *, sche
             "seed": seed,
             "schedule_seed": schedule.seed,
             "pump_totals": counters,
+            "final_status_seconds": reply_seconds,
             **totals,
             "elapsed_real_seconds": round(time.perf_counter() - began, 2),
         }

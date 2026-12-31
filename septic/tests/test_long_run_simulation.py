@@ -7,6 +7,7 @@ import os
 import json
 import shutil
 import unittest
+from unittest.mock import patch
 from tests.status_expectations import BOTH_HEALTHY, LIFT_WEEKLY, LOCAL_HEALTHY
 from tools.long_run_simulation import run
 from targets.simulator.scheduler import Schedule
@@ -127,9 +128,31 @@ class LongRunSimulationTests(unittest.TestCase):
             for pump in result["pump_totals"].values():
                 self.assertGreater(pump["starts"], 0)
 
+    def check_lift_alarm(self, h: LiftStationHarness, first_high: int) -> None:
+        """Check both confirmation edges and the earliest permitted recovery poll."""
+        from core.sms_text import RECOVERED, ALARM_TEXT
+
+        h.delivered.clear()
+        h.tick(first_high, HIGH_WATER)
+        self.assertNotIn("high_water", h.lift.s["alarms"])
+        self.assertFalse(any("STOP WATER USE" in text for _, text, _ in h.delivered))
+        h.tick(first_high + 1, HIGH_WATER)
+        warning = "STOP WATER USE\n  " + ALARM_TEXT["high_water"][1].splitlines()[0]
+        self.assertCountEqual(
+            [number for number, text, _ in h.delivered if warning in text], [OWNER, OTHER]
+        )
+        # Two normal polls establish clearance. Allow five minutes and one more to settle.
+        confirmed = first_high + 3
+        due = confirmed + 300 + 60
+        for second in range(first_high + 2, due):
+            h.tick(second)
+        self.assertFalse(any(RECOVERED in text for _, text, _ in h.delivered))
+        h.tick(due)
+        self.assertNotIn("high_water", h.lift.s["alarms"])
+
     # Visit each Wednesday deadline and use uninterrupted samples for every alarm recovery.
     def exercise_lift_only(self, h, weeks, alarm_weeks):
-        from core.sms_text import RECOVERED, ALARM_TEXT
+        from core.sms_text import RECOVERED
         from tools.long_run_simulation import ZONE
 
         h.tick(0)
@@ -143,6 +166,9 @@ class LongRunSimulationTests(unittest.TestCase):
             if week and week % 8 == 0:
                 h.restart()
             h.delivered.clear()
+            # A week-long jump breaks confirmation. Reestablish readings before 10 AM.
+            h.tick(second - 2)
+            h.tick(second - 1)
             h.tick(second)
             h.tick(second + 1)
             check_ins = [
@@ -155,17 +181,7 @@ class LongRunSimulationTests(unittest.TestCase):
             self.assertIn(LIFT_WEEKLY, check_ins[0][1])
             self.assertNotIn("Sand Filter", check_ins[0][1])
             if week in alarm_weeks:
-                h.tick(second + 2, HIGH_WATER)
-                self.assertCountEqual(
-                    [
-                        number
-                        for number, text, _ in h.delivered
-                        if ALARM_TEXT["high_water"][1].splitlines()[0] in text
-                    ],
-                    [OWNER, OTHER],
-                )
-                for elapsed in range(3, 304):
-                    h.tick(second + elapsed)
+                self.check_lift_alarm(h, second + 2)
                 self.assertCountEqual(
                     [
                         number
@@ -230,7 +246,7 @@ class LongRunSimulationTests(unittest.TestCase):
 
     # A saved but silent peer cannot make the Lift Station lose its local audience.
     def test_lift_station_with_an_unreachable_peer_keeps_serving_over_six_weeks(self):
-        from core.sms_text import ALARM_TEXT
+        from core.sms_text import RECOVERED
         from tools.long_run_simulation import ZONE
 
         with tempfile.TemporaryDirectory(dir="/dev/shm") as directory:
@@ -246,9 +262,9 @@ class LongRunSimulationTests(unittest.TestCase):
                 if day in (14, 28):
                     h.restart()
                 h.delivered.clear()
-                # Visit the scheduled request and the peer timeout/retry deadlines.
-                for offset in (0, 1, 30, 60, 90, 120):
-                    h.tick(second + offset)
+                # Keep local readings fresh throughout the scheduled request and peer retries.
+                for when in range(max(0, second - 2), second + 121):
+                    h.tick(when)
                 weekly = [
                     (number, message)
                     for number, message, _ in h.delivered
@@ -261,19 +277,11 @@ class LongRunSimulationTests(unittest.TestCase):
                 else:
                     self.assertFalse(weekly, due)
                 if day in (0, 21, 41):
-                    h.delivered.clear()
-                    h.tick(second + 121, HIGH_WATER)
-                    self.assertCountEqual(
-                        [
-                            number
-                            for number, text, _ in h.delivered
-                            if ALARM_TEXT["high_water"][1].splitlines()[0] in text
-                        ],
-                        [OWNER, OTHER],
-                    )
-                    for elapsed in range(122, 460):
-                        h.tick(second + elapsed)
-                    self.assertNotIn("high_water", h.lift.s["alarms"])
+                    self.check_lift_alarm(h, second + 121)
+                    # Allow the recovery's partner check to time out before the next day.
+                    for _ in range(31):
+                        h.tick(h.clock.seconds + 1)
+                    self.assertFalse(any(RECOVERED in text for _, text, _ in h.delivered))
                 self.assertEqual(h.lift.subscriptions.cached_records(), expected)
                 self.assertFalse(h.lift.subscriptions.read_only)
             self.assertTrue(h.lift.station_link.outage_notified)
@@ -294,6 +302,21 @@ class LongRunSimulationTests(unittest.TestCase):
             self.assertGreater(result["fallback_parts"], 0)
             self.assertEqual(result["failure_notice_parts"], 0)
             self.assertEqual(result["restoration_notice_parts"], 0)
+            self.assertLessEqual(result["final_status_seconds"], 30)
+            for station in ("lakeside", "sand_filter"):
+                report = Path(directory) / "paired" / f"{station}-status.txt"
+                self.assertIn(f"\nNORMAL\n  {BOTH_HEALTHY}", report.read_text())
+
+    def test_paired_missing_final_status_fails(self) -> None:
+        """A working link alone cannot stand in for a reply delivered to a subscriber."""
+        from core.homeowner_status import HomeownerStatus
+        from tools.paired_long_run_simulation import run as paired_run
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(HomeownerStatus, "request"):
+            result = paired_run(Path(directory) / "no-reply", days=1, schedule=Schedule(42))
+            self.assertFalse(result["passed"])
+            self.assertIsNone(result["final_status_seconds"])
+            self.assertIn("Expected one final STATUS reply, received 0", result["issues"])
 
     # Explicit opt-in only; never selected by normal unittest discovery.
     def scenario_two_year_paired_faults(self):

@@ -51,6 +51,16 @@ class PairClock:
 
 
 class DisplayEngine(Engine):
+    def _prepare_enrollment(self) -> None:
+        """Use the last unevaluated setup acquisition as the first of two paused polls."""
+        with self.lock:
+            record = self.control.actual_record
+            if record is None or self.control.last_read["monotonic"] != self.clock.monotonic():
+                return
+            inputs = self._validated_inputs(record)
+            if inputs is not None:
+                self._confirm_inputs(inputs)
+
     # Throttle only simulator presentation writes; every core observation still executes.
     def publish(self, force=False):
         now = time.monotonic()
@@ -314,6 +324,7 @@ class Station(adapter.SimulatorHost):
                 if schedule["checked_date"] and schedule["checked_date"] > today:
                     schedule["checked_date"] = None
                 self.session = RuntimeSession(self.engine, self.path, self.receive)
+                self.engine.control.on_first_activation = self._sample_after_enrollment
                 self.incoming = self.session.incoming
                 self.started_at = self.clock.monotonic()
                 self.engine.system_information.collector = self.collect_observations
@@ -365,6 +376,15 @@ class Station(adapter.SimulatorHost):
         return self.generator.activity_sample(
             self.acquire() if acquired is None else acquired, self.clock.time(), state
         )
+
+    def _sample_after_enrollment(self, state: dict | None = None) -> None:
+        """Finish setup with a fresh local poll before the welcome or connection report."""
+        with self.power_lock:
+            if state is None:
+                state = read_control(self.c)
+            if state["rate"] == 0 and not self.external_inputs:
+                self.engine._prepare_enrollment()
+            self.sample(state)
 
     # Evaluate a normal physical observation, including scheduled visits.
     def sample(self, state, acquired=None, *, external: dict | None = None):
@@ -504,22 +524,28 @@ class Station(adapter.SimulatorHost):
                 action, data or {}, engine.control.csrf if csrf is None else csrf
             )
 
+    def _change_runtime(self, action, data, csrf):
+        """Keep activation and its first poll together under the clock and station locks."""
+        with self.clock.lock, self.power_lock:
+            if self.engine is None:
+                raise ValueError("Monitor power is OFF")
+            if self.runtime_requests:
+                raise ValueError("Monitor is busy; retry the change")
+            if action == "configure_new_monitor":
+                return self.configure_new_monitor(data, csrf)
+            if action == "monitor_first":
+                return self.engine.control.handle(action, data, csrf)
+            if data != {"operation": "restart"}:
+                raise ValueError("Only monitoring restart is supported here")
+            self.engine.control.handle("diagnostics", {}, csrf)
+            self.cut_power(power_removed=False)
+            self.tick()
+            return {"passed": True, "report": "Monitoring restarted"}
+
     # Preserve separately authenticated browser semantics from the common interface.
     def web_admin(self, action, data=None, csrf=None):
-        if action in ("configure_new_monitor", "lifecycle"):
-            with self.clock.lock, self.power_lock:
-                if self.engine is None:
-                    raise ValueError("Monitor power is OFF")
-                if self.runtime_requests:
-                    raise ValueError("Monitor is busy; retry the change")
-                if action == "configure_new_monitor":
-                    return self.configure_new_monitor(data, csrf)
-                if data != {"operation": "restart"}:
-                    raise ValueError("Only monitoring restart is supported here")
-                self.engine.control.handle("diagnostics", {}, csrf)
-                self.cut_power(power_removed=False)
-                self.tick()
-                return {"passed": True, "report": "Monitoring restarted"}
+        if action in ("configure_new_monitor", "monitor_first", "lifecycle"):
+            return self._change_runtime(action, data, csrf)
         if self.engine is None:
             return super().web_admin(action, data, csrf)
         with self.runtime_request() as engine:
@@ -555,7 +581,7 @@ class Station(adapter.SimulatorHost):
                             self.clock.pairing_review = None
                         return result
             result = engine.control.handle(action, data or {}, csrf)
-            if action in ("monitor_first", "plumber"):
+            if action == "plumber":
                 with self.clock.lock:
                     if self.engine is engine:
                         self.sample(read_control(self.c))
@@ -939,7 +965,7 @@ class Pair:
                             and not engine.c.get("setup_pending")
                             and station.engine is engine
                         ):
-                            station.sample(state or read_control(station.c))
+                            station._sample_after_enrollment(state or read_control(station.c))
                     if job in ("progress", "service"):
                         engine.messaging_progress()
                     if job in ("send", "service"):

@@ -508,6 +508,112 @@ class IntroductionTests(unittest.TestCase):
         self.assertFalse(preference.exists())
         self.assertEqual(load(paths[0])["web"]["port"], 19084)
 
+    def _install_paused(self, index):
+        """Use the handset's numbered setup path, which leaves enrollment pending."""
+        self.session.change_installation(index, {"installed": True, "confirmed": True})
+        station = self.session.active.stations[index]
+        station.web_admin(
+            "configure_new_monitor",
+            {"role": station.physical_profile, "station_number": station.c["station_number"]},
+            station.engine.control.csrf,
+        )
+        self.assertTrue(station.engine.c["setup_pending"])
+        return station
+
+    def test_paused_connection_report(self):
+        """Check the original connection text before a later poll or STATUS can hide a gap."""
+        pair = self.session.active
+        update_control(pair.stations[0].c, {"paused": True})
+        pair.advance()
+        before = pair.clock.wall, pair.clock.mono
+        for first in (0, 1):
+            with self.subTest(first=first):
+                for index in (0, 1):
+                    self.session.change_installation(index, {"installed": False, "confirmed": True})
+                old = self._install_paused(first)
+                old.web_admin(
+                    "monitor_first",
+                    {"name": "Alice", "number": PHONE, "site_name": "Cedar Bay"},
+                    old.engine.control.csrf,
+                )
+                pair.advance()
+                welcome = [row["message"] for row in old.phone_snapshot()["messages"]]
+                self.assertTrue(
+                    any(f"Everything looks good at {old.c['system_name']}." in m for m in welcome),
+                    welcome,
+                )
+                new = self._install_paused(1 - first)
+                setup = new.engine.monitor_setup
+                setup.begin(old.c["station_number"], True)
+                pair.advance()
+                self.assertFalse(new.engine.current_sample_valid)
+                self.assertFalse(new.engine.s["alarms"])
+                approval = setup.view()["approval"]
+                self.assertTrue(approval)
+                old.submit(PHONE, "MONITOR APPROVE " + approval)
+                pair.drain()
+                messages = [
+                    row["message"]
+                    for station in pair.stations
+                    for row in station.phone_snapshot()["messages"]
+                ]
+                texts = [m for m in messages if "monitors are connected." in m]
+                self.assertEqual(len(texts), 1, texts)
+                self.assertIn("Everything looks good at both stations.", texts[0])
+                self.assertFalse([m for m in messages if "MONITOR PROBLEM" in m])
+                self.assertEqual((pair.clock.wall, pair.clock.mono), before)
+
+    def test_enrollment_requires_matching_fresh_reads(self):
+        """A setup poll alone cannot supply good readings or confirm a changed input."""
+        from targets.simulator.simulate import simulation_action
+
+        pair = self.session.active
+        update_control(pair.stations[0].c, {"paused": True, "occupancy_mode": "inputs"})
+        pair.advance()
+        for previous, current in (("fault", "normal"), ("normal", "fault"), ("normal", "high")):
+            with self.subTest(previous=previous, current=current):
+                self.session.change_installation(0, {"installed": False, "confirmed": True})
+                station = self._install_paused(0)
+                source = station.c["reader"]["input_file"]
+                simulation_action(source, scenario=previous)
+                pair.advance()
+                engine = station.engine
+                self.assertFalse(engine.confirmation.raw)
+                simulation_action(source, scenario=current)
+                engine.c.pop("setup_pending")
+                with patch.object(station, "acquire", wraps=station.acquire) as acquire:
+                    station._sample_after_enrollment(read_control(station.c))
+                    acquire.assert_called_once()
+                self.assertFalse(engine.current_sample_valid)
+                self.assertNotIn("high_water", engine.s["alarms"])
+                pair.advance()
+                self.assertEqual(engine.current_sample_valid, current != "fault")
+                self.assertEqual("high_water" in engine.s["alarms"], current == "high")
+
+    def test_setup_cannot_reuse_stale_or_fixture_inputs(self):
+        """Only a paused local acquisition at the same instant may start confirmation."""
+        pair = self.session.active
+        update_control(pair.stations[0].c, {"paused": True})
+        pair.advance()
+        for case in ("stale", "external", "running"):
+            with self.subTest(case=case):
+                self.session.change_installation(0, {"installed": False, "confirmed": True})
+                station = self._install_paused(0)
+                engine = station.engine
+                state = read_control(station.c)
+                self.assertIsNotNone(engine.control.actual_record)
+                if case == "stale":
+                    pair.clock.mono += 1
+                    pair.clock.wall += 1
+                elif case == "external":
+                    station.select_inputs(True)
+                else:
+                    state = dict(state, rate=1)
+                engine.c.pop("setup_pending")
+                station._sample_after_enrollment(state)
+                self.assertFalse(engine.current_sample_valid)
+                self.assertEqual(bool(engine.confirmation.raw), case != "external")
+
     # Sample a newly installed monitor without advancing the paused clock.
     def test_paused_monitor_installation(self):
         from targets.simulator.simulate import simulation_action

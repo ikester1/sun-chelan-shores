@@ -61,10 +61,13 @@ python3 run_tests.py --include-multi-year
   in 2027–2028, including leap day and the Pacific daylight-saving transitions.
   Checks include Wednesday updates, counters, annual clean restarts and zero peer
   traffic.
-- **Lift Station only, warnings and recovery.** The test visits 104 Wednesday
-  check-ins and samples each high-water recovery at one-second intervals. It
-  checks local warning delivery, qualified all-clears, subscriber settings and
-  pump totals through repeated restarts. Sand Filter stays unconfigured.
+- **Lift Station only, warnings and recovery.** Two one-second polls establish
+  local readings before each of 104 Wednesday check-ins. At each High Water
+  episode, the first reading must stay unconfirmed and the second must send
+  STOP to both subscribers. The test checks the first eligible all-clear
+  after five minutes of confirmed clearance and one minute of settling.
+  It also checks subscriber settings and pump totals through repeated
+  restarts. Sand Filter stays unconfigured.
 - **Paired stations.** The [paired communications scenario](#paired-scenario-with-communications-faults)
   exercises interruptions and recovery after both monitors are installed.
 
@@ -103,6 +106,13 @@ existing fault tests and future hardware tests for those separate concerns.
 ### Paired Scenario With Communications Faults
 
 [tools/paired_long_run_simulation.py](../../tools/paired_long_run_simulation.py) adds a two-monitor scenario. It uses the production engine, input rules, queues, receive validation, inter-monitor protocol, meters, subscription replication and counter snapshots. Only the clock, generated panel observations and transport boundary are substituted. It rotates through each one-way outage, both directions blocked, corrupted messages in either direction, and restored service. Active pump observations use one-second steps; unchanged idle periods visit service/message deadlines, calendar decisions and snapshot saves explicitly. Both stations restart at configured intervals and restored meters are checked.
+
+After the last fault window has been scored, the test subscriber sends
+`STATUS` to Lift Station. Both monitors must refresh their partner readings.
+The test checks for one healthy reply covering both stations within 30 seconds
+and checks both published station reports. The summary records the reply
+delay in `final_status_seconds`. An hourly exchange alone can leave the
+partner readings too old for reassurance.
 
 After explicit permission for this multi-year run, use `python3 tools/paired_long_run_simulation.py --days 3652 --output /tmp/septic-paired-ten-years` from `septic/`. The new output directory contains summary.json, daily.json and final status text for each station. The normal suite includes a seven-day version of this paired fault scenario.
 

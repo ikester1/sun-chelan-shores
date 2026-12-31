@@ -36,6 +36,13 @@ base.update(control_power_ok=True, auto_supply=True)
 results = {}
 
 
+def establish_standby(engine, clock):
+    """Give the monitor two independent normal polls before the first event or request."""
+    for clock.t in (-1, 0):
+        engine.step({"ok": True, "inputs": base.copy()})
+    assert engine.current_sample_valid
+
+
 # Count household deliveries through actual single-station rules and queues.
 def run(name, events, end):
     with tempfile.TemporaryDirectory(dir="/dev/shm") as d:
@@ -53,7 +60,7 @@ def run(name, events, end):
         e = Engine(c, clock=clock)
         for i, p in enumerate(phones):
             e.subscriptions.command(p, "SUBSCRIBE Owner" + str(i))
-        e.step({"ok": True, "inputs": base})
+        establish_standby(e, clock)
         e.startup_status_pending = False
         e.outbox.clear()
         log = []
@@ -84,38 +91,23 @@ def run(name, events, end):
         }
 
 
-run("one_second_input_gap", lambda t: None if t == 10 else {}, 20)
-run(
-    "one_second_high_water_blip",
-    lambda t: (
-        dict(
-            lead_request=True,
-            s1_request=True,
-            s2_request=True,
-            high_water=t == 10,
-            pump1_running=True,
-            pump2_running=True,
-        )
-        if t == 10
-        else {}
-    ),
-    330,
+high = dict(
+    lead_request=True,
+    s1_request=True,
+    s2_request=True,
+    high_water=True,
+    pump1_running=True,
+    pump2_running=True,
 )
+lead = dict(lead_request=True, s1_request=True, pump1_running=True)
+# Observe through the five-minute clearance interval and one minute of settling.
+run("one_second_input_gap", lambda t: None if t == 10 else {}, 20)
+run("one_second_high_water_blip", lambda t: high if t == 10 else {}, 400)
+run("five_minute_high_water_alone", lambda t: high if 10 <= t < 310 else {}, 700)
 run(
-    "five_minute_high_water_alone",
-    lambda t: (
-        dict(
-            lead_request=True,
-            s1_request=True,
-            s2_request=True,
-            high_water=True,
-            pump1_running=True,
-            pump2_running=True,
-        )
-        if 10 <= t < 310
-        else {}
-    ),
-    615,
+    "falling_before_full_clearance",
+    lambda t: high if 10 <= t < 20 else lead if 20 <= t < 420 else {},
+    800,
 )
 # Isolate alert/recovery cadence from pump/float diagnostics using the public alarm method.
 with tempfile.TemporaryDirectory(dir="/dev/shm") as d:
@@ -164,19 +156,14 @@ for pumping in (False, True):
     }
 run(
     "twelve_high_water_crossings",
-    lambda t: (
-        dict(
-            lead_request=True,
-            s1_request=True,
-            s2_request=True,
-            high_water=True,
-            pump1_running=True,
-            pump2_running=True,
-        )
-        if 10 <= t < 130 and t % 10 == 0
-        else {}
-    ),
-    440,
+    lambda t: high if 10 <= t < 130 and t % 10 == 0 else {},
+    500,
+)
+# Hold the pump indications steady to isolate repeated confirmed High Water.
+run(
+    "twelve_confirmed_high_water_returns",
+    lambda t: dict(high, high_water=t % 10 < 2) if 10 <= t < 130 else {},
+    500,
 )
 run(
     "three_hour_failure_no_pump_feedback",
@@ -185,7 +172,7 @@ run(
         if 10 <= t < 10810
         else {}
     ),
-    11115,
+    11200,
 )
 
 from core.sms_receive import prepare as prepare_incoming_sms
@@ -322,7 +309,7 @@ with tempfile.TemporaryDirectory(dir="/dev/shm") as d:
     e = Engine(c, clock=clock)
     for i, p in enumerate(phones):
         e.subscriptions.command(p, "SUBSCRIBE Owner" + str(i))
-    e.step({"ok": True, "inputs": base})
+    establish_standby(e, clock)
     e.outbox.clear()
     e.receive_sms(phones[0], "STATUS")
     idle = dict.fromkeys(names_for(c), False)
@@ -416,35 +403,50 @@ for scenario in (
             "scope": "Fixed virtual-second trace; four phones, private durable files, actual engine and queues; ten starts means first start plus nine abrupt restarts.",
         }
 
-# Current requirements include one coordination invitation and the separate
-# high-water-falling notice before the final five-minute recovery.
+# Use the second matching reading as time zero for each recovery. Direct alarm
+# traces bypass input confirmation, but cannot authorize an all-clear.
+stop = "STOP WATER USE"
+limit = "LIMIT WATER USE"
 expected = {
-    "one_second_input_gap": 0,
-    "one_second_high_water_blip": 4,
-    "five_minute_high_water_alone": 4,
-    "twelve_high_water_crossings": 4,
-    "three_hour_failure_no_pump_feedback": 8,
-    "ten_rapid_alarm_starts": 2,
-    "ten_alarm_starts_over_hour": 4,
-    "ten_healthy_starts_over_hour": 0,
-    "overlapping_pump_and_high_water": 7,
+    "one_second_input_gap": [],
+    "one_second_high_water_blip": [],
+    "twelve_high_water_crossings": [],
+    "five_minute_high_water_alone": [(11, stop), (311 + 300 + 60, "NORMAL")],
+    "falling_before_full_clearance": [
+        (11, stop),
+        (21 + 300 + 60, limit),
+        (421 + 300 + 60, "NORMAL"),
+    ],
+    "twelve_confirmed_high_water_returns": [(t, stop) for t in range(11, 122, 10)]
+    + [(131 + 300 + 60, "NORMAL")],
+    "three_hour_failure_no_pump_feedback": [(t, stop) for t in (11, 911, 2711, 6311, 9911)]
+    + [(10811 + 300 + 60, "SERVICE NEEDED")],
+    "three_hour_high_water_cadence": [(t, stop) for t in (0, 900, 2700, 6300, 9900)],
+    # A restart before every poll never establishes two consecutive readings.
+    "ten_rapid_alarm_starts": [],
+    "ten_alarm_starts_over_hour": [(1, stop), (901, stop), (2701, stop)],
+    "ten_healthy_starts_over_hour": [],
+    "overlapping_pump_and_high_water": [(30, limit)]
+    + [(t, stop) for t in (600, 1500, 3300, 6900, 10500)],
 }
-for name in (
-    "one_second_high_water_blip",
-    "five_minute_high_water_alone",
-    "twelve_high_water_crossings",
-):
-    texts = [row["text"] for row in results[name]["messages"]]
-    assert all("HANDLING" not in text for text in texts)
-    assert sum("resume normal water use" in text for text in texts) == 1
-    assert sum("dropped below the high-water alarm level" in text for text in texts) == 1
+for name, timeline in expected.items():
+    messages = results[name]["messages"]
+    actual = [(row["t"], row["text"].splitlines()[1]) for row in messages]
+    assert actual == timeline, (name, timeline, actual)
+    assert all("HANDLING" not in row["text"] for row in messages), name
+    for row, (_, heading) in zip(messages, timeline):
+        recovery = heading in ("NORMAL", "SERVICE NEEDED")
+        assert ("resume normal water use" in row["text"]) == recovery, (name, row)
+falling = results["falling_before_full_clearance"]["messages"][1]["text"]
+assert "only for essentials" in falling and "laundry" in falling
+assert "check the pumps" in results["three_hour_failure_no_pump_feedback"]["messages"][-1]["text"]
 assert results["healthy_arrival_STATUS"]["requested_replies"] == 1
 assert results["healthy_arrival_STATUS"]["other_people"] == 0
-print("Observed counts:", {name: results[name]["per_person"] for name in expected}, flush=True)
-for name, count in expected.items():
-    assert results[name]["per_person"] == count, (name, results[name])
-assert results["november_daily_pumping"]["status_on_per_person"] == 5
-assert results["november_idle"]["status_on_per_person"] == 5
+assert "\nNORMAL\n" in results["healthy_arrival_STATUS"]["reply"]
+for name in ("november_daily_pumping", "november_idle"):
+    assert results[name]["dates"] == [
+        f"2026-11-{day:02d}T10:00:00-08:00" for day in (4, 11, 18, 25)
+    ], (name, results[name])
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--output", type=Path, default=root / "build/homeowner-message-counts.json")
 args = parser.parse_args()

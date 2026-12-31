@@ -92,6 +92,7 @@ class Control:
         self.last_read = None
         self.last_good_acquisition_mono = None
         self.actual_record = None
+        self.on_first_activation: Optional[Callable[[], None]] = None
         engine.monitor_setup.config_path = self.config_path
         with configuration.transaction(self.config_path):
             self.saved_config = configuration.load(
@@ -264,6 +265,9 @@ class Control:
                     engine.c["site_name"] = saved["site_name"]
                     engine.c.pop("setup_pending", None)
                     engine.c["commissioning_enabled"] = True
+            # A scheduler that owns acquisition can finish activation before the welcome.
+            if self.on_first_activation is not None:
+                self.on_first_activation()
             if added:
                 engine.homeowner.request(number, brief=True)
             engine.send_administrator_notices()
