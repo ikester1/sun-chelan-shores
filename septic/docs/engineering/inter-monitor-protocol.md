@@ -44,6 +44,8 @@ No remote shell commands, arbitrary relay recipients or general RPC framework.
   revision replaces capability advertisements. Unknown revisions are rejected.
 - Status/ack with STATUS DETAILS or LOG operation: local-only report request/reply. The caller
   appends the returned report to its own report. Responders never fetch again.
+- Status/ack with [STATUS CLEAR](#system-wide-status-clear) requests one
+  independent review at the other station. The initiating station combines both results.
 - Event/ack: source-rendered notification relay, with audience, urgency, family,
   boot/sequence order. Subscriber notices include the current compact operational
   snapshot so the receiver cannot base water-use advice on older normal readings.
@@ -239,6 +241,21 @@ receives the existing busy response. The 30-second deadline and progress notice
 are shared with STATUS DETAILS. A diagnostic timeout does not announce a communication
 outage or create a trouble episode. No protocol field, ordinal, background
 exchange or history replication is added.
+
+### System-wide STATUS CLEAR
+
+Either monitor can initiate `status:clear`. The status request carries the
+administrator's normalized number in `text`. The responder verifies that number
+against its own list. It returns its review or permission denial in the matching
+acknowledgment's `text`. It never forwards this request or erases LOG history.
+Reuse the completed transfer's reply for duplicates.
+
+The initiator keeps the original local result and names both stations in one
+private reply. Use the same 30-second report deadline and progress notice as LOG.
+A disabled partner, unavailable transfer slot, pairing change, mismatched
+operation or missing reply leaves the partner result unconfirmed. An older build
+may ignore this operation. Advise a manual retry. Never treat a report as evidence
+of water-level recovery. See [administrator review](../requirements/requirements.md#administrator-review-of-pump-warnings).
 
 ## Aggregate Protocol Guidance
 

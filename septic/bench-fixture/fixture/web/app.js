@@ -4,18 +4,18 @@ const sand=document.body.classList.contains("sand");
 const stationId=sand?"sandfilter":"lakeside";
 const stationFormat=sand?"sandfilter-plan-v1":"lakeside-plan-v2";
 const parts = {
-  pump1:"Pump 1", pump2:"Pump 2", power:"Station power", high:"High Water float",
+  pump1:"Pump 1", pump2:"Pump 2", power:"Panel power", high:"High Water float",
   lag:"Lag float", lead:"Lead float", stop:"Stop float", ro:"Redundant Off float",
   switch1:"Pump 1 switch", switch2:"Pump 2 switch", cs1:"Current switch 1", cs2:"Current switch 2",
-  timer:sand?"Primary timer":"Timer", alternator:"Alternating relay", r1:sand?"R1 relay":"R1 plug",
-  ir3:"IR3 relay", ir4:"IR4 relay", r2:"R2 relay", r3:"R3 hold",
-  cb4:"Well trip supply (CB4)", tr1:"Lag delay (TR1)", tr2:"Lag run (TR2)", contactor1:"Contactor 1", contactor2:"Contactor 2"
+  timer:sand?"Primary timer":"Timer", alternator:"Pump selector", r1:sand?"Normal pump supply":"Control power plug",
+  ir3:"Timer supply", ir4:"Low water cutoff", r2:"High water pump supply", r3:"Lead hold",
+  cb4:"Well shutoff supply", tr1:"Lag delay", tr2:"Lag run timer", contactor1:"Pump 1 starter", contactor2:"Pump 2 starter"
 };
 const failures = {
   no_start:"Fails to start", no_flow:"Runs without flow", off:"OFF", man:"MAN",
   wet:"Stuck wet", dry:"Stuck dry", open:"Stuck open", closed:"Stuck closed",
   stuck:"Stops alternating", a:"Locked on A", b:"Locked on B", absent:"Removed",
-  open13:"Open 1–3", open68:"Open 6–8"
+  open13:"Unused link open", open68:sand?"Stuck open":"Power link open"
 };
 const starts = {call:"Next pump call", now:"Now", after:"After", at:"At time"};
 const fresh = () => ({part:"pump1",fault:"no_start",when:"call",value:0,duration:600});
@@ -38,7 +38,12 @@ function hms(n) {
   const days=n>=DAY?Math.floor(n%WEEK/DAY)+"d ":"";
   return weeks+days+[Math.floor(n%DAY/3600),Math.floor(n/60)%60,n%60].map(pad).join(":");
 }
-const hex = n => "0x"+n.toString(16).toUpperCase().padStart(3,"0");
+// These are requested signals. The fixture cannot see the input module's lights.
+function expectedLights(word) {
+  const on=[];
+  for(let i=0;i<12;i++) if(word&(1<<i)) on.push("IN"+i);
+  return "Expected lights · "+(on.join(", ")||"All off");
+}
 const title = s => s.charAt(0).toUpperCase()+s.slice(1);
 const reason = r => r.part==="inflow"?"Pause inflow · 4 homes":parts[r.part]+" · "+failures[r.fault];
 const inflowOn = () => live.mode!=="standby";
@@ -126,9 +131,9 @@ function timing(row,refresh) {
   if (row.when==="after") box.append(labeled("Delay",spanInput("Delay",row.value,v=>row.value=v)));
   if (row.when==="at") {
     const at=element("input");
-    at.type="time"; at.setAttribute("aria-label","Station time"); at.value=hms(row.value).slice(0,5);
+    at.type="time"; at.setAttribute("aria-label","Simulation time"); at.value=hms(row.value).slice(0,5);
     at.oninput=()=>row.value=at.value ? at.valueAsNumber/1000 : -1;
-    box.append(labeled("Station time",at));
+    box.append(labeled("Simulation time",at));
   }
   return box;
 }
@@ -195,7 +200,7 @@ function planControls() {
     editing?info[choice]+" Returns to "+after+" afterward.":"Saved with this experiment.";
   $("tip").hidden=!n;
   showPlanState(n,running);
-  $("tip").textContent="“After” counts from the start of the experiment. “At time” uses the next occurrence on the station clock. “Next pump call” waits for a new request to that pump. Choose “Until cleared” in Duration to end a failure yourself.";
+  $("tip").textContent="“After” counts from the start of the experiment. “At time” uses the next occurrence on the simulation clock. “Next pump call” waits for a new request to that pump. Choose “Until cleared” in Duration to end a failure yourself.";
 }
 // Starting enables the inlet. A later manual stop is separate from a timed pause.
 function showPlanState(n,running) {
@@ -212,9 +217,9 @@ function showPlanState(n,running) {
   $("planElapsed").textContent=editing?"":"Elapsed "+hms((live.plan.end??live.second)-live.plan.start);
   $("intro").classList.toggle("noFlow",running&&off);
   if (!n) {
-    let message=inflowOn()?"Four homes supply the station.":"Tap Inflow OFF to start water from four homes.";
+    let message=inflowOn()?"Water from four homes fills the tank.":"Tap Inflow OFF to start water from four homes.";
     if (live.speed===0) message+=" The fixture clock is paused.";
-    if (Object.keys(live.faults).length) message+=" Manual failures are still active. Clear them on Station.";
+    if (Object.keys(live.faults).length) message+=" Manual failures are still active. Clear them on Controls.";
     $("intro").textContent=message+" Choose Built-in plans for a 14-day trial or add your own steps.";
     return;
   }
@@ -281,7 +286,7 @@ function renderPlan() {
   const count=Object.keys(live.faults).length;
   const context=$("context");
   if (!context.childElementCount) context.append(element("strong"),element("span"),element("span"),element("span"),
-    button("View station",()=>navigate("station"),"plain accent"));
+    button("View controls",()=>navigate("station"),"plain accent"));
   const labels=["Wet well  "+live.level.toFixed(1)+" in","Pump 1 · "+motor(0),"Pump 2 · "+motor(1),
     count+" active "+(count===1?"failure":"failures")];
   labels.forEach((text,i)=>context.children[i].textContent=text);
@@ -301,7 +306,7 @@ function validate(rows) {
     if (!held&&(!Number.isInteger(r.duration)||r.duration<1||r.duration>live.max_span)) issue("Choose a duration from one second to thirteen weeks.");
     if (!Object.hasOwn(starts,r.when)||!Number.isInteger(r.value)) issue("Choose a start.");
     if (r.when==="after"&&(r.value<1||r.value>live.max_span)) issue("Choose a delay from one second to thirteen weeks.");
-    if (r.when==="at"&&(r.value<0||r.value>=86400||r.value%60)) issue("Choose a station time in hours and minutes.");
+    if (r.when==="at"&&(r.value<0||r.value>=86400||r.value%60)) issue("Enter the simulation time in hours and minutes.");
     if (r.when==="call"&&!r.part.startsWith("pump")) issue("Only pumps have calls.");
     if (["call","now"].includes(r.when)&&r.value!==0) issue("Remove the extra delay.");
   });
@@ -316,9 +321,9 @@ function download(name,object) {
 const library=$("planLibrary").textContent.trim();
 const plans=library.startsWith("{")?JSON.parse(library):null;
 const trials=sand?[
-  ["sandfilter-14-day","14-day trial","36 hours of normal use, then pump, Lag timer, float, relay and power failures. Start alongside Lakeside to overlap High Water."]
+  ["sandfilter-14-day","14-day trial","36 hours of normal use, then pump, Lag timer, float, control and power failures. Start alongside the Lift Station simulation to overlap High Water."]
 ]:[
-  ["lakeside-14-day","14-day trial","One day without failures, then pump, relay, float and power failures followed by recovery."],
+  ["lakeside-14-day","14-day trial","One day without failures, then pump, control, float and power failures followed by recovery."],
   ["lakeside-high-water-return","High Water test","8½ hours. Both pumps lose flow. High Water drops out for 90 seconds and returns."]
 ];
 function planName(rows) {
@@ -372,7 +377,7 @@ $("lastPlan").onclick=async()=>{
 };
 function loadPlan(plan) {
     if (plan?.format!==live.format && (sand || plan?.format!=="lakeside-plan-v1"))
-      throw Error("Choose a saved "+(sand?"Sand Filter":"Lakeside")+" plan.");
+      throw Error("Choose a saved "+(sand?"Sand Filter":"Lift Station")+" plan.");
     validate(plan.rows);
     if (live.plan.state==="running") throw Error("An experiment is running.");
     if (plan.format==="lakeside-plan-v1") {
@@ -453,7 +458,7 @@ function edit(i,added={...fresh(),when:"now"}) {
 }
 $("cancel").onclick=()=>{
   dialog("Cancel experiment?","Cancel experiment",()=>({op:"cancel"})).append(
-    element("p","Pending steps will be removed. Active experiment failures and inflow pauses will end. Manual controls and station operation will continue."));
+    element("p","Pending steps will be removed. Active experiment failures and inflow pauses will end. The simulation continues with your manual settings."));
 };
 $("failBtn").onclick=()=>failEquipment("pump1");
 function failEquipment(part, fault=live.choices[part][0]) {
@@ -473,30 +478,53 @@ function failEquipment(part, fault=live.choices[part][0]) {
 };
 $("setup").onclick=()=>{
   if (busy||offline||live?.appliance!=="Pico 2 W") return;
+  if (live.health.outputs!=="K.9") return networkSetup();
+  const box=dialog("Fixture settings","Close");
+  const test=element("button","Test Fixture"), setup=element("button","Wi-Fi and simulation");
+  test.id="testFixture";test.type=setup.type="button";
+  test.disabled=live.mode!=="standby"||live.plan.state==="running"||live.pending;
+  test.onclick=()=>{
+    $("dialog").close();
+    const ok=element("input");ok.type="checkbox";ok.id="testConfirmed";
+    const fields=dialog("Enter Service Test?","Enter Test Mode",()=>{
+      if(!ok.checked) throw Error("Confirm the monitor is stopped and the rear power adapter is unplugged.");
+      return {op:"service",confirm:true};
+    },"Cancel");
+    const label=element("label"," The test has ended, the monitor is stopped and the rear power adapter is unplugged.");
+    label.prepend(ok);
+    fields.append(element("p","The simulation will stop. All test signals start off. You can then check the numbered lights and keep your simulation choice, Wi-Fi and history."),
+      element("p","Keep the covers and guards in place. The browser cannot switch off the rear power adapter.","warn"),label);
+  };
+  setup.onclick=()=>{$("dialog").close();networkSetup();};
+  box.append(test,element("p",test.disabled?"End the experiment and turn inflow off before testing.":"Check the numbered lights on the input module.","hint"),
+    setup,element("p","Restart to change Wi-Fi or switch between Lift Station and Sand Filter.","hint"));
+};
+function networkSetup(){
   const running=live.plan.state==="running";
   const box=dialog("Restart in setup?",running?"Stop and restart":"Restart in setup",()=>({op:"setup",confirm:true}),"Cancel");
-  if (live.health.outputs==="K.9") box.append(element("p","Disconnect J1, the booster and DAS first. Outputs resume on restart.","warn"));
+  if (live.health.outputs==="K.9") box.append(element("p","Stop the monitor. Unplug the rear power adapter first, then unplug the input module (the unit with numbered lights). Leave the USB charger connected, the wiring in place and the box closed. Standby signals return on restart.","warn"));
   if (running) box.append(element("p","This ends the current experiment and turns inflow off.","warn"));
   else if (live.mode!=="standby") box.append(element("p","This turns inflow off.","warn"));
   if (exporting) box.append(element("p","Your download may stop.","warn"));
-  box.append(element("p",`To change Wi-Fi or switch stations, restart and join ${live.setup_ssid}.`));
+  box.append(element("p",`To change Wi-Fi or switch simulations, restart and join ${live.setup_ssid}.`));
 };
 $("help").onclick=()=>{
   const box=dialog("Quick start","Got it");
   for (const [name,info] of [
-    ...(live?.appliance==="Pico 2 W"?[["Reset and Setup","Tap the mountain icon to change Wi-Fi or stations. Restarting ends the experiment and turns inflow off."]]:[]),
+    ...(live?.appliance==="Pico 2 W"?[["Reset and Setup","Tap the mountain icon to change Wi-Fi or switch simulations. Restarting ends the experiment and turns inflow off."]]:[]),
+    ...(live?.appliance==="Pico 2 W"&&live.health.outputs==="K.9"?[["Test Fixture","Stop the monitor and unplug the rear power adapter. In standby, tap the mountain icon and choose Test Fixture to check the numbered lights. Return using the same bookmark."]]:[]),
     ["Inflow","Choose a rate, then tap Inflow OFF to start filling."],
-    ["Panel switches","Move either pump switch or the relay directly. This ends a timed setting on that control. Later steps still run."],
-    ["Try a failure","Tap a float or motor to add a fault. Tap again to clear it."],
+    ["Panel switches","Move either pump switch or the red pump selector. This ends a timed setting on that control. Later steps still run."],
+    ["Try a failure","Tap Fail now, choose the equipment and problem, then tap Apply failure. Tap Clear to end it."],
     ["Experiment","Choose Built-in plans, load a trial and tap Start experiment."],
     ...(sand?[["Sand Filter","Allow time for batches to reach the filter and drain."]]:[]),
     ...(live?.speeds?[
-      ["Clock","Pause and speed affect both stations and the linked simulator."],
+      ["Clock","Pause and speed affect both simulations and the linked simulator."],
       ["Cellphone","In the simulator, choose Use fixture, then New Cellphone."]]:
       [["History","Closing the page leaves the fixture running. Download the experiment before restarting."]])
   ]) { const p=element("p",info);p.prepend(element("strong",name),element("br"));box.append(p); }
   if (["/fixture/","/pico/","/fixture/sandfilter/","/pico/sandfilter/"].includes(location.pathname)) {
-    const other=element("a", live?.speeds?"Open real-time Pico trial ↗":"Open accelerated fixture ↗","accent");
+    const other=element("a", live?.speeds?"Open real-time software trial ↗":"Open accelerated fixture ↗","accent");
     other.href=(live?.speeds?"/pico/":"/fixture/")+(sand?"sandfilter/":"");
     other.target="_blank"; other.rel="noopener noreferrer";
     box.append(other,element("br"));
@@ -546,12 +574,19 @@ function buildPanel() {
   $("powerState").onclick=()=>send(live.faults.power?{op:"restore",part:"power"}:
     {op:"fail",part:"power",fault:"off",duration:0});
   $("relaySlot").innerHTML=StationParts.relay;
-  $("alternator").querySelector(".relay-title").textContent="ALTERNATING RELAY";
+  const selector=$("alternator");
+  selector.setAttribute("aria-label","Pump selector");
+  selector.querySelector(".relay-title").textContent="PUMP SELECTOR";
+  for (const light of selector.querySelectorAll("[data-led]")) light.title="Pump selector "+light.dataset.led;
+  const knob=selector.querySelector(".relay-knob");
+  knob.title="Move the red pump selector";
+  knob.setAttribute("aria-label",knob.title);
   for(const node of document.querySelectorAll("[data-alternator]")){
     const setting=node.dataset.alternator;
+    node.title="Set the pump selector to "+setting;
     node.onclick=()=>setPanel("alternator",setting.toLowerCase());
   }
-  $("alternator").querySelector(".relay-knob").onclick=()=>{
+  knob.onclick=()=>{
     const locked=panelPosition("alternator")!=="alternate";
     setPanel("alternator",locked?"alternate":live.selected.toLowerCase());
   };
@@ -632,7 +667,7 @@ function drawPanel(){
   const {faults,selected}=live, power=!faults.power;
   const feed=power&&(sand||!["absent","open68"].includes(faults.r1));
   $("powerState").classList.toggle("off",!power);
-  $("powerState").title="Station power "+(power?"ON":"OFF");
+  $("powerState").title="Panel power "+(power?"ON":"OFF");
   $("powerState").setAttribute("aria-label",$("powerState").title);
   $("powerText").textContent=power?"ON":"OFF";
   $("panelAlarm").classList.toggle("on",live.alarm);
@@ -649,7 +684,7 @@ function drawPanel(){
   } else {
     $("breakerState").textContent=live.well?"Tripped":"Available";
     if (live.choices.cb4) document.querySelector(".well-breaker strong").textContent=
-      (live.word&512)?"IN9 · Trip ON":"IN9 · Trip OFF";
+      (live.word&512)?"Well shutoff ON":"Well shutoff OFF";
     $("breakerState").className=live.well?"warn":"";
   }
   const mode=panelPosition("alternator").toUpperCase();
@@ -675,7 +710,7 @@ function drawPanel(){
     StationParts.drawMeter($("meter"+i),live.seconds[i-1],live.starts[i-1]);
   }
 }
-// Use the station clock. A paused page or missed refresh must never advance the timer.
+// Use the simulation clock. A paused page or missed refresh must never advance the timer.
 function drawCycle() {
   const {timer,selected,s1,s2,faults}=live;
   const supply=!faults.power && (sand||!["absent","open68"].includes(faults.r1));
@@ -697,7 +732,7 @@ function drawCycle() {
 
   let hint="The first dose starts when the Lead float rises.";
   if (!supply) hint="Control power is off. The timer has reset.";
-  else if (faults.ir3) hint="The open IR3 contact cuts power to the timer.";
+  else if (faults.ir3) hint="The timer has lost power.";
   else if (faults.timer && timer!==null) {
     $("timerLabel").textContent=dosing?"Timer ON left":"Timer OFF left";
     hint="Timer contact stuck "+faults.timer+". The timer keeps counting.";
@@ -808,11 +843,13 @@ function drawStation() {
 }
 function eventText(event) {
   if (event.kind==="Failure") return event.text.split(" ").map(k=>parts[k]||failures[k]||k).join(" · ");
-  if (event.kind==="Experiment"&&event.rows) {
+  if (event.kind==="Experiment") {
+    // Workstation events carry rows. The box sends a compact list of changed steps.
+    if (!event.rows) return event.text.replace(/\b\w+\b/g,k=>Object.hasOwn(parts,k)?parts[k]:k);
     const state=event.text.split(" · ")[0];
     return [state,...event.rows.map(r=>reason(r)+" · "+r.state)].join("\n");
   }
-  return event.text;
+  return event.text.replace("Operator set Alternating relay","Operator set pump selector");
 }
 // As on the simulator clock, drop smaller units. Keep long plans in days.
 function overviewTime(seconds) {
@@ -840,7 +877,7 @@ function historySummary() {
   const idle=plan.start==null, elapsed=(plan.end??live.second)-plan.start;
   const span=planDuration(plan);
   $("historyStatus").textContent=title(plan.state);
-  $("started").textContent=idle?"No experiment started since boot.":"Started · "+live.started_at;
+  $("started").textContent=idle?"No experiment started since startup.":"Started · "+live.started_at;
   $("elapsed").textContent=idle?"—":hms(elapsed);
   $("span").textContent=idle?"—":span==null?"Open-ended":hms(span);
   $("remaining").textContent=idle?"—":span==null?"Unknown":hms(Math.max(0,span-elapsed));
@@ -850,16 +887,16 @@ function historySummary() {
   $("logFree").textContent=health.flash_free_kib==null?"—":health.flash_free_kib+" KiB";
   const first=log.oldest;
   const stamp=first&&first[4]!=null?new Date(first[4]*1000).toLocaleString()+" (browser time)":
-    first?first[0]+" · "+hms(first[1])+" after boot · date unavailable":"";
-  $("oldest").textContent=log.indexing?"Counting earlier segments…":first?
+    first?first[0]+" · "+hms(first[1])+" after startup · date unavailable":"";
+  $("oldest").textContent=log.indexing?"Checking earlier events…":first?
     "Oldest event · "+first[2]+" · "+first[3]+" · "+stamp:"No retained events";
   if (log.damaged) $("oldest").textContent+=" · Damaged history detected";
 }
 function showEvents(data) {
   historyData=data;
   $("retention").textContent="Latest "+data.events.length+" of "+data.total+
-    (live.appliance?" events since boot · Newest first.":" events · Newest first. Download includes all retained events.");
-  const groups={Failures:["Failure","Experiment"],Station:["Station","Float","Clock"],DAS:["DAS"]};
+    (live.appliance?" events since startup · Newest first.":" events · Newest first. Download includes all retained events.");
+  const groups={Failures:["Failure","Experiment"],Controls:["Station","Float","Clock"],Signals:["DAS"]};
   const group=groups[$("filter").value];
   const list=document.createDocumentFragment();
   for (const event of data.events.slice().reverse()) {
@@ -869,9 +906,11 @@ function showEvents(data) {
       break;
     }
     const box=element("div",undefined,"event");
-    const text=eventText(event);
-    box.append(element("time",event.time),element("strong",event.kind,"accent"),
-      element("span",text),element("code",hex(event.word)),element("span",event.level.toFixed(1)+" in"));
+    const signals=event.kind==="DAS", lights=expectedLights(event.word);
+    const detail=element("span",signals?lights:eventText(event));
+    if(!signals) detail.append(element("small",lights));
+    box.append(element("time",event.time),element("strong",signals?"Signals":event.kind==="Station"?"Controls":event.kind,"accent"),
+      detail,element("span",event.level.toFixed(1)+" in"));
     list.append(box);
   }
   if (!list.childNodes.length) list.append(element("p","No matching events yet."));
@@ -890,7 +929,7 @@ async function downloadLog(experiment) {
     const kind=experiment?"experiment":live.appliance?"appliance":"history";
     if (header?.station!==stationId||header.format!==stationId+"-"+kind+"-v1"||
         data.state?.format!==stationFormat)
-      throw Error("Station mismatch. No file saved. Reload the fixture and check its role.");
+      throw Error("Wrong simulation. No file saved. Reload and check for Lift Station or Sand Filter.");
     if (data.state.run!==live.run || (experiment&&data.state.plan.start!==live.plan.start))
       throw Error("Experiment changed. Review History and download again.");
     download(header.station+(experiment?"-experiment":"-history"),data);
@@ -911,7 +950,7 @@ function navigate(next) {
   document.querySelectorAll("nav button").forEach(b=>{
     if (b.dataset.page===next) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
   });
-  $("heading").textContent={station:"Station overview",experiment:"Experiment",history:sand?"Sand Filter history":"Lakeside history"}[next];
+  $("heading").textContent={station:"Tank and pumps",experiment:"Experiment",history:sand?"Sand Filter history":"Lift Station history"}[next];
   notice("");window.scrollTo(0,0);
   if (live) render(live);
 }
@@ -937,8 +976,8 @@ function showPace(data) {
 }
 function render(data) {
   if (data.format!==stationFormat) {
-    $("offline").textContent="Station changed. Reload this page to see the current station.";
-    throw Error("Station changed");
+    $("offline").textContent="Simulation changed. Reload this page to see the new controls.";
+    throw Error("Simulation changed");
   }
   const restarted=live&&data.run!==live.run;
   if (restarted) {
@@ -962,29 +1001,25 @@ function render(data) {
   $("stamp").textContent=live.time;
   $("runElapsed").textContent="Elapsed "+duration(live.second,false);
   if (!live.speeds) {
-    $("target").textContent=live.appliance;
-    document.title=(sand?"Sand Filter":"Lakeside")+" · "+live.appliance;
+    const device=live.appliance==="Pico trial"?"Software trial":"Test fixture";
+    $("target").textContent=device;
+    document.title=(sand?"Sand Filter":"Lift Station")+" · "+device;
     $("device").hidden=false;
-    $("deviceMode").textContent=live.pending?"Applying change…":live.appliance+" · Real time";
+    $("deviceMode").textContent=live.pending?"Applying change…":device+" · Real time";
     $("clockLabel").textContent=live.synchronized?live.date:"Time unsynchronized";
     $("stamp").textContent=live.clock;
     const source=live.appliance==="Pico trial"?"Workstation clock":
       live.second-live.last_sync>3700?"Last sync "+duration(live.second-live.last_sync,false)+" ago":"Internet clock";
     $("source").textContent=live.synchronized?source+" · "+live.zone:"At time unavailable";
     const h=live.health;
-    if (live.appliance==="Pico 2 W") {
-      const busy=h.busy_pct==null?"…":h.busy_pct+"%";
-      const heap=h.free_min==null?"…":Math.floor(h.free_min/1024)+" KiB";
-      const flash=h.flash_free_kib==null?"…":h.flash_free_kib+" KiB";
-      $("resources").textContent=`Loop busy ${busy} · Min free RAM ${heap} · Free flash ${flash}`;
-    }
-    $("outputMode").textContent=h.outputs==="K.9"?"K.9 outputs enabled":"Outputs disconnected";
+    $("outputMode").textContent=h.outputs==="K.9"?"Fixture outputs enabled":"Outputs disconnected";
     $("health").hidden=false;
     $("health").classList.toggle("warn",h.storage_error||h.missed>0);
-    $("health").textContent=[h.reset,hex(live.word)+" commanded",h.missed+" missed readings",
-      "Largest delay "+h.worst_ms+" ms",h.free_min===null?"Checking memory":Math.floor(h.free_min/1024)+" KiB minimum free",
+    $("health").textContent=[expectedLights(live.word),h.missed+" missed readings",
+      "Largest delay "+h.worst_ms+" ms",h.busy_pct==null?"":"Processor use "+h.busy_pct+"%",
+      h.free_min==null?"Checking memory":Math.floor(h.free_min/1024)+" KiB minimum free memory",
       h.storage_error?"Storage error · download may be incomplete":"Storage OK",
-      live.last_sync===null?"Awaiting time sync":"Clock set "+duration(live.second-live.last_sync,false)+" ago"].join(" · ");
+      live.last_sync===null?"Awaiting time sync":"Clock set "+duration(live.second-live.last_sync,false)+" ago"].filter(Boolean).join(" · ");
   }
   if (live.speeds) {
     $("pacing").hidden=false;
@@ -1000,7 +1035,7 @@ function render(data) {
     $("pauseBtn").innerHTML=live.speed?icon("play")+"Running":icon("pause")+"Paused";
   }
   renderPlan();
-  if (restarted) notice("The fixture restarted. Check the current station before making changes.");
+  if (restarted) notice("The fixture restarted. Check for Lift Station or Sand Filter before making changes.");
   if (page==="station") drawStation();
   if (page==="history") historySummary();
   if (page==="history"&&!readingEvents&&historyData?.total!==live.history) {
@@ -1079,7 +1114,9 @@ function updateFields(keys,values) {
 
 async function readStation(previous) {
   if (!previous?.live_fields) return request("state");
-  return unpackReadings(previous,await request("live"));
+  const reading=await request("live");
+  if(reading.boot&&!reading.run) {location.reload();throw Error("Fixture entered test mode.");}
+  return unpackReadings(previous,reading);
 }
 
 // Only the fixture can supply a new reading. Reuse a plan only for the same run and definition.
@@ -1120,7 +1157,7 @@ function setupHandoff(confirmed) {
 }
 async function send(data,revision=live.revision) {
   if (busy||offline) return;
-  if (live.pending) return notice("Waiting for the next station reading. Try again in a second.");
+  if (live.pending) return notice("Waiting for the next simulation reading. Try again in a second.");
   clearTimeout(pollTimer);
   busy=true; $("speed").disabled=true; document.querySelector("main").inert=true; sequence++; notice(""); $("apply").disabled=true;
   try {
@@ -1134,6 +1171,13 @@ async function send(data,revision=live.revision) {
       if (data.op==="setup") return setupHandoff(false);
       throw error;
     }
+    if(result.service===true){
+      setupRun=live.run;
+      $("dialog").close();
+      connection(false);
+      $("offline").textContent="Restarting in Service Test. Keep the rear power adapter unplugged. Reopen this address if the page does not refresh.";
+      return;
+    }
     if (result.setup===true) return setupHandoff(true);
     if (data.op==="setup"&&result.error) {
       notice(result.error);
@@ -1143,7 +1187,9 @@ async function send(data,revision=live.revision) {
     if (data.op==="begin"&&result.plan?.state==="running"&&result.mode==="standby"&&!result.error)
       result=await request("control",{op:"inflow",paused:false,revision:result.revision});
     if (result.error) {
-      notice(result.error+(result.error.includes("fixture changed")&&$("dialog").open?" Close this form and reopen it.":""));
+      const message=result.error.replace(/^Restore (\w+) before changing its fault$/,(_,key)=>
+        "Clear the current failure for "+(parts[key]||"this equipment")+" first.");
+      notice(message+(result.error.includes("fixture changed")&&$("dialog").open?" Close this form and reopen it.":""));
       render(await request("state"));
     } else {
       $("dialog").close(); render(result);

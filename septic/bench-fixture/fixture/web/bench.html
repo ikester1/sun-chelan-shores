@@ -1,36 +1,75 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bench Test · K.9</title>
+<title>Fixture tests</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;padding:20px;max-width:900px;background:#edf4f2;color:#123237;font:17px/1.4 system-ui,sans-serif}
-header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1,h2,p{margin:0}h1{font-size:29px}h2{font-size:23px}small{font-weight:650;color:#476669}
-section{background:white;border-radius:18px;margin:15px 0;padding:20px;box-shadow:0 2px 5px #15373212}
-#live{background:#103c40;color:white}#live.active{background:#79440e}
-#state{font-size:25px;font-weight:700}#stop{background:#ad291f;color:white;min-width:180px}
-button,select{border:1px solid #9db8b4;font:inherit;font-weight:650;border-radius:11px;min-height:52px;padding:10px 15px;color:#124946;background:white;touch-action:manipulation}
-button{cursor:pointer}button:disabled,select:disabled{opacity:.48;cursor:default}
-button:enabled:active{filter:brightness(.85)}#run{background:#006957;color:white;flex:2}#next{flex:1}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:auto;padding:16px;max-width:850px;background:#eef4f2;color:#133739;font:17px/1.42 system-ui,sans-serif}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:22px}small{font-size:14px;font-weight:650;color:#446965}
+section,dialog{background:white;border:0;border-radius:17px;margin:14px 0;padding:18px;box-shadow:0 2px 5px #15373212}
+#live{background:#123c40;color:white;position:sticky;top:0;z-index:1}
+#live.active{background:#784313}#state{font-size:21px;font-weight:700}
+button,select{border:1px solid #91afa8;font:inherit;font-weight:650;border-radius:10px;min-height:48px;padding:9px 14px;color:#105148;background:white;touch-action:manipulation}
+button{cursor:pointer}button:disabled,select:disabled{opacity:.52;cursor:default}
+button:enabled:active{filter:brightness(.86)}
+.primary,nav [aria-pressed=true]{background:#006957;color:white;border-color:#006957}
+#stop{background:#b42318;color:white;border-color:#ffaaa0}
+#run,#advance,nav button{flex:1}
 #controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}select{width:100%;margin-top:5px}
-#guide{margin:19px 0;min-height:100px;border-left:4px solid #098275;padding-left:14px}
-#note{margin-top:10px;font-weight:600;color:#833b0b}#note:empty{display:none}
-footer{color:#6e3012}
-@media(max-width:630px){#controls{grid-template-columns:1fr}#stop{width:100%}body{padding:10px}}
+#guide{margin:17px 0;min-height:93px;border-left:4px solid #098275;padding-left:14px}
+#note,.warn,footer{color:#882d18}#note{font-weight:600;margin-top:10px}
+#face{background:#16292f;color:white;padding:11px 8px 16px;border-radius:12px;margin:12px 0;text-align:center}
+#lights{display:grid;grid-template-columns:repeat(8,1fr);gap:10px 0;margin-top:6px}
+#lights span{font:600 clamp(12px,2vw,16px) ui-monospace,monospace}
+#lights span:before{content:"";display:block;border:2px solid #9eafb2;background:#223a42;border-radius:50%;margin:0 auto 4px;width:15px;height:15px}
+#lights span.on:before{background:#ffc364;border-color:#ffe2a6;box-shadow:0 0 9px #ffb7468c}
+#face small{color:#cfdfdf}#expected{min-height:2.9em;margin-bottom:10px}
+#modebar{margin:14px 0}#mismatch{color:#9c311e}
+dialog{margin:auto;color:inherit;width:min(94%,490px);padding:22px}
+dialog::backdrop{background:#102a32a8}dialog p,#recovery p,dialog label{display:block;margin:12px 0}
+input{width:23px;height:23px;vertical-align:middle;accent-color:#006957}
+a{color:#006957;overflow-wrap:anywhere}
+@media(max-width:630px){#controls{grid-template-columns:1fr}#stop{width:100%}body{padding:9px}section{padding:12px}button{font-size:16px;padding:8px 10px}nav{gap:5px}#detail{font-size:14px}#lights span{font-size:11px}}
 </style><script src="/bench.js" defer></script></head>
 <body>
-<header><h1>Bench Test</h1><small>K.9</small></header>
+<header><h1 id="heading">Fixture tests</h1><small id="identity"></small></header>
 <section id="live" class="row"><div><div id="state" role="status">Connecting…</div>
 <div id="detail">Check the fixture before proceeding.</div></div>
-<button id="stop">STOP relays</button></section>
-<section><div id="controls">
+<button id="stop">Stop all test signals</button></section>
+<p id="note" role="alert"></p>
+<section id="recovery" hidden><h2>Service paused</h2>
+<p>The simulation is paused. Previous tests will not resume. Keep the monitor stopped and the covers and guards in place.</p>
+<button class="primary" id="resume">Continue testing</button></section>
+<section id="restart" hidden><h2>Restarting fixture</h2><p id="destination"></p></section>
+<div id="workspace" hidden>
+<nav aria-label="Test selection">
+<button id="manualTab">Individual tests</button><button id="dasTab">Check numbered lights</button></nav>
+<section id="manual"><div id="controls">
 <label>Check<select id="group" disabled>
 <option>Harness</option><option>LED current</option><option>Supply</option>
-<option>Dummy loads</option><option>DAS</option><option>Monitor</option><option>Lakeside sequence</option>
+<option>Dummy loads</option><option>Monitor inputs</option><option>Monitor</option><option>Lakeside sequence</option>
 </select></label>
-<label>Channel<select id="channel" disabled></select></label></div>
+<label>Monitor input<select id="channel" disabled></select></label></div>
 <div id="guide"><small id="count"></small><h2 id="title"></h2><p id="hint"></p></div>
-<div class="row"><button id="back" disabled>Back</button><button id="run" disabled>Run</button><button id="next" disabled>Next</button></div>
-<p id="note" role="alert"></p></section>
-<footer><strong>STOP cannot disconnect J1.</strong> Unplug and verify zero before moving clips.</footer>
+<div class="row"><button id="back" disabled>Back</button><button id="run" disabled class="primary">Run</button><button id="next" disabled>Next</button></div>
+</section>
+<section id="das" hidden>
+<div class="row"><h2 id="testTitle">Check numbered lights</h2><small id="progress"></small></div>
+<div id="face"><small>Expected input lights · Check PWR separately</small><div id="lights"></div></div>
+<p id="expected" role="status"></p>
+<div class="row"><button id="advance" class="primary">Start guided check</button>
+<button id="mismatch" hidden>Mismatch</button><button id="repeat" hidden>Repeat</button>
+<button id="walk">Sequential input test</button><button id="finish" hidden>End check</button></div>
+</section>
+</div>
+<div id="modebar" class="row" hidden><button id="wifi">Wi-Fi setup</button><button id="mode"></button></div>
+<footer><strong>Stop leaves the power on.</strong> The rear power adapter can start the high-voltage supply. Unplug it first, then all other power. Before touching wiring, follow “Where high voltage appears” in the guide to verify zero voltage.</footer>
+<dialog id="confirm"><form id="confirmForm">
+<h2 id="question"></h2><p id="warning"></p>
+<label id="choose">Simulation<select id="station"><option value="">Choose Lift Station or Sand Filter…</option><option value="lakeside">Lift Station (Lakeside)</option><option value="sandfilter">Sand Filter</option></select></label>
+<label><input type="checkbox" required id="agree"> <span id="ack"></span></label>
+<div class="row"><button type="button" id="cancel">Cancel</button><button class="primary" id="accept" disabled></button></div>
+</form></dialog>
 </body></html>

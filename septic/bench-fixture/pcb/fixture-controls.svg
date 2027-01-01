@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="608" viewBox="0 0 1200 608">
+  <title>Lift Station, inflow and failure controls</title>
+  <image x="0" y="0" width="658" height="608" xlink:href="output/station.png"/>
+  <g font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#076452">
+    <text x="705" y="48">Set the inflow</text>
+    <text x="705" y="280">Apply or clear a failure</text>
+  </g>
+  <image x="705" y="76" width="488" height="119" xlink:href="output/inflow.png"/>
+  <image x="705" y="308" width="488" height="280" xlink:href="output/failure.png"/>
+</svg>

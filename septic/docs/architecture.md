@@ -273,10 +273,17 @@ Physical acceptance is documented [separately](engineering/hardware-bring-up.md)
 
 ### Warning History
 
-The installation command gate and administrator check precede the engine
-lock for [STATUS CLEAR](requirements/requirements.md#administrator-review-of-pump-warnings).
-Under that lock, check one fresh local sample, retire reviewed episodes,
-invalidate old submission receipts and mark the existing LOG entries.
+For [STATUS CLEAR](requirements/requirements.md#administrator-review-of-pump-warnings),
+follow `Engine.clear_status` to [StationLink.request_status_clear](../core/station_link.py).
+The receiving monitor saves its own result with the pending report. Its partner
+handles [the request](engineering/inter-monitor-protocol.md#system-wide-status-clear)
+in `_receive_status_clear` and caches its reply for duplicates. A timeout returns
+the saved result without repeating the review. See [paired review tests](../tests/test_status_clear.py).
+
+On each monitor the installation command lock and subscriber transaction
+protect the administrator check. Under the engine lock, `Engine.review_status`
+checks one fresh local sample, retires reviewed episodes,
+invalidates old submission receipts and marks the existing LOG entries.
 The normal persistence worker saves episode changes. Water-use permission
 uses the same source and relay checks as automatic recovery. History-only
 web and meter operations never enter the review path.
@@ -398,7 +405,8 @@ lets the engine try a human command.
    is still being handled, so the duplicate needs no action.
 4. For a list, `_install_replica` holds the pairing lock while writing. For
    `LOG CLEAR`, `_receive_exchange` checks permission before taking the engine
-   lock. Both paths recheck the relationship under the engine lock before
+   lock. For `STATUS CLEAR`, follow the [warning review](#warning-history).
+   These paths recheck the relationship under the engine lock before
    replying. `_handle_ack` matches replies to pending requests.
 5. For a notice, `_receive_event` checks the order and `_queue_relay` supplies
    a check that runs at each send attempt. A delivery failure report takes a

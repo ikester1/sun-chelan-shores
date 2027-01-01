@@ -4,20 +4,27 @@ from hashlib import sha256
 from pathlib import Path
 
 
-def image_path(k9: bool, bench: bool = False) -> Path:
+# The USB installer also runs on its own, without the simulator or a time zone database.
+ROOT = Path(__file__).resolve().parents[1]
+BOARD = ROOT / "pcb/das-fixture.kicad_sch"
+LAKESIDE = ROOT.parent / "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch"
+SANDFILTER = ROOT.parent / "docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch"
+
+
+def drawing_hashes(sand: bool) -> list[str]:
+    """Bind a station to both its controller and the K.9 board for USB installation."""
+    controller = SANDFILTER if sand else LAKESIDE
+    return [sha256(path.read_bytes()).hexdigest() for path in (controller, BOARD)]
+
+
+def image_path(k9: bool) -> Path:
     """A supervised build must never replace a disconnected trial."""
     folder = Path(__file__).resolve().parents[2] / "build/bench-fixture"
-    if bench:
-        return folder / "fixture-bench.zip"
     return folder / ("fixture-k9.zip" if k9 else "fixture.zip")
 
 
-def startup(k9: bool, bench: bool = False) -> bytes:
+def startup(k9: bool) -> bytes:
     """Select GPIO only in the USB-installed boot file, outside all browser settings."""
-    if bench:
-        if k9:
-            raise ValueError("Choose only one output mode")
-        return b"from fixture.targets.pico.bench import main\nmain()\n"
     return f"from fixture.setup.boot import boot\nboot(k9={k9})\n".encode()
 
 

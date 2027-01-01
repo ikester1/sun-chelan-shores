@@ -10,6 +10,29 @@ ROLES = ("lakeside", "sandfilter")
 BENCH_HOSTNAME = "fixture-build"
 
 
+HOSTS = {"lakeside": "fixture-liftstation", "sandfilter": "fixture-sandfilter"}
+BUILD = "build"
+SERVICE = "service-"
+MODES = (BUILD,) + ROLES + tuple(SERVICE + role for role in ROLES)
+
+
+def hostname(role: str) -> str:
+    """Keep one operational bookmark through testing and recovery."""
+    return HOSTS[role[len(SERVICE) :] if role.startswith(SERVICE) else role]
+
+
+def change_mode(expected: str, target: str) -> None:
+    """Commit one transition atomically without invoking a destructive station change."""
+    allowed = (
+        (expected == BUILD and target in ROLES)
+        or (expected in ROLES and target == SERVICE + expected)
+        or (target in ROLES and expected == SERVICE + target)
+    )
+    if not allowed or _exists("switch.json") or read("role.json") != expected:
+        raise ValueError("Check the fixture mode before continuing")
+    replace("role.json", target)
+
+
 def setup_name() -> str:
     """Keep the same short radio name through a role change or flash erase."""
     import machine
@@ -46,6 +69,7 @@ def _role(path):
 def current() -> str:
     """Finish a confirmed reset before allowing either role to see any old records."""
     if _exists("switch.json"):
+        _role("role.json")
         target = _role("switch.json")
         for path in segments() + ["last.json", "last.json.new"]:
             _remove(path)
@@ -77,40 +101,57 @@ def _requested():
     return not read("wifi.json", {}).get("ssid")
 
 
-def _setup(k9):
-    """Disable every fitted K.9 command before the setup window, even on errors."""
+def _start(k9: bool) -> str | None:
+    """Drive every K.9 command low before reading persistent state or opening any network."""
     import machine
 
-    if k9:
+    if not k9:
+        mode = current()
+    else:
         if "Pico 2 W" not in os.uname().machine:
             raise ValueError("Expected a Pico 2 W")
         for n in range(12):
             machine.Pin(n, machine.Pin.OUT, value=0)
-    role = current()
-    if not _requested():
-        return False
-    from fixture.setup.portal import run
+        mode = current() if _exists("switch.json") else read("role.json")
+        if mode not in MODES:
+            raise ValueError("Invalid fixture mode. Keep J1 unplugged.")
+    if _requested():
+        from fixture.setup.portal import run
 
-    run(role, k9)
-    return True
+        run(None if mode == BUILD else mode, k9)
+        return None
+    return mode
 
 
 def boot(k9: bool = False) -> None:
-    """Load only the selected role. A setup session never falls through into a run."""
-    if sys.platform == "rp2" and _setup(k9):
+    """Open exactly one set of controls. Never fall through from setup or testing."""
+    if sys.platform != "rp2":
+        if k9:
+            raise ValueError("Expected a Pico 2 W")
+        from fixture.targets.pico import runtime
+
+        runtime.main(current())
         return
+
+    mode = _start(k9)
+    if mode is None:
+        return
+    if mode not in ROLES:
+        from fixture.targets.pico import bench
+
+        bench.main(None if mode == BUILD else mode[len(SERVICE) :])
+        return
+
+    import machine
+    from fixture.setup.button import SetupButton
     from fixture.targets.pico import runtime
 
-    role = current()
-    button = None
-    if sys.platform == "rp2":
-        import machine
-        from fixture.setup.button import SetupButton
-
-        button = SetupButton(machine)
     try:
-        runtime.main(role, k9=k9, setup_button=button)
-    except runtime.SetupRequested:
-        # The station has cleared outputs and closed its journal. Reset stops the watchdog.
-        replace("setup-request.json", True)
+        runtime.main(mode, k9=k9, setup_button=SetupButton(machine))
+    except runtime.SetupRequested as request:
+        # Outputs and journal are closed before leaving the station.
+        if request.args == ("service",):
+            change_mode(mode, SERVICE + mode)
+        else:
+            replace("setup-request.json", True)
         machine.reset()

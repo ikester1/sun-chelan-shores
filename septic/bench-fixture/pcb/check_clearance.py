@@ -78,7 +78,7 @@ def distance(a, b):
 
 def domain(net):
     """Treat the entire floating side, including its low-voltage nodes, as isolated."""
-    if net in {"/DGND", "/VSYS", "/ISO5"} or net.startswith(
+    if net in {"/DGND", "/VBUS", "/VSYS", "/ISO5"} or net.startswith(
         ("/GP", "/SINK", "/LED", "unconnected-(U2-", "unconnected-(U3-", "unconnected-(U4-")
     ):
         return "Pico"
@@ -168,7 +168,7 @@ def check(path):
     assert all(
         f"/{kind}{i}" in nets for kind in ("GP", "SINK", "LED", "LIM", "IN") for i in range(12)
     )
-    power = {"/DGND", "/VSYS", "/ISO5", "/ADAPTER", "/FUSED", "/P5", "/RET", "/VIN", "/HV"}
+    power = {"/DGND", "/VBUS", "/VSYS", "/ISO5", "/ADAPTER", "/FUSED", "/P5", "/RET", "/VIN", "/HV"}
     widths = set()
     for track in board.GetTracks():
         net = track.GetNetname()

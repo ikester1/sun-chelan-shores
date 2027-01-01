@@ -1,4 +1,4 @@
-"""Build one fixture for both stations, with disconnected, Bench Test and supervised station modes."""
+"""Build one fixture for both stations, with optional supervised K.9 testing and station operation."""
 
 import argparse
 from datetime import datetime, timezone
@@ -14,7 +14,7 @@ if __name__ == "__main__":
 
 from fixture.web import planner_page
 from tools.appliance_image import image_path, revision, startup
-from tools.build_pico import SOURCES, combine, prepare, save
+from tools.build_pico import combine, prepare, save
 from tools.fixture_inputs import profile
 from tools.sandfilter_inputs import profile as sand_profile
 
@@ -89,40 +89,34 @@ def _station_files(names):
     return files
 
 
-def bundle(names=None, *, k9: bool = False, bench: bool = False) -> dict:
-    """Bench Test uses the shared drivers without loading any station data."""
-    if bench:
-        files = {name: (ROOT / name).read_bytes() for name in SOURCES}
+def bundle(names=None, *, k9: bool = False) -> dict:
+    """Only the USB-selected K.9 package includes the manual signal handlers."""
+    files = _station_files(names)
+    if k9:
         for name in ("bench.html", "bench.js"):
             files["web/" + name] = (ROOT / "fixture/web" / name).read_bytes()
-    else:
-        files = _station_files(names)
     for path in [
         ROOT / "fixture/core/view.py",
         *sorted((ROOT / "fixture/setup").glob("*.py")),
         *sorted((ROOT / "fixture/targets/pico").glob("*.py")),
     ]:
-        if bench or path.name != "bench.py":
+        if k9 or path.name not in ("bench.py", "das.py"):
             files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
-    files["main.py"] = startup(k9, bench)
+    files["main.py"] = startup(k9)
     files["revision.txt"] = revision(files)
     return files
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    modes = parser.add_mutually_exclusive_group()
-    modes.add_argument(
-        "--bench-test", action="store_true", help="iPad relay tests, all off at boot"
-    )
-    modes.add_argument(
-        "--k9-outputs", action="store_true", help="Separate image for supervised K.9 GPIO tests"
+    parser.add_argument(
+        "--k9-outputs",
+        action="store_true",
+        help="Include Build & Test, both stations and Service Test",
     )
     args = parser.parse_args()
-    files = bundle(k9=args.k9_outputs, bench=args.bench_test)
-    output = image_path(args.k9_outputs, args.bench_test)
+    files = bundle(k9=args.k9_outputs)
+    output = image_path(args.k9_outputs)
     save(files, output)
-    mode = "K.9 outputs enabled on boot." if args.k9_outputs else "Outputs disconnected."
-    if args.bench_test:
-        mode = "Bench Test. Manual outputs only."
+    mode = "K.9 fixture." if args.k9_outputs else "Outputs disconnected."
     print(mode, sum(map(len, files.values())), "bytes in", output)

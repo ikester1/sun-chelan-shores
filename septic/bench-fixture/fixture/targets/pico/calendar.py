@@ -75,7 +75,7 @@ class Calendar:
     def at(self, now, value):
         """Skip spring gaps and take the next occurrence during an autumn fold."""
         if not self.synced:
-            raise ValueError("Wait for the station clock or choose After.")
+            raise ValueError("Wait for the simulation clock or choose After.")
         utc = self.origin + now
         midnight = (utc + self.rule(utc)[1]) // 86400 * 86400
         offsets = set(r[1] for r in self.rules)
@@ -87,7 +87,7 @@ class Calendar:
                     options.append(candidate)
             if options:
                 return min(options) - self.origin
-        raise ValueError("Choose a later station time.")
+        raise ValueError("Choose a later simulation time.")
 
     def display(self, now):
         """Return a local weekday and clock on either MicroPython epoch."""

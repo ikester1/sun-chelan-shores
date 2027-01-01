@@ -8,14 +8,13 @@ from pathlib import Path
 from typing import NamedTuple
 from zoneinfo import ZoneInfo
 
+from tools.appliance_image import BOARD, LAKESIDE as CONTROLLER
 from tools.electrical.connectivity import Drawing, read
 from targets.simulator.virtual_system import Households, defaults, flow_gpm
 from targets.simulator.physical_system import FRESH_WATER_RESERVE_GALLONS
 from fixture.core.lakeside import FLOATS, GALLON, Station
 
 HERE = Path(__file__).resolve().parents[1]
-CONTROLLER = HERE.parent / "docs/engineering/lakeside-schematic/lakeside-controller.kicad_sch"
-BOARD = HERE / "pcb/das-fixture.kicad_sch"
 ZONE = ZoneInfo("America/Los_Angeles")
 START = int(datetime(2026, 1, 5, 6, tzinfo=ZONE).timestamp())
 

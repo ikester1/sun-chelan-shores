@@ -8,9 +8,21 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Page, expect, sync_playwright
 
 ADAPTER = Path(__file__).resolve().parents[1] / "fixture/targets/workstation/adapter.py"
+
+
+def check_operator_words(page: Page) -> None:
+    """Check displayed words, menus and accessible labels, leaving machine data untouched."""
+    words = page.locator("body").inner_text() + " " + page.title()
+    labels = page.locator("[title]:visible,[aria-label]:visible").evaluate_all(
+        "nodes=>nodes.map(n=>[n.title,n.getAttribute('aria-label')].join(' ')).join(' ')"
+    )
+    options = page.locator("select:visible option:not([hidden])").all_text_contents()
+    codes = r"\b(?:K\.9|DAS|Pico|relays?|M-7058D|(?:J|K|R|IR|TR|S|CB|GP)\d+|0x[0-9a-f]+)\b"
+    displayed = " ".join([words, labels, *options])
+    assert not re.search(codes, displayed, re.I), displayed
 
 
 @contextmanager
@@ -302,12 +314,12 @@ def check_empty_plan(browser, url: str) -> None:
     expect(page.locator("#save")).to_be_disabled()
     assert page.request.get(url + "api/state").json()["revision"] == before["revision"]
     page.screenshot(path="/tmp/lakeside-empty.png", full_page=True)
-    page.get_by_role("button", name="View station").click()
+    page.get_by_role("button", name="View controls").click()
     page.click("#inflow")
     expect(page.locator("#inflow")).to_have_text("Inflow ON")
     page.click("#planBtn")
     expect(page.locator("#steps")).to_be_empty()
-    expect(page.locator("#intro")).to_contain_text("Four homes")
+    expect(page.locator("#intro")).to_contain_text("Water from four homes fills the tank.")
     page.click("#add")
     expect(page.locator("#steps [aria-label=Start]")).to_have_value("call")
     page.click("#begin")
@@ -769,6 +781,12 @@ def check_station_panels(browser, url: str) -> None:
             page.click("#pauseBtn")
         expect(page.locator("#pauseBtn")).to_contain_text("Paused")
         check_selectors(page)
+        page.click("#failBtn")
+        expect(page.locator("#fields")).to_contain_text(
+            "High water pump supply" if path else "Timer supply"
+        )
+        check_operator_words(page)
+        page.click("#back")
         if not path:
             page.select_option("#flowMode", "heavy")
             expect(page.locator("#flowMode")).to_have_value("heavy")
@@ -779,9 +797,13 @@ def check_station_panels(browser, url: str) -> None:
             page.click('[data-alternator="A"]')
             expect(page.locator("#netFlow")).to_have_text("↑ 16.9 gpm")
         page.click('nav [data-page="history"]')
-        page.select_option("#filter", "Station")
+        page.select_option("#filter", "Controls")
         expect(page.locator("#events")).to_contain_text("Operator set Pump 2 switch to MAN")
-        expect(page.locator("#events")).to_contain_text("Operator set Alternating relay to A")
+        expect(page.locator("#events")).to_contain_text("Operator set pump selector to A")
+        page.select_option("#filter", "Signals")
+        expected = "IN1, IN2, IN8" if path else "IN6, IN8"
+        expect(page.locator("#events")).to_contain_text("Expected lights · " + expected)
+        check_operator_words(page)
     page.close()
 
 

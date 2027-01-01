@@ -1,5 +1,6 @@
 """Exercise the real appliance package with a private gateway and a landscape touch browser."""
 
+import argparse
 from contextlib import contextmanager
 from ipaddress import ip_network
 import json
@@ -12,9 +13,9 @@ from threading import Thread
 import time
 from urllib.request import urlopen
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Browser, expect, sync_playwright
 
-from check_browser import check_builtins, check_selectors
+from check_browser import check_builtins, check_operator_words, check_selectors
 from pico_trial import command
 from wifi_gateway import Gateway, Handler
 
@@ -132,7 +133,7 @@ def check_confirmed_controls(page, base: str):
 def exercise(page, port: int, base: str):
     """Check software boundaries, clock autonomy, rejection of stale writes and flash download."""
     page.goto(base.rstrip("/"))
-    expect(page.locator("#deviceMode")).to_have_text("Pico trial · Real time")
+    expect(page.locator("#deviceMode")).to_have_text("Software trial · Real time")
     expect(page.locator("#outputMode")).to_have_text("Outputs disconnected")
     expect(page.locator("#source")).to_contain_text("Workstation clock")
     expect(page.locator("#pacing")).to_be_hidden()
@@ -221,6 +222,8 @@ def exercise(page, port: int, base: str):
     check_selectors(page)
     page.tap('nav [data-page="history"]')
     expect(page.locator("#health")).to_contain_text("0 missed readings")
+    expect(page.locator("#events")).to_contain_text("Expected lights")
+    check_operator_words(page)
     expect(page.locator("#recordCount")).not_to_have_text("…")
     expect(page.locator("#started")).to_contain_text("Started")
     expect(page.locator("#logSize")).to_contain_text("KiB")
@@ -266,7 +269,7 @@ def check_sand(page, lake: Path, sand: Path) -> None:
             url = base + "sandfilter/"
             lake_start = page.request.get(base + "api/state").json()
             page.goto(url)
-            expect(page).to_have_title("Sand Filter · Pico trial")
+            expect(page).to_have_title("Sand Filter · Software trial")
             expect(page.locator("#breakerState")).to_contain_text("gal draining")
             expect(page.locator("#pacing")).to_be_hidden()
             assert page.request.get(url + "api/inputs").status == 404
@@ -305,7 +308,32 @@ def check_sand(page, lake: Path, sand: Path) -> None:
             assert page.request.get(base + "api/last").json()["format"] == "lakeside-plan-v2"
 
 
-def check(root: Path, sand: Path):
+def illustrate(browser: Browser, base: str) -> None:
+    """Capture the station, inflow and failure controls using a disconnected Pico trial."""
+    output = Path(__file__).resolve().parents[1] / "pcb/output"
+    page = browser.new_page(
+        viewport={"width": 1050, "height": 900}, has_touch=True, device_scale_factor=2
+    )
+    page.goto(base)
+    expect(page.locator("#outputMode")).to_have_text("Outputs disconnected")
+    expect(page.locator("#inflow")).to_have_text("Inflow OFF")
+    page.select_option("#flowMode", "exercise")
+    expect(page.locator("#flowMode")).to_have_value("exercise")
+    page.locator(".water-controls").screenshot(path=output / "inflow.png")
+    page.locator(".station-pane").screenshot(path=output / "station.png")
+    page.tap("#failBtn")
+    page.get_by_label("Failure", exact=True).select_option("no_start")
+    page.tap("#apply")
+    expect(page.locator("#active")).to_contain_text("Pump 1 · Fails to start")
+    page.locator(".failures").screenshot(path=output / "failure.png")
+    page.locator("#active button").tap()
+    expect(page.locator("#faultCount")).to_have_text("None active")
+    page.select_option("#flowMode", "normal")
+    expect(page.locator("#flowMode")).to_have_value("normal")
+    page.close()
+
+
+def check(root: Path, sand: Path, illustration: bool = False) -> None:
     """Reboot on the same storage. Loading the last plan must never execute it."""
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -313,6 +341,8 @@ def check(root: Path, sand: Path):
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         with appliance(root) as port, gateway(port) as base:
+            if illustration:
+                illustrate(browser, base)
             check_confirmed_controls(page, base)
             run, revision = exercise(page, port, base)
         with appliance(root) as port, gateway(port) as base:
@@ -351,6 +381,10 @@ if __name__ == "__main__":
     sys.path[:0] = [str(Path(__file__).resolve().parents[n]) for n in (1, 2)]
     from tools.build_appliance import bundle
 
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--illustration", action="store_true", help="Refresh the guide’s station controls"
+    )
     with TemporaryDirectory() as temp:
         root = Path(temp)
         files = bundle()
@@ -360,5 +394,5 @@ if __name__ == "__main__":
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(content)
             (root / station / "role.json").write_text(json.dumps(station))
-        check(root / "lakeside", root / "sandfilter")
+        check(root / "lakeside", root / "sandfilter", parser.parse_args().illustration)
         print("MicroPython trial passed. No board, simulator or live station used.")

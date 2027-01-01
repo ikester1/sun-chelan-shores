@@ -95,10 +95,11 @@ for long-term maintenance.
 
 ## Monitor Bench Testing
 
-The [DAS bench fixture](bench-fixture/README.md) is designed to exercise
-a physical monitor on a workbench. It reproduces station signals so the
-monitor can be tested without a connection to either operating panel.
-The full checkout includes the design and its test cases.
+The [Septic Monitor Test Fixture Guide](bench-fixture/pcb/output/pdf/das-fixture-assembly-and-test.pdf)
+shows how to build the fixture, run prepared experiments and compare the
+monitor’s texts with the fixture history. It includes example requests for
+an AI assistant. The [fixture project](bench-fixture/README.md) contains
+the hardware design, software and test cases.
 
 ## Windows Evaluation Setup
 

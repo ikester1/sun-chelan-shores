@@ -109,7 +109,8 @@ we can tell what was proposed, what we found on site and what still needs checki
 We're also developing [optional septic monitors](monitoring/README.md)
 that could text us about conditions at either station. The project includes
 the Python software, a [simulator of both stations](septic/README.md#explore-the-simulator)
-and a [design for testing the monitors on a workbench](septic/bench-fixture/README.md).
+and the [Septic Monitor Test Fixture Guide](septic/bench-fixture/pcb/output/pdf/das-fixture-assembly-and-test.pdf)
+for testing a monitor on a workbench.
 
 A separate [well shutoff](docs/field-guides/well-pump-interlock.md) would
 stop the well pump if the water rose too high at Lakeside. The monitors

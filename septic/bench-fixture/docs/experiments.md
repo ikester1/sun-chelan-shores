@@ -2,6 +2,11 @@
 
 [Fixture overview](../README.md) · [Shared core and adapters](feasibility.md#workstation-and-pico) · [Planner requirements](appliance-requirements.md#graphical-experiment-planner)
 
+The [Septic Monitor Test Fixture Guide](../pcb/output/pdf/das-fixture-assembly-and-test.pdf)
+covers [saving results](../pcb/assembly-and-test.md#saving-and-evaluating-results)
+and [example LLM requests](../pcb/assembly-and-test.md#using-an-llm-to-test-a-monitor).
+This reference covers the workstation, test records and software builds.
+
 ## Plan a trial
 
 Start the [workstation fixture](../README.md#workstation-session) and open
@@ -12,7 +17,7 @@ tap **Inflow OFF**. Tap **Running** to pause the shared clock and **Paused**
 to resume. See [paired trials](../experiments/README.md#sand-filter-and-paired-trials)
 when coordinating both stations.
 
-Set inflow on **Station** beside the switch. The same choices work on the
+Set inflow on **Controls** beside the switch. The same choices work on the
 Pico trial. You can change them at any time without resetting the tank.
 
 | Setting | When to use it |
@@ -21,8 +26,8 @@ Pico trial. You can change them at any time without resetting the tank.
 | **Accelerated** | Reach the next pump cycle sooner. Ordinary household use resumes during dosing, timed rests, failures, recovery or a manual OFF, MAN, A or B setting. |
 | **Heavy usage** | Test sustained demand at 10 gallons per minute, even during failures. Expect possible warnings. At Lakeside, High Water still trips the simulated well and limits inflow to the remaining reserve. |
 
-At Lakeside, from a fresh 35-inch tank, **Accelerated** reaches the first healthy pump
-call in 5 minutes 15 seconds. With both pumps failed from the start,
+At Lakeside, with water at 35 in (88.9 cm), **Accelerated** reaches the
+first healthy pump call in 5 minutes 15 seconds. With both pumps failed from the start,
 **Heavy usage** reaches Lead in 31 minutes 30 seconds, Lag in 52 minutes
 30 seconds and High Water in 63 minutes. These times assume continuous
 inflow and an uninterrupted clock.
@@ -69,7 +74,7 @@ role and its matching workstation page include the same
 [station trials](../experiments/README.md). Save a draft you want to keep before loading a
 different plan. You can edit a copy without changing the built-in plan.
 
-During a run, **Station** keeps the current step in a fixed window.
+During a run, **Controls** keeps the current step in a fixed window.
 Two recent steps appear above it and up to three upcoming steps below.
 Scroll inside the highlight for overlapping failures. Between steps, the
 countdown shows when the next timed step starts. A step waiting for a
@@ -99,7 +104,7 @@ review without starting anything. The file preserves delays, durations,
 keep their faster filling choice. Files that predate the choice use
 **Accelerated**.
 Keep each plan with its station. The workstation models K3 voltage on
-Lakeside IN9. **Well trip supply (CB4)** is a workstation-only fault.
+Lakeside IN9. **Well shutoff supply** (CB4) is a workstation-only fault.
 The Lakeside role on the Pico rejects a plan containing that fault.
 Sand Filter uses its own plan format.
 
@@ -123,8 +128,8 @@ capture from boot can be used for the [replay check](#replay-a-capture).
 
 ## Move the panel switches
 
-On **Station**, choose **AUTO**, **OFF** or **MAN** for either pump.
-Tap **A**, **ALTERNATE** or **B** on the relay. You can go straight from
+On **Controls**, choose **AUTO**, **OFF** or **MAN** for either pump.
+Tap **A**, **ALTERNATE** or **B** on the red pump selector. You can go straight from
 OFF to MAN or from A to B. Wait for the next station reading to confirm
 each move. The handle can move without the motor starting. For example,
 with simulated power off, the fixture keeps the setting when power returns.
@@ -141,20 +146,36 @@ steps for Pump 1. Set its switch to OFF **Now** for one minute and OFF
 again **After** two minutes for one minute. During the first hold, choose
 MAN. The first step ends on the next reading. Check that MAN
 survives the original one-minute deadline. The second step still selects
-OFF at two minutes and releases to AUTO at three. Repeat with the relay
+OFF at two minutes and releases to AUTO at three. Repeat with the pump selector
 using A for the holds, B for the hand setting and ALTERNATE for release.
-Check **History → Station** for the moves and **Experiment** for step
+Check **History → Controls** for the moves and **Experiment** for step
 status. Keep the [14-day comparisons](../experiments/README.md#start-a-trial)
 free of manual changes.
 
+## Testing with an LLM
+
+1. Choose a [trial](../experiments/README.md) or make a separate plan file for
+   the requested simulation. Check the draft with **Open file**. Derive
+   expected texts from the [monitor requirements](../../docs/requirements/requirements.md)
+   before the run. Keep [test inputs independent](appliance-requirements.md#verification-independence).
+2. For a short simulator check, use [Input confirmation](../experiments/README.md#input-confirmation).
+   For a physical run, confirm the operator is present, the monitor has
+   only test recipients and the operator has asked to start.
+3. For an automated end-to-end check, give the assistant the fixture
+   history and access to the [Test Recorder](#test-recorder) messages or
+   an export for the same interval. [Compare the run](#compare-a-run)
+   against the expected texts. Flag gaps and uncertain timing. Keep
+   private records outside the project.
+
 ## Test Recorder
 
-Use **Google Voice with Gmail forwarding** to collect automatic texts from
-the physical Lift Station and Sand Filter monitors. The recorder is an
-ordinary lab subscriber. Each [independent fixture](appliance-requirements.md#two-independent-fixtures)
-records its own outputs. Neither fixture nor monitor needs access to Gmail
-or a new message log. The production monitor's `LOG` continues to report
-problems.
+The recorder is an ordinary test subscriber that collects automatic texts
+independently of each [fixture](appliance-requirements.md#two-independent-fixtures).
+Neither the monitor nor the fixture needs mailbox access.
+
+**Google Voice with Gmail forwarding** is one option. If unavailable, use
+a service that preserves the sender, full text and receipt time for each
+message, including repeats. Verify delivery before a long trial.
 
 ### Set up and verify the recorder
 
@@ -197,8 +218,8 @@ and [Sand Filter](sandfilter-reference-cases.md#paired-monitor-checks)
 observations before judging the combined water advice. Record missing
 observations as gaps.
 
-Gmail timestamps show when emails were forwarded. They give only an
-approximate time for each text. If a text appears to be missing, search
+Forwarding can delay email. Check the original text in Voice when timing
+matters. If a text appears to be missing, search
 `in:anywhere from:txt.voice.google.com` to catch messages the filter missed.
 Check Voice and the other test phone before attributing a missing or late
 text to the monitor. A copy establishes receipt at that number only.
@@ -206,22 +227,20 @@ Replies to commands sent from the iPhone stay on the iPhone.
 
 ### Twilio fallback
 
-If Voice reception or Gmail forwarding proves unreliable, use a dedicated
-Twilio number [configured to receive without replying](https://help.twilio.com/articles/223181648-Is-there-a-way-to-block-incoming-SMS-on-my-Twilio-phone-number-).
+Another option is a dedicated Twilio number [configured to receive without replying](https://help.twilio.com/articles/223181648-Is-there-a-way-to-block-incoming-SMS-on-my-Twilio-phone-number-).
 Replace the recorder subscription and repeat the delivery checks.
 [Export Message Logs as CSV](https://help.twilio.com/articles/223183588-Exporting-SMS-and-Call-Logs)
 for the same interval. Verify the sender, body and timestamp fields.
 
 ### After testing
 
-For either provider, keep phone numbers, credentials and message records
-out of Git. Remove the recorder subscription before commissioning or
-releasing the number.
+Keep phone numbers, credentials and message records out of Git. Remove
+the recorder subscription before commissioning or releasing the number.
 
 ## Check normal operation
 
 For a separate two-week trial, leave the planner empty. Use **Normal** with
-**Inflow ON**, both switches in AUTO, the relay in ALTERNATE and no failures.
+**Inflow ON**, both switches in AUTO, the pump selector in ALTERNATE and no failures.
 Use a connected lab monitor and a test subscriber with **UPDATES ON**.
 Record the starting pump totals and check that no warning is already open.
 
@@ -261,18 +280,23 @@ simulator connection. A manual electrical change takes effect at the next
 one-second reading. Wait for **Applying change…** to clear before entering
 another. A stale edit requires a new choice.
 
-On the physical Pico, **Station** shows the share of the last five seconds
-spent in the fixture loop outside its sleep calls. This estimates workload
+On the physical Pico, open **History**. **Processor use** shows the share of
+the last five seconds spent in the fixture loop outside its sleep calls. This estimates workload
 on one core and excludes background work during sleep. The fixture starts
-no second core. Minimum free RAM is the lowest sampled MicroPython heap
+no second core. Minimum free memory is the lowest sampled MicroPython heap
 space since boot. The Pico samples before its once-per-second garbage
 collection. A low sample can include temporary browser data. The minimum
 cannot rise until restart, even when that memory has been reclaimed.
 The board also requests collection after 64 KiB of allocations to limit
-temporary buildup between readings. Free flash is available filesystem
+temporary buildup between readings. **Free storage** is available filesystem
 space, sampled every 30 seconds. Check **History** for missed readings and the largest delay.
 
 ### History and restart
+
+Under **Recent events**, choose **Signals** to see which numbered lights
+the fixture expected to be on. Compare them with the input module.
+The fixture cannot read those lights. Downloads retain the raw signal
+values and the `DAS` event type for replay.
 
 On the Pico and the real-time trial, **History** shows the experiment start
 on the station clock. Elapsed and remaining time use station seconds.
@@ -381,131 +405,54 @@ three pairs of history and experiment downloads per viewer during a
 32-step plan. The run ID stayed the same and no polls were missed in
 64 seconds. This did not reproduce the earlier restart. The first timed
 fault was still pending. Repeat during active steps and on the iPad
-before relying on a long run.
+before relying on a long run. The [single load comparison](feasibility.md#single-load-comparison)
+covers active fault changes in both station models on one bare Pico.
 
-### Assembly assistant
+### Windows kit for assembly
 
-Use this section with the desk setup prompt on [pages 10–12 of the assembly guide](../pcb/assembly-and-test.md#10--prepare-the-pico-at-the-computer).
-Read the requested page and the [isolation steps](../pcb/assembly-and-test.md#before-moving-any-wire-clip-or-trimmer)
-before acting. Use the workstation for the commands below. Ask the builder
-only for missing physical facts, actions at the bench and what the browser shows.
-Use the builder’s own phone, tablet or Wi-Fi computer. Adapt the Wi-Fi and
-browser steps to that device. The guide uses an iPad and Safari as examples.
-Start from the connected device and the builder’s report, even in a new chat.
-Begin with the last completed check, the present power source, and the
-next action. When the builder is reading ahead, distinguish what they can
-do at the desk from what waits for assembly. Do not send them searching
-for other pages. Include the connection steps, control labels and expected
-result in order. Mention a terminal only when the builder needs it.
+For a loose Pico 2 WH start at [Prepare the Pico at the computer](../pcb/assembly-and-test.md#prepare-the-pico-at-the-computer).
+For an installed Pico follow [Update the fixture software from Windows](../pcb/assembly-and-test.md#update-the-fixture-software-from-windows).
+The offline Windows x64 installer is
+`septic\build\bench-fixture\K9-Pico-Windows.zip`. Source downloads
+omit it. The kit includes [MicroPython](https://micropython.org/download/RPI_PICO2_W/)
+for the initial [BOOTSEL copy](https://www.raspberrypi.com/documentation/microcontrollers/micropython.html)
+and a single load for Bench Test, both stations and service.
 
-The desk prompt covers pages 10–12 in one chat. Resume at the first
-unfinished step. If Bench Test is already installed and reachable, go
-straight to practice. Once the builder has finished practice and unplugged
-USB, the next task is unpowered assembly on page 13.
+**To prepare a fresh kit** • From `septic/` on Linux or WSL, run this once
+after changing the drawings, firmware, installer or fixture program.
 
-**Page 10 • Install Bench Test on a fresh Pico**
+```sh
+bench-fixture/tools/setup_usb.sh --windows-kit
+```
 
-The builder has finished the board’s supply checks. The loose Pico has
-no software or Wi-Fi settings. Explain that the builder will practice
-starting, stopping and repeating a test before any relays are connected.
-One person builds one fixture at a time. Both boards
-use the same temporary network **fixture-build** and the same bookmark
-[http://fixture-build.local/](http://fixture-build.local/). Keep the Pico
-unassigned until the station installation on page 21.
+The [builder](../tools/build_windows_kit.py) writes
+`build/bench-fixture/K9-Pico-Windows.zip` locally. It builds one K.9 package
+from this checkout and includes the reviewed drawings, the checked
+firmware and the private Windows runtime. Keep this build output out of
+Git. Replace the whole extracted folder between versions. Never mix files
+from two kits.
 
-1. Confirm a loose Pico 2 WH with bare pins. Leave it unplugged while
-   preparing the [USB kit](#usb-setup-for-a-disconnected-board) from
-   `septic/`. List ports and check for an existing BOOTSEL drive.
-2. Ask the builder to hold BOOTSEL while connecting the USB data cable,
-   then release it. Identify the new RP2350 volume by its `INFO_UF2.TXT`
-   and USB identity. Copy the kit’s verified Pico 2 W firmware to that
-   drive. Wait for restart, then match the new serial port to the Pico.
-   On WSL use Windows for the drive and the kit’s bridge for the port.
-   Stop if the device is uncertain.
-3. Use [the Bench Test commands](#leave-the-pico-ready-for-assembly).
-   Select `--bench-test` on both commands. Skip the disconnected station
-   image. Never supply a station or credentials. Once the transfer finishes,
-   tell the builder to leave USB connected and open Wi-Fi settings.
+The [Windows installer](../tools/windows_pico.py) accepts one MicroPython
+RP2 port. It asks for confirmation before opening the port. The [USB checks](../tools/install_pico.py)
+verify the board model before moving its startup file. A new Pico or an earlier standalone
+Bench Test starts in Build & Test. Updates retain the saved K.9 mode.
+An unexpected startup program stops the installation. Use the
+[maintenance procedure](#supervised-k9-image) for an existing station.
+Opening a serial port can interrupt a running trial.
 
-If resuming with Bench Test installed, continue at the first unfinished
-step. USB inspection can interrupt running software. If you find an
-existing station or other unexpected work, stop and identify it with
-the builder before replacing anything. A new board needs no erase step.
-
-**Page 11 • Connect the Pico to private Wi-Fi**
-
-1. Explain the two connections. The builder’s device first joins the Pico
-   directly. Both then use private Wi-Fi. Have the builder open Wi-Fi
-   settings, join **fixture-build** and stay connected without internet. If needed,
-   open [the temporary setup page](http://192.168.4.1/) in the browser.
-   Expect **Bench Test Wi-Fi setup**, with no station controls.
-2. In a private location, have the builder select the private 2.4 GHz
-   network, enter its password only on the setup page and tap **Connect and restart**.
-   Never request or log credentials. Stay connected while the Pico checks
-   Wi-Fi. A failed join returns to the form. After five idle minutes the
-   temporary network closes. If still unconfigured, reconnect USB without
-   BOOTSEL and try again.
-3. After the Pico saves the settings and restarts, have the builder rejoin
-   the same private network in Wi-Fi settings. Open
-   [http://fixture-build.local/](http://fixture-build.local/) in the browser.
-   Ask what appears under **Bench Test**. Expect **All commands off**
-   at startup. Have the builder bookmark that URL as **Bench Test** and
-   leave USB connected.
-4. From the workstation on that network, verify the title and read
-   `GET /api/live` twice. Require one boot ID, advancing tick, phase
-   `off`, `word` 0 and `left` 0. Allow time for restart. Use Windows
-   if WSL cannot resolve the name. If the workstation times out, try
-   `curl.exe -4 http://fixture-build.local/api/live` in PowerShell.
-   Resolve any startup mismatch before beginning practice.
-
-**Page 12 • Coach the builder through a live practice run**
-
-Use the [practice table](../pcb/assembly-and-test.md#12--practice-using-the-bench-test-controls)
-in order. Confirm from the builder’s description that the Pico is still
-loose, powered only by USB, with nothing attached to the pins. Explain that
-Run changes the voltage on the output pins. With no relays attached, the builder can learn
-the controls by watching the screen. The voltage readings come later.
-
-The builder operates the browser. Coach each step and wait for the result.
-Give the start and stop instructions together so the builder can stop the
-test before the timer expires. Use read-only requests for any workstation
-checks. Never post to `/api/control` on the builder’s Pico.
-
-1. Start at **All commands off**. Have the builder choose **Harness**
-   and **IN3** and identify **K4** and **R62**. Choosing a channel alone
-   leaves all commands off.
-2. Have them tap **Run · Solo**, look for **Commanded on**, the countdown
-   and **IN 3** alone, then tap **STOP relays**. Ask whether the display
-   returned to **All commands off** immediately.
-3. Have them tap **Repeat · Solo** and let the full 30 seconds elapse.
-   Ask whether the command cleared automatically.
-4. Have them tap **Next**, then **Run · Other 11**. Ask them to check
-   that the list skips IN3, tap **STOP relays** and then **Back**.
-   Expect **Solo** and **All commands off**.
-
-If a result differs, keep the Pico loose and resolve the mismatch before
-soldering. After the final all-off check, have the builder unplug USB.
-Explain that the page goes offline and the Pico keeps its software and Wi-Fi
-settings. When the harness test calls for J8, have the builder power J8,
-wait for the Pico to rejoin Wi-Fi, connect their device to that network
-and open [Bench Test](http://fixture-build.local/).
-
-Use [the simulated touch check](#leave-the-pico-ready-for-assembly) for
-automated Run, STOP and timeout tests.
-
-For later readings, establish the check, channel and pattern. Use the
-[bench guide](../pcb/assembly-and-test.md) and the [channel map](../pcb/assembly-and-test.md#channel-map)
-to identify the connection for that step. Give one step at a time. Compare the reported observation and units
-with that page’s criteria. Only the operator changes power, clips and
-commands. A displayed command cannot establish a voltage or relay response.
-On a mismatch, lost connection or uncertainty, direct the operator to the
-page 1 shutdown and isolation steps before troubleshooting. Keep the
-qualified-person limits on pages 16–21.
+To diagnose a startup mismatch, first verify **All test signals off** on the
+[Bench Test page](http://fixture-build.local/). Two reads of
+[the live status](http://fixture-build.local/api/live) should show one boot
+ID, advancing tick, phase `off`, `word` 0 and `left` 0. Use the router’s
+device list if the name fails. Use the browser controls for the
+[practice exercise](../pcb/assembly-and-test.md#practice-using-the-bench-test-controls).
+Resolve a mismatch before soldering. Follow the [isolation steps](../pcb/assembly-and-test.md#before-moving-any-wire-clip-or-trimmer)
+before changing any connections.
 
 ### USB setup for a disconnected board
 
-Use this kit for either Bench Test or a disconnected station trial.
-For assembly, follow [Assembly assistant](#assembly-assistant) on a loose
+Use the following command-line tools for maintenance and disconnected station trials.
+For assembly, use the [Windows kit](#windows-kit-for-assembly) on a loose
 Pico 2 WH powered only by USB. Use the browser to inspect a running
 station. Opening its serial port can interrupt a trial.
 
@@ -577,9 +524,9 @@ radio on the next station second and tries again. The tank, timers and
 history continue during recovery. A successful connection resets the retry
 count. Check the address again if the browser stays offline.
 
-Use the board's DHCP address in Safari, or try `http://lakeside.local/`
-or `http://sandfilter.local/` where available. Look for **Pico 2 W**, the local zone and **Outputs
-disconnected**. If time is unavailable the provisional clock starts at
+Use the board's DHCP address in Safari, or try [lakeside.local](http://lakeside.local/)
+or [sandfilter.local](http://sandfilter.local/) where available. Look for **Test fixture · Real time**,
+the local zone and **Outputs disconnected**. If time is unavailable the provisional clock starts at
 6 a.m. Use **After**, **Now** or **Next pump call** until synchronized.
 Confirm time, local address, restart behavior and history before the
 [physical checks](feasibility.md#bench-test-sequence).
@@ -587,61 +534,23 @@ This package leaves GP0–GP11 untouched.
 
 ### Fixture setup
 
-These instructions apply after installing the station software. Use a phone
-or tablet to change the station or join a new network, even
-if the old router is gone. No computer, app or USB connection is needed.
-One box runs either station. Use two boxes for simultaneous trials.
+For a commissioned fixture, use [Wi-Fi and simulation settings](../pcb/assembly-and-test.md#change-wi-fi-simulation-or-software)
+to change networks, recover from a missing router or switch stations. A
+station change keeps Wi-Fi and clears local history and the saved plan.
+A reset during deletion finishes the cleanup before either station can run.
 
-The four digits in **Fixture-####** come from the Pico hardware ID and stay
-the same for both stations. Match the name shown at restart. Write the digits
-on the box for setup without the old network. The digits can repeat across
-boxes. The network has no password. Set up one box at a time
-in a private location. Anyone nearby could join, change the station, erase
-records or read the household password in transit. The Pico stores household
-credentials in readable form in `wifi.json`. Keep that file out of Git.
-Fit the [external SETUP button and label](../enclosure/README.md#external-setup-button)
-before handing over a configured box.
+The digits in **Fixture-####** come from the hardware ID. They stay the
+same for both stations and can repeat on another Pico. Match the label
+and set up one box at a time in private. Anyone nearby could join this open
+network, change the station, erase records or read the password in transit.
+The Pico stores the password in readable form in `wifi.json`. Keep it out of Git.
 
-**Before setup**, download any experiment records you want to keep. Follow [assembly page 1](../pcb/assembly-and-test.md#1--fixture-assembly-and-test).
-On an assembled fixture leave the tested wiring and the protective
-barrier in place. Keep the J1 adapter and DAS supply unplugged. Use only the
-isolated J8 charger. On a loose Pico use USB alone.
-
-1. With no saved network, setup opens automatically. On a connected Pico,
-   tap the **mountain icon** at the upper left. Confirm **Restart in setup**
-   or **Stop and restart** during a run. This ends the experiment and turns
-   inflow off.
-   Restarting resets the simulated tank and faults. It keeps the saved
-   network, role, history and last plan. If the old router is gone, hold
-   the external **SETUP** button for 15 seconds in standby and release.
-   Losing Wi-Fi alone never opens setup.
-2. The Pico leaves the home network to start setup. If the browser loses
-   the reply, look for **Fixture-####** before trying another restart.
-   Join **Fixture-####** without a password and stay connected without internet.
-   If the page does not open, browse to [the setup page](http://192.168.4.1/).
-   After five minutes without an accepted action the network closes. The box
-   restarts with saved settings or waits quietly if it has none. Hold
-   **SETUP** again to retry.
-3. Check the displayed role. To change it, open **Switch to** the other
-   station, acknowledge the deletion and choose **Erase and switch**.
-   This removes all local history and the saved experiment, even if you
-   later switch back. It keeps network settings. A reset
-   during deletion finishes the cleanup before either station can run.
-   Check the DAS assignment and wiring for the new role. The [built-in
-   plans](../experiments/README.md) follow the selected station. Both have
-   a 14-day trial, with different steps. A saved plan from the other role
-   cannot be loaded as a substitute.
-4. To keep your network, tap **Restart with saved Wi-Fi**. No password
-   entry is needed. To change networks, select a 2.4 GHz network or type
-   its name. Enter your existing Wi-Fi password (8–63 bytes) under
-   **Wi-Fi Password**. Tap **Restart with other Wi-Fi**. Stay on **Fixture-####**.
-   The page shows connection progress while the Pico waits for a router
-   address. A failed check returns to the form with the reason and leaves
-   saved settings unchanged. On success, note the address before restart.
-5. Rejoin household Wi-Fi. Open [Lakeside](http://lakeside.local/) or
-   [Sand Filter](http://sandfilter.local/) or find the address on the router.
-   Verify the role, standby, clock and output mode. The web page cannot
-   enable K.9 outputs. A supervised K.9 image drives standby signals on restart.
+The [external SETUP button](../enclosure/README.md#external-setup-button)
+works in standby. Wi-Fi loss alone never opens setup. With no saved
+network, the Pico opens setup automatically. After five idle minutes it
+restarts with the saved settings or waits quietly if there are none.
+A failed join keeps the previous settings. Check the network name and
+password (8–63 bytes). A successful join shows the address before restart.
 
 **Handoff.** In setup, expand **Forget Wi-Fi**, acknowledge and confirm.
 Wait for confirmation, then power off. This removes saved Wi-Fi and time-zone
@@ -651,72 +560,61 @@ These actions remove files from normal use and do not securely wipe flash.
 
 ### Leave the Pico ready for assembly
 
-Use a new Pico on USB alone. After installing MicroPython, build and
-install Bench Test directly. From `septic/`, use the verified port in
-place of COM5.
+Install the [Windows kit](#windows-kit-for-assembly) once on a loose
+Pico. For manual USB installation see [Supervised K.9 image](#supervised-k9-image).
+With no saved Wi-Fi, join **fixture-build** for [Wi-Fi setup](../pcb/assembly-and-test.md#connect-the-pico-to-your-wi-fi).
+The Pico saves the network after obtaining an address. A normal reboot
+uses that network. An outage does not reopen setup.
 
-```sh
-python3 -B bench-fixture/tools/build_appliance.py --bench-test
-python3 -B bench-fixture/tools/install_pico.py COM5 --bench-test
-```
+On private Wi-Fi, open [fixture-build.local](http://fixture-build.local/) for Bench Test.
+If the fixture doesn’t open, type `http://` before the address.
+Anyone with access to this page can send signals. With bare pins,
+[practice the controls](../pcb/assembly-and-test.md#practice-using-the-bench-test-controls).
+Finish with **All test signals off** and unplug USB.
 
-This builds and installs `build/bench-fixture/fixture-bench.zip`.
-It contains no station settings or schedules. With no saved Wi-Fi it
-opens **fixture-build** for [Wi-Fi setup in the browser](#assembly-assistant).
-The builder chooses a private network. The Pico saves it only after
-connecting and obtaining an address. A normal reboot uses the saved
-network. A network outage does not reopen setup.
+The Pico limits each hold to 30 seconds. Closing the browser can leave
+the signal on until that deadline. **Stop all test signals** clears the
+commands. Detected Wi-Fi loss also clears them. Neither action isolates
+the booster. A reboot in Bench Test or Service Test leaves all signals off.
 
-On that private network open [http://fixture-build.local/](http://fixture-build.local/).
-Anyone who can reach the page can start a relay test. While the Pico is
-loose on USB with bare pins, [practice the controls](../pcb/assembly-and-test.md#12--practice-using-the-bench-test-controls).
-Finish with **All commands off** and unplug USB.
-
-Only **Run**, **Repeat**, **Add IN0** and **Remove IN0**
-issue active commands. Each hold expires locally after 30 seconds.
-**STOP** clears relay commands. It cannot turn off J1. A browser disconnect
-may leave a command active until expiry. A detected loss of Pico Wi-Fi
-clears commands before reconnecting. A reboot starts with all pins low.
-Never depend on a software timer for electrical isolation.
-
-On the workstation run `python3 -B bench-fixture/tools/check_bench.py`
-to check touch controls and expiry on Unix MicroPython with simulated
-pins. Verify the actual fixture separately.
+For a software-only rehearsal with a touch browser and simulated pins,
+run `python3 -B bench-fixture/tools/check_bench.py` from `septic/`.
+Verify the actual fixture separately.
 
 ### Supervised K.9 image
 
-**Standby drives pins.** Even with inflow off, a healthy station presents
-signals to the DAS. Complete the [assembly and test procedure](../pcb/assembly-and-test.md)
-with Bench Test, including all-off and single-channel checks, before
-enabling automatic station commands.
+**Standby drives pins.** [Commission the fixture](../pcb/assembly-and-test.md#confirm-readiness-for-a-monitor-test)
+after the electrical checks. Every K.9 boot initializes GP0–GP11 low.
+They stay low in setup. Station operation issues standby without waiting
+for Wi-Fi or a browser. Expect `0x140` at [fixture-liftstation.local](http://fixture-liftstation.local/)
+and `0x106` at [fixture-sandfilter.local](http://fixture-sandfilter.local/).
 
-Between runs, use the [station installation procedure](../pcb/assembly-and-test.md#21--confirm-readiness-for-a-monitor-test).
-Have a qualified person isolate all sources and verify discharge. Leave
-the booster, Pico and DAS harness wired in place. Keep the protective
-barrier in place and the J1 adapter, J8 charger and DAS supply unplugged
-during USB installation. Select `--k9-outputs` on **both** commands.
-Choose the station that matches the router. Substitute the actual USB port
-and use `--station sandfilter` for Sand Filter. The Pico keeps its Wi-Fi settings.
-Unplug USB before restoring bench power.
-The station address replaces the Bench Test address. Confirm the station
-and standby settings before applying J1 last.
+[The light check](../pcb/assembly-and-test.md#check-the-numbered-lights)
+lets you compare the [numbered lights](https://www.icpdas.com/web/product/product_Image/png/io_and_unit/rs-485/M-7000/M-7058D-16-G/M-7058D-16-G_la01.png)
+with the requested signals. **Dose request** corresponds to S1 and **Lag pump
+request** to S2. The check preserves the station, history and last
+plan. A mismatch stops the signal. A restart or loss of the Pico’s Wi-Fi
+pauses service. Use [fixture setup](#fixture-setup) for reassignment.
+
+**Install or update over USB** • Use the [Windows installer](#windows-kit-for-assembly)
+or run both commands below from `septic/` with the verified port.
+On a fresh Pico load MicroPython first. For updates between runs,
+follow [supply and shutdown](../pcb/README.md#supply-and-shutdown).
+Isolate all sources and [verify discharge](../pcb/assembly-and-test.md#where-high-voltage-appears).
+Keep the guards and wiring in place, including the [power jumper](../pcb/README.md#isolated-supply).
+Keep J1, the wall charger and DAS supply unplugged. Use a computer data port
+verified for the load. Computer USB powers the relay inputs and an update
+can restart the saved station in standby.
 
 ```sh
 python3 -B bench-fixture/tools/build_appliance.py --k9-outputs
-python3 -B bench-fixture/tools/install_pico.py COM5 --k9-outputs --station lakeside
+python3 -B bench-fixture/tools/install_pico.py COM5 --k9-outputs
 ```
 
-The builder writes `build/bench-fixture/fixture-k9.zip`. The browser
-shows **K.9 outputs enabled**. Every boot initializes GP0–GP11 low.
-They stay low during setup. When the station starts, it issues the
-healthy standby command without waiting for a browser or network.
-Expect `0x140` at Lakeside and `0x106` at Sand Filter. Verify delivery at
-the DAS independently. A controlled exit attempts to clear all commands.
-Follow the [supply and shutdown procedure](../pcb/README.md#supply-and-shutdown)
-for physical isolation. The software cannot turn off the booster.
-
-No browser control changes the output mode. To go back to disconnected
-operation, reinstall the default package over USB without `--k9-outputs`.
+The package is `build/bench-fixture/fixture-k9.zip`. Unplug the computer
+and reconnect the wall charger before restoring bench power. Check the
+saved mode and follow the applicable power sequence in the guide.
+The disconnected trial package has no browser option to enable physical outputs.
 
 ## Workstation Wi-Fi access
 
@@ -746,7 +644,7 @@ The check covers the gateway's rewrite of the development dashboard link.
 ## Watch the simulated cellphone
 
 1. Start the fixture and the development simulator on the same workstation.
-   Choose **Open simulator** on **Station** to open the [Septic System Simulator](http://localhost:8088/simulator).
+   Choose **Open simulator** in **Help** to open the [Septic System Simulator](http://localhost:8088/simulator).
    The Windows installation has no fixture connection.
    Use the full simulator outside Preview and the equipment tour.
 2. Choose **Lakeside only**, **Sand Filter only** or **Both stations**, then

@@ -76,10 +76,14 @@ def sheet(c, page, title, image):
     words(x + 150, 239, "REV K.9    /    0%d" % page, 10, "UbuntuMono-R", TEAL, True)
     line(x, 235, x + 150, 235, 0.34, TEAL)
     words(x, 220, title, 25, "Ubuntu-M")
-    words(x + 150, 220, "150 × 110 mm", 13, "Ubuntu-M", INK, True)
+    words(x + 150, 220, "150 × 110 mm   /   5.91 × 4.33 in", 12, "Ubuntu-M", INK, True)
     words(x, 211, "Component side", 11, "Ubuntu-R", DIM)
     words(x + 150, 211, "Actual size   /   1:1", 11, "Ubuntu-R", DIM, True)
     if page == 2:
+        # Show the hand-applied label over the old J8 rating at (111.55, 39.2) in KiCad.
+        c.setFillColor(HexColor("#fff0d2"))
+        c.rect((x + 61.55) * mm, (y + 103.8) * mm, 20 * mm, 4 * mm, stroke=0, fill=1)
+        words(x + 63, y + 104.85, "J8  NO INPUT", 8, "Ubuntu-M", "#8b260c")
         words(
             x,
             202,
@@ -88,27 +92,56 @@ def sheet(c, page, title, image):
             "Ubuntu-M",
             TEAL,
         )
-        words(x + 150, 202, "Keep the 2.2 µF spare off the board.", 10, "Ubuntu-R", INK, True)
+        words(x + 150, 202, "C6   100 nF      /      D2 and C5   empty", 10, "Ubuntu-R", INK, True)
     for a, p in [(x, -1), (x + 150, 1)]:
         for b, q in [(y, -1), (y + 110, 1)]:
             line(a + p * 2, b, a + p * 5, b)
             line(a, b + q * 2, a, b + q * 5)
+    words(
+        x,
+        75,
+        "J8 now serves as a USB voltage test point. Cover the old rating on both faces."
+        if page == 1
+        else "On the solder side, an insulated wire connects Pico pin 40 (VBUS) to square pad J8.1.",
+        10,
+        "Ubuntu-M",
+        TEAL,
+    )
     line(x, 68, x + 150, 68, 0.24, TEAL)
-    words(x, 59, "SCALE CHECK", 9, "Ubuntu-M", TEAL)
-    words(x + 150, 59, "Mounting centers   141.5 × 101.5 mm", 10, "Ubuntu-R", DIM, True)
-    line(x, 50, x + 100, 50, 0.21, INK)
+    words(x, 62, "SCALE CHECK", 9, "Ubuntu-M", TEAL)
+    words(
+        x + 150,
+        62,
+        "Mounting centers   141.5 × 101.5 mm   /   5.571 × 3.996 in",
+        10,
+        "Ubuntu-R",
+        DIM,
+        True,
+    )
+    # Separate rulers let either unit check the print at an exact whole number.
+    line(x, 52, x + 4 * 25.4, 52, 0.21, INK)
+    for k in range(33):
+        tick = 2.6 if not k % 8 else 1.9 if not k % 4 else 1.2
+        mark = x + k * 25.4 / 8
+        line(mark, 52, mark, 52 + tick, 0.22 if not k % 8 else 0.13, INK)
+        if not k % 8:
+            c.setFont("UbuntuMono-R", 8.5)
+            c.setFillColor(HexColor(INK))
+            c.drawCentredString(mark * mm, 56 * mm, str(k // 8))
+    words(x + 150, 53, "4 in", 12, "Ubuntu-M", INK, True)
+    line(x, 48, x + 100, 48, 0.21, INK)
     for k in range(101):
         tick = 3.4 if not k % 10 else 2.35 if not k % 5 else 1.25
-        line(x + k, 50, x + k, 50 - tick, 0.22 if not k % 10 else 0.13, INK)
+        line(x + k, 48, x + k, 48 - tick, 0.22 if not k % 10 else 0.13, INK)
         if not k % 10:
             c.setFont("UbuntuMono-R", 8.5)
             c.setFillColor(HexColor(INK))
-            c.drawCentredString((x + k) * mm, 42 * mm, str(k))
-    words(x + 150, 46, "100 mm", 13, "Ubuntu-M", INK, True)
+            c.drawCentredString((x + k) * mm, 41 * mm, str(k))
+    words(x + 150, 43, "100 mm", 12, "Ubuntu-M", INK, True)
     words(
         x,
         32,
-        "Print one-sided at 100%. Verify the scale with a ruler before checking fit.",
+        "Print one-sided at 100%. Verify either scale with a ruler before checking fit.",
         9.5,
         "Ubuntu-R",
         DIM,

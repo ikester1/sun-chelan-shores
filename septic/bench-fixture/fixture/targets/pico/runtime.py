@@ -105,6 +105,8 @@ class Board:
         if advanced:
             self.watchdog.feed()
         if app.setup_at is not None and time.ticks_diff(time.ticks_ms(), app.setup_at) >= 0:
+            if app.test_requested:
+                raise SetupRequested("service")
             raise SetupRequested()
         if self.setup_button and self.setup_button.requested(app):
             raise SetupRequested()
@@ -135,7 +137,9 @@ def main(name, k9=False, setup_button=None):
     outputs = k9_outputs(name) if k9 else None
     app = None
     try:
-        platform = Workstation() if trial else Board(name)
+        from fixture.setup.boot import hostname
+
+        platform = Workstation() if trial else Board(hostname(name) if k9 else name)
         platform.setup_button = setup_button
         app = Appliance(trial, platform.reason, name, outputs)
         try:

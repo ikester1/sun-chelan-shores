@@ -19,7 +19,7 @@ class RequestProgressTests(StationPair):
         self.flush(drop_ack=True)
 
     def test_slow_requests_share_one_notice_to_requester(self):
-        for command in ("STATUS", "STATUS DETAILS", "PING"):
+        for command in ("STATUS", "STATUS DETAILS", "STATUS CLEAR", "PING"):
             with self.subTest(command=command):
                 self.e.outbox.clear()
                 self.mono.return_value += 10
@@ -50,7 +50,7 @@ class RequestProgressTests(StationPair):
                 self.e.messages.pending.clear()
 
     def test_finished_requests_cancel_unsent_progress(self):
-        for command in ("STATUS", "STATUS DETAILS", "PING"):
+        for command in ("STATUS", "STATUS DETAILS", "STATUS CLEAR", "PING"):
             with self.subTest(command=command):
                 self.e.outbox.clear()
                 self.mono.return_value += 100
@@ -62,7 +62,7 @@ class RequestProgressTests(StationPair):
                 if command == "STATUS":
                     self.mono.return_value += 30
                     self.e.homeowner.poll()
-                elif command == "STATUS DETAILS":
+                elif command in ("STATUS DETAILS", "STATUS CLEAR"):
                     self.e.station_link.finish_report(OWNER)
                 else:
                     self.e.station_link.finish_ping(self.e.station_link.ping_runs[OWNER])

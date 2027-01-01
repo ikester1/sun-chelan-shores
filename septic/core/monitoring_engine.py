@@ -1180,6 +1180,15 @@ class Engine:
                 return ""
             return self._human_command(sender, message)
 
+    def commands_available(self) -> bool:
+        """Apply the same commissioning limits to local and paired administrator reviews."""
+        return not (
+            self.monitor_setup.out_of_service
+            or self.c.get("setup_pending")
+            or "commissioning" in self.c.get("recovery_flags", [])
+            or (capable(self.c, "native_prerequisites") and not self.c.get("commissioning_enabled"))
+        )
+
     # Complete the command's transactions, replies and follow-up requests before retirement.
     def _human_command(self, sender, message):
         from core.sms_commands import problem_operation
@@ -1189,12 +1198,7 @@ class Engine:
         was_subscribed = sender in self.subscriptions.cached_records()
         command = message.upper()
         detail_operation = problem_operation(message)
-        if (
-            self.monitor_setup.out_of_service
-            or self.c.get("setup_pending")
-            or "commissioning" in self.c.get("recovery_flags", [])
-            or (capable(self.c, "native_prerequisites") and not self.c.get("commissioning_enabled"))
-        ):
+        if not self.commands_available():
             if (
                 not self.monitor_setup.out_of_service
                 and self.c.get("recovery_flags")
@@ -1308,7 +1312,7 @@ class Engine:
                 sender,
                 message,
                 self.subscriptions,
-                self.clear_status,
+                lambda: self.clear_status(sender),
                 self.communication_tests.command,
                 self.request_sysinfo,
             )
@@ -1501,31 +1505,35 @@ class Engine:
             and normal_water_level(x, state["panel_profile"] == "sand_filter")
         )
 
-    def clear_status(self) -> str:
-        """Apply the authorized SMS review atomically, keeping web and meter resets history-only."""
+    def clear_status(self, sender: str) -> str | None:
+        """Start one authorized review. A paired reply arrives through the report queue."""
         with self.lock:
-            now = self.clock.time()
-            reasons: dict[str, str] = {}
-            names = self._review_candidates(self.snapshot(), reasons)
-            release = False
-            for name in names:
-                since = self.s["alarms"][name]["since"]
-                reported = self._retire_reviewed(name, now)
-                self.problem_details.dismiss(name, since, now)
-                if name == "pump_response_mismatch":
-                    release = reported
-                elif name in wording.IDLE_PUMP_ALARMS:
-                    self.pumping_watch.reset_streak()
-                    self.s["single_pump_evidence"] = None
-                elif name.startswith("maintenance_pump"):
-                    self.maintenance_watch.interrupt()
-            self._forget_past()
-            if release:
-                self._announce_pump_release(now, administrative=True)
-            reply = wording.status_cleared(self.snapshot(), names, reasons)
+            reply = self.station_link.request_status_clear(sender)
         self.flush_episodes()
         self.publish()
         return reply
+
+    def review_status(self) -> str:
+        """Review only this station under the caller's engine lock, without disk I/O."""
+        now = self.clock.time()
+        reasons: dict[str, str] = {}
+        names = self._review_candidates(self.snapshot(), reasons)
+        release = False
+        for name in names:
+            since = self.s["alarms"][name]["since"]
+            reported = self._retire_reviewed(name, now)
+            self.problem_details.dismiss(name, since, now)
+            if name == "pump_response_mismatch":
+                release = reported
+            elif name in wording.IDLE_PUMP_ALARMS:
+                self.pumping_watch.reset_streak()
+                self.s["single_pump_evidence"] = None
+            elif name.startswith("maintenance_pump"):
+                self.maintenance_watch.interrupt()
+        self._forget_past()
+        if release:
+            self._announce_pump_release(now, administrative=True)
+        return wording.status_cleared(self.snapshot(), names, reasons)
 
     # Clear retained past problems without removing current warnings.
     def clear_past_problems(self):

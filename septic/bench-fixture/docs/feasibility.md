@@ -18,8 +18,8 @@ hide a monitor link failure.
 
 The [workstation](../README.md#workstation-session) and
 [real-time appliance](experiments.md#real-time-appliance) run the same
-station model for each site. Use the disconnected build for either role before the
-[supervised K.9 image](experiments.md#supervised-k9-image). Apply the
+station model for each site. The disconnected build supports software trials.
+Use the [supervised K.9 image](experiments.md#supervised-k9-image) for assembly and operation. Apply the
 [verification independence requirement](appliance-requirements.md#verification-independence)
 to every shared dependency.
 
@@ -76,7 +76,7 @@ monitor state nor delivery results feed back into the model.
 | --- | --- | --- |
 | Input preparation | [Host tools](../tools/fixture_inputs.py) check KiCad, solve pump rates and generate four-home intervals. | The [appliance builder](../tools/build_appliance.py) adds an index for each schedule, zone data, setup, web assets and startup to the [shared inputs](../tools/build_pico.py). |
 | Time and control | [Adapter](../fixture/targets/workstation/adapter.py) handles real time, manual stepping and accelerated previews. | [Adapter](../fixture/targets/pico/adapter.py) services elapsed device ticks. A late service advances the model and marks missed output times as a gap. |
-| Command delivery | The development simulator reads raw DAS commands from fixture history. The selected monitors produce simulated cellphone texts. | The supervised K.9 station image and [manual Bench Test](experiments.md#leave-the-pico-ready-for-assembly) have separate USB startup files for GP0–GP11. The [adapter](../fixture/targets/pico/adapter.py) updates changed pins individually. Tests supply simulated pins. |
+| Command delivery | The development simulator reads raw DAS commands from fixture history. The selected monitors produce simulated cellphone texts. | The [K.9 image](experiments.md#supervised-k9-image) selects Bench Test, station operation or service at startup. The [adapter](../fixture/targets/pico/adapter.py) updates changed pins individually. Tests supply simulated pins. |
 
 The shared source and [development replay](experiments.md) let both
 targets follow the same experiment. Keep the independent cases as the
@@ -249,7 +249,8 @@ expected results untouched.
 ## Exercise pacing
 
 **A stopped pump is insufficient evidence that filling can accelerate.**
-In the Lakeside model, Lead rises at 44 inches and Stop releases at 35.
+In the Lakeside model, Lead rises at 44 in (111.8 cm) and Stop releases
+at 35 in (88.9 cm).
 At 35 gallons per inch that is about 315 gallons. At the
 [estimated 27 gallons per minute](../../docs/engineering/virtual-physical-system.md),
 one [270-second dose](../../core/controller_timing.py) removes about 122 gallons.
@@ -264,8 +265,8 @@ Immediately refilling during those rests could create Lag or sustained demand.
 10 gallons per minute while the household schedule advances in the
 background. This test rate represents a sustained load and has no field
 calibration. The station retains its dose timing, pump curves, well trip
-and reserve. From 35 inches with no discharge, reaching High Water at
-53 inches requires 630 gallons, or 63 minutes at this rate.
+and reserve. From 35 in (88.9 cm) with no discharge, reaching High Water
+at 53 in (134.6 cm) requires 630 gallons, or 63 minutes at this rate.
 
 Apply the following protections to **Accelerated** filling.
 
@@ -312,8 +313,9 @@ The [Pico 2 W data sheet](https://datasheets.raspberrypi.com/picow/pico-2-w-data
 lists 520 kB SRAM, 4 MB flash and 2.4 GHz Wi-Fi. Use the
 [board-specific MicroPython image](https://micropython.org/download/RPI_PICO2_W/).
 The [v1.29.0 board definition](https://github.com/micropython/micropython/blob/v1.29.0/ports/rp2/boards/RPI_PICO2_W/mpconfigboard.cmake)
-defaults to 2,560 KiB of flash storage. Confirm filesystem capacity and free
-heap on the exact image before choosing final allocations.
+defaults to 2,560 KiB of flash storage. The first bare Pico reported
+that capacity. See the [package comparison](#single-load-comparison)
+for measured space and the limits of the trial.
 
 | Planning allowance | KiB | Basis |
 | --- | ---: | --- |
@@ -322,8 +324,7 @@ heap on the exact image before choosing final allocations.
 | Event history | Variable | Up to 64 segments of 32 KiB, subject to available space |
 | Free space | 384 | Reclaim an old segment near this threshold to leave room for settings and updates |
 
-These are planning allowances. Inspect actual file sizes and filesystem
-overhead on the board. The journal batches about 1 KiB, the server reads
+These are planning allowances. The journal batches about 1 KiB, the server reads
 assets in 2 KiB chunks and the recent view holds 20 events. Full plans,
 snapshots and individual records can require larger allocations. Measure heap
 after imports and Wi-Fi startup, during downloads and after repeated
@@ -341,6 +342,52 @@ Keep clock adjustments separate. Feed the [watchdog](https://docs.micropython.or
 only after simulation progress. Never wait for Wi-Fi, a browser or a slow
 download in the timing path.
 
+### Single load comparison
+
+The same bare Pico 2 W ran the K.9 station package from `41821ac` and
+the combined package (revision prefix `b8a2d69f90ae`). Both used
+MicroPython 1.29.0, onboard flash, Wi-Fi and K.9 commands.
+The files grew from 445,549 to 481,908 bytes. Web assets account for
+19,989 of the 36,359 extra bytes. The station starts without importing
+the test controls. See [startup](../fixture/setup/boot.py).
+
+| Station | Minimum free heap, earlier → combined | History bytes, both | Largest delay, earlier → combined |
+| --- | ---: | ---: | ---: |
+| Lift Station | 292.8 → 289.6 KiB | 14,597 | 56 → 51 ms |
+| Sand Filter | 286.8 → 285.3 KiB | 14,465 | 27 → 70 ms |
+
+For each run, start with an empty journal and an idle station. Use
+**Accelerated** inflow and 32 one-second faults at seconds 1 through 32,
+alternating power off and pump 1 failure to start. Two local clients
+poll live readings with a 750 ms wait. Each downloads four pairs of
+[history and experiment exports](experiments.md#browser-traffic-during-a-trial)
+in 768-byte pages during the run. Check the boot ID, all 32 activation
+times and the final history against the requested plan.
+
+All four runs kept their boot IDs. Each produced 212 records and all
+activation times matched. No reading was missed and no export reported
+damage or a storage error. A separate Windows update kept Sand Filter,
+Wi-Fi and earlier history. These are short trials. The heap figures are
+[one-second samples](experiments.md#real-time-appliance).
+They cannot capture every allocation or establish a worst-case delay.
+
+**Log storage** • With the journal empty, the Pico reported 1,960 KiB free
+before the earlier run and 1,900 KiB free before the combined run. This includes filesystem overhead. After retiring and removing
+the earlier trial data the board reported 1,944 KiB free, so the full
+60 KiB difference cannot be attributed to the package alone.
+
+With the station stopped, a separate test used the actual
+[journal](../fixture/targets/pico/storage.py) to append 64-byte event
+records in 1 KiB batches. The first segment retirement came after
+**44 full segments (1,408 KiB)** with the earlier load and **42
+(1,344 KiB)** with the combined load. Reopening and checking the remaining
+records after retirement found no damaged records or storage errors.
+That leaves about ten times the bytes in the busiest
+[two-week example](#history-and-power-interruption). Segment packing,
+frequent restarts and filesystem overhead vary. This test did not
+measure flash endurance, real-time delays during rotation or a guaranteed
+retention period.
+
 ### History and power interruption
 
 Budget about 134 KiB for the busiest two-week example before filesystem
@@ -349,7 +396,7 @@ uses one boot and an hourly clock sample. Under Unix MicroPython the
 normal and fault workloads use approximately 95 and 134 KiB at Lakeside,
 and 89 and 106 KiB at Sand Filter. This is three to five segments of the
 64 allowed. More activity, repeated boots or less free space can shorten
-retention. Measure the available space and actual growth on each Pico.
+retention. Compare the [bare Pico results](#single-load-comparison) with actual growth on each fixture.
 
 The [journal](../fixture/targets/pico/storage.py) rotates numbered segments,
 checks each line with a short digest and flushes partial batches every
@@ -443,7 +490,19 @@ survives for inspection. Reboot into healthy Standby with no active plan.
 
 ## Bench test sequence
 
-**Fresh Pico • USB alone.** After a full flash erase and a verified empty
+**One K.9 load • Bare Pico 2 W.** The extracted Windows installer
+upgraded the earlier Bench Test and kept the Wi-Fi settings. Build & Test
+rejoined at the build address with all signals off. Each station was
+commissioned separately with bare pins. Both reached standby, entered
+service at their own addresses and paused with commands off. Test requests
+exercised IN0–IN11 individually, release after each, all twelve and standby.
+A USB reset during a Sand Filter IN11 command returned to paused service
+with all commands off. Confirmed return restored standby (`0x140` at
+Lakeside and `0x106` at Sand Filter). GPIO readback also matched every
+guided pattern and release in all three modes. No DAS, wiring, case
+or meter was connected.
+
+**Earlier standalone Bench Test • USB alone.** After a full flash erase and a verified empty
 MicroPython filesystem, Bench Test started with no station or saved
 network. The iPad joined **fixture-build**, set up private Wi-Fi without
 a station choice and opened [Bench Test](http://fixture-build.local/)
@@ -479,7 +538,7 @@ continue through Sand Filter preparation and bring-up.
    the fixed output through production logic offline. Verify the iPad
    controls and recovery from every fault.
 3. **Qualify physical delivery under supervision.** Follow the
-   [assembly and test procedure](../pcb/assembly-and-test.md), including dummy
+   [fixture guide](../pcb/output/pdf/das-fixture-assembly-and-test.pdf), including dummy
    loads, all channels, the Lakeside drill, independent supplies and USB
    handoff. Compare logged commands with real DAS readings and monitor
    observations using one Modbus master. Keep electrical acceptance separate

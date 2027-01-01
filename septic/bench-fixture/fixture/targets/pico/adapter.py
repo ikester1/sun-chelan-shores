@@ -119,7 +119,7 @@ class Pico:
     def change(self, action):
         """Reserve the next observation for one validated electrical change."""
         if self.pending is not None:
-            raise ValueError("A change is waiting for the next station reading.")
+            raise ValueError("A change is waiting for the next simulation reading.")
         self.session.prepare(action)
         self.pending = action
 

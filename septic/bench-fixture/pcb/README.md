@@ -1,7 +1,7 @@
 # DAS fixture Rev K.9
 
-[Assembly and test procedure](assembly-and-test.md) ·
-[Printable bench copy](output/pdf/das-fixture-assembly-and-test.pdf) ·
+[Septic Monitor Test Fixture Guide](output/pdf/das-fixture-assembly-and-test.pdf) ·
+[Guide source](assembly-and-test.md) ·
 [Single-sheet schematic PDF](output/pdf/das-fixture.pdf) ·
 [Assembly drawing at 1:1](output/pdf/das-fixture-assembly.pdf) ·
 [Color views at 1:1](output/pdf/das-fixture-color.pdf) ·
@@ -14,43 +14,43 @@ The A1 sheet shows all twelve channels on the left, power across the top
 and the protection circuit on the right. The channel key is below the
 relays. Check the native Lakeside IN9 assignment before using that profile.
 
-**For design review. The high voltage can restart automatically.** J1 alone
-can energize the booster, even with the Pico removed. For [powered booster tests](assembly-and-test.md#3--what-to-bring-to-the-bench),
-set up a physical barrier around the whole test area to prevent accidental
-contact. Include both boards, both ends of every high-voltage cable and
-the load bank or DAS terminals. Leave the switch, meter and touch-safe
-test connections outside. The printed case is for unpowered fit checks.
-Use only on an isolated bench. Never connect to field wiring. Disconnect
-all supplies, including USB, and verify discharge before access. An open
-fuse, a quiet booster or a stopped test cannot prove discharge.
-A detached booster can retain charge. Keep it covered and have a
-qualified person discharge it. Never bridge its terminals.
+**High voltage can restart automatically.** J1 alone can energize the
+booster, even with the Pico removed. Use the [guarded bench and discharge
+procedure](assembly-and-test.md#where-high-voltage-appears) before
+powered booster tests. Keep the fixture separate from field wiring.
+The [printed case](../enclosure/README.md) is for unpowered fit checks.
+A detached booster can retain charge. Keep it covered until discharge
+is verified.
 
 [Assembled view](output/das-fixture-assembled.png) ·
 [Component side](output/das-fixture-top.png) ·
 [Solder side](output/das-fixture-bottom.png)
 
+**K.9 assembly change** • Power the Pico and relay inputs through Micro-USB.
+[See the rework instructions](assembly-and-test.md#fit-the-relays-and-pico).
+Leave J8 free of external wiring. J1 still powers the booster alone.
+
 ## Preliminary Cost
 
-The [BOM](BOM.csv) lists 67 fitted parts, including all twelve
+The [BOM](BOM.csv) lists 66 fitted items, including all twelve
 [Panasonic AQY284EH relays](https://www.digikey.com/en/products/detail/panasonic-industry/AQY284EH/646355).
 Sum Extended USD for the Fit, Supply and Spare rows. The price includes
-the J1 adapter. Set aside a separate [USB-A charger and cable for J8](../PARTS.md#j8-charger-and-cable)
+the J1 adapter. Set aside a separate [Pico charger and cable](../PARTS.md#pico-charger-and-cable)
 or add their cost to the estimate.
 
 | BOM status | Quantity | Estimated purchases |
 | --- | ---: | ---: |
-| Fit · through-hole parts | 60 | $50.68 |
-| Stock · parts kits | 7 | $0.00 |
+| Fit · through-hole parts | 59 | $50.41 |
+| Stock · six resistors and wire | 7 | $0.00 |
 | Supply · dedicated 5 V, 2 A adapter | 1 | $5.70 |
 | Spare · alternative 2.2 µF capacitor | 1 | $0.54 |
-| **Total** | | **$56.92** |
+| **Total** | | **$56.65** |
 
 For one fixture, upload the [purchase CSV](DigiKey-order-candidate.csv)
 to [DigiKey myLists](https://www.digikey.com/en/mylists). Map Part Number
 to the DigiKey part number, Quantity to the requested quantity and
 Customer Reference to the board locations and spare label. Expect **21 lines
-and 62 units** including the J1 adapter and one spare. Verify the part numbers,
+and 61 units** including the J1 adapter and one spare. Verify the part numbers,
 quantities and packaging before checkout. Use the specified U10.
 
 **Fit 1 µF at C11** (TDK FG28X5R1H105KRT00). Keep the 2.2 µF
@@ -58,7 +58,7 @@ quantities and packaging before checkout. Use the specified U10.
 off the board. It is a possible replacement for startup trials. Do not
 parallel it with C11. A substitution changes all the [retry timings](#automatic-recovery).
 
-Confirm the BOJACK 1N5819 and six ELEGOO resistors against the BOM.
+Check six ELEGOO resistors and insulated wire for the jumper against the BOM.
 Both R14 and R17 use 470 kΩ from the kit. Fit the DigiKey 620 Ω at R10.
 Check markings, quantity, tolerance and power rating. Buy the specified
 divider and discharge parts even where a kit value matches. The 15 pad
@@ -87,14 +87,14 @@ Keep adjustable and higher-voltage supplies away from both inputs.
 
 ### Board markings
 
-The square pad identifies pin 1 on each wire connection. Read the power
-legends on either face. Route both supply cords outward and keep the
-printed ratings, polarity, channel names and warnings visible.
+The square pad identifies pin 1 on each wire connection. Cover the old J8
+supply rating on **both faces** with **NO INPUT**. Leave the J8 pads,
+polarity, J1 rating, channel names and warnings visible.
 
 | Pads | Connection | Pin 1 | Pin 2 |
 | --- | --- | --- | --- |
 | J1 | Dedicated floating adapter, 5 V DC, 2 A | +5 V | RET |
-| J8 | Isolated USB-A wall charger and cut cable, 5 V DC, at least 1 A | +5 V | DGND |
+| J8 | Test here only. Wire pad 1 to Pico pin 40. Never attach a supply. | ISO5 | DGND |
 | J5 | Booster input, two wires | Switched VIN | RET |
 | J7 | Booster output, set to 125 V DC | HV positive | RET |
 
@@ -108,7 +108,7 @@ to the floating return. Keep RET separate from DGND and USB ground.
 Fit the specified [TI LM385BZ-1.2/NOPB](https://www.ti.com/lit/ds/symlink/lm385-1.2-n.pdf#page=1).
 With J8 and J1 along the top edge and the components facing you, point
 the **flat face toward J8 and J1** and the curve toward J7. Form the
-leads to 2.54 mm pitch. The square pad on the left is pin 1 (anode,
+leads to a 2.54 mm (0.100 in) pitch. The square pad on the left is pin 1 (anode,
 RET), the center is pin 2 (cathode, REF) and the right is pin 3 (unused).
 
 Figure 1 shows the device from below. The generic LP package outline in
@@ -160,7 +160,7 @@ shutdown and inrush affect behavior. Test startup with the actual module.
 A current-limited fault may leave the [1 A fuse](https://www.littelfuse.com/assetdocs/fuse-251-datasheet?assetguid=F47A0BB7-8EDE-4679-9646-7114C3787688)
 intact.
 
-The [page 9 DVM check](assembly-and-test.md#9--check-overload-shutdown-with-the-dvm)
+The [overload DVM check](assembly-and-test.md#check-overload-shutdown-with-the-dvm)
 compares the voltage drop across U11 (TP1 minus TP3) under two loads.
 After startup it should be near zero with 220 Ω and near 5 V with
 three 10 Ω resistors in parallel. The normal startup delay can also
@@ -189,7 +189,8 @@ resistor and reference variation, comparator error, ripple, response time
 and overshoot. R51 and R52 provide a 95 kΩ discharge path while connected.
 Each [Yageo MF0207](https://yageogroup.com/content/datasheet/asset/file/YAGEO-MF0_DATASHEET#page=3)
 is 47.5 kΩ, 1%, 0.6 W at 70 °C. Each dissipates about 82 mW at 125 V
-across the pair. Use the 10.16 mm axial footprint with 0.90 mm holes.
+across the pair. Use the 10.16 mm (0.400 in) axial footprint with
+0.90 mm (0.035 in) holes.
 A disconnected module may retain charge.
 
 An excessive trimmer setting can cause rapid switching around the trip
@@ -217,29 +218,42 @@ Never short the module. Fixture and DAS survival remain unverified.
 
 ## Layout Review
 
-The [PCB](das-fixture.kicad_pcb) measures **150 × 110 mm** on two copper
-layers. The 3.2 mm mounting holes are on 141.5 × 101.5 mm centers. Use
-compact nylon M3 hardware and a vented insulating enclosure. Check the
-actual head and washer diameters at H1 near the Pico supply. The board
-has 267 plated component, test and wire holes, three routing vias and four
-unplated mounting holes. Supply and return tracks are 1.0–1.5 mm wide.
-Other tracks are at least 0.5 mm wide. Each output uses a 0.75 mm track
-on the back, offset from the two ballast pads.
+The [two-layer PCB](das-fixture.kicad_pcb) has 267 plated component, test
+and wire holes, three routing vias and four unplated mounting holes.
+Use the metric values for fabrication and clearance checks. Inch values
+are rounded.
 
-Visible silkscreen text is at least 1 mm high with strokes of at least
-0.15 mm. The printed axial lead lines stop 0.20 mm from the pads.
-Plot directly from the board. Q5 has 1.35 mm holes at 2.54 mm pitch.
-Confirm finished sizes with the fabricator. Fit only the narrow sections
-of the TO-220 leads into the board. Leave the shoulders above the holes.
-Fit R49 and C2 before U11. With centered parts the estimated body
-gaps at C2 are 1.85 mm to R49 and 1.96 mm to U11.
+| Feature | Millimeters | Inches |
+| --- | ---: | ---: |
+| Board outline | 150 × 110 | 5.91 × 4.33 |
+| Mounting hole diameter | 3.2 | 0.126 |
+| Mounting centers | 141.5 × 101.5 | 5.571 × 3.996 |
+| Supply and return track width | 1.0–1.5 | 0.039–0.059 |
+| Minimum width of other tracks | 0.5 | 0.020 |
+| Output track width on the back | 0.75 | 0.030 |
+| Minimum silkscreen text height | 1 | 0.039 |
+| Minimum silkscreen stroke width | 0.15 | 0.006 |
+| Gap from printed axial lead lines to pads | 0.20 | 0.008 |
+| Q5 hole diameter | 1.35 | 0.053 |
+| Q5 lead pitch | 2.54 | 0.100 |
+| Estimated body gap from C2 to R49 | 1.85 | 0.073 |
+| Estimated body gap from C2 to U11 | 1.96 | 0.077 |
+| Channel spacing, center to center | 8 | 0.315 |
+| Routed slot under each relay | 5.96 × 1.90 | 0.235 × 0.075 |
+| Pico antenna opening | 16.1 × 14.8 | 0.634 × 0.583 |
 
-The twelve channels repeat on 8 mm centers. Each relay straddles a
-5.96 × 1.90 mm routed slot. Confirm the fabricator can mill the twelve
-internal slots and the 16.1 × 14.8 mm [Pico antenna](https://datasheets.raspberrypi.com/picow/pico-2-w-datasheet.pdf#page=12)
-opening. Keep wires and mounting hardware clear of the antenna. The USB
-port faces the left edge. Confirm cable access, fit of the actual parts,
-lead forming, strain relief and air space around the
+Plot directly from the board. Confirm finished sizes with the fabricator,
+including the twelve routed slots and the [Pico antenna](https://datasheets.raspberrypi.com/picow/pico-2-w-datasheet.pdf#page=12)
+opening. Each output track runs offset from the two ballast pads.
+Fit only the narrow sections of the TO-220 leads into the board. Leave
+the shoulders above the holes. Fit R49 and C2 before U11. The gap
+estimates assume centered parts.
+
+Use compact nylon M3 hardware and a vented insulating enclosure. Check the
+jumper clearance at H1 with the actual standoff, screw and washer. Keep
+wires and mounting hardware clear of the antenna. The USB port faces the
+left edge. Confirm cable access, fit of the actual parts, lead forming,
+strain relief and air space around the
 [2 W resistors](https://media.digikey.com/pdf/data%20sheets/yageo%20pdfs/FMP%20Series%20Spec.pdf#page=5).
 The 3D views use representative packages, including a Pico WH model.
 
@@ -250,11 +264,11 @@ leads, solder, clearance to the enclosure and possible paths around slots.
 
 | Spacing checked in the drawing | Check minimum | Smallest measured gap |
 | --- | ---: | ---: |
-| Pico side to floating side, projected across layers | 5.00 mm | 5.870 mm |
-| Floating side to mounting drill edges, projected | 5.00 mm | 5.132 mm |
-| HV circuit to a different net on the same layer | 1.00 mm | 1.040 mm |
-| Output tracks to ballast pads | 1.50 mm | 1.509 mm |
-| Copper to centered 7 mm nylon hardware | 0.75 mm | 0.768 mm |
+| Pico side to floating side, projected across layers | 5.00 mm (0.19685 in) | 5.870 mm (0.23110 in) |
+| Floating side to mounting drill edges, projected | 5.00 mm (0.19685 in) | 5.132 mm (0.20205 in) |
+| HV circuit to a different net on the same layer | 1.00 mm (0.03937 in) | 1.040 mm (0.04094 in) |
+| Output tracks to ballast pads | 1.50 mm (0.05906 in) | 1.509 mm (0.05941 in) |
+| Copper to centered 7 mm (0.276 in) nylon hardware | 0.75 mm (0.02953 in) | 0.768 mm (0.03024 in) |
 
 The [geometry check](check_clearance.py) bounds oval pads with rectangles.
 The smallest HV gap is between relay pins 3 and 4. Check all twelve
@@ -265,29 +279,47 @@ insulation, hardware, cable exits and access protection before use.
 
 ## Isolated Supply
 
-Use a separate regulated, isolated **5 V DC USB-A wall charger rated at
-least 1 A** at J8. Keep the USB-A plug on a spare cable and cut off the
-device end. Follow [page 13](assembly-and-test.md#13--fit-the-relays-and-pico)
-to check polarity and voltage before soldering the leads.
+The [Pico charger](../PARTS.md#pico-charger-and-cable) can have a USB-A
+or USB-C port. Use a regulated, isolated 5 V DC supply rated at least 1 A.
+A standard [USB-C to Micro-B cable](https://www.usb.org/sites/default/files/USB%20Type-C%20Spec%20R2.0%20-%20August%202019.pdf#page=84)
+provides the required USB-C termination. [USB Power Delivery](https://www.ti.com/lit/ml/slyp738a/slyp738a.pdf#page=10)
+starts at 5 V. The Pico requests no higher voltage. Restrain the cable at
+the enclosure. Use a separate floating adapter for J1 so the two returns
+stay isolated.
 
-The charger feeds the twelve infrared
-emitters directly from ISO5 and the Pico through D2. The Pico's
-[USB port](https://datasheets.raspberrypi.com/picow/pico-2-w-datasheet.pdf#page=18)
-can power the controller with J8 off. VBUS stays on the Pico. Without J8
-the relay emitters have no supply.
+For existing K.9 boards, [Fit the relays and Pico](assembly-and-test.md#fit-the-relays-and-pico)
+shows the [permanent power jumper](output/usb-power.png). Omit fixture D2
+and C5. Keep C6 (100 nF). Wire U2.40 (VBUS) to square J8.1 (ISO5).
+The [Pico 2 W power circuit](https://datasheets.raspberrypi.com/picow/pico-2-w-datasheet.pdf#page=15)
+feeds VSYS through its own D1. The jumper takes USB power for the relay inputs
+upstream of D1. J8 is now a measurement point. Connecting a supply
+there would drive the USB port directly.
 
-For the [station installation](assembly-and-test.md#21--confirm-readiness-for-a-monitor-test)
-on a tested assembly, isolate the supplies and verify discharge. Leave
-the booster leads and DAS harness in place. J5 gets power from J1 through
-U11. J7 keeps the discharge resistors connected to the booster output.
-Keep the barrier in place and use USB alone until installation finishes.
-Unplug USB before restoring bench power.
+The schematic and BOM call this wire **W1**. The PCB has no added track.
+C5 and D2 retain their pads and are marked do not populate (DNP).
+The [original placement drawing](output/pdf/das-fixture-assembly.pdf)
+and bare board still show the old legends. The KiCad renders omit the
+hand wire and labels. The [assembled color sheet](output/pdf/das-fixture-color.pdf)
+shows the NO INPUT label. Follow the illustration for the wire.
 
 Allow 500 mA for the Pico including Wi-Fi and 25 mA for other isolated
 loads excluding the emitters. At 5.25 V and 1.5% low resistance, twelve
 390 Ω branches draw at most 164 mA ignoring all forward drops. The
-combined estimate is 689 mA. Check the voltage at J8 under load including
-cable loss. Verify light-load voltage, inrush and USB handoff.
+689 mA total is a design allowance. The [Micro-USB connector drawing](https://files.edac.net/edac/content/1/690-005-298-486.pdf)
+specifies 1 A maximum. Check current and plug temperature with the actual
+cable. Verify 4.75–5.25 V across J8 with all commands off and all twelve on.
+C6 adds nominally 0.5 µC at 5 V. Measure startup current and voltage
+during Wi-Fi activity. Capacitance alone cannot establish peak current
+or [USB inrush compliance](https://compliance.usb.org/index.asp?Format=Standard&UpdateFile=Electrical).
+
+For [USB software updates](../docs/experiments.md#supervised-k9-image),
+isolate all sources and verify discharge. Keep the guards, booster wiring
+and harness in place. J7 keeps the discharge resistors across the booster.
+Leave J1 and the DAS supply unplugged. Swap the charger for a computer
+data port verified to supply the load. A [standard USB 2.0 port](https://compliance.usb.org/index.asp?UpdateFile=Policies)
+allows at most 500 mA after configuration. Leave the jumper in place. Computer
+USB also powers the relay inputs and a reset can apply the station
+standby pattern. Disconnect the computer before restoring bench power.
 
 [Panasonic](https://media.digikey.com/pdf/Data%20Sheets/Panasonic%20Electric%20Works%20PDFs/AQY%2CW28xS_DS.pdf#page=8)
 recommends 5–10 mA per emitter. At 5 V, assuming 1.16 V across the LED
@@ -299,36 +331,20 @@ hold current to 10 mA. The driver curves give estimates at these currents.
 
 ## After Assembly
 
-Start the [assembly and test procedure](assembly-and-test.md) **before soldering**.
-Print the [bench guide](output/pdf/das-fixture-assembly-and-test.pdf).
-Some resistance and orientation checks need empty footprints. Use the
-[readiness check on page 21](assembly-and-test.md#21--confirm-readiness-for-a-monitor-test) for the complete fixture.
-Keep the Omnixie and DAS disconnected through page 15.
+Start with the [assembly checklist](assembly-and-test.md#fixture-assembly-and-test)
+in the [fixture guide](output/pdf/das-fixture-assembly-and-test.pdf)
+before soldering. Some resistance and orientation checks need empty footprints.
 
-- Pages 7–8 check both cutoff paths at 5 V. A forced flag checks the
-  shutdown path only.
-- Page 9 checks overload shutdown and recovery before fitting the Pico.
-- Pages 10–12 install Bench Test on a new Pico, set up Wi-Fi and let you
-  practice Run, STOP and Repeat before soldering. Assign the station on page 21.
-- Page 14 checks each harness wire using TP1 through 1 kΩ to J7.1.
-  With one relay closed, the 15 kΩ ballast and 10 kΩ test load form
-  a divider. Allowing for the 64.6 kΩ shunt at J7 gives about 1.9 V
-  across the test load at 5 V input.
-- Page 15 checks relay LED current and the J8 supply under load.
-- [Page 16](assembly-and-test.md#16--where-high-voltage-appears) shows the high-voltage areas on both faces and beyond the board.
-- Pages 17–18 use one rated battery DVM for the booster and dummy loads.
-  Check steady DC readings and discharge with the DAS disconnected.
-  A displayed J7 voltage above 130 V stops the test. This does not bound
-  transient peaks or measure inrush. Reserve specialized high-voltage
-  instruments for troubleshooting.
-- Page 19 connects the bench DAS. Trace each wire using the pad table
-  on that page. Page 20 compares the twelve inputs with the monitor’s
-  assigned signals. Verify healthy standby after
-  installing the supervised K.9 build.
+Three limits matter when interpreting the measurements.
 
-Stop at the first unexpected reading. Check the test connections and
-correct the problem before continuing. Hardware qualification, fault survival and
-unattended operation remain open.
+- The 5 V tests check the cutoff paths. A forced flag checks the
+  shutdown path only. The overload test checks shutdown and recovery.
+- The relay test feeds TP1 through 1 kΩ to J7.1. With one relay closed,
+  the 15 kΩ ballast and 10 kΩ test load form a divider. Allowing
+  for the 64.6 kΩ shunt at J7 gives about 1.9 V across the load.
+- The booster and dummy load tests check steady DC voltage and discharge. Stop above
+  130 V at J7. The meter cannot bound transient peaks or inrush.
+  Hardware qualification, fault survival and unattended use remain open.
 
 ## Reproduce the Review
 
@@ -361,11 +377,19 @@ python3 build_color.py ../../build/bare.png
 ```
 
 The [color sheet script](build_color.py) uses the outline and the four
-mounting holes to calibrate each view. Print at 100% and measure the
-100 mm scale before using the sheets to check a part's fit.
+mounting holes to calibrate each view. Print at 100%. Verify either the
+100 mm or 4 in ruler before checking fit.
+
+The [jumper illustration](usb-power.svg) uses both KiCad renders above.
+Check both crops against the pads before printing. The solder side has
+USB at the right. Export from this directory after rendering both faces.
+
+```sh
+inkscape usb-power.svg --export-width=3192 --export-background=white --export-background-opacity=1 --export-filename=output/usb-power.png
+```
 
 The [high-voltage illustration](high-voltage.svg) uses the K.9 component
-view with USB on the left. Its stripes begin 63 mm below the top edge.
+view with USB on the left. Its stripes begin 63 mm (2.48 in) below the top edge.
 After layout changes, check the relay row, pad positions and the copper
 on both layers against the nets in `energized()` in [the clearance
 check](check_clearance.py). Include the harness ends and the separate
@@ -375,19 +399,55 @@ booster. Export the drawing again after edits with Inkscape.
 inkscape high-voltage.svg --export-width=3192 --export-background=white --export-background-opacity=1 --export-filename=output/high-voltage.png
 ```
 
-For the complete guide, run `python3 build_procedure.py` with PyMuPDF, ReportLab
-(tested with 5.1.0) and the Ubuntu and Ubuntu Mono TrueType fonts under
+### Rebuild the fixture guide
+
+The [fixture on the cover](fixture-exterior.svg) follows the
+[case opening locations](../enclosure/README.md#locate-the-openings).
+The adapter, button and cables are illustrative. Check these locations
+after a model change. The [signal path](fixture-path.svg) uses the
+same names as the operating pages. The [open case](fixture-overview.svg)
+uses the unpowered fit model. Check its callouts after rendering.
+
+```sh
+inkscape fixture-exterior.svg --export-width=2400 --export-background=white --export-background-opacity=1 --export-filename=output/fixture-exterior.png
+openscad -D 'part="open"' --imgsize=1500,1000 --projection=o --viewall --autocenter --camera=85,65,25,48,0,-18,510 --colorscheme=Tomorrow -o output/fixture-case.png ../enclosure/k9.scad
+inkscape fixture-overview.svg --export-width=2400 --export-background=white --export-background-opacity=1 --export-filename=output/fixture-overview.png
+inkscape fixture-path.svg --export-width=2400 --export-background=white --export-background-opacity=1 --export-filename=output/fixture-path.png
+```
+
+After a browser change, refresh the DAS patterns and Lift Station controls
+from `septic/` with the [browser test dependencies](../README.md#what-the-workstation-checks).
+These checks use temporary storage and simulated or disconnected outputs.
+
+```sh
+python3 -B bench-fixture/tools/check_bench.py --illustration
+python3 -B bench-fixture/tools/check_pico.py --illustration
+```
+
+From the PCB directory, combine the three captured views of the
+[simulation controls](fixture-controls.svg).
+
+```sh
+inkscape fixture-controls.svg --export-width=2400 --export-background=white --export-background-opacity=1 --export-filename=output/fixture-controls.png
+```
+
+From `septic/bench-fixture/pcb/`, run `python3 -B build_procedure.py` with
+PyMuPDF, ReportLab and Ubuntu Regular, Medium, Italic and Mono fonts in
 `/usr/share/fonts/truetype/ubuntu`. The [print script](build_procedure.py)
-uses the Markdown procedure, the component-side KiCad rendering above
-and the [actual-size drawings](output/pdf/das-fixture-color.pdf).
-Check the printed pages after editing.
+takes the [guide source](assembly-and-test.md), illustrations and
+[actual-size drawings](output/pdf/das-fixture-color.pdf). Each `##` heading
+starts a page. Link to headings so the builder can print the page numbers.
+Check the contents, duplex punch margins and both printed rulers.
+
+### Check the drawings and order
 
 The [design check](check_design.py) reconciles quantities, saved prices
 and part fields with the schematic and checks the DigiKey file. To
 regenerate the upload from a reviewed BOM, run
 `python3 check_design.py ../../build/fixture.xml --write-order`.
-The check also traces the twelve signal paths and supply domains and
-calculates nominal trip and retry values. The [board check](check_clearance.py)
+The check expects C5 and D2 empty, C6 fitted and W1 linking U2.40 to
+J8.1 without a PCB footprint. It traces the twelve signal paths and
+supply domains and calculates nominal trip and retry values. The [board check](check_clearance.py)
 checks U10 pad order and the flat mark, Q5 drill size and the gaps above.
 These checks cannot establish physical insulation, dynamic
 timing or safe operation of the assembled fixture.
@@ -405,6 +465,6 @@ kicad-cli pcb export drill --format excellon --excellon-units mm --excellon-zero
 ```
 
 Include the seven Gerber files and both drill files at the root of the
-upload ZIP. Exclude job metadata. Verify the 150 × 110 mm outline, twelve
-relay slots, Pico antenna opening, 270 plated holes including the vias
+upload ZIP. Exclude job metadata. Verify the 150 × 110 mm (5.91 × 4.33 in)
+outline, twelve relay slots, Pico antenna opening, 270 plated holes including the vias
 and four unplated mounting holes.

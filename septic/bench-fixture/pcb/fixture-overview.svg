@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 470" width="1200" height="470">
+  <title>K.9 case model with the lid removed</title>
+  <rect width="1200" height="470" fill="#f8f8f8"/>
+  <image x="195" y="-32" width="810" height="540" xlink:href="output/fixture-case.png"/>
+  <g fill="none" stroke="#076452" stroke-width="3">
+    <path d="M30 117 H307 L465 222 M30 349 H320 L548 295 M1170 117 H856 L730 170 M1170 349 H884 L600 218" stroke="white" stroke-width="8"/>
+    <path d="M30 117 H307 L465 222 M30 349 H320 L548 295 M1170 117 H856 L730 170 M1170 349 H884 L600 218"/>
+  </g>
+  <g fill="#076452" stroke="white" stroke-width="4">
+    <circle cx="465" cy="222" r="8"/><circle cx="548" cy="295" r="8"/>
+    <circle cx="730" cy="170" r="8"/><circle cx="600" cy="218" r="8"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="29" font-weight="bold" fill="#132f34">
+    <text x="30" y="100">Pico 2 WH</text>
+    <text x="30" y="332">Output switches</text>
+    <text x="900" y="100">Booster</text>
+    <text x="900" y="332">K.9 board</text>
+    <g font-size="25" font-weight="normal" fill="#264852">
+      <text x="30" y="152">Simulates pumps</text>
+      <text x="30" y="384">Drive IN0 – IN11</text>
+      <text x="900" y="152">Supplies 125 V DC</text>
+      <text x="900" y="384">Carries the Pico</text>
+      <text x="900" y="414">and switches</text>
+    </g>
+  </g>
+</svg>

@@ -63,10 +63,25 @@ Use the installed controller and the tap locations above. Leave R1 terminal 1 an
 
 Under the approved isolated control-only float procedure, verify IN8 follows
 Redundant Off OR High Water after relay settling, independently of Stop. IN3
-follows Stop only with IN8 live; IN5 follows Lag only with IN3 live. Check recovery
-with IN8 live both above and below Stop, while Lead remains latched. Simulated or
-lost supply must not qualify as water-level recovery. Main power loss and deliberate
-low-water cutoff must not generate an extra automatic-control fault warning.
+follows Stop only with IN8 live; IN5 follows Lag only with IN3 live.
+
+Verify automatic-control supply recovery with IN8 live in both conditions.
+
+- **Above Stop, with Lead latched.** IN3 and IN4 are live.
+- **Below Stop, with Redundant Off still wet.** IN3 and IN4 are off. IN8 remains live.
+
+In each condition, verify that five uninterrupted minutes of confirmed control
+power (IN2) and automatic-control supply (IN8) clear an earlier supply warning.
+
+Check water-level recovery separately. A full all-clear requires five
+uninterrupted minutes with IN1 wet, IN2 and IN8 live, and IN0, IN3, IN4 and
+IN5 off. Allow another 60 seconds for the automatic recovery message, provided
+conditions remain qualified.
+
+Simulated or lost supply must not qualify as water-level recovery. Main power
+loss and deliberate low-water cutoff must not generate an extra automatic-control
+fault warning.
+
 Map auto_supply to IN8, retain the native 16-input read, and repeat physical input
 verification. The fixed release assignment requires this wiring and physical verification before enabling monitoring. Never default
 the new input to a healthy value when missing.

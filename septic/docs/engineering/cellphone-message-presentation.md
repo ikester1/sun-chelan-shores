@@ -187,7 +187,9 @@ a particular failed float, relay or pump, preserve that uncertainty. Technical
 identifiers appear in these details and service diagnostics, not ordinary
 homeowner warnings. Households coordinate outside the monitor.
 
-Use the shared Septic Monitor heading for HELP and LIST. Keep each description on one short indented line in `help_reply`. Show the administrator TEXTS commands under SERVICE. Preserve the OFF notice in STATUS. Show available subscription commands in HELP alongside STATUS DETAILS. Keep ADMIN, SERVICE and PUMPS for administrator topics. Omit HELP from the menus. Keep the [STATUS CLEAR result](../requirements/requirements.md#administrator-review-of-pump-warnings) local and private. Send any change in household advice separately. Use the site prefix once and the fixed role heading on warnings. A paired summary uses Septic System.
+Use the shared Septic Monitor heading for HELP and LIST. Keep each description on one short indented line in `help_reply`. Show the administrator TEXTS commands under SERVICE. Preserve the OFF notice in STATUS. Show available subscription commands in HELP alongside STATUS DETAILS. Keep ADMIN, SERVICE and PUMPS for administrator topics. Omit HELP from the menus.
+
+Send the [STATUS CLEAR result](../requirements/requirements.md#administrator-review-of-pump-warnings) privately to the requesting administrator. Name each station and advise a retry if its result is unconfirmed. Send any change in household advice separately. Use the site prefix once and the fixed role heading on warnings. A paired summary uses Septic System.
 
 REMOVE is the restricted SMS spelling for removing another subscriber. HELP and
 malformed/self-target guidance stay in sms_text.py. Subscriptions owns target

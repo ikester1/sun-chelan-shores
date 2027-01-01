@@ -46,7 +46,7 @@ def _check_start(part, when, value):
     if when == "after" and not 1 <= value <= MAX_SPAN:
         raise ValueError("Choose a delay from one second to thirteen weeks.")
     if when == "at" and not 0 <= value < 86400:
-        raise ValueError("Choose a station time.")
+        raise ValueError("Choose a simulation time.")
     if when == "call" and part not in ("pump1", "pump2"):
         raise ValueError("Next call is available for pumps only.")
     if when in ("call", "now") and value != 0:

@@ -129,7 +129,6 @@ Text administrators manage subscribers and maintenance notices. Use `HELP` for a
 | `ADMIN LIST` | Show administrators. |
 | `ADMIN GRANT Morgan` / `ADMIN REVOKE Morgan` | Grant or remove an existing subscriber's administrator permission. |
 | `REMOVE Morgan` | Remove someone else's subscription and permission. Use `UNSUBSCRIBE` for yourself. |
-| `STATUS CLEAR` | After checking the problem, clear past notices and eligible pump warnings at the station you text. Read the reply for warnings that remain. |
 
 Replace Morgan with the subscriber’s name or number. Confirm only the intended change. Transfer permission before the last administrator leaves. Losing the last administrator, including by UNSUBSCRIBE or STOP, requires a site visit and Service Sign-In to appoint a replacement.
 
@@ -166,7 +165,9 @@ Have the panel checked first. When Pump 1 is intentionally OFF, the relay should
 
 ## After Checking a Pump Problem
 
-Once the pumps, switches and alternating relay have been checked, text `STATUS CLEAR`. Read the reply for outstanding conditions. Wait for any required start or stop and repeat only if the warning remains. An unidentified missed start requires both pumps to start. Frequent starts require a ten-minute break. A weak pump warning requires normal level, both pumps stopped and no continuing pump problem.
+Once the pumps, switches and alternating relay have been checked, text `STATUS CLEAR` to **either monitor**. Each monitor clears past notices and reviews its own pump warnings. The private reply lists what cleared and what remains at each station. If a station doesn’t confirm, try `STATUS CLEAR` again later. This checks both stations again.
+
+Wait for any required start or stop before retrying a warning that remains. An unidentified missed start requires both pumps to start. Frequent starts require a ten-minute break. A weak pump warning requires normal level, both pumps stopped and no continuing pump problem.
 
 The command preserves LOG and pump totals. It can remove an old well reset reminder. High Water, power and monitoring problems must clear on their own. Keep following water restrictions until you receive new instructions.
 

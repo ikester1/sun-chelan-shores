@@ -14,16 +14,18 @@ Fit,1,1,R50,243,Yageo,MFR-25FRF52-243R,Axial 0.25 W 1%,13-MFR-25FRF52-243RCT-ND,
 Fit,2,2,R51 R52,47k5,Yageo,MF0207FTE52-47K5,Axial 0.6 W 1%,13-MF0207FTE52-47K5CT-ND,4278,0.10,0.20,Rail discharge,https://www.digikey.com/en/products/detail/yageo/MF0207FTE52-47K5/9125801
 Fit,12,12,R59 R60 R61 R62 R63 R64 R65 R66 R67 R68 R69 R70,390,Yageo,MFR-25FRF52-390R,Axial 0.25 W 1%,13-MFR-25FRF52-390RCT-ND,754,0.044,0.53,"Individual photorelay emitter, 5–10 mA target",https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-390R/9139009
 Fit,12,12,R71 R72 R73 R74 R75 R76 R77 R78 R79 R80 R81 R82,15k 2W,Yageo,FMP200JR-52-15K,Axial 2 W 5%,15KZCT-ND,14758,0.132,1.58,Flameproof individual channel ballast,https://www.digikey.com/en/products/detail/yageo/FMP200JR-52-15K/2058654
-Fit,3,3,C1 C3 C5,22u,Panasonic,ECE-A1EKA220,Radial 25 V electrolytic,P814-ND,28882,0.27,0.81,Bulk bypass. Observe polarity.,https://www.digikey.com/en/products/detail/panasonic-industry/ECE-A1EKA220/6921
+Fit,2,2,C1 C3,22u,Panasonic,ECE-A1EKA220,Radial 25 V electrolytic,P814-ND,28882,0.27,0.54,Bulk bypass. Observe polarity.,https://www.digikey.com/en/products/detail/panasonic-industry/ECE-A1EKA220/6921
+DNP,1,,C5,22u,Panasonic,ECE-A1EKA220,Radial 25 V electrolytic,,,,,Leave C5 empty for Micro-USB power. Fit C6.,https://www.digikey.com/en/products/detail/panasonic-industry/ECE-A1EKA220/6921
 Fit,4,4,C2 C6 C20 C24,100n,TDK,FG28X7R1H104KNT06,Radial 50 V,445-173588-1-ND,72061,0.25,1.00,Local bypass,https://www.digikey.com/en/products/detail/tdk/FG28X7R1H104KNT06/5803202
 Fit,1,1,C18,1n,Vishay,K102K15X7RF5TL2,Radial 50 V,BC1072CT-ND,18834,0.26,0.26,Voltage sense filter,https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K102K15X7RF5TL2/286694
 Fit,1,1,C11,1u,TDK,FG28X5R1H105KRT00,Radial 50 V,445-180206-ND,14999,0.31,0.31,Overload retry timing,https://www.digikey.com/en/products/detail/tdk/FG28X5R1H105KRT00/7384818
 Spare,1,1,,2.2u,TDK,FG24X7R1H225KRT00,Radial 50 V X7R 10% 5 mm,445-181260-ND,995,0.54,0.54,Keep off board. Fit 1 µF at C11. Reserve this alternative for startup testing only.,https://www.digikey.com/en/products/detail/tdk/FG24X7R1H225KRT00/7326743
-Stock,1,0,D2,1N5819,BOJACK,1N5819,Axial DO-41,,,,,Pico VSYS feed. Cathode to VSYS. Check kit markings.,
+DNP,1,,D2,1N5819,BOJACK,1N5819,Axial DO-41,,,,,Leave D2 empty. Keep pin 39 (VSYS) separate from VBUS.,
 Stock,3,0,R15 R37 R49,10k,ELEGOO,Kit 10k,Axial 0.25 W 1%,,,,,"Enable pull-up, reference bias and VIN discharge. Check kit.",
 Stock,1,0,R14,470k,ELEGOO,Kit 470k,Axial 0.25 W 1%,,,,,Recharge timing capacitor from P5. Check kit.,
 Stock,1,0,R16,100k,ELEGOO,Kit 100k,Axial 0.25 W 1%,,,,,Retry sense input. Check kit.,
 Stock,1,0,R17,470k,ELEGOO,Kit 470k,Axial 0.25 W 1%,,,,,Positive feedback for overload retry. Check kit.,
+Stock,1,0,W1,Insulated jumper,Stock,Wire,Hand wired,,,,,Permanent insulated wire from U2 pin 40 (VBUS) to J8.1 on the solder side.,
 Pad,1,,J1,5 V BOOST,PCB,PTH,2 solder pads,,,,,"Dedicated isolated 5 V DC / 2 A adapter. Pad 1 positive, pad 2 RET. Restrain the cord.",
 Pad,1,,J2,DAS 3 PADS,PCB,PTH,4 solder pads,,,,,Direct wire termination with mechanical strain relief,
 Pad,1,,J3,DAS 2 PADS,PCB,PTH,4 solder pads,,,,,Direct wire termination with mechanical strain relief,
@@ -31,11 +33,11 @@ Pad,1,,J4,DAS 1 PADS,PCB,PTH,4 solder pads,,,,,Direct wire termination with mech
 Pad,1,,J6,DAS 4 PADS,PCB,PTH,2 solder pads,,,,,Direct wire termination with mechanical strain relief,
 Pad,1,,J5,BOOST IN PADS,PCB,PTH,2 solder pads,,,,,"Booster input. Pad 1 to VIN and SHDN at the module, pad 2 to RET.",
 Pad,1,,J7,BOOST OUT PADS,PCB,PTH,2 solder pads,,,,,"Booster output. Pad 1 HV positive, pad 2 RET. Set 125 V DC.",
-Pad,1,,J8,5 V LOGIC,PCB,PTH,2 solder pads,,,,,"Separate isolated 5 V DC charger rated at least 1 A. Pad 1 positive, pad 2 DGND.",
+Pad,1,,J8,NO INPUT,PCB,PTH,2 solder pads,,,,,W1 to square pad 1. Pad 2 is DGND. Never supply power here. Mark NO INPUT on both faces.,
 Pad,7,,TP1 TP2 TP3 TP4 TP5 TP6 TP7,Guarded test points,PCB,PTH,Plated test pad,,,,,Guarded measurement only,
 Supply,1,1,,5 V DC / 2 A,Phihong USA,PYA10A050200,US Class II wall adapter,993-PYA10A050200-ND,89,5.70,5.70,Dedicated isolated J1 supply. Solder the low-voltage leads with strain relief. Verify polarity before connection.,https://www.digikey.com/en/products/detail/phihong-usa/PYA10A050200/26223703
-Equipment,1,,,5 V DC / 1 A min,Supplied separately,TBD,Isolated USB-A wall charger,,,,,"Use a separate regulated charger for J8. Check spare phone chargers before ordering. Confirm isolation, polarity and loaded voltage.",
-Harness,1,,,USB-A cable for J8,Supplied separately,,Short cable rated at least 1 A,,,,,"Keep the USB-A plug and cut off the device end. Provide heat-shrink tubing and strain relief. Keep an intact USB-A to Micro USB data cable for the Pico.",
+Equipment,1,,,5 V DC / 1 A min,Supplied separately,TBD,Isolated USB-A or USB-C wall charger,,,,,Regulated 5 V to the Pico Micro-USB socket only. Keep separate from J1.,
+Harness,1,,,Micro-USB cable for U2,Supplied separately,,Match the charger port,,,,,Provide strain relief. Programming requires a Micro-USB data cable that fits the computer.,
 Received,1,,,Adjustable HV booster,Omnixie,NCH6300HV,Off-board module,,,,,Use supplied terminals. Set 125 V DC at J7. Verify markings and ventilation.,https://omnixie.com/products/nch6300hv-nixie-hv-power-module
-Harness,1,,,"J1 supply leads, booster leads and DAS harness",Shop-built,,22 AWG stranded 300 V minimum,,,,,"Check lengths, terminations and sleeving. Restrain cables at enclosure. Isolate the returns. Keep wires clear of antenna and slots.",
+Harness,1,,,"J1 supply leads, booster leads and DAS harness",Shop-built,,22 AWG stranded 300 V minimum,,,,,"See assembly page 2 for the wire allowance. Sleeve and restrain the wiring. Isolate the returns. Keep wires clear of antenna and slots.",
 Hold,1,,,Vented insulated enclosure and barriers,,,TBD,,,,,Use compact nylon M3 hardware. Guard terminals and harness at both ends. Check fit and ventilation.,

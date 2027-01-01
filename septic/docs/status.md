@@ -40,7 +40,8 @@ establish release or hardware acceptance.
   alone imposes no water restriction. A missed-start warning can produce
   one [PUMP UPDATE](requirements/requirements.md#qualified-pump-concerns-and-notification-relay)
   before falling water confirms recovery. [STATUS CLEAR](requirements/requirements.md#administrator-review-of-pump-warnings)
-  supports local administrator review. One-pump recovery can restore normal
+  lets an administrator request a review at both stations from either monitor.
+  The reply identifies any station that did not confirm. One-pump recovery can restore normal
   water use automatically. Field start rates and missed short
   transitions remain unverified. Text `HELP LOG` for history examples.
 - The common one-second reader uses controller requests, demand and supply.

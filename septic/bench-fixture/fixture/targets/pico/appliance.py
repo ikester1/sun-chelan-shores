@@ -25,6 +25,7 @@ class Appliance(StationView):
         self.trial = trial
         self.definition = 0
         self.setup_at = None
+        self.test_requested = False
         self.setup_ssid = None
         if sys.platform == "rp2":
             from fixture.setup.boot import setup_name
@@ -250,14 +251,33 @@ class Appliance(StationView):
     def control(self, data):
         """Reject stale or concurrent requests before changing any live state."""
         if not isinstance(data, dict):
-            return 400, {"error": "Choose a station control."}
+            return 400, {"error": "Choose a simulation control."}
         if self.setup_at is not None:
             return 409, {"error": "Fixture setup is starting."}
         if self.run.pending or data.get("revision") != self.generation + "-" + str(self.revision):
             return 409, {"error": "The fixture changed. Review the live state and try again."}
+        if data.get("op") == "service":
+            return self._request_test(data)
         if data.get("op") == "setup":
             return self._request_setup(data)
         return self._station_control(data)
+
+    def _request_test(self, data: dict) -> tuple:
+        """Only an idle commissioned fixture may hand its pins to Service Test."""
+        if self.trial or self.run.outputs.mode != "K.9" or data.get("confirm") is not True:
+            return 403, {
+                "error": "Confirm that the monitor test has ended on the connected fixture."
+            }
+        if (
+            self.plan.state == "running"
+            or self.tank.mode != "standby"
+            or self.run.pending is not None
+        ):
+            return 409, {"error": "End the experiment and turn inflow off before testing."}
+        self._event("Station", "Operator requested Service Test")
+        self.test_requested = True
+        self.setup_at = time.ticks_add(time.ticks_ms(), 1500)
+        return 200, {"service": True}
 
     def _request_setup(self, data):
         """Reserve the restart on the station loop and allow time for the HTTP reply."""

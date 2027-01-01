@@ -2,25 +2,27 @@
 
 [Fixture overview](../README.md) · [Transfer plans and history](../docs/experiments.md) · [Independent inputs](../docs/lakeside-reference-cases.md)
 
-Choose the shorter High Water test to examine a single recovery decision.
-The 14-day trial combines several problems and checks how their warnings
-interact. Both plans are built into the Lakeside workstation page and
-installed on its Pico. Download the files below only if you need a separate
-copy. For a baseline without injected failures, see
-[Check normal operation](../docs/experiments.md#check-normal-operation).
+For the browser steps, see [Running prepared experiments](../pcb/assembly-and-test.md#running-prepared-experiments)
+in the fixture guide. The workstation and physical fixture offer the same
+**Built-in plans** for the selected simulation. The table links to their source files.
 
 | Built-in plan | Purpose | Duration |
 | --- | --- | --- |
-| [14-day trial](lakeside-14-day.json) | Check missed starts, misleading readings, competing warnings, recovery and prolonged ineffective pumping. | 32 steps in 336 elapsed hours |
-| [High Water test](lakeside-high-water-return.json) | Can households be left with permission for essential use when the emergency returns? | Check at 66 minutes. Allow 8½ hours for the complete run. |
+| [Lift Station High Water test](lakeside-high-water-return.json) | [Check that STOP stays in effect](#high-water-returns) when the signal drops out briefly. | Check at 66 minutes. Allow 8½ hours for the complete run. |
+| [Lift Station 14-day trial](lakeside-14-day.json) | Check [missed starts, competing warnings and recovery](#14-day-schedule). | 32 steps in 336 elapsed hours |
+| [Sand Filter 14-day trial](sandfilter-14-day.json) | Check [backup pump timing and overlapping failures](#sand-filter-and-paired-trials). | 22 steps in 336 elapsed hours |
+
+For short simulator tests, use **Open file** with [Lift Station input confirmation](#input-confirmation),
+[Sand Filter alarm confirmation](#alarm-confirmation) or either [recovery deadline plan](#recovery-at-the-text-deadline).
+For a baseline without injected failures, see [Check normal operation](../docs/experiments.md#check-normal-operation).
 
 ## Short iPad checklist
 
 Use only test numbers. Choose a [test environment](../README.md#what-each-test-can-establish)
 and confirm the two station names before starting. On the workstation, use
 the [simulated cellphone](../docs/experiments.md#watch-the-simulated-cellphone).
-For supervised trials with the routers, DAS modules and assembled fixtures,
-use the separate [Test Recorder](../docs/experiments.md#test-recorder).
+For a bench run, follow **Starting and stopping the test fixture** in the [fixture guide](../pcb/output/pdf/das-fixture-assembly-and-test.pdf)
+and use the [Test Recorder](../docs/experiments.md#test-recorder).
 A disconnected Pico can check the plan and browser. It cannot test a router.
 
 Start each case from known conditions. Set the fault start, duration and
@@ -242,7 +244,7 @@ as well. Do not shorten the failures to avoid spills or confusing texts.
    test monitor with only lab recipients. These plans generate urgent texts.
    Keep both pumps recorded AUTO. Leave service visits and manual faults off.
 2. For the reference run, start with panel power on, the alternator in ALTERNATE, both switches
-   in AUTO, water at 35 inches, **Normal** selected and **Inflow OFF**.
+   in AUTO, water at 35 in (88.9 cm), **Normal** selected and **Inflow OFF**.
    Record the time, fixture and monitor versions, active warnings and pump
    totals. The reference starts with A selected for Pump 1. Existing
    warnings can change which messages are due.
@@ -274,7 +276,7 @@ to an operating station.
 
 Both motors draw current without delivering water. The simulated tank
 fills at 10 gallons per minute. With 35 gallons per inch, rising from
-35 to 53 inches takes 630 gallons. The High Water float then falsely reads
+35 to 53 in (88.9 to 134.6 cm) takes 630 gallons. The High Water float then falsely reads
 dry for 90 seconds. Water stays high and the Lag request remains present.
 This isolates the response to a returning signal without a second float
 disagreement, power loss or an intervening all-clear.

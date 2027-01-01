@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="530" viewBox="0 0 900 530">
   <title>K.9 board standoff and screw depth</title>
-  <desc>Section through the test pad or base. An 8 mm pan-head screw passes through a 1.6 mm board or test ring. The tip stops 1.6 mm above the closed 1 mm floor.</desc>
+  <desc>Section through the test pad or base. An 8 mm (0.315 in) screw passes through a 1.6 mm (0.063 in) board or ring. The tip stops 1.6 mm (0.063 in) above the 1 mm (0.039 in) floor.</desc>
   <rect width="900" height="530" fill="#fff"/>
   <g font-family="Arial, Helvetica, sans-serif" fill="#18394a">
     <text x="30" y="40" font-size="25" font-weight="bold">K.9 board mount</text>
@@ -19,13 +19,13 @@
       <path d="M491 373L487 382H495Z M491 421L487 412H495Z" fill="#476578"/>
     </g>
     <g font-size="19">
-      <text transform="translate(71 253) rotate(-90)" text-anchor="middle" font-weight="bold">8 mm under the head</text>
-      <text x="541" y="104">Pan head</text>
-      <text x="541" y="163">1.6 mm PCB or test ring</text>
-      <text x="541" y="243">8 mm integral ABS standoff</text>
-      <text x="541" y="314">6.4 mm screw penetration</text>
-      <text x="541" y="403" font-weight="bold">1.6 mm tip clearance</text>
-      <text x="541" y="442">1 mm solid floor</text>
+      <text transform="translate(71 253) rotate(-90)" text-anchor="middle" font-weight="bold">8 mm (0.315 in)</text>
+      <text x="541" y="104">Measure from under the head</text>
+      <text x="541" y="163">Board or ring · 1.6 mm (0.063 in)</text>
+      <text x="541" y="243">ABS standoff · 8 mm (0.315 in)</text>
+      <text x="541" y="314">Screw depth · 6.4 mm (0.252 in)</text>
+      <text x="541" y="403" font-weight="bold">Tip clearance · 1.6 mm (0.063 in)</text>
+      <text x="541" y="442">Solid floor · 1 mm (0.039 in)</text>
     </g>
     <text x="30" y="499" font-size="17" fill="#405e72">Nominal section with threads omitted. Check the actual screw and ring together on the test pad.</text>
   </g>

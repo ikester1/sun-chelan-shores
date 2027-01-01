@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1064" height="340" viewBox="0 0 1064 340" role="img" aria-labelledby="title desc">
+  <title id="title">K.9 Micro-USB power • Rear edge beside the Pico</title>
+  <desc id="desc">At left, leave D2 and C5 empty and fit C6. At right, after flipping
+    left to right, solder an insulated wire from square J8.1 to the far right pin of
+    the upper Pico row, pin 40. Keep the neighboring pin 39 and round J8.2 free.</desc>
+  <!-- K.9 KiCad renders at the sizes in README. On the underside the rear edge is
+       at y=82. U2.40 (41.87,45.91 mm) projects to (2175,225), J8.1 (68.5,39.2)
+       to (1827,137). Bends illustrate one route clear of the D2 pads and screw. -->
+  <defs>
+    <clipPath id="top"><rect x="0" y="85" width="520" height="185" rx="6"/></clipPath>
+    <clipPath id="back"><rect x="544" y="85" width="520" height="185" rx="6"/></clipPath>
+    <path id="wire" d="M1827 137 L1874 184 Q1884 194 1898 194 H2139 Q2152 194 2160 205 L2175 225"/>
+  </defs>
+  <g font-family="Arial, sans-serif" font-size="20" fill="#132f34">
+    <rect width="520" height="340" fill="#edf4f2" rx="8"/>
+    <rect x="544" width="520" height="340" fill="#edf4f2" rx="8"/>
+    <path d="M0 42H520 M544 42H1064" stroke="#bad0cb" stroke-width="2"/>
+    <g font-weight="bold" fill="#075949" font-size="22">
+      <text x="14" y="29">Component side</text>
+      <text x="558" y="29">Solder side</text>
+    </g>
+    <g text-anchor="end">
+      <text x="506" y="29">USB at left</text>
+      <text x="1050" y="29">USB at right</text>
+    </g>
+    <g clip-path="url(#top)">
+      <image xlink:href="output/das-fixture-top.png" x="-141" y="42" width="1550" height="1010"/>
+      <g fill="none" stroke="#ffbb86" stroke-width="4">
+        <rect x="88" y="92" width="111" height="55" rx="9"/>
+        <rect x="375" y="92" width="56" height="55" rx="9"/>
+        <path d="M144 92V85M403 92V85"/>
+      </g>
+      <rect x="438" y="92" width="68" height="55" rx="9" stroke="#7fffe8" stroke-width="4" fill="none"/>
+      <path d="M472 147V178" fill="none" stroke="#7fffe8" stroke-width="3"/>
+      <rect x="433" y="175" width="78" height="29" fill="#bcf6e7" rx="5"/>
+      <text x="472" y="196" text-anchor="middle" font-weight="bold" fill="#084434">Fit C6</text>
+    </g>
+    <g text-anchor="middle" font-weight="bold" fill="#942d12">
+      <text x="144" y="73">Omit D2</text>
+      <text x="403" y="73">Omit C5</text>
+      <path d="M144 78V90M403 78V90" stroke="#942d12" stroke-width="2.5"/>
+    </g>
+    <g clip-path="url(#back)">
+      <g transform="translate(-842 28) scale(.85)">
+        <image xlink:href="output/das-fixture-bottom.png" width="2450" height="1610"/>
+        <g fill="none" stroke-linecap="round">
+          <use xlink:href="#wire" stroke="#101c21" stroke-width="24"/>
+          <use xlink:href="#wire" stroke="white" stroke-width="20"/>
+          <use xlink:href="#wire" stroke="#00d9ee" stroke-width="13"/>
+          <circle cx="1827" cy="137" r="33" stroke="white" stroke-width="3"/>
+          <circle cx="2175" cy="225" r="17" stroke="white" stroke-width="3"/>
+          <path d="M1827 103V67M2175 207V67" stroke="#fff" stroke-width="3"/>
+          <path d="M2142 243V287" stroke="#fff" stroke-width="3"/>
+        </g>
+      </g>
+    </g>
+    <g stroke="#075949" stroke-width="2.5" fill="none">
+      <path d="M711 78V99 M1007 78V99 M979 265V284L956 297H927"/>
+    </g>
+    <g font-weight="bold">
+      <text x="711" y="73" text-anchor="middle">J8.1 · square +5 V</text>
+      <text x="1040" y="73" text-anchor="end">U2 pin 40 · VBUS</text>
+      <text x="558" y="304">Keep the wire clear of pin 39 (VSYS)</text>
+    </g>
+    <text x="14" y="298">Flip left to right. Keep J8 at the top.</text>
+    <text x="14" y="324" fill="#942d12" font-weight="bold">J8.1 is now a 5 V test point.</text>
+    <text x="558" y="329">and the round J8.2 ground pad.</text>
+  </g>
+</svg>

@@ -1,8 +1,11 @@
 """Admin review uses only the station's observed inputs and ordinary delivery path."""
 
 import copy
+from unittest.mock import patch
 from tests.delivery_fixture import DeliveryRace, PairedDelivery, StandaloneDelivery
 from tests.observations import sample, sand
+from tests.station_fixture import A, B, OTHER, OWNER, StationPair
+from core.station_link import STATUS_CLEAR_OPERATION, packets
 
 MISMATCH = "pump_response_mismatch"
 CALL = {"lead_request": True, "s1_request": True}
@@ -278,6 +281,188 @@ class StatusClear(StandaloneDelivery, DeliveryRace):
         self.assertNotIn("maintenance_pump2", self.e.s["alarms"])
         self.assertFalse(any("moving too little" in t for t in self.messages()))
         self.assertNotIn("maintenance_pump2", self.e.episodes.records)
+
+
+class SystemReview(StationPair):
+    def setUp(self):
+        """Leave an eligible warning at each station and an administrator on both lists."""
+        super().setUp()
+        self.connect()
+        for engine in self.engines:
+            engine.outbox.clear()
+            engine.alarm("maintenance_pump1", True, engine.clock.time())
+
+    def results(self, engine):
+        """Exclude partner frames and progress messages from the private result."""
+        return [
+            item["message"]
+            for item in engine.outbox
+            if item["recipient"] == OWNER and item["kind"] == "normal"
+        ]
+
+    def check_both(self, requester):
+        """Run actual frames, including the replica's independent permission check."""
+        self.assertEqual(requester.receive_sms(OWNER, "STaTuS CLEAR"), "")
+        self.flush()
+        for engine in self.engines:
+            self.assertFalse(engine.s["alarms"])
+            self.assertIsNone(engine.s["last_abnormal"])
+            self.assertTrue(engine.problem_details.records[-1].dismissed)
+            self.assertFalse(any(item["recipient"] == OTHER for item in engine.outbox))
+            if engine is not requester:
+                self.assertFalse(self.results(engine))
+        (text,) = self.results(requester)
+        self.assertIn("Lift Station\n", text)
+        self.assertIn("Sand Filter\n", text)
+        self.assertEqual(text.count("Cleared by administrator"), 2)
+        self.assertNotIn(RESUME, text)
+
+    def test_from_lift(self):
+        """Lift can request both reviews."""
+        self.check_both(self.a)
+
+    def test_from_sand(self):
+        """Sand Filter can initiate the same operation without owning the subscriber list."""
+        self.check_both(self.b)
+
+    def test_high_water_stays_active(self):
+        """The peer makes its own decision and retains a current STOP."""
+        self.read_panel(self.b, high_water=True)
+        self.a.receive_sms(OWNER, "STATUS CLEAR")
+        self.flush()
+        self.assertFalse(self.a.s["alarms"])
+        self.assertIn("high_water", self.b.s["alarms"])
+        self.assertIn("STOP WATER USE", self.results(self.a)[-1].split("Sand Filter\n")[-1])
+
+    def test_both_permissions(self):
+        """A denial here prevents forwarding. A denial there leaves the remote warning alone."""
+        self.assertIn("permission", self.a.receive_sms(OTHER, "STATUS CLEAR"))
+        self.assertFalse(self.a.station_link.report_requests)
+        self.assertTrue(all(e.s["alarms"] for e in self.engines))
+        self.b.subscriptions.save({})
+        self.a.receive_sms(OWNER, "STATUS CLEAR")
+        self.flush()
+        self.assertFalse(self.a.s["alarms"])
+        self.assertIn("maintenance_pump1", self.b.s["alarms"])
+        self.assertIn("permission", self.results(self.a)[-1].split("Sand Filter\n")[-1])
+
+    def test_missing_reply_then_manual_retry(self):
+        """Report uncertainty once. Only a new command initiates a later review."""
+        self.b.receive_sms(OWNER, "STATUS CLEAR")
+        self.flush(drop_ack=True)
+        self.mono.return_value += 31
+        self.b.station_link.poll()
+        self.flush()
+        (text,) = self.results(self.b)
+        self.assertIn("Lift Station\nClearing not confirmed", text)
+        self.assertIn("Try STATUS CLEAR again later", text)
+        self.assertFalse(self.b.s["alarms"])
+        self.assertIn("maintenance_pump1", self.a.s["alarms"])
+        self.assertFalse(self.b.station_link.report_requests)
+        self.assertFalse(self.b.station_link.outage_notified)
+        self.read_panel(self.a)
+        self.read_panel(self.b)
+        self.b.receive_sms(OWNER, "STATUS CLEAR")
+        self.flush()
+        self.assertNotIn("maintenance_pump1", self.a.s["alarms"])
+        self.assertIn("Cleared by administrator", self.results(self.b)[-1])
+        self.assertNotIn("not confirmed", self.results(self.b)[-1])
+
+    def test_busy_then_duplicate(self):
+        """A conflicting request changes nothing. A duplicate cannot review a new warning."""
+        self.a.receive_sms(OWNER, "LOG")
+        self.assertIn("busy", self.a.receive_sms(OWNER, "STATUS CLEAR"))
+        self.assertIn("maintenance_pump1", self.a.s["alarms"])
+        self.flush()
+        self.a.receive_sms(OWNER, "STATUS CLEAR")
+        self.a.alarm("maintenance_pump2", True, self.a.clock.time())
+        self.a.receive_sms(OWNER, "STATUS CLEAR")
+        self.flush()
+        self.assertIn("maintenance_pump2", self.a.s["alarms"])
+        self.assertEqual(self.results(self.a)[-1].count("Cleared by administrator"), 2)
+
+    def test_lost_ack_and_late_delivery(self):
+        """The peer may already have acted. A late acknowledgment cannot finish a new request."""
+        self.a.receive_sms(OWNER, "STATUS CLEAR")
+        link = self.a.station_link
+        original = link.report_requests[OWNER]["id"]
+        with patch.object(self.b.station_link, "emit"):
+            self.flush()
+        self.assertFalse(self.b.s["alarms"])
+        receipt = self.b.station_link.completed[original]
+        self.mono.return_value += 31
+        link.poll()
+        self.assertIn("Clearing not confirmed", self.results(self.a)[-1])
+        self.a.receive_sms(OWNER, "STATUS CLEAR")
+        for frame in packets("000000123458", receipt):
+            self.a.receive_sms(B, frame)
+        self.assertIn(OWNER, link.report_requests)
+        self.flush()
+        self.assertEqual(len(self.results(self.a)), 2)
+        self.assertNotIn("not confirmed", self.results(self.a)[-1])
+
+    def test_wrong_reply_cannot_confirm(self):
+        """A different operation, even with the right transfer ID, cannot confirm a review."""
+        self.a.receive_sms(OWNER, "STATUS CLEAR")
+        request = self.a.station_link.report_requests[OWNER]
+        ack = {"kind": "ack", "reply": request["id"], "operation": "problem:clear", "text": "OK"}
+        for frame in packets("000000123456", ack):
+            self.a.receive_sms(B, frame)
+        self.assertIn("Clearing not confirmed", self.results(self.a)[-1])
+        self.assertNotIn("OK", self.results(self.a)[-1])
+
+    def test_disabled_peer(self):
+        """Report a configured but disabled peer immediately, without erasing its warning."""
+        self.a.station_link.service = "disabled"
+        self.a.receive_sms(OWNER, "STATUS CLEAR")
+        self.assertIn("Sand Filter\nClearing not confirmed", self.results(self.a)[-1])
+        self.assertFalse(self.a.s["alarms"])
+        self.assertTrue(self.b.s["alarms"])
+
+    def test_no_transfer_slot(self):
+        """An unsuccessful send must return the local result without waiting or retrying."""
+        link = self.a.station_link
+        for _ in range(8):
+            self.assertTrue(link.start("status", link.exchange()))
+        self.a.receive_sms(OWNER, "STATUS CLEAR")
+        (result,) = self.results(self.a)
+        self.assertIn("Cleared by administrator", result)
+        self.assertIn("Sand Filter\nClearing not confirmed", result)
+        self.assertFalse(link.report_requests)
+        self.flush()
+        self.assertTrue(self.b.s["alarms"])
+
+    def test_malformed_ack_cannot_confirm(self):
+        """Ignore bogus success with unrelated fields until a genuine result arrives."""
+        self.a.receive_sms(OWNER, "STATUS CLEAR")
+        link = self.a.station_link
+        ack = {
+            "kind": "ack",
+            "reply": link.report_requests[OWNER]["id"],
+            "operation": STATUS_CLEAR_OPERATION,
+            "text": "OK",
+            "result": 0,
+        }
+        for frame in packets("000000123459", ack):
+            self.a.receive_sms(B, frame)
+        self.assertFalse(self.results(self.a))
+        self.flush()
+        self.assertEqual(self.results(self.a)[-1].count("Cleared by administrator"), 2)
+
+    def test_received_command_validation_and_replay(self):
+        """Reject extra fields and unknown senders. Duplicate frames replay only the receipt."""
+        payload = {"kind": "status", "operation": STATUS_CLEAR_OPERATION, "text": OWNER}
+        for frame in packets("000000123456", dict(payload, diagnostic_only=True)):
+            self.b.receive_sms(A, frame)
+        wire = packets("000000123457", payload)
+        for frame in wire:
+            self.b.receive_sms(OTHER, frame)
+        self.assertTrue(self.b.s["alarms"])
+        with patch.object(self.b, "review_status", wraps=self.b.review_status) as review:
+            for _ in range(2):
+                for frame in wire:
+                    self.b.receive_sms(A, frame)
+            review.assert_called_once_with()
 
 
 class PairedClear(PairedDelivery):

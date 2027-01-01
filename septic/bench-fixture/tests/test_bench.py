@@ -78,6 +78,7 @@ class BenchTests(unittest.TestCase):
         from unittest.mock import Mock
 
         board = Mock()
+        board.setup_button = None
         board.name = "fixture-build"
         board.wlan.isconnected.side_effect = [True, False]
         board.wlan.ifconfig.return_value = ("192.0.2.1",)
@@ -102,34 +103,106 @@ class BenchTests(unittest.TestCase):
         self.assertEqual(self.word(), 0)
 
     def test_image(self):
-        """Require explicit bench flags during both build and installation."""
-        files = build_appliance.bundle({"UTC"}, bench=True)
-        self.assertNotIn("bench-code.json", files)
-        self.assertFalse(
-            {"role.json", "lakeside.json", "sandfilter.json", "households.bin"} & files.keys()
+        """Ship both stations and supervised tests in the one hardware image only."""
+        files = build_appliance.bundle({"UTC"}, k9=True)
+        self.assertTrue(
+            {
+                "web/bench.js",
+                "web/bench.html",
+                "web/index.html",
+                "web/sand.html",
+                "lakeside.json",
+                "sandfilter.json",
+                "fixture/targets/pico/das.py",
+            }
+            <= files.keys()
         )
+        self.assertNotIn("role.json", files)
+        self.assertNotIn("web/bench.js", build_appliance.bundle({"UTC"}))
         with TemporaryDirectory() as temp:
-            root = Path(temp)
-            archive = root / "bench.zip"
+            archive = Path(temp) / "fixture.zip"
             build_pico.save(files, archive)
-            for k9 in (False, True):
-                with self.assertRaises(ValueError):
-                    install_pico.unpack(archive, root, k9)
-            install_pico.unpack(archive, root, False, True)
-            self.assertIn("bench import main", (root / "main.py").read_text())
-            with (
-                patch.object(install_pico.subprocess, "run"),
-                patch.object(install_pico.time, "sleep"),
-                patch("builtins.print") as message,
-            ):
-                install_pico.install("test", False, archive, bench=True)
-                for options in ({"station": "sandfilter"}, {"configure": True}):
-                    with self.assertRaisesRegex(ValueError, "without a station"):
-                        install_pico.install(
-                            "test",
-                            options.get("configure", False),
-                            archive,
-                            bench=True,
-                            station=options.get("station"),
-                        )
-            message.assert_called_once_with("On private Wi-Fi, open http://fixture-build.local/")
+            with self.assertRaises(ValueError):
+                install_pico.unpack(archive, Path(temp), False)
+            install_pico.unpack(archive, Path(temp), True)
+            for options in ({"station": "sandfilter"}, {"configure": True}):
+                with self.assertRaisesRegex(ValueError, "commissioning"):
+                    install_pico.install(
+                        "test",
+                        options.get("configure", False),
+                        archive,
+                        k9=True,
+                        station=options.get("station"),
+                    )
+
+    def test_das_guide(self) -> None:
+        """A fresh operator match clears the word and requires independent release."""
+        for role, standby in ((None, 0), ("lakeside", 320), ("sandfilter", 262)):
+            self.app = bench.Bench(self.outputs, "trial", self.clock, role)
+            if role:
+                self.assertEqual(self.app.control(dict(self.command("resume"), confirm=True)), 200)
+            self.assertEqual(self.app.control(self.command("begin")), 200)
+            self.assertEqual(self.app.control(self.command("send")), 400)
+            self.assertEqual(self.app.control(self.command("dark")), 200)
+            words = [1 << n for n in range(12)] + [4095] + ([standby] if role else [])
+            for word in words:
+                self.assertEqual(self.app.control(self.command("send")), 200)
+                self.assertEqual(self.word(), word)
+                self.assertEqual(self.app.control(self.command("matches")), 200)
+                self.assertEqual(self.word(), 0)
+                self.assertEqual(self.app.control(self.command("send")), 400)
+                self.assertEqual(self.app.control(self.command("dark")), 200)
+            self.assertEqual(self.app.snapshot()["guide"]["phase"], "complete")
+
+    def test_das_retry(self) -> None:
+        """Mismatches and expired holds never count as verified inputs."""
+        for action in ("begin", "dark", "send", "mismatch"):
+            self.assertEqual(self.app.control(self.command(action)), 200)
+        self.assertEqual(self.word(), 0)
+        self.assertEqual(self.app.control(self.command("dark")), 400)
+        for action in ("repeat", "send"):
+            self.assertEqual(self.app.control(self.command(action)), 200)
+        self.clock.wait(30000)
+        self.assertEqual(self.app.control(self.command("matches")), 400)
+        self.assertEqual(self.app.snapshot()["guide"], dict(step=1, phase="retry", target=1))
+        self.assertEqual(self.word(), 0)
+
+    def test_late_mismatch(self) -> None:
+        """A delayed mismatch can stop a signal but cannot verify an input."""
+        for action in ("begin", "dark", "send"):
+            self.assertEqual(self.app.control(self.command(action)), 200)
+        report = self.command("mismatch")
+        self.clock.wait(3100)
+        self.assertEqual(self.app.control(report), 409)
+        self.assertEqual(self.word(), 0)
+        self.assertEqual(self.app.snapshot()["guide"]["phase"], "retry")
+
+    def test_service_radio_loss(self) -> None:
+        """Resume explicitly after reconnection, with no old guide or queued test."""
+        self.app = bench.Bench(self.outputs, "service", self.clock, "lakeside")
+        self.assertEqual(self.app.control(dict(self.command("resume"), confirm=True)), 200)
+        for action in ("begin", "dark", "send"):
+            self.assertEqual(self.app.control(self.command(action)), 200)
+        old = self.command("matches")
+        self.app.link_changed()
+        self.assertEqual(self.word(), 0)
+        self.assertIsNone(self.app.guide)
+        self.assertTrue(self.app.held)
+        self.assertEqual(self.app.control(old), 409)
+        self.assertEqual(self.app.control(self.command("solo")), 400)
+
+    def test_one_pass(self) -> None:
+        """Check all 24 edges across tick wrap and no restart after expiry or STOP."""
+        self.assertEqual(self.app.control(self.command("walk")), 400)
+        for _ in range(2):
+            self.assertEqual(self.app.control(dict(self.command("walk"), confirm=True)), 200)
+            for i in range(12):
+                self.assertEqual(self.app.snapshot()["word"], 1 << i)
+                self.clock.wait(1500)
+                self.assertEqual(self.app.snapshot()["word"], 0)
+                self.clock.wait(500)
+            self.assertEqual(self.app.snapshot()["phase"], "off")
+        self.app.control(dict(self.command("walk"), confirm=True))
+        self.app.stop()
+        self.clock.wait(2100)
+        self.assertEqual(self.app.snapshot()["word"], 0)

@@ -50,10 +50,11 @@
 
       <!-- Supply pads and the Pico form the orientation landmarks. -->
       <text x="99" y="29">J8</text>
+      <text x="219" y="29" font-size="18">NO INPUT</text>
       <use xlink:href="#terminal" x="142.5" y="21"/><use xlink:href="#terminal" x="192.5" y="21"/>
       <text x="421" y="29">J1</text>
       <use xlink:href="#terminal" x="465" y="21"/><use xlink:href="#terminal" x="515" y="21"/>
-      <text x="545" y="29" font-size="18">5 V SUPPLY</text>
+      <text x="545" y="29" font-size="18">5 V TO BOOSTER</text>
       <rect x="3" y="48" width="254" height="102" rx="8" fill="#356a63" stroke="#183d3c" stroke-width="3"/>
       <path d="M10 55H253M10 143H253" stroke="#d8ede7" stroke-linecap="round" stroke-width="6" stroke-dasharray="0.1 12.6"/>
       <rect x="-6" y="82" width="34" height="34" rx="3" fill="white" stroke="#305356" stroke-width="3"/>

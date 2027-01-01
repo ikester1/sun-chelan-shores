@@ -118,7 +118,7 @@ class SetupTests(unittest.TestCase):
         self.form.pending = dict(ssid="new", password="hidden+key")
         with patch.object(portal, "replace", side_effect=OSError()):
             self.verify_network(sta)
-        self.assertIn("free flash", self.form.page())
+        self.assertIn("free storage", self.form.page())
         self.assertEqual(read("wifi.json")["ssid"], "original")
 
     def test_bench_wifi(self) -> None:
@@ -149,9 +149,45 @@ class SetupTests(unittest.TestCase):
         sta.isconnected.return_value = True
         sta.ifconfig.return_value = ("192.0.2.8",)
         self.verify_network(sta)
-        self.assertIn("http://fixture-build.local/", self.form.page())
+        self.assertIn(
+            '<a href="http://fixture-build.local/">fixture-build.local</a>', self.form.page()
+        )
         self.assertEqual(read("wifi.json")["ssid"], "Lab")
         self.assertFalse(Path("role.json").exists())
+
+    def test_station_setup_language(self) -> None:
+        """Check both parts of the unplug instruction without exposing board identifiers."""
+        for station in boot.ROLES:
+            html = portal.Portal(station, ["Lab"], True).page()
+            self.assertIn("rear power adapter and the input module unplugged", html)
+            self.assertIn("Standby signals", html)
+            self.assertNotRegex(html, r"\b(?:DAS|K\.9|J1|Pico)\b")
+
+    def test_restart_address(self) -> None:
+        """Show the same short bookmark after setup for operation and service."""
+        for name in ("liftstation", "sandfilter"):
+            role = "lakeside" if name == "liftstation" else name
+            address = f"fixture-{name}.local"
+            for mode in (role, "service-" + role):
+                form = portal.Portal(mode, [], True)
+                form.pending = {}
+                html = form.page()
+                self.assertIn(f'<a href="http://{address}/">{address}</a>', html)
+                self.assertIn("type <b>http://</b> before the address", html)
+
+    def test_service_wifi(self) -> None:
+        """The service portal cannot reassign, forget or resume a station."""
+        self.form = portal.Portal("service-lakeside", ["Lab"], True)
+        html = self.form.page()
+        self.assertIn("Testing paused", html)
+        self.assertIn("rear power adapter", html)
+        self.assertNotRegex(html, r"\b(?:DAS|K\.9|J1|Pico)\b")
+        self.assertNotIn("Switch to", html)
+        for action in ("switch", "forget", "exit"):
+            self.form.page({b"token": self.form.token, b"action": action, b"confirm": "yes"})
+            self.assertIsNone(self.form.pending)
+        self.assertEqual(read("wifi.json")["ssid"], "original")
+        self.assertTrue(segments())
 
     def test_retry_authentication(self) -> None:
         """A single failed handshake should not send the user back to the form."""

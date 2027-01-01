@@ -4,11 +4,10 @@ from decimal import Decimal
 import re
 
 from fixture.core.sandfilter import GALLON, SandStation
-from tools.fixture_inputs import BOARD, HERE, Profile, check_board, reviewed
+from tools.appliance_image import BOARD, SANDFILTER as CONTROLLER
+from tools.fixture_inputs import Profile, check_board, reviewed
 from tools.electrical.connectivity import Drawing
 from targets.simulator.virtual_system import defaults, flow_gpm
-
-CONTROLLER = HERE.parent / "docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch"
 
 
 def pickoffs(drawing: Drawing) -> tuple[int, ...]:

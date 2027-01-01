@@ -13,7 +13,7 @@ and authorize no switching or wiring on an installed panel.
 | Saved source | SHA-256 |
 | --- | --- |
 | [Mountainside Sand Filter controller, December 18, 2026](../../docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch) | `6a72aa3369e91c4368cbb665fbfb72709ace5fd3bbb9a36cd5e6bacbd8aaff14` |
-| [Fixture K.9](../pcb/das-fixture.kicad_sch) | `de75a53ef9b9dbd69ac6aed4d807d7587c2e6a09bb0b3f84dea0fe34bb3526fb` |
+| [Fixture K.9](../pcb/das-fixture.kicad_sch) | `799173b34c51f683f575aa2b6a69ad427b34f0302137f8bb1ebc9ba6e9cfc49f` |
 
 A changed source requires a fresh trace before accepting a package.
 Reconcile affected terminals, components, settings and cases before
@@ -97,7 +97,7 @@ per minute from one running pump and no incoming water. The
 [pump rate](../../docs/engineering/virtual-physical-system.md#hydraulics-and-controls)
 are model assumptions. A variable-flow run can take different times.
 
-From Lead at 44 inches to Stop release at 38 − 3 = 35 inches, remove
+From Lead at 44 in (111.8 cm) to Stop release at 38 − 3 = 35 in (88.9 cm), remove
 315 gallons. The first dose removes 270 gallons. Removing the remaining
 45 takes 90 seconds after the rest.
 
@@ -105,7 +105,7 @@ From Lead at 44 inches to Stop release at 38 − 3 = 35 inches, remove
 | --- | --- | --- | --- |
 | Before call | Standby, then Stop closes | 106 → 10E | 106 → 10E |
 | 0 | Lead closes | 35E | 39E |
-| 210 | Lead opens at 41 inches, Stop holds | 35E | 39E |
+| 210 | Lead opens at 41 in (104.1 cm), Stop holds | 35E | 39E |
 | 540 | Dose pause, demand still present | 11E | 11E |
 | 3,600 | Next dose on the opposite motor | 39E | 35E |
 | 3,690 | Stop opens during the dose | 106 | 106 |
@@ -118,12 +118,12 @@ motor runs 540 seconds and the other 90. The pause contributes no runtime.
 
 Run only the Sand Filter model. Use the [estimated filter behavior](../../docs/engineering/virtual-physical-system.md#hydraulics-and-controls)
 with an initially full transport line, zero leakage, empty cells and the
-tank at 35 inches. Admit one 100-gallon batch to an empty cell at a known
+tank at 35 in (88.9 cm). Admit one 100-gallon batch to an empty cell at a known
 minute boundary. Pause new inflow immediately. Hold the batch for 30
 minutes, allowing up to one extra minute for bucket alignment. No water
 reaches the pump tank during transit. At 140 minutes **after release**
 expect about 90 gallons in the tank above its starting volume and 10
-still retained. At 35 gallons per inch the tank is near 37.57 inches,
+still retained. At 35 gallons per inch the tank is near 37.57 in (95.43 cm),
 below rising Stop. Expect **106** throughout. Use the actual release
 boundary when comparing a discrete model.
 
@@ -419,7 +419,7 @@ words fixed. The following differences must be visible.
 | Send all pumped volume straight into the tank | S02 admits water before release or loses the pipe deficit. |
 
 For physical qualification compare command, electrical output, raw DAS
-and decoded reading separately under the [supervised procedure](../pcb/assembly-and-test.md#19--connect-the-bench-das-last).
+and decoded reading separately under the [supervised procedure](../pcb/assembly-and-test.md#connect-the-bench-das-last).
 Keep [field holds](../../docs/engineering/hardware-bring-up.md#open-drawing-and-equipment-checks)
 open, including the AB A18 versus Schneider DPE18 contactor discrepancy.
 The drawing note about starter operation and the open auxiliary pin 14

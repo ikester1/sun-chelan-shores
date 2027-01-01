@@ -398,7 +398,8 @@ monitoring, never septic-system health.
 A bounded self-SMS probe runs once per outage and on public Wi-Fi request under
 Cellular Test → Test Loopback; no new SMS command, thread or durable history.
 Exact own-number/token matching and a five-minute deadline prevent reply loops.
-Carrier self-messaging is a shop-acceptance hold. STATUS/web show its result.
+Carrier self-messaging is a shop-acceptance hold. STATUS DETAILS and the
+Cellular Test page show the latest self-text result.
 STATUS DETAILS ends with one link statement and no link heading. A fresh
 successful exchange needs no verification age. On timeout report no reply and
 the last successful contact if known. Keep source-reading ages, incident history
@@ -1312,8 +1313,22 @@ Cell Phone Simulator. Identity dialog title: This Phone Number.
 
 ## Administrator Review of Pump Warnings
 
-An administrator may text `STATUS CLEAR` to the affected station after
-investigation. Apply once, locally, without confirmation. Remove old STATUS
+After investigating the problem, an administrator may text `STATUS CLEAR` to
+either monitor for a system-wide review. Check administrator permission before
+starting. Each monitor checks the original sender's permission and reviews its
+own warnings once, without asking for confirmation. A standalone monitor
+replies directly.
+
+For a pair, send one private reply naming each station and its result. Keep
+the local result if the partner denies permission or cannot be reached. If the
+partner's result is missing after 30 seconds or the request cannot be sent,
+identify the unconfirmed station and tell the administrator to retry later.
+The partner may have acted even if the reply was lost. Do not roll back a
+completed review or repeat it automatically. A new command reviews both
+stations again using current evidence. See the
+[paired request](../engineering/inter-monitor-protocol.md#system-wide-status-clear).
+
+At each station, remove old STATUS
 notices and an ended well reminder only after qualified recovery and a fresh
 inactive trip reading with control power present. Preserve switch declarations, meters, LOG, monitoring,
 visit settings and the timing of all remaining warnings. The service-page
@@ -1526,7 +1541,7 @@ monitor-only functions must not imply equipment control.
   subscriber and administrator visibility and direct subscription changes to the
   list owner. HELP LOG explains both categories, numbering from either end,
   inclusive ranges such as LOG 3 5, and ALL. Only administrators see LOG CLEAR.
-* STATUS CLEAR follows the [local administrator review](#administrator-review-of-pump-warnings).
+* STATUS CLEAR follows the [system-wide administrator review](#administrator-review-of-pump-warnings).
 * UPDATES ON schedules the Wednesday 10 AM check-in in the configured station
   timezone (Pacific default). OFF stops periodic updates. Warning delivery and
   on-demand STATUS are independent of this preference.
@@ -1679,7 +1694,7 @@ no timer, persistent state, protocol field or revised outage/retry schedule.
 
 ## Slow Request Progress Notice
 
-STATUS, paired STATUS DETAILS/LOG and SMS PING send one best-effort requester-only progress notice after about five seconds if still waiting. Reuse the existing request lifetime, queue and cancellation validator; final replies and warnings have priority. Do not change deadlines, add persistent state or introduce a separate request registry. Exclude brief subscription/weekly reports, web checks and TEST's existing waiting response. Multi-round PING gets one notice for the whole request. Use the target-selected clock.
+STATUS, paired STATUS DETAILS, LOG and STATUS CLEAR requests and SMS PING send one best-effort requester-only progress notice after about five seconds if still waiting. Reuse the existing request lifetime, queue and cancellation validator; final replies and warnings have priority. Do not change deadlines, add persistent state or introduce a separate request registry. Exclude brief subscription/weekly reports, web checks and TEST's existing waiting response. Multi-round PING gets one notice for the whole request. Use the target-selected clock.
 
 ## Text and Web Status Evidence
 

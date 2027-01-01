@@ -15,10 +15,17 @@ start an unsolicited warning. Administratively disabled/absent partners stay
 quiet. Reconfiguration clears episode notification state. A reboot begins a new
 observation session; notification state is not persisted.
 
-The notice names the actual configured partner. It asks the recipient to reply
-STATUS to the sender; a returned response establishes that sender's two-way SMS
-path, not pump operation or the cause at the missing partner. Recovery states
-that normal **monitor** operation resumes, never that the septic system is normal.
+The notice identifies the monitor that cannot be reached and gives its telephone
+number. It asks the recipient to text `STATUS` directly to that monitor.
+
+The reporting monitor also checks its own texting capability automatically.
+If the outage continues, it sends one follow-up explaining the result and
+whether someone nearby should check the equipment.
+
+When communication returns, the recovery notice distinguishes between restored
+monitoring and readings that remain unavailable. Restored communication alone
+cannot establish that the septic system is operating normally.
+
 If both monitors lose power, neither can report until powered again. No UPS or
 power-loss sensor has been added.
 
@@ -42,8 +49,9 @@ never delays or suppresses the notice. Cellular Test → Test Loopback uses the
 same probe, with a 30-second minimum interval and no subscriber notification.
 Public local-Wi-Fi POST `/api/self-text` starts it; `/api/visitor` reports progress
 and result. Native origin/LAN restrictions remain the same as the public partner
-link test. STATUS also includes the latest result. No protocol revision or
-new human SMS command is required; normal inter-monitor packets are unchanged.
+link test. `STATUS DETAILS` and the Cellular Test page show the latest self-text
+result. No protocol revision or new human SMS command is required; normal
+inter-monitor packets are unchanged.
 
 The simulator routes own-number SMS through its normal incoming path. This is
 a deliberate carrier assumption, not hardware acceptance. Shop verification

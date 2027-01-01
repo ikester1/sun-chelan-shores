@@ -1,40 +1,32 @@
-# DAS bench fixture
+# Septic monitor test fixture
 
-[Parts and sources](PARTS.md) · [Assembly and test guide (PDF)](pcb/output/pdf/das-fixture-assembly-and-test.pdf) ·
-[Test Recorder](docs/experiments.md#test-recorder) · [Open work](TODO.md)
+[Septic Monitor Test Fixture Guide (PDF)](pcb/output/pdf/das-fixture-assembly-and-test.pdf) ·
+[Parts and sources](PARTS.md) · [Test Recorder](docs/experiments.md#test-recorder) · [Open work](TODO.md)
 
-A bench fixture supplies a physical monitor with the signals it would
-normally receive from a septic station. The [lab plan](docs/appliance-requirements.md#two-independent-fixtures)
-uses two independent K.9 fixtures, one per monitor. Each simulates its own
-water supply, controller and faults. Only the monitors communicate with
-each other.
+The fixture simulates one station for a physical monitor on the bench.
+The [lab plan](docs/appliance-requirements.md#two-independent-fixtures) uses
+two independent fixtures to test paired monitors.
 
-One Pico package runs either [Lakeside](docs/lakeside-reference-cases.md)
-or [Sand Filter](docs/sandfilter-reference-cases.md). Choose the station when
-installing its software after the assembly tests. A later [station change](docs/experiments.md#fixture-setup)
-clears local history and saved experiments. Each station
-has its own built-in plans and a matching workstation model.
+The guide covers the connections and controls, [prepared experiments](pcb/assembly-and-test.md#running-prepared-experiments),
+[saving and checking results](pcb/assembly-and-test.md#saving-and-evaluating-results)
+and [testing with an LLM](pcb/assembly-and-test.md#using-an-llm-to-test-a-monitor).
+For a new build, start with the [assembly checklist](pcb/assembly-and-test.md#fixture-assembly-and-test).
+For a finished fixture, see [checking the lights](pcb/assembly-and-test.md#check-the-numbered-lights)
+or [settings and updates](pcb/assembly-and-test.md#change-wi-fi-simulation-or-software).
 
-The default build leaves the command pins untouched. Only the
-[supervised K.9 build](docs/experiments.md#supervised-k9-image) drives
-them during station operation. For assembly use the USB-installed
-[Bench Test mode](docs/experiments.md#leave-the-pico-ready-for-assembly).
-Start with a new Pico. Join **fixture-build** on a phone, tablet or Wi-Fi
-computer to give the Pico your private Wi-Fi settings. On that private network, open
-[http://fixture-build.local/](http://fixture-build.local/). Bench Test
-starts with all twelve commands off and needs no station.
+The default development package leaves the command pins untouched.
+The [supervised K.9 package](docs/experiments.md#supervised-k9-image)
+starts a new Pico in [Bench Test](docs/experiments.md#leave-the-pico-ready-for-assembly).
+After commissioning, use one station bookmark for operation and service.
 See the [first Pico checks](docs/feasibility.md#bench-test-sequence)
-for the iPad result and the limits of the USB-only check.
+for the iPad result and limits of the USB-only test.
 
 To try either station without hardware,
 [start the Pico trial](#real-time-pico-trial). For accelerated experiments
 and the simulated cellphone, [run the workstation session](#workstation-session).
 For saved plans and disconnected Pico checks, see [experiment transfer and replay](docs/experiments.md).
-Choose **Experiment → Built-in plans → Load 14-day trial** on either station.
-Lakeside also offers a shorter High Water test. Review the steps before starting.
-See [monitor trials](experiments/README.md) and the
-[short iPad checklist](experiments/README.md#short-ipad-checklist) for what to check.
-For a physical build, start with [parts and bench supplies](#physical-fixture).
+See [monitor trials](experiments/README.md) for the plan files, expected
+responses and [short iPad checklist](experiments/README.md#short-ipad-checklist).
 
 | Directory | Contents |
 | --- | --- |
@@ -65,25 +57,20 @@ when comparing expected and actual results.
 | [Physical Pico fixture](#physical-fixture) | How the router reads the actual DAS when the commanded electrical changes are verified at the inputs |
 | [Installed station](../docs/engineering/hardware-bring-up.md) | Performance with the site's actual equipment, wiring, power and cellular service under the conditions checked |
 
-A simulator can show that a warning was prepared. Use the separate
-[Test Recorder](docs/experiments.md#test-recorder) to check which texts
-arrive during physical trials. An accelerated run cannot establish native
-thread timing or electrical delivery.
+A simulator can show that a warning was prepared. For physical trials,
+the [Test Recorder](docs/experiments.md#test-recorder) collects received texts
+for [comparison with fixture history](docs/experiments.md#testing-with-an-llm).
+An accelerated run cannot establish native thread timing or electrical delivery.
 
 ## Physical fixture
 
-Before ordering, check the [fixture parts list](PARTS.md). The DigiKey
-order includes the booster’s J1 adapter. Set aside a separate
-[USB-A wall charger and spare cable for J8](PARTS.md#j8-charger-and-cable).
+Gather the [parts](PARTS.md), [USB charger](PARTS.md#pico-charger-and-cable)
+and [Windows kit](docs/experiments.md#windows-kit-for-assembly).
+The kit installs Bench Test and both stations in one load. The
+[guide source](pcb/assembly-and-test.md) includes the [K.9 jumper](pcb/output/usb-power.png)
+and [printable case](enclosure/README.md).
 
-Use the [assembly and test guide](pcb/output/pdf/das-fixture-assembly-and-test.pdf)
-before soldering. Print at 100% on Letter paper. Use long-edge binding for
-duplex. Use the progress table on the first page to resume. Pages 10–12
-take a new Pico from the first USB connection through a practice run with a
-[workstation assistant](docs/experiments.md#assembly-assistant). After
-unplugging USB, start assembly on page 13. The builder operates the controls
-and takes the readings. Start the
-[router and serial checks](../docs/engineering/hardware-bring-up.md#icr-3241w-bench-sequence)
+Start the [router and serial checks](../docs/engineering/hardware-bring-up.md#icr-3241w-bench-sequence)
 with the booster disconnected. The native release needs the verified port.
 
 Review the [Rev K.9 design](pcb/README.md), [single-sheet PDF](pcb/output/pdf/das-fixture.pdf),
@@ -92,14 +79,9 @@ Compare the [DigiKey components](PARTS.md#digikey-parts), [stock parts](pcb/READ
 and [bare board](PARTS.md#bare-board) with the [schematic](pcb/das-fixture.kicad_sch).
 Check [U10 orientation](pcb/README.md#u10-orientation) before fitting the reference.
 
-Check both shutdown paths and [recovery after overload](pcb/assembly-and-test.md#9--check-overload-shutdown-with-the-dvm)
-before connecting the Omnixie. Verify all twelve outputs on dummy loads before connecting the DAS.
-
-The fixture is intended to exercise the real ICP DAS M-7058D-16-G and
-Advantech monitor over long simulated septic cycles without leaving a
-laptop attached. The DAS keeps its own bench supply and the monitor reads
-it over RS-485. Use only on an isolated bench. Keep the hazardous DC circuit
-and the DAS terminals enclosed. Never connect the fixture to either station.
+Use the guide’s sequence for protection tests, dummy loads and connection
+to the bench DAS. Hardware qualification and unattended use remain open.
+Keep the guarded bench separate from both field stations.
 
 ## Software Development
 
@@ -122,15 +104,15 @@ in the usual simulator address with the path below.
 | Lakeside | `./start_fixture --pico` | [Lakeside](http://localhost:8092/) | `/pico/` |
 | Sand Filter | `./start_fixture --pico sandfilter` | [Sand Filter](http://localhost:8093/) | `/pico/sandfilter/` |
 
-Look for the station name, **Pico trial · Real time** and **Outputs disconnected**.
+Look for the station name, **Software trial · Real time** and **Outputs disconnected**.
 Each clock runs while the computer stays awake.
 
-1. On **Station**, choose **Accelerated** beside **Inflow OFF**. Tap
+1. On **Controls**, choose **Accelerated** beside **Inflow OFF**. Tap
    **Inflow OFF** to start filling. At Lakeside the first healthy pump call
    takes about five minutes. At Sand Filter, watch **Filter** as batches
    travel for 30 minutes and then drain into the tank.
 2. Tap **Experiment** and **Add failure**. Try **Now** for 30 seconds.
-   Choose **Start experiment**. Return to **Station** to watch the countdown.
+   Choose **Start experiment**. Return to **Controls** to watch the countdown.
 3. Close the tab. Reopen it after the failure clears and choose **History**.
    Check both events, the commanded DAS word and any late or missed readings.
 
@@ -207,15 +189,15 @@ Both title bar buttons show their current state. Tap either to change it.
   If inflow is already on, press **Start experiment**. The previous station rate
   returns when the experiment ends.
   A plan can contain up to 32 steps. At **1 hr / real min**, a ten-minute
-  hold lasts ten real seconds. Check **History** for the failure and DAS
-  changes. See the simulator cellphone for the monitor's response.
+  hold lasts ten real seconds. Check **History** for the failure and changes
+  to the monitor signals. See the simulator cellphone for the monitor's response.
 - The **Duration** list includes days and weeks. Choose **Until cleared**
   to keep a failure active. Tap **Clear now** on its row to end it.
 - **Save plan** keeps the choices for another trial. **Download history**
   preserves evidence of what happened. Closing the tab leaves the station
   running. Reopening it shows the current experiment.
 
-On **Station**, follow the waterline in **Floats**. Green on the float tree
+On **Controls**, follow the waterline in **Floats**. Green on the float tree
 shows the usual range. Amber and red mark the approach to the upper and
 lower limits. Each float switches off below the level where it switched on.
 Between those points it keeps its previous position. Tap a float or pump to try a
@@ -227,15 +209,15 @@ emptied (↑) over the last station second, in gallons per minute.
 The arrow disappears when the rate rounds to **0.0 gpm**.
 
 Move either pump switch directly between **AUTO**, **OFF** and **MAN**.
-Tap **A**, **ALTERNATE** or **B** on the relay. You can do this during
-an experiment, even with station power off. A move ends any active setting
+Tap **A**, **ALTERNATE** or **B** on the red pump selector. You can do this
+during an experiment, even with station power off. A move ends any active setting
 on that handle. [Later steps still run](docs/experiments.md#move-the-panel-switches).
 
 **Lead** stays **ON** until the Stop float drops. That explains why a pump
 can restart below the Lead float. The timer counts down **Dosing** or
-**Dose pause** in station time. Stop can end the cycle early. **Next dose**
-shows which pump the alternator will request next. Choose **History**
-and select **DAS** to see the output changes.
+**Dose pause** in simulation time. Stop can end the cycle early. **Next dose**
+shows which pump the panel will request next. Choose **History** and
+select **Signals** to see which numbered lights to expect.
 
 To watch the existing paired monitor respond, [connect the simulated
 cellphone](docs/experiments.md#watch-the-simulated-cellphone) **before**
@@ -287,8 +269,8 @@ The simulator, other terminal sessions and direct invocations of the
 ./start_fixture --demo
 ```
 
-The demo uses manual time and starts at 35 inches in Standby. Accelerated fills to Lead in
-315 seconds of simulated time. Pump 1 draws current and the DAS word
+The demo uses manual time and starts in Standby at 35 in (88.9 cm).
+Accelerated fills to Lead in 315 seconds of simulated time. Pump 1 draws current and the DAS word
 becomes `0x15C`. At 361 seconds the demo interrupts the motor circuit for
 15 seconds. The word changes to `0x14C` while the request stays active.
 At 376 seconds Pump 1 starts again and the word returns to `0x15C`.
@@ -415,6 +397,9 @@ python3 -B -m unittest discover -s bench-fixture -v
   `python3 -B bench-fixture/tools/check_setup.py` from `septic/` with
   the same browser and Unix MicroPython dependencies to exercise the forms
   and both built-in plans on disposable storage.
+- [Bench and service tests](tests/test_bench.py) check timed signals,
+  guidance and mode changes. Run `python3 -B bench-fixture/tools/check_bench.py`
+  from `septic/` with the same dependencies for a touch browser check.
 - [K.9 tests](tests/test_k9.py) run the fixture startup code with simulated
   pins. They check the initial commands, operation without Wi-Fi, pump and
   timer transitions, shutdown and interrupted USB updates.
@@ -470,9 +455,10 @@ keeps running. The Pico receives no indication of a trip or a low rail.
 
 Show commanded channels separately from observations at the DAS. Compare
 the monitor readings with the requested pattern during qualification.
-The charger at J8 or the Pico USB port can keep commands active while
-J1 is off. The relays need J8 power. Clear commands before cycling
-either supply. See the [supply and shutdown notes](pcb/README.md#supply-and-shutdown).
+The Pico’s Micro-USB socket powers both the Pico and the relay inputs,
+even while J1 is off. Programming can activate standby commands on reset.
+Keep J1 unplugged during programming. Clear commands before cycling
+bench power. See the [supply and shutdown notes](pcb/README.md#supply-and-shutdown).
 
 See the remaining board and monitor checks in
 [TODO](TODO.md).

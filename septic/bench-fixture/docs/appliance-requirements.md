@@ -3,7 +3,7 @@
 [Fixture overview](../README.md) · [Engineering assessment](feasibility.md) · [Open work](../TODO.md)
 
 These decisions govern the lab appliance. They do not establish that firmware
-exists or that the board is qualified. The [assembly procedure](../pcb/assembly-and-test.md)
+exists or that the board is qualified. The [fixture guide](../pcb/output/pdf/das-fixture-assembly-and-test.pdf)
 governs supervised hardware checks.
 
 ## Purpose and boundaries
@@ -22,7 +22,7 @@ grades or modifies the monitor. Compare their records separately.
 ### Two independent fixtures
 
 Every K.9 fixture runs the same software. Choose **Lakeside Lift Station**
-or **Sand Filter** when installing the station software. Use two boards for simultaneous trials.
+or **Sand Filter** in the browser after qualification. Use two boards for simultaneous trials.
 Each Pico drives only its own DAS and monitor. Changing roles requires confirmation in setup and starts fresh
 with no prior history, saved experiment, faults or simulated station state.
 Keep Wi-Fi settings. Offer a confirmed restart into setup from the upper-left
@@ -80,19 +80,29 @@ must not require a reboot, a power cycle or a break in acquisition.
 
 ## Simulation and startup
 
-- Leave GP0–GP11 untouched in the default package. Select physical output
-  only by building and installing the [K.9 station image](experiments.md#supervised-k9-image)
-  or [Bench Test](experiments.md#leave-the-pico-ready-for-assembly) over USB. The browser shows the output mode and cannot change it.
-  Record the mode at boot. A commanded level gives no evidence that the
-  DAS received it.
-- Build one fixture at a time. Install Bench Test directly on a new Pico.
-  With no saved Wi-Fi, offer only network setup on **fixture-build**.
-  On private Wi-Fi use [http://fixture-build.local/](http://fixture-build.local/)
-  for either board. Defer station assignment until the first station software
-  installation and keep the verified network across that change.
-- Keep Bench Test separate from station operation. Start with all commands
-  low. Wait for a deliberate tap for each pattern. Release timed commands
-  without advancing the test. Never resume a pattern after restart.
+- Leave GP0–GP11 untouched in the default package. Only an explicit USB
+  installation of the [K.9 image](experiments.md#supervised-k9-image)
+  may enable physical commands. Record the output mode at boot.
+- Install once. Start a new Pico in [Bench Test](experiments.md#leave-the-pico-ready-for-assembly)
+  with all commands off. Build one fixture at a time. With no saved Wi-Fi,
+  offer only network setup on **fixture-build**. On private Wi-Fi use
+  [fixture-build.local](http://fixture-build.local/) for either board.
+  Require a station selection and confirmation before commissioning.
+  Keep the network and remember the mode across resets and updates.
+- Provide one station bookmark for operation and service on
+  [fixture-liftstation.local](http://fixture-liftstation.local/) or
+  [fixture-sandfilter.local](http://fixture-sandfilter.local/).
+  Enter service from standby only after confirmation. Keep station operations
+  and test controls separate. After a service restart or Wi-Fi loss hold all signals
+  off until the operator continues testing or confirms a return to the
+  saved station. Preserve Wi-Fi, history and the last plan. Use the
+  external SETUP button for network recovery.
+- Guide observation of PWR, IN0–IN11 individually, all twelve together and
+  release after each. Include standby for a known station. Keep IN12–IN15
+  dark. A command cannot prove delivery. Require explicit observations for
+  progress. Stop on mismatch, timeout or lost Wi-Fi. Limit manual holds to
+  30 seconds. Allow one confirmed sequential pass with dark intervals.
+  Never resume a test signal after restart.
 - Start station operation in **Standby**, including after watchdog resets.
   During setup keep all fitted commands low. Clear injected faults, retain network settings and keep
   committed diagnostic history. On K.9 initialize all output commands low, then
@@ -236,7 +246,7 @@ to operate the fixture.
   float arms and equipment indicators to follow the model. Preserve scroll
   position, keyboard focus and edits during automatic refreshes. An operator
   must be able to finish a tap on the same control where it began.
-- The **Station overview** title bar replaces the inflow badge and separate
+- The **Tank and pumps** title bar replaces the inflow badge and separate
   Inflow panel with one toggle labelled **Inflow OFF** in red or **Inflow ON**
   in green. Place the live inflow selector beside it. Keep the workstation
   clock toggle on the same bar. Both buttons show the current state.
@@ -245,7 +255,7 @@ to operate the fixture.
   experiment** with the time remaining. Keep both buttons easy to tap on
   a landscape iPad. Keep simulated cellphone instructions and the simulator
   shortcut in **Help**.
-- **Station** shows the current water level, floats, pumps, power, active
+- **Controls** shows the current water level, floats, pumps, power, active
   failures and the next scheduled action. For Lakeside, follow the simulator's
   station layout, artwork and pump and dose terms. Show a moving waterline
   in **Floats**. Draw one vertical line of uniform width without ticks or
@@ -264,7 +274,7 @@ to operate the fixture.
   independent of browser refresh and clock speed. In **Control Panel**,
   drive the blue lights and meters from the
   contactors, including when a motor fails to start. Show **Lead** ON or
-  OFF, time left in **Dosing** or **Dose pause** in station time, and the
+  OFF, time left in **Dosing** or **Dose pause** in simulation time, and the
   pump selected for the next dose. Explain why Lead stays ON after the
   Lead float drops and how the Stop float ends the cycle. Explain
   suspended acceleration and recovery. Offer **Fail now** and direct
@@ -309,7 +319,7 @@ to operate the fixture.
 | --- | --- |
 | Now | Pause inflow before the next second of filling. Apply electrical failures on the next observation. |
 | After | Count from the original experiment start, including after a live edit. Reject a delay that has passed. |
-| At time | Use the next occurrence of that local station time. Show the countdown to the accepted deadline. |
+| At time | Use the next occurrence of that local simulation time. Show the countdown to the accepted deadline. |
 | Next pump call | Wait for a new electrical request for the chosen pump, even if it is already running when armed. Apply the failure before publishing the observation for that call. |
 
 Start on the existing station. Accept the entire plan and enable inflow at
@@ -420,7 +430,7 @@ to the workstation. The Pico obtains its own internet time and zone.
 ## Operation and records
 
 - Set up Wi-Fi in [Bench Test](experiments.md#leave-the-pico-ready-for-assembly).
-  The station software also supports [fixture setup](experiments.md#fixture-setup) and USB configuration.
+  After commissioning use [fixture setup](experiments.md#fixture-setup).
   Preserve credentials locally through routine
   package changes. Exclude them from Git, packages, browser responses and
   exports. Permit outbound time and zone lookups without sending station data.

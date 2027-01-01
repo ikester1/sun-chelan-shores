@@ -5,7 +5,7 @@
 These are hand-derived expectations for the Lakeside fixture. Use them to
 challenge the desktop model, schematic solver, Pico and monitor separately.
 No result here establishes a field measurement or a successful bench test.
-Use only the [supervised procedure](../pcb/assembly-and-test.md#19--connect-the-bench-das-last)
+Use only the [supervised procedure](../pcb/assembly-and-test.md#connect-the-bench-das-last)
 for physical testing. These tables are simulation inputs and expected readings.
 They do not authorize forcing outputs or connecting to a station.
 
@@ -20,7 +20,7 @@ new reference. Never regenerate expected answers from a candidate package.
 | Drawing | SHA-256 of saved source |
 | --- | --- |
 | Lakeside 1H | `2a5b4f6c0855f1e9e6f49c36f38c6b6280735c9d6c9a0b667b700a7763432a84` |
-| Fixture K.9 | `de75a53ef9b9dbd69ac6aed4d807d7587c2e6a09bb0b3f84dea0fe34bb3526fb` |
+| Fixture K.9 | `799173b34c51f683f575aa2b6a69ad427b34f0302137f8bb1ebc9ba6e9cfc49f` |
 
 Repeated references and blank pin numbers make the original Lakeside
 netlist ambiguous. For connectivity checks use the project's
@@ -128,7 +128,7 @@ These are controlled examples based on [model estimates](../../docs/engineering/
 and [tank assumptions](../../docs/engineering/tank-reference.json). The normal
 variable-flow model need not reproduce these exact times.
 
-Lead closes at 44 inches. Stop releases at 38 − 3 = 35 inches. Removing
+Lead closes at 44 in (111.8 cm). Stop releases at 38 − 3 = 35 in (88.9 cm). Removing
 9 × 35 = 315 gallons takes 700 seconds of pumping at 0.45 gallons per
 second. Two full doses remove 243 gallons. The remaining 72 gallons take
 160 seconds. Two rests add 6,660 seconds to the elapsed drawdown.
@@ -137,7 +137,7 @@ second. Two full doses remove 243 gallons. The remaining 72 gallons take
 | --- | --- | --- | --- |
 | Before 0 | Standby, then Stop closes alone | 140 | 140 |
 | 0 | Lead closes, first dose | 15C | 16C |
-| About 233.3 to just before 270 | Lead opens at 41 inches. Stop holds IR3 | 15C | 16C |
+| About 233.3 to just before 270 | Lead opens at 41 in (104.1 cm). Stop holds IR3 | 15C | 16C |
 | 270 to just before 3,600 | S1 opens. Demand survives the rest | 144 | 144 |
 | 3,600 to just before 3,870 | Second dose on opposite motor | 16C | 15C |
 | 3,870 to just before 7,200 | Second rest | 144 | 144 |

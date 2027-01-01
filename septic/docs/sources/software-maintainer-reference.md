@@ -81,7 +81,7 @@ Name the station in healthy standalone weekly and welcome summaries. Pump starts
 
 ## Slow Request Progress
 
-`core/request_progress.py` serves STATUS, paired STATUS DETAILS/LOG and SMS PING, including multi-round PING. One start instant in each existing owner record permits one low-priority requester notice after five seconds. STATUS/STATUS DETAILS/LOG say to retry if no result arrives within 30 seconds; PING uses a ten-minute delivery fallback without changing its existing check deadlines. Owner identity cancels an unsent notice after completion or replacement. Native time is real; simulator time follows Clock. Deadlines and retries stay unchanged. Weekly/welcome summaries, background checks and web PING are excluded; TEST already explains its wait. No dedicated notice worker, persistent state or extra registry is added. Submitted texts cannot be recalled and may arrive after the result.
+`core/request_progress.py` serves STATUS, paired STATUS DETAILS, LOG and STATUS CLEAR requests and SMS PING, including multi-round PING. One start instant in each existing owner record permits one low-priority requester notice after five seconds. The notice suggests retrying after 30 seconds. PING uses a ten-minute delivery fallback without changing its existing check deadlines. Owner identity cancels an unsent notice after completion or replacement. Native time is real. Simulator time follows Clock. Weekly and welcome summaries, background checks and web PING are excluded. TEST already explains its wait. Submitted texts cannot be recalled and may arrive after the result.
 
 <!-- pagebreak -->
 
@@ -341,9 +341,9 @@ starts Python. Measure before introducing another web runtime or language.
 
 Households use their own channels to coordinate a response. A text cannot assign responsibility or change reminder timing. Validate legacy HANDLING data and ignore it.
 
-STATUS and weekly replies lead with the action. Keep routine pump telemetry in STATUS DETAILS and problem evidence in LOG. STATUS CLEAR removes past notices and reviews eligible pump warnings locally. Preserve unresolved High Water and well signals, recovery timing and LOG. The web history control and meter reset cannot dismiss warnings.
+STATUS and weekly replies lead with the action. Keep routine pump telemetry in STATUS DETAILS and problem evidence in LOG. An administrator can send STATUS CLEAR to either monitor. Each checks permission, clears past notices and reviews its own pump warnings. Report both results privately and advise a retry for an unconfirmed station. Preserve unresolved High Water and well signals, recovery timing and LOG. The web history control and meter reset cannot dismiss warnings.
 
-The command gate and subscription permission check precede the engine lock. Engine.clear_status checks the latest powered sample, retires eligible episodes and marks LOG records before releasing that lock. PumpConcern keeps start and stop evidence separate from falling water. A reviewed idle-pump streak resets independently of Lead timing. A reviewed cycling episode needs ten minutes without starts on each affected motor and keeps its rolling counts. Discharge review requires normal level and no remaining pump trouble.
+The command gate and subscription permission check precede the engine lock. Engine.clear_status starts the request. At each station, Engine.review_status checks the latest powered sample, retires eligible episodes and marks LOG records under that lock. PumpConcern keeps start and stop evidence separate from falling water. A reviewed idle-pump streak resets independently of Lead timing. A reviewed cycling episode needs ten minutes without starts on each affected motor and keeps its rolling counts. Discharge review requires normal level and no remaining pump trouble.
 
 With one pump OFF, automatic relief requires a valid response and falling level on the available pump, then normal level. Recheck the named pump and household advice at submission, including at the relay. See tests/test_status_clear.py for the command, competing warnings, restart and delivery boundaries.
 

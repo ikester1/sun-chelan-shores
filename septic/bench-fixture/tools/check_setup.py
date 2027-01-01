@@ -13,6 +13,7 @@ from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 
+from check_browser import check_operator_words
 from check_pico import appliance
 from pico_trial import interpreter
 
@@ -101,11 +102,56 @@ def check_downloads(page, root: Path, role: str, wrong: str) -> None:
     )
     try:
         page.tap("#download")
-        expect(page.locator("#notice")).to_contain_text("Station mismatch")
+        expect(page.locator("#notice")).to_contain_text("Wrong simulation")
         assert not downloads
     finally:
         page.unroute("**/api/export")
         page.remove_listener("download", record)
+
+
+def check_service(page, url: str, state: dict) -> None:
+    """Stop accidental entry from the live station menu or an unchecked modal."""
+    sent = []
+    state = dict(state, appliance="Pico 2 W", health=dict(state["health"], outputs="K.9"))
+    state.pop("live_fields", None)
+    state["plan"] = dict(state["plan"], state="running")
+    state["mode"] = "standby"
+
+    def receive(route):
+        """Record the operator confirmation without opening any device."""
+        sent.append(route.request.post_data_json)
+        route.fulfill(json={"service": True})
+
+    page.route("**/api/state", lambda route: route.fulfill(json=state))
+    page.route("**/api/control", receive)
+    try:
+        page.goto(url)
+        page.tap("#setup")
+        expect(page.locator("#testFixture")).to_be_disabled()
+        expect(page.locator("#outputMode")).to_have_text("Fixture outputs enabled")
+        page.get_by_role("button", name="Wi-Fi and simulation").tap()
+        expect(page.locator("#fields")).to_contain_text("Unplug the rear power adapter first")
+        expect(page.locator("#fields")).to_contain_text("input module")
+        check_operator_words(page)
+        page.tap("#back")
+        state["plan"]["state"] = "idle"
+        page.goto(url)
+        page.tap("#setup")
+        page.tap("#testFixture")
+        expect(page.locator("#fields")).to_contain_text("rear power adapter is unplugged")
+        check_operator_words(page)
+        page.tap("#apply")
+        expect(page.locator("#error")).to_contain_text("Confirm")
+        assert not sent
+        page.check("#testConfirmed")
+        page.tap("#apply")
+        expect(page.locator("#offline")).to_contain_text("Service Test")
+        check_operator_words(page)
+        assert sent == [dict(op="service", confirm=True, revision=state["revision"])]
+    finally:
+        page.goto("about:blank")
+        page.unroute("**/api/state")
+        page.unroute("**/api/control")
 
 
 def check_icon(page, url: str, state: dict) -> None:
@@ -133,6 +179,7 @@ def check_icon(page, url: str, state: dict) -> None:
         page.tap("#help")
         expect(page.locator("#fields")).to_contain_text("Reset and Setup")
         expect(page.locator("#fields")).to_contain_text("mountain icon")
+        check_operator_words(page)
         page.tap("#apply")
         page.tap("#setup")
         expect(page.locator("#fields")).to_contain_text("join Fixture-0042")
@@ -212,7 +259,9 @@ def check_bench_setup(page, root: Path) -> None:
         page.select_option("select", label="Lab & Test")
         page.get_by_label("Wi-Fi Password", exact=True).fill("fake & + trial%#='!")
         page.get_by_text("Connect and restart", exact=True).tap()
-        expect(page.locator("body")).to_contain_text("http://fixture-build.local/", timeout=8000)
+        expect(page.locator("a")).to_have_text("fixture-build.local", timeout=8000)
+        expect(page.locator("a")).to_have_attribute("href", "http://fixture-build.local/")
+        expect(page.locator("body")).to_contain_text("type http:// before the address")
         assert not (root / "role.json").exists()
         page.goto("about:blank")
 
@@ -223,7 +272,7 @@ def check(page, root: Path) -> None:
     (root / "wifi.json").write_text('{"ssid":"stored","password":"never-echo"}')
     for role, other in (
         ("lakeside", "Sand Filter"),
-        ("sandfilter", "Lakeside"),
+        ("sandfilter", "Lift Station (Lakeside)"),
         ("lakeside", None),
     ):
         with appliance(root) as port:
@@ -238,6 +287,8 @@ def check(page, root: Path) -> None:
             assert [r[1] for r in history if r[0] == "boot"] == [state["run"]]
             assert page.request.get(url + "apply").status == 404
             if not other:
+                check_service(page, url, state)
+                page.goto(url)
                 check_icon(page, url, state)
                 break
             wrong = "sandfilter" if role == "lakeside" else "lakeside"
@@ -249,13 +300,14 @@ def check(page, root: Path) -> None:
             )
             assert (
                 rejected.status == 400
-                and rejected.json()["error"] == "Choose a plan for this station."
+                and rejected.json()["error"] == "Choose a plan for this simulation."
             )
             assert page.request.get(url + "api/last").json() is None
             page.tap("#planBtn")
             page.tap("#builtIn")
             page.get_by_role("button", name="Load 14-day trial").tap()
             expect(page.locator(".step")).to_have_count(len(plan["rows"]))
+            check_operator_words(page)
             result = page.request.post(
                 url + "api/control",
                 data=dict(plan, op="begin", revision=state["revision"]),
@@ -269,11 +321,12 @@ def check(page, root: Path) -> None:
         with setup(root) as url:
             page.goto(url)
             assert "never-echo" not in page.content()
+            check_operator_words(page)
             expect(page.locator("script")).to_have_attribute("src", "/entry.js")
             page.get_by_text("Switch to " + other, exact=True).tap()
             page.locator("details[open] input[type=checkbox]").check()
             page.locator("button[value=switch]").tap()
-            expect(page.locator("strong")).to_contain_text("Role changed")
+            expect(page.locator("strong")).to_contain_text("Simulation changed")
             assert not list(root.glob("events-*")) and not (root / "last.json").exists()
             assert (root / "wifi.json").exists()
     with setup(root) as url:
@@ -298,6 +351,8 @@ def check(page, root: Path) -> None:
         expect(page.locator("body")).to_contain_text("Checking Wi-Fi")
         expect(page.locator("body")).to_contain_text("Waiting for an address")
         expect(page.locator("body")).to_contain_text("Wi-Fi verified")
+        expect(page.locator("a")).to_have_text("lakeside.local")
+        expect(page.locator("a")).to_have_attribute("href", "http://lakeside.local/")
         expect(page.locator("body")).to_contain_text("192.0.2.8")
         assert "fake &" not in page.content()
 
@@ -308,7 +363,7 @@ if __name__ == "__main__":
         package = root / "test.zip"
         browser = pw.chromium.launch()
         page = browser.new_page(viewport={"width": 820, "height": 1024}, has_touch=True)
-        save(bundle(bench=True), package)
+        save(bundle({"UTC"}, k9=True), package)
         with ZipFile(package) as archive:
             archive.extractall(root)
         check_bench_setup(page, root)

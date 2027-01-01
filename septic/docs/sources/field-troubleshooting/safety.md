@@ -1,6 +1,8 @@
 ## Start at the closed panel
 
-Check the water-level trend, sound, pump selection and panel indications. Note the station and time if conditions change. Use a monitor reading only if it is current and the corresponding pickoff has been commissioned. If water is rising abnormally or sewage is backing up, follow the site's high-water response and limit incoming water.
+Check the water-level trend, sound, pump selection and panel indications. Note the station and time if conditions change. Use a monitor reading only if it is current and the corresponding pickoff has been commissioned.
+
+If water is rising abnormally or sewage is backing up, follow the homeowner manual’s high-water response. **For a high-water alarm or report at either station, an unidentified alarm or a wastewater spill, stop all water use in all four homes immediately, including flushing toilets.**
 
 A **dose** is a timed pump run. The controls select a **Lead** pump for each dose and may select the other pump next time. The Stop circuit can hold the request through a normal rest even after the Lead float falls. Check each case for the required Lag and High Water conditions.
 

@@ -26,6 +26,7 @@ from core.problem_details import PROBLEM_SECTION_BYTES, CLEAR_OPERATION
 
 
 NOTICE_ACK_SECONDS = 60
+STATUS_CLEAR_OPERATION = "status:clear"
 
 
 # Encode a transfer with the current unreleased wire format.
@@ -415,6 +416,25 @@ class StationLink:
                 return False
             return text if self.notice_current(identifier) else None
 
+    def request_status_clear(self, recipient: str) -> str | None:
+        """Admit the administrator's request before changing anything, under the engine lock."""
+        if not self.enabled:
+            return self.e.review_status()
+        existing = self.report_requests.get(recipient)
+        if existing and existing["operation"] == STATUS_CLEAR_OPERATION:
+            return None
+        if self._report_busy(recipient):
+            return wording.REPORT_BUSY
+        review = (self.e.c["system_name"], self.e.review_status(), self.name)
+        self._start_report(
+            recipient, {"operation": STATUS_CLEAR_OPERATION, "text": recipient}, review
+        )
+        return None
+
+    # A requester may have only one outstanding report, including a review.
+    def _report_busy(self, recipient):
+        return recipient in self.report_requests or len(self.report_requests) >= 100
+
     # Ask for a local-only report; the existing sender and polling paths finish it asynchronously.
     def request_report(self, recipient, operation="sysinfo"):
         # The incoming worker calls this while communication progress polls the same transfers.
@@ -425,12 +445,9 @@ class StationLink:
             self.e.sms(self.clock.time(), wording.ADMINISTRATOR_REQUIRED, recipient=recipient)
             return
         with self.e.lock:
-            if recipient in self.report_requests:
-                if self.report_requests[recipient]["operation"] != operation:
+            if self._report_busy(recipient):
+                if self.report_requests.get(recipient, {}).get("operation") != operation:
                     self.e.sms(self.clock.time(), wording.REPORT_BUSY, recipient=recipient)
-                return
-            if len(self.report_requests) >= 100:
-                self.e.sms(self.clock.time(), wording.REPORT_BUSY, recipient=recipient)
                 return
             payload = {"operation": operation}
             if operation == CLEAR_OPERATION:
@@ -443,33 +460,48 @@ class StationLink:
                     if baseline.get("unexpected") and baseline.get("at") is not None
                     else None
                 )
-            identifier = self.start("status", payload) if self.active else None
-            if identifier:
-                self.pending[identifier].update(
-                    homeowner=True, deadline=self.clock.monotonic() + 30
-                )
-                self.report_requests[recipient] = {
-                    "id": identifier,
-                    "deadline": self.clock.monotonic() + 30,
-                    "operation": operation,
-                }
-                request_progress.begin(self.report_requests[recipient], self.clock)
-            else:
-                self.finish_report(recipient, operation=operation)
+            self._start_report(recipient, payload)
+
+    # One deadline covers the request and reply. Never repeat a review at completion.
+    def _start_report(self, recipient, payload, review=None):
+        identifier = self.start("status", payload) if self.active else None
+        if not identifier:
+            self.finish_report(recipient, operation=payload["operation"], review=review)
+            return
+        deadline = self.clock.monotonic() + 30
+        self.pending[identifier].update(homeowner=True, deadline=deadline)
+        request = {
+            "id": identifier,
+            "deadline": deadline,
+            "operation": payload["operation"],
+        }
+        if review:
+            request["review"] = review
+        self.report_requests[recipient] = request
+        request_progress.begin(request, self.clock)
 
     # Render local facts at completion; received prose is never parsed into operational state.
-    def finish_report(self, recipient, report=None, operation="sysinfo"):
+    def finish_report(
+        self,
+        recipient,
+        report=None,
+        operation="sysinfo",
+        review: tuple[str, str, str] | None = None,
+    ):
         from core.system_information import paired_sysinfo
 
         with self.e.lock:
             request = self.report_requests.pop(recipient, None)
             if request:
                 operation = request["operation"]
+                review = request.get("review")
                 self.pending.pop(request["id"], None)
                 self.e.messages.cancel("partner", transfer=request["id"])
             if report is not None:
                 self.verified_contact()
-            if operation == CLEAR_OPERATION:
+            if review:
+                text = wording.status_clear_report(*review, report)
+            elif operation == CLEAR_OPERATION:
                 text = wording.problem_clear_report(
                     self.e.c["system_name"], self.name if self.enabled else None, report
                 )
@@ -873,6 +905,9 @@ class StationLink:
         if kind == "event":
             self._receive_event(sender, identifier, payload, generation)
             return True
+        if kind == "status" and payload.get("operation") == STATUS_CLEAR_OPERATION:
+            self._receive_status_clear(sender, identifier, payload, generation)
+            return True
         if kind == "list" and not self._install_replica(payload, generation):
             return True
         self._receive_exchange(sender, identifier, payload, generation)
@@ -912,6 +947,40 @@ class StationLink:
             with self.e.lock:
                 self.remote_revision = payload["revision"]
             return True
+
+    def _receive_status_clear(
+        self, sender: str, identifier: str, payload: dict, generation: int
+    ) -> None:
+        """Check the original administrator and cache the local decision before releasing the lock."""
+        requester = payload.get("text")
+        if (
+            set(payload) != {"kind", "protocol", "operation", "text"}
+            or phone_number(requester) != requester
+        ):
+            raise ValueError("Invalid STATUS CLEAR request")
+        store = self.e.subscriptions
+        with self.e.monitor_setup.command_lock:
+            with store.transaction():
+                allowed = store.load().get(requester, {}).get("administrator")
+                with self.e.lock:
+                    if (
+                        self.relationship_generation != generation
+                        or sender != self.number
+                        or not self.active
+                        or not self.e.commands_available()
+                        or identifier in self.completed
+                    ):
+                        return
+                    text = self.e.review_status() if allowed else wording.CLEAR_ADMIN_REQUIRED
+                    reply = {
+                        "kind": "ack",
+                        "operation": STATUS_CLEAR_OPERATION,
+                        "reply": identifier,
+                        "text": text,
+                    }
+                    self._cache_and_send_reply(identifier, reply)
+            if allowed:
+                self.e.flush_episodes()
 
     # Look up LOG CLEAR permission before locking, then recheck the sender before acting.
     def _receive_exchange(
@@ -969,7 +1038,7 @@ class StationLink:
             if type(payload.get("result")) is not int or payload["result"] not in allowed:
                 raise ValueError("Invalid notice acknowledgment")
             self.verified_contact()
-        elif operation == "sysinfo" or is_problem_operation(operation):
+        elif operation in ("sysinfo", STATUS_CLEAR_OPERATION) or is_problem_operation(operation):
             self._finish_report_ack(payload, operation)
             return
         else:
@@ -998,15 +1067,23 @@ class StationLink:
         ):
             self.finish_ping(run, reason="Could not start the next check")
 
-    # Treat a mismatched LOG reply as unavailable. Never interpret report prose as status.
+    # A different operation cannot confirm a review. Never interpret report prose as status.
     def _finish_report_ack(self, payload: dict, operation: str) -> None:
         page = operation != "sysinfo"
         limit = PROBLEM_SECTION_BYTES if page else 24000
         text = payload.get("text")
         if page and payload.get("operation") != operation:
             text = None
-        elif not isinstance(text, str) or not 0 < len(text.encode()) <= limit:
+        elif not isinstance(text, str) or not text.strip() or len(text.encode()) > limit:
             raise ValueError("Invalid local diagnostic report")
+        elif operation == STATUS_CLEAR_OPERATION and set(payload) != {
+            "kind",
+            "protocol",
+            "reply",
+            "operation",
+            "text",
+        }:
+            raise ValueError("Invalid STATUS CLEAR acknowledgment")
         for recipient, request in list(self.report_requests.items()):
             if request["id"] == payload["reply"]:
                 self.finish_report(recipient, text)

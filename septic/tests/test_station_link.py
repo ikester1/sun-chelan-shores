@@ -535,6 +535,20 @@ class StationLinkTests(StationPair):
                     self.b.receive_sms(A, part)
             clear.assert_called_once_with()
 
+    def test_status_clear_rechecks_pair_after_permission_lookup(self):
+        """A delayed administrator lookup must not clear warnings after a pairing change."""
+        from core.station_link import STATUS_CLEAR_OPERATION
+
+        self.connect()
+        wire = packets(
+            "000000123456", {"kind": "status", "operation": STATUS_CLEAR_OPERATION, "text": OWNER}
+        )
+        with patch.object(self.b, "review_status") as review:
+            with self.paused_delivery(wire, self.b.subscriptions, "load"):
+                self.retire_while_receiving()
+            review.assert_not_called()
+        self.assertFalse(self.b.station_link.completed)
+
     # A pairing change during the permission lookup must invalidate the pending clear.
     def test_clear_permission_cannot_follow_a_new_relationship(self):
         from core.problem_details import CLEAR_OPERATION

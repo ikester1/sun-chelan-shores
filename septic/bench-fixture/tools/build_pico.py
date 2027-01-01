@@ -16,7 +16,8 @@ from fixture.core.planner import FORMAT, LEGACY_FORMAT, Planner, plan_flow
 from fixture.targets.pico.adapter import station_type
 from tools import sandfilter_inputs
 from fixture.core.session import validate
-from tools.fixture_inputs import BOARD, CONTROLLER, START, profile
+from tools.appliance_image import drawing_hashes
+from tools.fixture_inputs import START, profile
 
 OUTPUT = ROOT.parent / "build/bench-fixture/fixture-replay.zip"
 SOURCES = (
@@ -61,12 +62,6 @@ def saved_plan(source, plan) -> tuple:
     flow = plan_flow(plan)
     Planner(station).begin(plan["rows"], flow)
     return plan["rows"], flow
-
-
-def drawing_hashes(sand: bool) -> list[str]:
-    """Bind a station to both its controller and the K.9 board for USB installation."""
-    controller = sandfilter_inputs.CONTROLLER if sand else CONTROLLER
-    return [sha256(path.read_bytes()).hexdigest() for path in (controller, BOARD)]
 
 
 def prepare(source, plan):

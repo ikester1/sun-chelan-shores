@@ -37,6 +37,7 @@ Installation and testing are pending. Do not rely on automatic shutoff.
 | --- | --- |
 | Monitor subscribers and text administrators | [Monitor User Guide](monitor_guide.pdf) |
 | Monitor installers and service technicians | [Monitor Installation & Service Guide](monitor_service_guide.pdf) |
+| Bench testers and builders | [Septic Monitor Test Fixture Guide](../septic/bench-fixture/pcb/output/pdf/das-fixture-assembly-and-test.pdf) |
 
 ### Monitor Installation Field Worksheets
 

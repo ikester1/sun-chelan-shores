@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 496" width="1200" height="496">
+  <title>Your browser controls the test fixture. The monitor reads the signals and sends texts.</title>
+  <defs>
+    <marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#076452"/></marker>
+  </defs>
+  <rect width="1200" height="496" fill="#f0f5f5"/>
+  <g fill="white" stroke="#5c8588" stroke-width="2">
+    <rect x="28" y="26" width="322" height="95" rx="8"/>
+    <rect x="28" y="220" width="322" height="247" rx="8" fill="#d6eee7" stroke="#076452"/>
+    <rect x="506" y="220" width="248" height="247" rx="8"/>
+    <rect x="910" y="220" width="262" height="247" rx="8"/>
+    <rect x="910" y="26" width="262" height="95" rx="8"/>
+  </g>
+  <g stroke="#076452" stroke-width="5" fill="none" marker-end="url(#end)">
+    <path d="M189 121 V215"/><path d="M350 343 H501"/><path d="M754 343 H905"/><path d="M1041 220 V126"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="27" text-anchor="middle" fill="#132f34">
+    <g font-weight="bold" font-size="30">
+      <text x="189" y="84">Phone or tablet</text>
+      <text x="1041" y="84">Test phone</text>
+      <text x="189" y="272">Test Fixture</text>
+      <text x="630" y="272">Input module</text>
+      <text x="1041" y="272">Monitor</text>
+    </g>
+    <g font-size="24" fill="#076452" font-weight="bold">
+      <text x="251" y="178">Wi-Fi</text><text x="1104" y="178">Text</text>
+      <text x="428" y="320">Front cable</text><text x="832" y="320">Cable</text>
+    </g>
+    <text x="189" y="336">Simulates water,</text>
+    <text x="189" y="371">floats and pumps</text>
+    <text x="189" y="432" font-weight="bold" fill="#076452">Sends signals</text>
+    <text x="630" y="336">Two rows of</text><text x="630" y="371">numbered lights</text>
+    <text x="630" y="432" font-weight="bold" fill="#076452">Shows signals</text>
+    <text x="1041" y="336">Reads the</text><text x="1041" y="371">input signals</text>
+    <text x="1041" y="432" font-weight="bold" fill="#076452">Sends alerts</text>
+    <text x="630" y="65" font-size="25">Use the browser over Wi-Fi.</text>
+    <text x="630" y="101" font-size="25">Texts can go to the same phone.</text>
+  </g>
+</svg>

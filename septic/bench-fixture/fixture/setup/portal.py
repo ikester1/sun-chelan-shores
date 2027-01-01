@@ -5,7 +5,7 @@ import os
 import socket
 import time
 
-from fixture.setup.boot import BENCH_HOSTNAME, forget, setup_name, switch
+from fixture.setup.boot import BENCH_HOSTNAME, SERVICE, forget, hostname, setup_name, switch
 from fixture.setup.page import ENTRY_SCRIPT, SHELL, render
 from fixture.targets.pico.server import Client, Server
 from fixture.targets.pico.storage import read, replace
@@ -130,7 +130,7 @@ class Portal:
         action = fields.get(b"action")
         if fields.get(b"token") != self.token or self.pending is not None:
             raise ValueError()
-        if self.role is None and action != "join":
+        if action != "join" and (self.role is None or self.role.startswith(SERVICE)):
             raise ValueError()
         if action == "join":
             manual = fields.get(b"manual")
@@ -169,9 +169,7 @@ class Portal:
             self.notice = "Wi-Fi forgotten. Power off for handoff or enter a new network."
         else:
             self.role = switch("sandfilter" if self.role == "lakeside" else "lakeside")
-            self.notice = (
-                "Role changed. History and saved experiment cleared. Restart to use this role."
-            )
+            self.notice = "Simulation changed. History and saved experiment cleared. Restart to use the new simulation."
 
     def page(self, fields: dict | None = None) -> str:
         """Never echo submitted fields, even on validation errors."""
@@ -195,17 +193,19 @@ class Portal:
                 else "Restarting with saved Wi-Fi."
             )
             if self.role is None:
-                link = BENCH_HOSTNAME + ".local"
+                name = BENCH_HOSTNAME
             else:
-                link = self.address or self.role + ".local"
+                name = hostname(self.role) if self.k9 else self.role
+            link = name + ".local"
             return (
                 SHELL
                 + "<section><h2>"
                 + message
-                + "</h2>"
-                + "Rejoin your Wi-Fi. After restart, open <b>http://"
-                + link
-                + "/</b></section>"
+                + "</h2>Rejoin your Wi-Fi. After restart, open "
+                + f'<a href="http://{link}/">{link}</a>.'
+                + "<p>If the fixture doesn’t open, type <b>http://</b> before the address.</p>"
+                + (f"You can also try <b>{self.address}</b>." if self.address else "")
+                + "</section>"
             )
         saved = bool(read("wifi.json", {}).get("ssid"))
         return render(self.role, self.names, self.token, self.notice, self.k9, saved)
@@ -325,7 +325,7 @@ def _join(sta, portal, service):
                 replace("wifi.json", portal.pending)
             except OSError:
                 portal.address = ""
-                error = "Connected, but could not save Wi-Fi settings. Check free flash."
+                error = "Connected, but could not save Wi-Fi settings. Check free storage."
                 break
             portal.pending = {}
             return

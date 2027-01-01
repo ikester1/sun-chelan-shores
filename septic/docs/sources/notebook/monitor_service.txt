@@ -159,7 +159,7 @@ In **Health**, **Storage and Pump Totals** shows Starts, Runtime and Average per
 | Text replies missing | Confirm SIM, antenna, registration, correct number and a complete two-way TEST. **Cellular Test → Test Loopback** checks the local modem path only. Check sending failures/queues in Service tools. |
 | Monitor program not ready | Run `/opt/septic_monitor/etc/init status` and check the RAM service log. If settings are busy, wait for the update to finish and reload. Check panel readings and texts separately. |
 
-After inspection, an administrator can text `STATUS CLEAR` to the affected station. Review the reply and check `LOG` for entries marked “Cleared by administrator.” The web button **Clear Past Problems** removes past notices only. Follow water-use instructions until the monitor updates them. With one pump OFF, the other pump can restore normal use automatically after lowering the level.
+After inspection, an administrator can text `STATUS CLEAR` to either monitor. Check each station’s result. If a station doesn’t confirm, retry later. Check `LOG` for entries marked “Cleared by administrator.” The web button **Clear Past Problems** removes past notices only. Follow water-use instructions until the monitor updates them. With one pump OFF, the other pump can restore normal use automatically after lowering the level.
 
 ## Reboot a Monitor
 

@@ -18,7 +18,7 @@ border:0;margin:12px 0 0}details button{background:#873527}summary{font-weight:6
 #dots{position:absolute;inset:11px;pointer-events:none}
 #reveal:checked~.key #entry{color:#172f35}
 #reveal:checked~.key #dots{display:none}
-</style><small>DAS TEST FIXTURE &nbsp; / &nbsp; K.9</small><h1>Fixture setup</h1>"""
+</style><small>SEPTIC MONITOR TEST FIXTURE</small><h1>Fixture setup</h1>"""
 
 
 # WebKit can offer a generated password even for CSS-masked inputs. Draw only dots
@@ -73,12 +73,21 @@ def render(role: str | None, names: list, token: str, notice: str, k9: bool, sav
     if role is None:
         return (
             SHELL.replace("Fixture setup", "Bench Test Wi-Fi setup")
-            + "<p>All commands off. Connect the Pico to your private Wi-Fi.</p><strong>"
+            + "<p>All test signals off. Connect the Pico to your private Wi-Fi.</p><strong>"
             + notice
             + "</strong>"
             + _network(form, options, False, "Connect and restart")
         )
-    here, other = ("Lakeside", "Sand Filter") if role == "lakeside" else ("Sand Filter", "Lakeside")
+    if role.startswith("service-"):
+        return (
+            SHELL
+            + "<p>Testing paused. All test signals are off. Keep the rear power adapter unplugged.</p><strong>"
+            + notice
+            + "</strong>"
+            + _network(form, options, saved, "Restart with other Wi-Fi")
+        )
+    lift = "Lift Station (Lakeside)"
+    here, other = (lift, "Sand Filter") if role == "lakeside" else ("Sand Filter", lift)
     reconnect = (
         "<section><h2>Keep current Wi-Fi</h2>"
         + form
@@ -87,13 +96,13 @@ def render(role: str | None, names: list, token: str, notice: str, k9: bool, sav
         else ""
     )
     mode = (
-        "K.9 outputs start on reboot. Keep booster and DAS disconnected."
+        "Leave the rear power adapter and the input module unplugged. Standby signals return on restart."
         if k9
         else "Outputs disconnected."
     )
     return (
         SHELL
-        + "<p>Selected station · <b>"
+        + "<p>Simulation · <b>"
         + here
         + "</b> · "
         + mode
@@ -104,7 +113,7 @@ def render(role: str | None, names: list, token: str, notice: str, k9: bool, sav
             form,
             "switch",
             "Switch to " + other,
-            "Erase all experiment history, saved plans and station state on this fixture. Keep Wi-Fi. Check the monitor assignment before use.",
+            "Switching erases the saved experiment and history and resets the tank. Wi-Fi stays the same. Match the monitor to the new simulation before use.",
             "Erase and switch to " + other,
         )
         + reconnect
@@ -113,7 +122,7 @@ def render(role: str | None, names: list, token: str, notice: str, k9: bool, sav
             form,
             "forget",
             "Forget Wi-Fi",
-            "Remove saved Wi-Fi and time zone. History and role remain.",
+            "Remove saved Wi-Fi and time zone. Your simulation choice and history stay the same.",
             "Forget this network",
         )
     )

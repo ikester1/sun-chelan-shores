@@ -680,8 +680,11 @@ space and technical detail required at first launch.
 
 Use the household group chat for coordination. This supersedes optional HANDLING, invitations and named assignments. Preserve reminder caps, quiet hours and emergency exceptions. Use short action-first replies, role-specific menus and one configurable site name. Fixed station labels identify the source even on a relay. See the [current requirements](../requirements/requirements.md#household-coordination-and-reminders).
 
-Use one local administrator command, STATUS CLEAR, for past notices and
+Use one system-wide administrator command, STATUS CLEAR, for past notices and
 [reviewed pump warnings](../requirements/requirements.md#administrator-review-of-pump-warnings).
+Either station can receive the request because a household sees both stations
+in one STATUS report. Keep each station's review independent. A missing reply
+leaves that result unconfirmed and the administrator can retry later.
 An administrator may have investigated a problem before the next drawdown.
 The monitor still decides water-use advice from current observations. A
 single working pump can earn automatic relief even while the other is OFF.

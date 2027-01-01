@@ -1,4 +1,4 @@
-// K.9 mechanical trial, in mm. Front = DAS, rear = supplies, left = Pico USB.
+// K.9 mechanical trial, in mm. Front = DAS, rear = J1, left = Pico USB.
 // Print each part separately, as exported. See README before printing.
 part = "exploded"; // [base,lid,carrier,gauge,screw-test,closed,open,exploded]
 wall = 0.8; // [0.8,1.2]
@@ -40,7 +40,8 @@ lid_holes = [for(x=[R,L-R],y=[R,W-R]) [x,y]];
 supports = [[129,R],[129,W-R],[L-R,W/2]];
 // Trial edge clamp positions. No holes through the Omnixie.
 clamps = [[117.6,46.5],[117.6,83.5],[154.4,58.5],[154.4,71.5]];
-power_x = [board(73.5,39.2).x,board(138,39.2).x];
+j1_x = board(138,39.2).x;
+j8_x = board(73.5,39.2).x; // Pads only. USB powers the Pico and relay inputs.
 usb_y = board(41.87,63.69-8.89).y;
 das_x = board(93.5,132.15).x;
 assert(wall >= 0.8 && wall <= 1.2);
@@ -166,13 +167,13 @@ module base() {
             screen(14,65,26);
             right() for(y=[12,76]) screen(y,42,53);
             pad(das_x,28,das_z);
-            back() for(x=power_x) pad(x,18,power_z);
+            back() pad(j1_x,18,power_z);
             left() pad(W-usb_y,24,setup_z);
         }
         slots(14,14,7,13);
         right() for(y=[12,76]) slots(y,9,31,16);
         mark(das_x,das_z);
-        back() for(x=power_x) mark(x,power_z);
+        back() mark(j1_x,power_z);
         left() for(z=[usb_z,setup_z]) mark(W-usb_y,z);
     }
 }
@@ -232,11 +233,15 @@ module fixture() {
             for(i=[0:11]) rounded(20.52+8*i,49.25,5.96,1.9,.78,2);
         }
     }
+    // W1 on the underside. Check actual insulation and bends at the rear left seat.
+    wire = [board(41.87,45.91),board(43.6,43.55),board(64.1,43.55),board(68.5,39.2)];
+    color("Turquoise") for(i=[1:len(wire)-1]) hull()
+        for(p=[wire[i-1],wire[i]]) translate([p.x,p.y,board_z-.7]) sphere(d=1.4);
     top = board_z+pcb.z;
     color("Ivory") for(p=main_holes)
         translate([p.x,p.y,top]) cylinder(d=5.8,h=2.4);
     color("Goldenrod") for(p=concat(
-            [for(x=power_x,dx=[-5,5]) [x+dx,115.8]],
+            [for(x=[j8_x,j1_x],dx=[-5,5]) [x+dx,115.8]],
             [for(i=[0:13]) [15.5+8*i,22.85]],
             [[135,18.45],[145,18.45],[155.35,102],[155.35,92]]))
         translate([p.x,p.y,top]) cylinder(d=3.8,h=.15);
@@ -251,7 +256,7 @@ module fixture() {
         for(x=[23,71]) translate([x,74.5,top]) cube([20,6.6,5]);
         for(y=[57,90.7]) translate([124.6,y,top]) cube([10.5,6.6,5]);
         translate([114.8,102,top]) cube([10,5,18]);
-        for(x=[57.5,130.1,141]) translate([x,x<60?115.6:108.65,top]) cylinder(d=5,h=11);
+        for(x=[130.1,141]) translate([x,108.65,top]) cylinder(d=5,h=11);
     }
     for(i=[0:11]) {
         color("#233649") translate([19.6+8*i,46.87,top]) cube([5.24,6.66,4]);

@@ -10,9 +10,13 @@ interfaces needed to connect the development simulator.
 
 One person builds and tests one fixture at a time. Both builds use the
 same temporary network **fixture-build** and [Bench Test address](docs/experiments.md#leave-the-pico-ready-for-assembly).
-Start with a new Pico. Choose the station when installing the station software.
+Start with a new Pico. Choose Lift Station or Sand Filter in the browser after the assembly checks.
 The two finished fixtures can run together as Lakeside and Sand Filter.
 Keep the assembly steps simple and preserve independent station operation.
+
+Write for an HOA member using a three-ring binder. Match the guide and
+browser to what’s visible on the fixture. Keep board labels in assembly
+and bench tests. In software, name the action or guide section without page numbers.
 
 ## Monitor and Fixture Independence
 

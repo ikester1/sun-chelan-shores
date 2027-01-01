@@ -256,7 +256,7 @@ class StationView:
             self._inflow(op, data)
         elif op == "begin":
             if "format" in data and data["format"] != getattr(self.tank, "plan_format", FORMAT):
-                raise ValueError("Choose a plan for this station.")
+                raise ValueError("Choose a plan for this simulation.")
             self.run.session.begin(data["rows"], plan_flow(data))
         elif op == "edit":
             self.run.session.edit(data["index"], data["row"])

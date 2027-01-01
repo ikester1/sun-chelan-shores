@@ -13,9 +13,8 @@ from zipfile import ZipFile
 if __name__ == "__main__":
     sys.path[:0] = [str(Path(__file__).resolve().parents[n]) for n in (1, 2)]
 
-from fixture.setup.boot import BENCH_HOSTNAME, ROLES
-from tools.appliance_image import image_path, revision, startup
-from tools.build_pico import drawing_hashes
+from fixture.setup.boot import BUILD, MODES, ROLES
+from tools.appliance_image import drawing_hashes, image_path, revision, startup
 
 
 def _check_role(files, name):
@@ -27,7 +26,7 @@ def _check_role(files, name):
         raise ValueError("Drawings changed. Review the fixture and rebuild before installation.")
 
 
-def unpack(package: Path, root: Path, k9: bool, bench: bool = False) -> list[str]:
+def unpack(package: Path, root: Path, k9: bool) -> list[str]:
     """Reject a swapped, altered or replay image before touching the board."""
     with ZipFile(package) as archive:
         files = {name: archive.read(name) for name in archive.namelist()}
@@ -37,26 +36,32 @@ def unpack(package: Path, root: Path, k9: bool, bench: bool = False) -> list[str
             "fixture/setup/portal.py",
             "fixture/setup/page.py",
         }
-        if bench:
-            required.update(("fixture/targets/pico/bench.py", "web/bench.html", "web/bench.js"))
-        else:
+        if k9:
             required.update(
                 (
-                    "web/index.html",
-                    "web/sand.html",
-                    "households.bin",
-                    "days.bin",
-                    "sand-households.bin",
-                    "sand-days.bin",
-                    "lakeside.json",
-                    "sandfilter.json",
-                    "fixture/core/sandfilter.py",
-                    "fixture/core/lakeside.py",
+                    "fixture/targets/pico/bench.py",
+                    "fixture/targets/pico/das.py",
+                    "web/bench.html",
+                    "web/bench.js",
                 )
             )
+        required.update(
+            (
+                "web/index.html",
+                "web/sand.html",
+                "households.bin",
+                "days.bin",
+                "sand-households.bin",
+                "sand-days.bin",
+                "lakeside.json",
+                "sandfilter.json",
+                "fixture/core/sandfilter.py",
+                "fixture/core/lakeside.py",
+            )
+        )
         if not required.issubset(files):
             raise ValueError("Incomplete fixture image. Rebuild before installation.")
-        if files.get("main.py") != startup(k9, bench):
+        if files.get("main.py") != startup(k9):
             raise ValueError("Wrong output mode. Check the image and output selection.")
         if files.get("revision.txt") != revision(files) or any(
             key in files
@@ -74,18 +79,23 @@ def unpack(package: Path, root: Path, k9: bool, bench: bool = False) -> list[str
             )
         ):
             raise ValueError("Rebuild the appliance image before installation.")
-        if not bench:
-            for role in ROLES:
-                _check_role(files, role)
+        for role in ROLES:
+            _check_role(files, role)
         archive.extractall(root)
     return list(files)
 
 
 def stop_for_transfer(
-    port: str, diagnostic: bool, *, station: str | None = None, bench: bool = False
+    port: str,
+    diagnostic: bool,
+    *,
+    station: str | None = None,
+    k9: bool = False,
+    windows_kit: bool = False,
 ) -> list[str]:
     """Stop the watchdog with a reset and check that the console stays available."""
-    remote = ["mpremote", "connect", port]
+    program = [sys.executable, "-m", "mpremote"] if windows_kit else ["mpremote"]
+    remote = [*program, "connect", port]
     check = (
         "import sys, os\n"
         "if sys.platform != 'rp2' or 'Pico 2 W' not in os.uname().machine:\n"
@@ -106,7 +116,9 @@ def stop_for_transfer(
             f"    if src.read() != {startup(False)!r}:\n"
             "        raise ValueError('Expected the disconnected startup file')\n"
         )
-    elif not bench:
+    elif k9:
+        verify = _assembly_check()
+    else:
         verify = _station_check(station)
     disable = "if 'main.py' in os.listdir(): os.rename('main.py','main.previous')"
     subprocess.run([*remote, "exec", check + verify + disable, "+", "reset"], check=True)
@@ -122,6 +134,31 @@ def prepare_bench(port: str) -> None:
         "s = os.statvfs('.')\nprint('No main.py. Flash free (KiB):', s[0] * s[4] // 1024)"
     )
     subprocess.run(command, check=True)
+
+
+def _assembly_check() -> str:
+    """Seed only a fresh board or legacy Bench Test. Preserve validated K.9 state on updates."""
+    legacy = b"from fixture.targets.pico.bench import main\nmain()\n"
+    return (
+        "import json\n"
+        "files = os.listdir()\n"
+        "if 'switch.json' in files: raise ValueError('Finish the station change first')\n"
+        "prior = None\n"
+        "for name in ('main.py','main.previous'):\n"
+        "    if name in files:\n"
+        "        with open(name,'rb') as src: prior = src.read()\n"
+        "        break\n"
+        f"if prior not in (None,{legacy!r},{startup(True)!r}):\n"
+        "    raise ValueError('Unexpected program. Check the connected Pico.')\n"
+        "if 'role.json' in files:\n"
+        "    with open('role.json') as src: mode = json.load(src)\n"
+        f"    if mode not in {MODES!r} or (prior != {startup(True)!r} and mode != {BUILD!r}):\n"
+        "        raise ValueError('Check the existing fixture assignment.')\n"
+        "else:\n"
+        f"    if prior == {startup(True)!r}: raise ValueError('Missing fixture state')\n"
+        f"    with open('role.new','w') as out: json.dump({BUILD!r},out)\n"
+        "    os.rename('role.new','role.json')\n"
+    )
 
 
 def _station_check(station: str | None) -> str:
@@ -177,23 +214,23 @@ def install(
     package: Path,
     *,
     k9: bool = False,
-    bench: bool = False,
     station: str | None = None,
+    windows_kit: bool = False,
 ) -> None:
     """Disable the old boot file before copying. Activate the replacement last."""
     with TemporaryDirectory() as temp:
         root = Path(temp)
-        names = unpack(package, root, k9, bench)
-        if bench and (configure or station is not None):
-            raise ValueError("Bench Test sets up Wi-Fi on the iPad without a station")
+        names = unpack(package, root, k9)
+        if k9 and (configure or station is not None):
+            raise ValueError("Use the fixture browser for K.9 setup and commissioning")
         if station is not None and station not in ROLES:
             raise ValueError("Unknown station")
         if configure:
             _network_settings(root)
-        if not bench:
-            print("K.9 outputs enabled on boot" if k9 else "Outputs disconnected")
-        args = [*stop_for_transfer(port, False, station=station, bench=bench), "+"]
-        if not bench:
+        print("K.9 fixture" if k9 else "Outputs disconnected")
+        args = stop_for_transfer(port, False, station=station, k9=k9, windows_kit=windows_kit)
+        args.append("+")
+        if not k9:
             args.extend(_initialize_role(station))
         args.extend(_copy_files(names))
         if configure:
@@ -205,17 +242,6 @@ def install(
                     "+",
                     "exec",
                     "import os; os.rename('wifi.new','wifi.json')",
-                    "+",
-                ]
-            )
-        if bench:
-            args.extend(
-                [
-                    "exec",
-                    "from fixture.setup.boot import BENCH_HOSTNAME\n"
-                    "from fixture.targets.pico.storage import read\n"
-                    "if not read('wifi.json', {}).get('ssid'):\n"
-                    "    print('Join',BENCH_HOSTNAME,'on the iPad and open http://192.168.4.1/')",
                     "+",
                 ]
             )
@@ -232,25 +258,18 @@ def install(
             ]
         )
         subprocess.run(args, check=True, cwd=temp)
-        if bench:
-            print(f"On private Wi-Fi, open http://{BENCH_HOSTNAME}.local/")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("port", help="Explicit USB port of a dedicated Pico 2 W")
     parser.add_argument("--configure", action="store_true", help="Replace device Wi-Fi settings")
-    parser.add_argument(
-        "--station", choices=ROLES, help="Required on the first station installation"
-    )
+    parser.add_argument("--station", choices=ROLES, help="First disconnected trial only")
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument(
-        "--bench-test", action="store_true", help="Install supervised iPad relay checks"
-    )
     modes.add_argument(
         "--k9-outputs",
         action="store_true",
-        help="Install the supervised K.9 image. Drives pins at boot.",
+        help="Install or update the supervised K.9 fixture.",
     )
     modes.add_argument(
         "--prepare-bench",
@@ -266,8 +285,7 @@ if __name__ == "__main__":
     install(
         args.port,
         args.configure,
-        image_path(args.k9_outputs, args.bench_test),
-        bench=args.bench_test,
+        image_path(args.k9_outputs),
         k9=args.k9_outputs,
         station=args.station,
     )

@@ -2322,6 +2322,12 @@ def pump_release(advice: str, administrative: bool) -> str:
     return report_text(["NORMAL WATER USE", "You can resume normal water use. " + detail])
 
 
+def status_clear_report(local: str, result: str, peer: str, reply: str | None) -> str:
+    """Name both stations. A missing reply leaves the other station's outcome unknown."""
+    other = reply or "Clearing not confirmed. Try STATUS CLEAR again later."
+    return f"{local}\n{result}\n\n{peer}\n{other}"
+
+
 def status_cleared(state: dict, cleared: list[str], reasons: dict[str, str]) -> str:
     """Give the requesting administrator a local result without issuing water-use permission."""
     lines = ["Past STATUS notices cleared."]
@@ -2352,7 +2358,7 @@ def status_cleared(state: dict, cleared: list[str], reasons: dict[str, str]) -> 
         lines.append(
             "Checking a possible problem."
             if state.get("pending_problems")
-            else "No active warnings at this station."
+            else "No active warnings at the time of review."
         )
     return "\n".join(lines)
 
@@ -2418,7 +2424,7 @@ HELP_LINES = {
     "TEXTS OFF": "Stop automatic texts",
     "TEXTS ON": "Resume automatic texts",
     "REBOOT": "Restart this monitor",
-    "STATUS CLEAR": "Clear reviewed warnings",
+    "STATUS CLEAR": "Review system warnings",
     "STATUS": "Check now. Allow 30 sec.",
     "SUBSCRIBE Pat": "Warnings & weekly texts",
     "LOG": "Recent problem details",
@@ -2491,7 +2497,10 @@ def _topic_help(lines, topic, config, admin):
         _add_commands(lines, topic)
         tips = {
             "REBOOT": "Use the confirmation code in the reply.",
-            "STATUS CLEAR": "Clears past notices and reviewed pump warnings here when readings allow. Keeps LOG.",
+            "STATUS CLEAR": (
+                "Text either monitor after checking the problem. Each monitor clears past notices "
+                "and eligible pump warnings. Keeps LOG."
+            ),
         }
         if topic in tips:
             lines.append(tips[topic])
