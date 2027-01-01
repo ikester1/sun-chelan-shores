@@ -6,9 +6,10 @@ import os
 import sys
 import time
 
+from fixture.setup.boot import BENCH_HOSTNAME
 from fixture.targets.pico.adapter import Outputs
 from fixture.targets.pico.server import Client, Server, chunks, headers
-from fixture.targets.pico.storage import encode
+from fixture.targets.pico.storage import encode, read
 
 ALL = 4095
 HOLD_MS = 30000
@@ -196,15 +197,18 @@ def main() -> None:
     if sys.platform != "rp2" or "Pico 2 W" not in os.uname().machine:
         raise ValueError("Bench Test requires a Pico 2 W")
     import machine
-    from fixture.setup.boot import setup_name
-    from fixture.targets.pico.runtime import Board
 
     outputs = Outputs(machine.Pin)
     try:
+        if not read("wifi.json", {}).get("ssid"):
+            from fixture.setup.portal import run
+
+            run(None, False)
+            return
+        from fixture.targets.pico.runtime import Board
+
         app = Bench(outputs, binascii.hexlify(os.urandom(12)).decode())
-        board = Board(setup_name().lower())
-        if not board.ssid:
-            raise ValueError("Set up Wi-Fi on the disconnected fixture first")
+        board = Board(BENCH_HOSTNAME)
         _serve(app, board)
     finally:
         outputs.clear()

@@ -14,6 +14,39 @@ copy. For a baseline without injected failures, see
 | [14-day trial](lakeside-14-day.json) | Check missed starts, misleading readings, competing warnings, recovery and prolonged ineffective pumping. | 32 steps in 336 elapsed hours |
 | [High Water test](lakeside-high-water-return.json) | Can households be left with permission for essential use when the emergency returns? | Check at 66 minutes. Allow 8½ hours for the complete run. |
 
+## Short iPad checklist
+
+Use only test numbers. Choose a [test environment](../README.md#what-each-test-can-establish)
+and confirm the two station names before starting. On the workstation, use
+the [simulated cellphone](../docs/experiments.md#watch-the-simulated-cellphone).
+For supervised trials with the routers, DAS modules and assembled fixtures,
+use the separate [Test Recorder](../docs/experiments.md#test-recorder).
+A disconnected Pico can check the plan and browser. It cannot test a router.
+
+Start each case from known conditions. Set the fault start, duration and
+recovery order before starting. Let the plan finish even if a text is
+late or missing. Compare each fixture's history with the messages
+afterward. Mark a case inconclusive if the intended signal never reached
+the monitor. Keep actual messages and exports private.
+
+| Check | What to try | What to look for |
+| --- | --- | --- |
+| 1. Healthy | Run [normal inflow](../docs/experiments.md#check-normal-operation) with both pumps in AUTO. | Ordinary cycles, a current STATUS and no fault warning. |
+| 2. Lift Station | Run [Input confirmation](#input-confirmation). | Ignore the one-poll pulse. Confirmed High Water gives STOP. Check the well notice separately where IN9 is qualified. |
+| 3. Sand Filter | Run the [Sand Filter recovery plan](#recovery-at-the-text-deadline). | STOP names Sand Filter. A renewed high level cancels pending permission to resume normal use. |
+| 4. Both stations | Overlap two High Water holds and repeat with the opposite station clearing first. | The first recovery keeps STOP while the other station still requires it. No premature all-clear. |
+| 5. Missed start | In **Experiment**, choose a pump failure to start on its next call. | A sustained call without current identifies a missed start. Confirm the call actually occurred. |
+| 6. Ineffective pumping | Choose **Runs without flow** for a full dose. | The fixture shows current without drawdown. The monitor reports only what its signals support. Current alone cannot establish delivery. |
+| 7. Panel power | Interrupt controller power only, then restore it. Keep the monitor powered. | Power loss and recovery agree with the inputs. Loss of the alarm signal alone cannot clear High Water. |
+| 8. Monitor restart | Restart the test monitor at a preset point during a long High Water hold. | No false recovery or flood of old reminders. Check fresh STATUS after restart. |
+| 9. Lost partner | In the paired simulator, interrupt only peer traffic before Sand Filter High Water. Keep household delivery available. | Sand Filter sends directly after the 60-second handoff timeout. Confirm actual handset delivery separately on the bench. |
+| 10. Plumber visit | Schedule a visit and run pump cycles before, during and after it. | The fixture keeps cycling. Warnings and totals pause during the visit and resume from fresh readings. |
+
+Use the paired workstation for all ten cases. Repeat cases 1–8 and 10 with
+supervised hardware for physical input and restart evidence. For case 9,
+a common carrier outage can block both routes. Check the fallback with an
+independent household path. Use recorded replay for exact poll deadlines.
+
 ## Input confirmation
 
 For a short workstation check, save [Input confirmation](lakeside-input-confirmation.json)
@@ -178,7 +211,18 @@ household messages for human review. The two healthy trials expect silence.
 The fault trial checks for STOP, PUMP CHECK, gradual-use instructions and
 eventual recovery. It checks each water all-clear against that station's
 recorded DAS inputs. See the [controlled trial checks](../tests/test_paired_trial.py).
-Review the other messages against the station schedules below.
+The checker matches confirmed High Water rises to the source station and
+poll. A power interruption cannot establish a new rise on its own. Review
+the other messages against the station schedules below.
+
+For a short repeatable check, run
+`python3 -B -m unittest discover -s bench-fixture -p test_paired_trial.py`
+from `septic/`. Both stations get a one-poll pulse at second 5. The first
+station gets three High Water polls at 10 and again at 60. The other gets
+three at 331. Expect STOP at 11, 61 and 332. The first recovery at 424–425
+must keep STOP for the other station. Normal use can return at 695–696.
+The one-second allowance covers the peer reply. Repeat in the other order.
+These times apply only to the recorded inputs and one-second polling.
 
 The replay bypasses web publication and cellular transport. Live browser runs can differ with calendar,
 existing state and message delivery. No test result drives a fixture.

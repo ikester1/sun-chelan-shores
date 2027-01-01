@@ -16,8 +16,9 @@ establish release or hardware acceptance.
 - The [shared core](architecture.md) supports a single monitor or a pair in
   the simulator and the [ICR-3241W v3 Router App](../targets/advantech/README.md).
   **Native startup is blocked.** Identify the RS-485 device on the bench and
-  include it in the release. [Router and antenna checks](engineering/hardware-bring-up.md#router-and-antennas)
-  still need receipt, revision, firmware and operating evidence.
+  include it in the release. The [replacement router and Wi-Fi antennas](../PARTS.md#current-dax-monitor-hardware)
+  are on hand. [Revision, firmware and operating checks](engineering/hardware-bring-up.md#router-and-antennas)
+  remain open.
 - Guided setup, [pairing](engineering/pairing-lifecycle.md), protected service,
   [subscriber delivery](engineering/inter-monitor-protocol.md#notification-delivery)
   and [startup repair](requirements/requirements.md#startup-and-runtime-storage-recovery)

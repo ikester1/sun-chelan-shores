@@ -14,7 +14,7 @@ if __name__ == "__main__":
 
 from fixture.web import planner_page
 from tools.appliance_image import image_path, revision, startup
-from tools.build_pico import combine, prepare, save
+from tools.build_pico import SOURCES, combine, prepare, save
 from tools.fixture_inputs import profile
 from tools.sandfilter_inputs import profile as sand_profile
 
@@ -70,8 +70,8 @@ def day_index(schedule: bytes) -> bytes:
     return bytes(index)
 
 
-def bundle(names=None, *, k9: bool = False, bench: bool = False) -> dict:
-    """Include both roles and their plan libraries in every fixture installation."""
+def _station_files(names):
+    """Bind both stations to their drawings, schedules, clock rules and browser pages."""
     files = combine(
         prepare(profile(), {"seed": 1, "events": []}),
         prepare(sand_profile(), {"seed": 2, "events": []}),
@@ -79,12 +79,6 @@ def bundle(names=None, *, k9: bool = False, bench: bool = False) -> dict:
     for prefix in ("", "sand-"):
         files[prefix + "days.bin"] = day_index(files[prefix + "households.bin"])
     files.update(calendars(available_timezones() - {"localtime"} if names is None else names))
-    for path in [
-        ROOT / "fixture/core/view.py",
-        *sorted((ROOT / "fixture/setup").glob("*.py")),
-        *sorted((ROOT / "fixture/targets/pico").glob("*.py")),
-    ]:
-        files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
     files["web/index.html"] = planner_page(sand=False)
     files["web/sand.html"] = planner_page(sand=True)
     for name in ("style.css", "app.js"):
@@ -92,11 +86,24 @@ def bundle(names=None, *, k9: bool = False, bench: bool = False) -> dict:
     files["web/station-parts.js"] = (
         ROOT.parent / "targets/simulator/web/station-parts.js"
     ).read_bytes()
+    return files
+
+
+def bundle(names=None, *, k9: bool = False, bench: bool = False) -> dict:
+    """Bench Test uses the shared drivers without loading any station data."""
     if bench:
+        files = {name: (ROOT / name).read_bytes() for name in SOURCES}
         for name in ("bench.html", "bench.js"):
             files["web/" + name] = (ROOT / "fixture/web" / name).read_bytes()
     else:
-        del files["fixture/targets/pico/bench.py"]
+        files = _station_files(names)
+    for path in [
+        ROOT / "fixture/core/view.py",
+        *sorted((ROOT / "fixture/setup").glob("*.py")),
+        *sorted((ROOT / "fixture/targets/pico").glob("*.py")),
+    ]:
+        if bench or path.name != "bench.py":
+            files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
     files["main.py"] = startup(k9, bench)
     files["revision.txt"] = revision(files)
     return files

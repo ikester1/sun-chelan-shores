@@ -34,7 +34,7 @@ is a separate electrical project. Both await installation and testing.
 | [Shared code](../septic/core/) | Interpret inputs, decide what to report, handle messages and preserve state |
 | [Cellular router](../septic/targets/advantech/README.md) | Read real inputs and integrate with router services |
 | [Simulator](../septic/targets/simulator/) | Model water, floats, panels, time and virtual phones |
-| [Bench fixture](../septic/bench-fixture/) | Exercise a monitor independently against recorded expectations |
+| [Bench fixture](../septic/bench-fixture/README.md) | Exercise a monitor independently against recorded expectations |
 
 Before changing software, check the [current limits](../septic/docs/status.md),
 [maintenance walkthrough](../docs/maintenance.md) and [septic instructions](../septic/AGENTS.md).

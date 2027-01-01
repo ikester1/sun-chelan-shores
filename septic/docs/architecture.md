@@ -512,7 +512,9 @@ Phone numbers, settings and pairing require Service
 Sign-In through vendor HTTPS, its configured identities and CSRF checks.
 SMS administrator flags do not grant installation access. The common administration
 page provides actual status, settings, maintenance, scheduled visits, text tests
-and service messages without a redundant preview step. The [setup status](../core/setup_status.py)
+and service messages. Service requests report the actual local queue decision or
+a pending handoff to Lift Station. Only a handset check establishes receipt.
+The [setup status](../core/setup_status.py)
 uses installation and runtime state, separately displaying the saved
 relationship from its running owner. Offline service status uses the prerequisite
 report and does not infer a standalone relationship from missing live state. Simulation serves it at

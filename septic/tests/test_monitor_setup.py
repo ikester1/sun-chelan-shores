@@ -90,6 +90,74 @@ class MonitorSetupTests(EnrollmentPair):
         self.assertTrue(restarted.monitor_setup.out_of_service)
         self.assertEqual(restarted.receive_sms(OWNER, "STATUS"), "")
 
+    def restart_for_setup(self, old):
+        """Simulate the service restart after a saved role or an interrupted setup."""
+        path = old.control.config_path
+        engine = type(old)(load(path))
+        engine.control = Control(engine, path)
+        self.engines[self.engines.index(old)] = engine
+        self.a, self.b = self.engines
+        return engine
+
+    def choose_after_erasure(self, engine, role):
+        """Choose the station through protected setup only after finishing erasure."""
+        self.assertTrue(engine.monitor_setup.out_of_service)
+        self.assertFalse(engine.subscriptions.cached_records())
+        engine.control.handle(
+            "configure_new_monitor",
+            {"role": role, "station_number": engine.c["station_number"]},
+            engine.control.csrf,
+        )
+        fresh = self.restart_for_setup(engine)
+        self.assertTrue(fresh.c["setup_pending"])
+        self.assertFalse(fresh.control.setup_progress()["complete"])
+        self.assertEqual(fresh.receive_sms(OWNER, "SUBSCRIBE Former"), "")
+        self.assertFalse(fresh.subscriptions.cached_records())
+        return fresh
+
+    def test_erased_first_monitor_changes_role_and_retries_setup(self):
+        """A new first administrator can retry after only the phone list was committed."""
+        self.configure(self.a, self.b)
+        self.a.monitor_setup.remove("local")
+        fresh = self.choose_after_erasure(self.a, "sand_filter")
+        data = {"name": "New", "number": "+12065550199", "site_name": "Replacement"}
+        with patch("core.configuration.write", side_effect=OSError("interrupted")):
+            with self.assertRaises(OSError):
+                fresh.control.handle("monitor_first", data, fresh.control.csrf)
+        restarted = self.restart_for_setup(fresh)
+        self.assertTrue(restarted.c["setup_pending"])
+        restarted.control.handle("monitor_first", data, restarted.control.csrf)
+        active = self.restart_for_setup(restarted)
+        self.assertTrue(active.control.setup_progress()["complete"])
+        self.assertFalse(active.monitor_setup.out_of_service)
+        self.assertEqual(active.c["panel_profile"], "sand_filter")
+        self.assertEqual(active.c["site_name"], "Replacement")
+        records = active.subscriptions.cached_records()
+        self.assertEqual(list(records), [data["number"]])
+        self.assertTrue(records[data["number"]]["administrator"])
+        self.read_panel(active)
+        self.assertEqual(active.s["quality"], "good")
+
+    def test_rejoin_after_local_erasure_uses_surviving_list(self):
+        """Rejoining must replace the old relationship and preserve new subscriber changes."""
+        self.configure(self.a, self.b)
+        self.enroll(self.a, self.b)
+        old_key = self.b.monitor_setup.key
+        self.b.monitor_setup.remove("local")
+        self.flush()
+        self.assertFalse(self.a.station_link.active)
+        self.a.subscriptions.command("+12065550199", "SUBSCRIBE New")
+        survivor = self.a.subscriptions.cached_records()
+        self.assertIn("+12065550199", survivor)
+        fresh = self.choose_after_erasure(self.b, "sand_filter")
+        self.mono.return_value += 100
+        self.enroll(self.a, fresh)
+        self.assertNotEqual(fresh.monitor_setup.key, old_key)
+        active = self.restart_for_setup(fresh)
+        self.assertFalse(active.monitor_setup.out_of_service)
+        self.assertTrue(active.station_link.active)
+        self.assertEqual(active.subscriptions.cached_records(), survivor)
+
     def test_unreachable_partner_is_never_reported_erased(self):
         self.configure(self.a, self.b)
         self.enroll(self.a, self.b)

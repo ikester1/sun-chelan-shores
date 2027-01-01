@@ -83,8 +83,12 @@ one bench, disable the other station's AP and check the station name before
 changing settings. ETH0 is available for temporary local service.
 Keep router administration authenticated and deny Wi-Fi clients Internet transit.
 
-Set `"local_wifi_enabled": true` only after commissioning the LAN address, then
-restart monitoring. The default leaves the listener off. The listener binds the
+After commissioning the LAN address, open **Service tools** in the authenticated
+Router App. Choose **Enable visitor page**, then restart under **Monitoring service**.
+Check the saved setting and **Listening** separately. Open the sticker URL on a
+phone. If startup failed, check ETH0 and port availability before restarting.
+**Disable visitor page** also takes effect on restart. This changes only
+`local_wifi_enabled`, which defaults to off. The listener binds the
 address and port of the fixed URL in [core/local_access.py](../core/local_access.py),
 so it always matches the sticker; an older `local_wifi_address` setting is
 converted on load and refused if it names a different address. The visitor

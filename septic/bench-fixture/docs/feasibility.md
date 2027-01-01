@@ -443,6 +443,23 @@ survives for inspection. Reboot into healthy Standby with no active plan.
 
 ## Bench test sequence
 
+**Fresh Pico • USB alone.** After a full flash erase and a verified empty
+MicroPython filesystem, Bench Test started with no station or saved
+network. The iPad joined **fixture-build**, set up private Wi-Fi without
+a station choice and opened [Bench Test](http://fixture-build.local/)
+with all commands off. A USB check found the saved Wi-Fi file and no
+station settings or schedules. GP0–GP11 read low. After a reset the Pico
+rejoined Wi-Fi at the same name. Two live readings showed a new boot,
+an advancing timer and zero commands. No relay command was sent.
+
+**Earlier disconnected trial on the same Pico.** The Lakeside fixture rejoined
+Wi-Fi after restart with a synchronized clock, the standby command
+`0x140`, inflow off and no active experiment. The earlier history and saved
+plan were intact. With Bench Test installed, the iPad showed **All commands
+off**. Harness IN3 showed K4 and R62. Next and Back selected Other 11
+and Solo while all commands stayed off. No relay was commanded.
+Pin voltages, relay operation and the second Pico still need physical checks.
+
 For the next phase, protect the [qualification window](appliance-requirements.md#purpose-and-boundaries)
 by measuring Pico limits early. Keep plan editing and graphics
 in the browser. Load only the selected station on the Pico. Review the

@@ -37,8 +37,8 @@ class ManualReboot:
 
             def current():
                 return (
-                    self.e.clock.monotonic() < pending[2]
-                    and self.e.subscriptions.administrator_info(sender)[1]
+                    self.e.subscriptions.administrator_info(sender)[1]
+                    and self.e.clock.monotonic() < pending[2]
                 )
 
             def submitted():
@@ -52,5 +52,7 @@ class ManualReboot:
                 10,
                 on_submitted=submitted,
                 is_current=current,
+                # Check again if the sender waited for the engine lock after the file read.
+                commit_guard=lambda: self.e.clock.monotonic() < pending[2],
             )
             return wording.REBOOT_BUSY if record["status"] == "QUEUE_FULL" else None

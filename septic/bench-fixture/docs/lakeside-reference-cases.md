@@ -5,7 +5,7 @@
 These are hand-derived expectations for the Lakeside fixture. Use them to
 challenge the desktop model, schematic solver, Pico and monitor separately.
 No result here establishes a field measurement or a successful bench test.
-Use only the [supervised procedure](../pcb/assembly-and-test.md#17--connect-the-bench-das-last)
+Use only the [supervised procedure](../pcb/assembly-and-test.md#19--connect-the-bench-das-last)
 for physical testing. These tables are simulation inputs and expected readings.
 They do not authorize forcing outputs or connecting to a station.
 
@@ -20,7 +20,7 @@ new reference. Never regenerate expected answers from a candidate package.
 | Drawing | SHA-256 of saved source |
 | --- | --- |
 | Lakeside 1H | `2a5b4f6c0855f1e9e6f49c36f38c6b6280735c9d6c9a0b667b700a7763432a84` |
-| Fixture K.9 | `2f791e115596a72280347719454f21001323ae45ddef7bc5982fcca2fb61921c` |
+| Fixture K.9 | `de75a53ef9b9dbd69ac6aed4d807d7587c2e6a09bb0b3f84dea0fe34bb3526fb` |
 
 Repeated references and blank pin numbers make the original Lakeside
 netlist ambiguous. For connectivity checks use the project's

@@ -9,7 +9,9 @@ from core.daily_status import DailyStatus
 from core.monitoring_engine import Engine
 from core.counter_snapshots import CounterSnapshots, decode, encode
 from core import linux_storage as storage
-from tests.observations import sample
+from tests.delivery_fixture import PairedDelivery
+from tests.observations import sample, sand
+from unittest.mock import patch
 
 
 # Use Pacific calendar time for the station fixtures.
@@ -75,6 +77,18 @@ class DailyStatusTests(unittest.TestCase):
         restarted.step(sample(), wednesday + 3, 1)
         self.assertFalse(restarted.outbox)
 
+    def test_restart_just_before_weekly_deadline(self):
+        """A restart one poll before the scheduled minute still permits one fresh update."""
+        engine = self.subscribed_station()
+        deadline = at("2026-11-04")
+        engine.step(sample(), deadline - 2, 0)
+        engine.checkpoint_counters(deadline - 2, 0, shutdown=True)
+        restarted = Engine(engine.c)
+        for second in range(3):
+            restarted.step(sample(), deadline - 1 + second, second)
+        updates = [r for r in restarted.outbox if "Weekly Update" in r["message"]]
+        self.assertEqual(len(updates), 1)
+
     # Check v2 snapshot migration and invalid schedule rejected.
     def test_v2_snapshot_migration_and_invalid_schedule_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -112,3 +126,62 @@ class DailyStatusTests(unittest.TestCase):
         engine.subscriptions.command("2065550101", "SUBSCRIBE Alice")
         engine.subscriptions.command("2065550101", "UPDATES ON")
         return engine
+
+
+class WeeklyAvailabilityTests(PairedDelivery):
+    def setUp(self):
+        """Subscribe a household before 10 AM Wednesday, then use only simulated transport."""
+        self.prepare_pair(at("2026-11-04") - 2)
+        self.a.subscriptions.command(self.phone, "UPDATES ON")
+        self.b.subscriptions.save(self.a.subscriptions.cached_records())
+        for method in ("time", "monotonic"):
+            clock = patch("time." + method, getattr(self.clock, method))
+            clock.start()
+            self.addCleanup(clock.stop)
+
+    def observe(self, missing=None, *, offline_until=0):
+        """Keep a powered-down station silent. Restore service after the scheduled minute."""
+        received = []
+        for second in range(96):
+            self.clock.t = second
+            down = missing if 1 <= second < 70 else None
+            if second == 70:
+                self.a.texts_off = False
+            for engine, record in ((self.a, sample()), (self.b, sand())):
+                if engine is not down:
+                    engine.step(record)
+                    engine.messaging_progress()
+            offline = 1 <= second < offline_until
+            for _ in range(2):
+                self.flush(
+                    disconnected=bool(down) or offline, failed_sender=self.a if offline else None
+                )
+                for engine in self.engines:
+                    if engine is not down:
+                        engine.homeowner.poll()
+            received.extend((second, text) for text in self.delivered if "Weekly Update" in text)
+            self.delivered.clear()
+        return received
+
+    def test_primary_unavailable(self):
+        """The secondary does not originate a duplicate update when Lift is down."""
+        self.assertEqual(self.observe(self.a), [])
+
+    def test_secondary_unavailable(self):
+        """An unanswered request cannot turn cached readings into reassurance."""
+        [(second, text)] = self.observe(self.b)
+        self.assertEqual(second, 32)
+        self.assertIn("Sand Filter - No reply", text)
+        self.assertNotIn("Everything looks good", text)
+
+    def test_shared_outage_retries_queued_report(self):
+        """Restore both paths before the retry. A queued report still describes the missed check."""
+        [(second, text)] = self.observe(offline_until=49)
+        self.assertEqual(second, 62)
+        self.assertIn("Sand Filter - No reply", text)
+        self.assertNotIn("Everything looks good", text)
+
+    def test_automatic_texts_disabled(self):
+        """Re-enabling after the scheduled minute does not manufacture a late report."""
+        self.a.texts_off = True
+        self.assertEqual(self.observe(), [])

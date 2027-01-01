@@ -89,6 +89,7 @@ class Control:
         self.lock = threading.RLock()  # Serialize administrative settings changes.
         self.csrf = token(engine.c)
         self.reset_confirmation: Optional[tuple[str, float]] = None
+        self.local_wifi_status = "Starting" if engine.c.get("local_wifi_enabled") else "Off"
         self.last_read = None
         self.last_good_acquisition_mono = None
         self.actual_record = None
@@ -158,7 +159,7 @@ class Control:
         engine = self.engine
         with engine.pairing.lock, engine.lock:
             pairing, setup = engine.pairing, engine.monitor_setup
-            if setup.out_of_service:
+            if setup.out_of_service and not setup.allow_first_setup():
                 relationship = "reinitialize"
             elif pairing.restore_error or setup.key_fault:
                 relationship = "repair"
@@ -243,7 +244,6 @@ class Control:
         with self.lock, setup.lock, setup.command_lock:
             if (
                 installation is not setup.installation()
-                or setup.out_of_service
                 or setup.request
                 or self.setup_progress()["relationship"] != "standalone"
                 or not engine.c.get("setup_pending")
@@ -259,6 +259,7 @@ class Control:
                 saved["commissioning_enabled"] = True
                 configuration.validate(saved)
                 added = engine.subscriptions.first_administrator(number, name)
+                setup.prepare_first_activation()
                 configuration.write(self.config_path, saved)
                 self.saved_config = saved
                 with engine.lock:
@@ -400,6 +401,8 @@ class Control:
             "configure_new_monitor",
             "lifecycle",
         }:
+            return
+        if action == "monitor_first" and setup.allow_first_setup():
             return
         if setup.reinitializing() and action == "sms_test":
             return
@@ -623,6 +626,7 @@ class Control:
             return {
                 "visit": self.engine.visits.view(),
                 "setup": self.setup_progress(),
+                "local_wifi_status": self.local_wifi_status,
                 "restart_required": self.engine.c.get("_restart_required", False),
                 "software_version": VERSION,
                 "unit_tests_available": UNIT_TESTS_INCLUDED,
@@ -646,17 +650,24 @@ class Control:
                 "subscriber_count": len(self.engine.subscriptions.cached_recipients()),
             }
 
-    # Queue a service message and report the recipient count before delivery.
+    # Report the original admission decision. A later partner fallback cannot change this reply.
     def _service_send(self, data: dict) -> dict:
         with self.lock:
             message = data.get("message", "").strip()
             if not message or len(message) > 1000 or "\x00" in message:
                 raise ValueError("Enter a service message of 1–1000 characters")
             body = wording.service_message(message)
-            recipients = self.engine.subscriptions.cached_recipients()
+            admission: dict = {}
             with self.engine.lock:
-                self.engine.sms(self.engine.clock.time(), body)
-            return {"message": body, "recipients": len(recipients), "queued": True}
+                if self.engine.texts_off:
+                    return {"queued": False, "reason": "Automatic texts are off."}
+                queued = self.engine.sms(self.engine.clock.time(), body, admission=admission)
+                if queued:
+                    return {"message": body, "queued": True, **admission}
+                reason = "The message queue is full. Try again later."
+                if not admission.get("recipients"):
+                    reason = "There are no subscribed phones."
+                return {"queued": False, "reason": reason}
 
     # Resolve a current subscriber before starting a two-way text test.
     def _sms_test(self, data: dict) -> dict:

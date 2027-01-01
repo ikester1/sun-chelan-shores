@@ -6,7 +6,13 @@ messages from the receive hook and serves authenticated CGI requests.
 The simulator shares the monitoring rules, Modbus TCP/RTU decoding,
 queues, plumber appointments, settings and supervision.
 
-From `septic/`, build the target archive with
+For a fresh checkout, install the [workstation and document tools](../../docs/development.md#development).
+From `septic/`, run `make package`. It checks the published guides and
+builds missing local schematic evidence and the maintainer reference.
+The router upload is `dist/septic_monitor.v3.tgz`.
+
+If those local builds and the published guides are already current, you
+can build just the Router App from `septic/` with
 `python3 tools/package.py --target advantech /tmp/septic_monitor.v3.tgz`.
 
 Use the [v3 catalog](https://icr.advantech.com/products/software/router-apps/category/v3)
@@ -54,8 +60,8 @@ Persistent installation data is outside /opt. A bounded alert-episodes.json besi
 hook limits/authorization, serial direction/port ownership, temperature support,
 power loss, flash guarantees, reboot/update behavior and end-to-end delivery still
 need hardware verification. No real SMS or router configuration changes were made
-while developing this target. Read [hardware bring-up](../../docs/engineering/hardware-bring-up.md)
-when components arrive; the pending clock and temperature checks still apply.
+while developing this target. Start with the [router and antenna checks](../../docs/engineering/hardware-bring-up.md#router-and-antennas)
+before the bench sequence. The clock and temperature checks remain open.
 
 ## Replacement Configuration
 

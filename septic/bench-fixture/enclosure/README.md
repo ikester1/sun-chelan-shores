@@ -5,8 +5,10 @@ automatically. Follow [assembly page 1](../pcb/assembly-and-test.md)
 to isolate all sources and verify zero before handling either board.
 Keep the booster disconnected. A qualified person must check insulation,
 barriers, terminal guards, restrained wiring, protected measurement access
-and cooling before any powered use. See assembly page 15. Give the printed
-ABS and vent baffles no credit as electrical protection.
+and cooling before any powered use. Terminal guards are insulating covers
+that prevent contact with exposed terminals. The [high-voltage bench setup](../pcb/assembly-and-test.md#3--what-to-bring-to-the-bench)
+uses a barrier around the test area. Give the printed ABS and vent baffles
+no credit as electrical protection.
 
 The 170 × 130 × 59 mm shell holds the K.9 board below a removable booster
 carrier on the right. Dimensions exclude fasteners and cables.
@@ -139,7 +141,7 @@ leads to exit toward the right.
   nuts or screw heads underneath are needed. Keep the Pico USB port on the
   left and J8 and J1 at the rear. Check the antenna opening and all
   twelve slots. The printed supports are for this unpowered fit trial.
-  [Assembly page 15](../pcb/assembly-and-test.md) still specifies nylon
+  [Assembly page 17](../pcb/assembly-and-test.md#17--connect-and-set-the-omnixie) still specifies nylon
   supports for powered testing. The booster keeps its separate standoffs.
 - **Carrier.** Tap the three short posts and four corner posts as tested.
   Fit the carrier to the short posts with three nylon M3 × 8 screws. The

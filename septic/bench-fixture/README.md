@@ -1,6 +1,7 @@
 # DAS bench fixture
 
-[Test Recorder](docs/experiments.md#test-recorder) · [Parts and sources](PARTS.md) · [Open work](TODO.md)
+[Parts and sources](PARTS.md) · [Assembly and test guide (PDF)](pcb/output/pdf/das-fixture-assembly-and-test.pdf) ·
+[Test Recorder](docs/experiments.md#test-recorder) · [Open work](TODO.md)
 
 A bench fixture supplies a physical monitor with the signals it would
 normally receive from a septic station. The [lab plan](docs/appliance-requirements.md#two-independent-fixtures)
@@ -9,17 +10,21 @@ water supply, controller and faults. Only the monitors communicate with
 each other.
 
 One Pico package runs either [Lakeside](docs/lakeside-reference-cases.md)
-or [Sand Filter](docs/sandfilter-reference-cases.md). Use a phone to
-[choose the station and set up Wi-Fi](docs/experiments.md#fixture-setup).
-Changing stations clears local history and saved experiments. Each station
+or [Sand Filter](docs/sandfilter-reference-cases.md). Choose the station when
+installing its software after the assembly tests. A later [station change](docs/experiments.md#fixture-setup)
+clears local history and saved experiments. Each station
 has its own built-in plans and a matching workstation model.
 
 The default build leaves the command pins untouched. Only the
 [supervised K.9 build](docs/experiments.md#supervised-k9-image) drives
 them during station operation. For assembly use the USB-installed
 [Bench Test mode](docs/experiments.md#leave-the-pico-ready-for-assembly).
-It starts with all twelve commands off and accepts supervised iPad controls.
-Physical verification on the assembled board and iPad remains open.
+Start with a new Pico. Join **fixture-build** on a phone, tablet or Wi-Fi
+computer to give the Pico your private Wi-Fi settings. On that private network, open
+[http://fixture-build.local/](http://fixture-build.local/). Bench Test
+starts with all twelve commands off and needs no station.
+See the [first Pico checks](docs/feasibility.md#bench-test-sequence)
+for the iPad result and the limits of the USB-only check.
 
 To try either station without hardware,
 [start the Pico trial](#real-time-pico-trial). For accelerated experiments
@@ -27,8 +32,9 @@ and the simulated cellphone, [run the workstation session](#workstation-session)
 For saved plans and disconnected Pico checks, see [experiment transfer and replay](docs/experiments.md).
 Choose **Experiment → Built-in plans → Load 14-day trial** on either station.
 Lakeside also offers a shorter High Water test. Review the steps before starting.
-See [monitor trials](experiments/README.md) for setup and what to check.
-For the physical board, start with the [assembly procedure](pcb/assembly-and-test.md).
+See [monitor trials](experiments/README.md) and the
+[short iPad checklist](experiments/README.md#short-ipad-checklist) for what to check.
+For a physical build, start with [parts and bench supplies](#physical-fixture).
 
 | Directory | Contents |
 | --- | --- |
@@ -43,12 +49,40 @@ For the physical board, start with the [assembly procedure](pcb/assembly-and-tes
 | [pcb](pcb/) | K.9 design, fabrication files and supervised checks |
 | [enclosure](enclosure/README.md) | Printable K.9 case, booster carrier and unpowered fit checks |
 
+## What each test can establish
+
+Choose the check that observes the behavior in question. Follow
+[Verification independence](docs/appliance-requirements.md#verification-independence)
+when comparing expected and actual results.
+
+| Environment | Evidence from a successful check |
+| --- | --- |
+| Ordinary simulator | What a household or administrator can see and do with simulated equipment and phones |
+| Accelerated paired simulator | Decisions, deadlines and message ordering under a shared virtual clock |
+| [Workstation fixture](#workstation-session) | How the monitor interprets raw DAS words generated independently of its decisions |
+| [Recorded input replay](tools/check_paired.py) | How successive monitor versions respond to the same sequence of inputs |
+| [Threaded service tests](../docs/architecture.md#runtime-ownership-and-synchronization) | How real workers interact during the specific delays, failures and shutdowns exercised |
+| [Physical Pico fixture](#physical-fixture) | How the router reads the actual DAS when the commanded electrical changes are verified at the inputs |
+| [Installed station](../docs/engineering/hardware-bring-up.md) | Performance with the site's actual equipment, wiring, power and cellular service under the conditions checked |
+
+A simulator can show that a warning was prepared. Use the separate
+[Test Recorder](docs/experiments.md#test-recorder) to check which texts
+arrive during physical trials. An accelerated run cannot establish native
+thread timing or electrical delivery.
+
 ## Physical fixture
 
+Before ordering, check the [fixture parts list](PARTS.md). The DigiKey
+order includes the booster’s J1 adapter. Set aside a separate
+[USB-A wall charger and spare cable for J8](PARTS.md#j8-charger-and-cable).
+
 Use the [assembly and test guide](pcb/output/pdf/das-fixture-assembly-and-test.pdf)
-before soldering. It includes the parts, equipment, Pico setup, iPad controls,
-electrical tests, a channel map and actual-size drawings. Print one-sided
-at 100%. Start the
+before soldering. Print at 100% on Letter paper. Use long-edge binding for
+duplex. Use the progress table on the first page to resume. Pages 10–12
+take a new Pico from the first USB connection through a practice run with a
+[workstation assistant](docs/experiments.md#assembly-assistant). After
+unplugging USB, start assembly on page 13. The builder operates the controls
+and takes the readings. Start the
 [router and serial checks](../docs/engineering/hardware-bring-up.md#icr-3241w-bench-sequence)
 with the booster disconnected. The native release needs the verified port.
 

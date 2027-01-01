@@ -34,7 +34,8 @@ Pad,1,,J7,BOOST OUT PADS,PCB,PTH,2 solder pads,,,,,"Booster output. Pad 1 HV pos
 Pad,1,,J8,5 V LOGIC,PCB,PTH,2 solder pads,,,,,"Separate isolated 5 V DC charger rated at least 1 A. Pad 1 positive, pad 2 DGND.",
 Pad,7,,TP1 TP2 TP3 TP4 TP5 TP6 TP7,Guarded test points,PCB,PTH,Plated test pad,,,,,Guarded measurement only,
 Supply,1,1,,5 V DC / 2 A,Phihong USA,PYA10A050200,US Class II wall adapter,993-PYA10A050200-ND,89,5.70,5.70,Dedicated isolated J1 supply. Solder the low-voltage leads with strain relief. Verify polarity before connection.,https://www.digikey.com/en/products/detail/phihong-usa/PYA10A050200/26223703
-Equipment,1,,,5 V DC / 1 A min,Supplied separately,TBD,Isolated USB charger,,,,,"Required at J8 for the relay LEDs and standalone Pico. Confirm isolation, polarity and loaded voltage.",
+Equipment,1,,,5 V DC / 1 A min,Supplied separately,TBD,Isolated USB-A wall charger,,,,,"Use a separate regulated charger for J8. Check spare phone chargers before ordering. Confirm isolation, polarity and loaded voltage.",
+Harness,1,,,USB-A cable for J8,Supplied separately,,Short cable rated at least 1 A,,,,,"Keep the USB-A plug and cut off the device end. Provide heat-shrink tubing and strain relief. Keep an intact USB-A to Micro USB data cable for the Pico.",
 Received,1,,,Adjustable HV booster,Omnixie,NCH6300HV,Off-board module,,,,,Use supplied terminals. Set 125 V DC at J7. Verify markings and ventilation.,https://omnixie.com/products/nch6300hv-nixie-hv-power-module
-Harness,1,,,"DC supply leads, booster leads and DAS harness",Shop-built,,22 AWG stranded 300 V minimum,,,,,"Check lengths, terminations and sleeving. Restrain cables at enclosure. Isolate the returns. Keep wires clear of antenna and slots.",
+Harness,1,,,"J1 supply leads, booster leads and DAS harness",Shop-built,,22 AWG stranded 300 V minimum,,,,,"Check lengths, terminations and sleeving. Restrain cables at enclosure. Isolate the returns. Keep wires clear of antenna and slots.",
 Hold,1,,,Vented insulated enclosure and barriers,,,TBD,,,,,Use compact nylon M3 hardware. Guard terminals and harness at both ends. Check fit and ventilation.,

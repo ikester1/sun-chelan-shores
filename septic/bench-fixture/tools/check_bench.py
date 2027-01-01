@@ -46,6 +46,21 @@ def exercise(page, url: str) -> None:
     expect(page.locator("#run")).to_be_enabled()
     expect(page.locator("input")).to_have_count(0)
     expect(page.locator("#hint")).to_contain_text("1.9 V")
+    # Practice the guide's four selections before sending any simulated command.
+    posts = []
+    page.on(
+        "request", lambda request: posts.append(request.url) if request.method == "POST" else None
+    )
+    page.select_option("#group", label="Harness")
+    expect(page.locator("#title")).to_have_text("Solo")
+    page.select_option("#channel", "3")
+    expect(page.locator("#channel option:checked")).to_have_text("IN3 · K4 · R62")
+    for control, title in (("#next", "Other 11"), ("#back", "Solo")):
+        page.tap(control)
+        expect(page.locator("#title")).to_have_text(title)
+        expect(page.locator("#channel")).to_have_value("3")
+        expect(state).to_have_text("All commands off")
+    assert not posts
     page.select_option("#channel", "11")
     page.tap("#run")
     expect(page.locator("#detail")).to_have_text("IN 11")

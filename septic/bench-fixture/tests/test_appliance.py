@@ -207,6 +207,44 @@ class ApplianceTests(unittest.TestCase):
             self.assertEqual(pages.read(app.generation, key=old)[0], 410)
         self.assertEqual(data, expected)
 
+    def test_two_viewers_during_full_plan(self) -> None:
+        """Interleave a history and an experiment download while the station keeps sampling."""
+        app = self.boot()
+        path = Path(__file__).resolve().parents[1] / "experiments/lakeside-14-day.json"
+        plan = json.loads(path.read_text())
+        cmd = dict(op="begin", revision=app.snapshot()["revision"], **plan)
+        self.assertEqual(app.control(cmd)[0], 200)
+        for i in range(24):
+            app._event("Station", "Before download " + str(i))
+        pages = Pages()
+        downloads = [
+            pages.read(app.generation, app.export(experiment)) for experiment in (False, True)
+        ]
+        starts = app.tank.second
+        data = [bytearray(), bytearray()]
+        while any(downloads):
+            self.clock.wait(1000)
+            self.assertTrue(app.service())
+            for i, part in enumerate(downloads):
+                if part is None:
+                    continue
+                status, chunk, token = part
+                self.assertEqual(status, 200)
+                self.assertLessEqual(len(chunk), PAGE)
+                data[i].extend(chunk)
+                downloads[i] = pages.read(app.generation, key=token) if token else None
+            self.assertEqual(len(app.history()["events"]), 20)
+            self.assertEqual(app.run.missed, 0)
+        self.assertGreater(app.tank.second, starts)
+        self.assertFalse(pages.pending)
+        for content in data:
+            snapshot = json.loads(content)
+            self.assertEqual(snapshot["state"]["second"], starts)
+            self.assertEqual(snapshot["state"]["run"], app.generation)
+            self.assertEqual(len(snapshot["state"]["plan"]["rows"]), 32)
+            self.assertEqual(snapshot["damaged_records_or_segments"], 0)
+            self.assertIn(["plan", starts, plan], snapshot["records"])
+
     def test_abandoned_pages(self) -> None:
         """Bound slow readers and release their generators even without another request."""
         pages = Pages()

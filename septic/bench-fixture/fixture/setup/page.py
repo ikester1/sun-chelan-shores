@@ -62,16 +62,23 @@ def _confirm(form, action, title, warning, button):
     )
 
 
-def render(role: str, names: list, token: str, notice: str, k9: bool, saved: bool) -> str:
+def render(role: str | None, names: list, token: str, notice: str, k9: bool, saved: bool) -> str:
     """Keep network replacement, handoff and role reset independent."""
-    lake = role == "lakeside"
-    here, other = ("Lakeside", "Sand Filter") if lake else ("Sand Filter", "Lakeside")
     form = (
         '<form method="post" action="/apply"><input type="hidden" name="token" value="'
         + token
         + '">'
     )
     options = "".join("<option>" + _escape(name) + "</option>" for name in names)
+    if role is None:
+        return (
+            SHELL.replace("Fixture setup", "Bench Test Wi-Fi setup")
+            + "<p>All commands off. Connect the Pico to your private Wi-Fi.</p><strong>"
+            + notice
+            + "</strong>"
+            + _network(form, options, False, "Connect and restart")
+        )
+    here, other = ("Lakeside", "Sand Filter") if role == "lakeside" else ("Sand Filter", "Lakeside")
     reconnect = (
         "<section><h2>Keep current Wi-Fi</h2>"
         + form
@@ -101,7 +108,21 @@ def render(role: str, names: list, token: str, notice: str, k9: bool, saved: boo
             "Erase and switch to " + other,
         )
         + reconnect
-        + ("<section><h2>Join a network</h2>" if saved else "<section><h2>Connect to Wi-Fi</h2>")
+        + _network(form, options, saved, "Restart with other Wi-Fi")
+        + _confirm(
+            form,
+            "forget",
+            "Forget Wi-Fi",
+            "Remove saved Wi-Fi and time zone. History and role remain.",
+            "Forget this network",
+        )
+    )
+
+
+def _network(form, options, saved, button):
+    """Use the same private credential entry in both setup modes."""
+    return (
+        ("<section><h2>Join a network</h2>" if saved else "<section><h2>Connect to Wi-Fi</h2>")
         + "<p>This setup network is open. Anyone nearby could read the password you enter or change settings. Use a private location.</p>"
         + form
         + '<label>2.4 GHz network<select name="network"><option value="">Choose a network</option>'
@@ -112,12 +133,7 @@ def render(role: str, names: list, token: str, notice: str, k9: bool, saved: boo
         + '<span class="key"><textarea id="entry" rows="1" name="access" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required minlength="8" maxlength="63"></textarea>'
         + '<span id="dots" aria-hidden="true"></span></span><script defer src="/entry.js"></script>'
         + '<input type="hidden" name="action" value="join">'
-        + '<button type="submit" value="join">Restart with other Wi-Fi</button></form></section>'
-        + _confirm(
-            form,
-            "forget",
-            "Forget Wi-Fi",
-            "Remove saved Wi-Fi and time zone. History and role remain.",
-            "Forget this network",
-        )
+        + '<button type="submit" value="join">'
+        + button
+        + "</button></form></section>"
     )

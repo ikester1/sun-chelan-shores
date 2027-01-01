@@ -713,6 +713,7 @@ def editable_settings(config):
         "panel",
         "reminders",
         "commissioning_enabled",
+        "local_wifi_enabled",
         "sms_timeout_seconds",
         "power_cycle_output_active",
     )
@@ -738,6 +739,8 @@ def save(path, current, changes, state_lock=None):
         "sms_timeout_seconds",
         "power_cycle_output_active",
     }
+    if current.get("target") == "advantech":
+        allowed.add("local_wifi_enabled")
     if not isinstance(changes, dict) or not changes or set(changes) - allowed:
         raise ValueError("Unsupported settings; use the documented configuration fields")
     saved = load(path, fallback=current)

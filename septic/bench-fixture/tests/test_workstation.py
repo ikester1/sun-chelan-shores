@@ -717,6 +717,59 @@ class InterlockTests(unittest.TestCase):
         self.assertEqual(len(recent), 512)
         self.assertEqual([event["id"] for event in recent], list(range(total - 511, total + 1)))
 
+    def test_monitor_cannot_change_either_input_stream(self):
+        """Compare the same two plans without observers, with both and after losing both."""
+        sources = (profile(shunt_trip=True), sand_profile())
+        reference = self.station_words(sources, "absent")
+        for words in reference:
+            self.assertGreater(len(set(words)), 1)
+        for mode in ("connected", "disconnected"):
+            self.assertEqual(self.station_words(sources, mode), reference)
+
+    def start_plans(self, sources):
+        """Only the workstation calendar handoff precedes the fixed operator actions."""
+        from fixture.targets.workstation.browser import Workspace
+
+        runs = [Run.from_profile(source, seed=i + 1) for i, source in enumerate(sources)]
+        workspace = Workspace(*runs)
+        _, packet = workspace.request("/api/inputs", None)
+        handoff = {k: packet["state"][k] for k in ("run", "calendar", "wall", "zone")}
+        handoff["wall"] += 86400
+        self.assertEqual(workspace.request("/api/inputs", handoff)[0], 200)
+        for run, plan in zip(
+            runs, ("lakeside-input-confirmation", "sandfilter-alarm-confirmation")
+        ):
+            path = Path(__file__).resolve().parents[1] / "experiments" / (plan + ".json")
+            data = json.loads(path.read_text())
+            run.session.begin(data["rows"], data["flow"])
+        return runs, workspace, handoff["wall"]
+
+    def station_words(self, sources, mode):
+        """Read both DAS sequences, varying only the presence of the input consumer."""
+        runs, workspace, wall = self.start_plans(sources)
+        traces = ([], [])
+        with TemporaryDirectory() as folder:
+            receivers = []
+            if mode != "absent":
+                for role in ("lakeside", "sand_filter"):
+                    directory = Path(folder) / role
+                    directory.mkdir()
+                    receivers.append(Receiver(directory, wall, role))
+            for second in range(65):
+                if second:
+                    for run in runs:
+                        run.session.step()
+                    workspace.observe()
+                for run, trace in zip(runs, traces):
+                    trace.append(run.station.panel.word)
+                if mode == "disconnected" and second == 8:
+                    receivers.clear()
+                if receivers:
+                    _, packet = workspace.request("/api/inputs", None)
+                    for receiver, station in zip(receivers, (packet, packet["sand"])):
+                        receiver.poll(second, station["state"]["word"])
+        return traces
+
     def test_paired_confirmation(self):
         """Replay the written pulse trial and reject missing, premature or repeated warnings."""
         from tools.check_paired import check_messages, run

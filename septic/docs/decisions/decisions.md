@@ -172,7 +172,7 @@ The local LAN visitor page lists the connected monitor’s text number first,
 then its configured partner’s number so either station can be reached directly.
 Subscriber numbers and protected changes require Service Sign-In through vendor HTTPS. SMS administrator
 permissions do not grant that access. Follow [Deployment](../deployment.md) and
-the [network acceptance checklist](../engineering/hardware-bring-up.md#network-and-runtime-acceptance--pending-hardware).
+the [network acceptance checklist](../engineering/hardware-bring-up.md#network-and-runtime-acceptance--pending).
 
 ## Messages and Protocol
 

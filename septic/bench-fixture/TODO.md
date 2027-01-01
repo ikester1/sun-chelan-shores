@@ -2,17 +2,22 @@
 
 [Fixture overview](README.md) · [Parts and sources](PARTS.md)
 
+## Assembly and supervised trials
+
 - [ ] Before installing Lakeside, reserve time with both physical monitors
-  together. Check normal operation, overlapping warnings and clearances,
-  relay failure and direct fallback. Preserve both histories and recorder
-  messages. After installation, repeat software checks with the paired workstation.
+  together. Run the physical cases in the
+  [short iPad checklist](experiments/README.md#short-ipad-checklist).
+  Compare both fixture histories with the
+  messages received by the separate Test Recorder. Keep
+  those records private. After installation, repeat software checks with the paired workstation.
 - [ ] Reconcile the [commissioned Lakeside K3 case](docs/lakeside-reference-cases.md#commissioned-workstation-input)
   with the physical DAS and released reader before enabling IN9 on the Pico.
-- [ ] Check the charger, wiring, resistors and guards for the
+- [ ] Check the [USB-A charger and cable for J8](PARTS.md#j8-charger-and-cable),
+  wiring, resistors and test area for the
   [first supervised test](pcb/output/pdf/das-fixture-assembly-and-test.pdf).
   Check [overload shutdown and recovery on page 9](pcb/assembly-and-test.md#9--check-overload-shutdown-with-the-dvm).
-  Arrange the guarded bank on page 16. Verify the DVM, leads, clips
-  and guarded access before fitting the booster. Review the
+  Arrange the load bank inside the barrier on page 18. Verify the DVM, leads, clips
+  and touch-safe test connections before powering the booster. Review the
   [second set](PARTS.md#first-fixture-and-second-set) against first-board
   findings before duplicating the assembly.
 - [ ] Before qualifying Sand Filter hardware, compare the Sand Filter role with the [independent cases](docs/sandfilter-reference-cases.md).
@@ -21,8 +26,8 @@
 - [ ] Verify the [Test Recorder](docs/experiments.md#test-recorder) with
   both physical monitors before a long run. Compare warnings, reminders
   and recoveries with fixture history and measure forwarding delay.
-- [ ] Check [fixture setup](docs/experiments.md#fixture-setup) on each
-  unit with J1 and the DAS disconnected. Verify the open Fixture-#### network,
+- [ ] After installing the station software, check [fixture setup](docs/experiments.md#fixture-setup) on each
+  unit with the J1 adapter and DAS supply unplugged. Verify the open Fixture-#### network,
   the external 15-second hold with the old router absent,
   ignored presses during runs,
   captive detection and manual fallback on iPad, DHCP, failed join, timeout,
@@ -40,20 +45,21 @@
   enclosure and cable restraints before soldering.
 - [ ] Check [DigiKey components](PARTS.md#digikey-parts) and the
   [seven kit parts](pcb/README.md#preliminary-cost) against the [BOM](pcb/BOM.csv).
-- [ ] Before fitting each Pico, complete the [Pico checks on pages 10–11](pcb/assembly-and-test.md#10--prepare-the-pico-at-the-computer)
-  and verify [Bench Test](docs/experiments.md#leave-the-pico-ready-for-assembly)
-  on the iPad. Check all-off startup, manual advance, repeat, STOP, loss
-  of Wi-Fi and the 30-second cutoff with the page closed at low voltage.
+- [ ] Repeat the [USB and browser checks on pages 10–12](pcb/assembly-and-test.md#10--prepare-the-pico-at-the-computer)
+  before fitting the second Pico. See the [first Pico result](docs/feasibility.md#bench-test-sequence).
+- [ ] On each assembled fixture, verify [Bench Test](docs/experiments.md#leave-the-pico-ready-for-assembly)
+  at low voltage. Check all-off startup, manual advance, repeat, STOP,
+  loss of Wi-Fi and the 30-second cutoff with the page closed.
 - [ ] Check the [experiment LED](docs/experiments.md#plan-a-trial) during Wi-Fi
   reconnection and a history download. Repeat the full indicator check on
   the Sand Filter Pico.
+- [ ] Investigate the earlier restart on the disconnected Lakeside Pico.
+  Repeat the [two-viewer download check](docs/experiments.md#browser-traffic-during-a-trial)
+  on the iPad with History open during active step changes. Record the USB
+  console and compare run IDs, missed readings and available memory.
+  Check for a reset during Wi-Fi reconnection before relying on long trials.
 - [ ] [Check timing and memory under load](docs/feasibility.md#bench-test-sequence)
-  in both roles before long trials. Investigate the restart with History
-  open during a 32-step run on a disconnected Lakeside Pico. Run the
-  [two-viewer download check](docs/experiments.md#browser-traffic-during-a-trial)
-  with the USB console recording. Check for resets, missed readings and
-  memory pressure.
-  Check [experiment transfer and replay](docs/experiments.md)
+  in both roles before long trials. Check [experiment transfer and replay](docs/experiments.md)
   on the board. Extend the [workstation checks](README.md#what-the-workstation-checks)
   to the Pico. Verify local Wi-Fi, automatic internet clock and time-zone
   setup and rolling flash history. Check the Station toggles and scroll a

@@ -5,7 +5,7 @@ import os
 import socket
 import time
 
-from fixture.setup.boot import forget, setup_name, switch
+from fixture.setup.boot import BENCH_HOSTNAME, forget, setup_name, switch
 from fixture.setup.page import ENTRY_SCRIPT, SHELL, render
 from fixture.targets.pico.server import Client, Server
 from fixture.targets.pico.storage import read, replace
@@ -113,7 +113,7 @@ class SetupServer(Server):
 class Portal:
     """One serial owner admits a single setup action before issuing a fresh token."""
 
-    def __init__(self, role: str, names: list, k9: bool, notice: str = "") -> None:
+    def __init__(self, role: str | None, names: list, k9: bool, notice: str = "") -> None:
         """Start without any stored password in the page model."""
         self.role = role
         self.names = names
@@ -129,6 +129,8 @@ class Portal:
         """Require a valid local form and explicit consent for destructive operations."""
         action = fields.get(b"action")
         if fields.get(b"token") != self.token or self.pending is not None:
+            raise ValueError()
+        if self.role is None and action != "join":
             raise ValueError()
         if action == "join":
             manual = fields.get(b"manual")
@@ -192,7 +194,10 @@ class Portal:
                 if self.address
                 else "Restarting with saved Wi-Fi."
             )
-            link = self.address or self.role + ".local"
+            if self.role is None:
+                link = BENCH_HOSTNAME + ".local"
+            else:
+                link = self.address or self.role + ".local"
             return (
                 SHELL
                 + "<section><h2>"
@@ -340,7 +345,7 @@ def _timeout(machine):
     machine.reset()
 
 
-def run(role: str, k9: bool) -> None:
+def run(role: str | None, k9: bool) -> None:
     """Keep the portal bound to the AP while the station checks new settings."""
     import machine
     from network import WLAN
@@ -348,7 +353,8 @@ def run(role: str, k9: bool) -> None:
     sta, ap = WLAN(WLAN.IF_STA), WLAN(WLAN.IF_AP)
     portal = Portal(role, _scan(sta), k9)
     try:
-        ap.config(ssid=setup_name(), security=WLAN.SEC_OPEN)
+        name = BENCH_HOSTNAME if role is None else setup_name()
+        ap.config(ssid=name, security=WLAN.SEC_OPEN)
         ap.active(True)
         if ap.ifconfig()[0] != IP:
             raise OSError("Unexpected setup address")

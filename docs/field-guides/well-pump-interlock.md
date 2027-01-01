@@ -115,11 +115,11 @@ suffix denotes single-unit packaging. Prices are estimates. Electrical suitabili
 
 | Qty | Reference | Manufacturer part number | Recommended supplier and order number | Unit price | Order status |
 | ---: | --- | --- | --- | ---: | --- |
-| 1 | CB3 | Eaton FAZ-C5/1-NA-SP | [AutomationDirect FAZ-C5-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c5-1-na-sp) | $40.00 | Ordered, receipt unconfirmed |
-| 1 | CB4 | Eaton FAZ-C1/1-NA-SP | [AutomationDirect FAZ-C1-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c1-1-na-sp) | $40.00 | Ordered, receipt unconfirmed |
+| 1 | CB3 | Eaton FAZ-C5/1-NA-SP | [AutomationDirect FAZ-C5-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c5-1-na-sp) | $40.00 | On hand |
+| 1 | CB4 | Eaton FAZ-C1/1-NA-SP | [AutomationDirect FAZ-C1-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c1-1-na-sp) | $40.00 | On hand |
 | 1 | CB5 | Eaton FAZ-C4/1-NA-SP | [AutomationDirect FAZ-C4-1-NA-SP](https://www.automationdirect.com/adc/shopping/catalog/circuit_protection_-z-_fuses_-z-_disconnects/circuit_breakers_-a-_circuit_protectors/miniature_circuit_breakers_(mcb)/faz-c4-1-na-sp) | $40.00 | On hand. Installation and monitor use pending |
-| 2 (1 needed) | K3 | AutomationDirect 781-1C-120A | [781-1C-120A](https://www.automationdirect.com/pn/781-1C-120A) | $6.00 | Two ordered including one spare, receipt unconfirmed |
-| 1 | K3 socket | AutomationDirect 781-1C-SKT | [781-1C-SKT](https://www.automationdirect.com/pn/781-1C-SKT) | $5.00 | Ordered, receipt unconfirmed |
+| 2 (1 needed) | K3 | AutomationDirect 781-1C-120A | [781-1C-120A](https://www.automationdirect.com/pn/781-1C-120A) | $6.00 | Both on hand, including one spare |
+| 1 | K3 socket | AutomationDirect 781-1C-SKT | [781-1C-SKT](https://www.automationdirect.com/pn/781-1C-SKT) | $5.00 | On hand |
 
 Alternate purchasing sources for the breakers include
 [DigiKey CB3](https://www.digikey.com/en/products/detail/eaton-electrical/FAZ-C5-1-NA-SP/25844534),
@@ -134,7 +134,7 @@ Installation supplies (verify existing inventory and fit on site):
 - Appropriately rated hookup wire, ferrules/terminals, field terminal blocks,
   and an insulated termination for the removed R4 pin 3 conductor as needed. Bring suitable feed-distribution hardware and verify the existing shunt-trip field cable and terminations. Use existing stock or obtain from an electrical supply; price depends on fit and quantity.
 - Five durable labels as specified in the proposal and field worksheet (three breakers, K3 and well breaker).
-- Two separate exterior signs explaining the interconnect: one for the Lakeside DAX panel and one for the freshwater breaker box. SafetySign.com offers custom sign C0020-B3C, 5 × 7 in., 0.040 in. rust-free aluminum, unlaminated with four 7/32 in. mounting holes. Both signs were ordered. Receipt and printed wording remain unconfirmed. Compare the [Lakeside artwork](https://www.safetysign.com/user-uploads/builder/designs/2026/11/6b0a107d1d0d2.png?m=1795821694) and [well-panel artwork](https://www.safetysign.com/user-uploads/builder/designs/2026/11/6b0a106e75b0f.png?m=1795821679) with the revised designs below. These are separate from the equipment labels and monitor Wi-Fi signs.
+- Two separate exterior signs explaining the interconnect: one for the Lakeside DAX panel and one for the freshwater breaker box. SafetySign.com offers custom sign C0020-B3C, 5 × 7 in., 0.040 in. rust-free aluminum, unlaminated with four 7/32 in. mounting holes. Both signs are on hand. Verify the printed wording. Compare the [Lakeside artwork](https://www.safetysign.com/user-uploads/builder/designs/2026/11/6b0a107d1d0d2.png?m=1795821694) and [well-panel artwork](https://www.safetysign.com/user-uploads/builder/designs/2026/11/6b0a106e75b0f.png?m=1795821679) with the revised designs below. These are separate from the equipment labels and monitor Wi-Fi signs.
 
 ### Revised exterior sign artwork
 

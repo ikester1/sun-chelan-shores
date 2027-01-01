@@ -223,6 +223,60 @@ def check_monitor_installation(browser, bases, sand_first):
         wait_for(lambda: phone.locator("#station-destination option").count() == 0)
 
 
+def service_reply(request, body, visitor, send_result):
+    """Keep the synthetic router's saved setting separate from its running listener."""
+    assert request["token"] == body["token"]
+    if request["action"] == "save_settings":
+        assert request["data"] == {"local_wifi_enabled": True}
+        body["settings"].update(request["data"])
+        body.update(restart_required=True, local_wifi_status="Off")
+        return {"restart_required": True}
+    if request["action"] == "service_send":
+        return send_result
+    if request["action"] == "visitor_status":
+        return {"text": visitor["status"]}
+    return body
+
+
+def check_service_evidence(page, origin, body, send_result):
+    """Check startup, paused readings and the distinction between acceptance and delivery."""
+    body.update(monitor_setup={"out_of_service": True, "allow_first_setup": True})
+    body["settings"]["setup_pending"] = True
+    page.goto(origin + "/admin#setup")
+    page.locator("#join-existing").click()
+    page.locator("#setup-back").click()
+    page.locator("#install-first").click()
+    page.locator("#first-monitor").wait_for()
+    body["settings"].pop("setup_pending")
+    body.update(monitor_setup={}, status={"quality": "unknown"})
+    page.goto(origin + "/admin#overview")
+    quality = page.locator("#quality")
+    quality.filter(has_text="Waiting for confirmed").wait_for()
+    body.update(last_acquisition={"ok": False})
+    quality.filter(has_text="DAS readings are unavailable").wait_for()
+    body.update(last_acquisition={"ok": True}, status={"quality": "good", "texts_off": True})
+    quality.filter(has_text="Monitoring is active").filter(has_text="texts are off").wait_for()
+    body["visit"] = {"active": True}
+    quality.filter(has_text="suspended").filter(has_text="texts are off").wait_for()
+    body.pop("visit")
+    body.update(status={"quality": "good"})
+    page.goto(origin + "/admin#messages")
+    draft = page.locator("#service-text")
+    draft.fill("Testing")
+    for answer in ("queue is full", "Waiting for the Lift Station", "Queued here for 2"):
+        page.locator("#send-service").click()
+        page.locator("#action-confirm").click()
+        page.locator("#notice").filter(has_text=answer).wait_for()
+        assert draft.input_value() == ("" if send_result["queued"] else "Testing")
+        if send_result["queued"]:
+            assert "Delivery is unconfirmed" in page.locator("#notice").inner_text()
+            draft.fill("Another test")
+            send_result.update(route="local", recipients=2)
+        else:
+            send_result.update(queued=True, route="partner")
+    page.goto(origin + "/admin#overview")
+
+
 # Exercise the shared pages with deterministic, synthetic service data, never a field evidence record.
 def check_commissioning_views(browser):
     from core.setup_status import progress
@@ -271,6 +325,8 @@ def check_commissioning_views(browser):
         page.on("pageerror", lambda error: errors.append(str(error)))
         origin = "http://commissioning.invalid"
 
+        send_result = {"queued": False, "reason": "The message queue is full."}
+
         # Intercept every request within the browser; no actual router, network or messages.
         def route_request(route):
             path = route.request.url.removeprefix(origin).split("?")[0]
@@ -282,6 +338,10 @@ def check_commissioning_views(browser):
                 route.fulfill(
                     content_type="text/html",
                     body=render_page(root / "core/web/administration.html"),
+                )
+            elif path == "/api/service" and route.request.method == "POST":
+                route.fulfill(
+                    json=service_reply(route.request.post_data_json, body, visitor, send_result)
                 )
             elif path == "/api/service":
                 route.fulfill(json=body)
@@ -357,6 +417,11 @@ def check_commissioning_views(browser):
             "Relationship status unavailable" in page.locator("#relationship-detail").inner_text()
         )
         assert page.locator("#setup-steps,#commissioning-enabled").count() == 0
+        page.locator("#quality").filter(has_text="Monitoring is stopped").wait_for()
+        page.goto(origin + "/admin#diagnostics")
+        page.locator("#visitor-toggle").click()
+        page.locator("#visitor-status").filter(has_text="On. Current service — Off").wait_for()
+        page.locator("#restart-banner").wait_for()
         page.goto(origin + "/admin#equipment")
         page.locator("#power-cycle-active").wait_for()
         config.update(commissioning_enabled=True, power_cycle_output_active=0)
@@ -372,6 +437,7 @@ def check_commissioning_views(browser):
         page.goto(origin + "/admin#overview")
         assert page.locator("#setup-prompt").is_hidden()
         assert page.locator("#partner-status").is_hidden()
+        check_service_evidence(page, origin, body, send_result)
         body.update(
             setup=progress(config, "paired"),
             status={"quality": "good", "station_link": {"number": "other", "enabled": True}},

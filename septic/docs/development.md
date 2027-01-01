@@ -28,6 +28,8 @@ The [deployment guide](deployment.md) covers firmware prerequisites.
 | Verify current guides | `make guide-check` |
 | Rebuild infrastructure guides or all septic guides | `make system-docs` or `make docs` |
 | Build packages | `make package` |
+| Verify the three packages from `septic/` | `sha256sum -c dist/SHA256SUMS` |
+| Verify just the router upload from `septic/` | `sha256sum -c dist/advantech-SHA256SUMS` |
 
 In a Git checkout
 `make test` and `make browser-test` run the same checks as `make quality` before

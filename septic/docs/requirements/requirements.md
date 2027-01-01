@@ -13,6 +13,31 @@ failures can make homes unusable far from their owners' primary residences.
 Observe existing controls without affecting them; the monitor never operates or
 inhibits pumps. Monitor failure must not interfere electrically with the panel.
 
+## Intended Operating Environment
+
+Plan for one or two cellular monitors serving four households, a handful
+of subscribers and occasional simultaneous use of the local web pages.
+Expect infrequent changes to subscribers, administrators and station
+settings. Configured capacity limits can exceed this everyday workload.
+
+For planning, expect one or two significant septic incidents a year and
+roughly one power outage a year or fewer. Cellular reception is generally
+good. Both stations may use the same tower, so one outage could interrupt
+texts from both. These estimates guide engineering decisions. Verify
+actual equipment and carrier behavior during commissioning.
+
+The monitors supplement the existing controls, alarms, household
+coordination and professional service. They may run unattended for months
+between incidents. Prioritize correct household instructions, timely
+warnings, credible recovery reports and straightforward equipment
+replacement. Favor automatic recovery from ordinary interruptions and
+make persistent failures apparent through existing reports and checks
+where communication remains possible.
+
+Apply the [engineering tradeoffs](../../../docs/project-principles.md#match-engineering-effort-to-the-consequences)
+when evaluating exceptional loads or simultaneous failures. The operating
+estimates leave the specific requirements below in force.
+
 ## Signal Evidence for Monitor Behavior
 
 Requirement adopted November 15, 2026: the installed monitor is the end

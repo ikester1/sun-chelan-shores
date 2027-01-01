@@ -68,6 +68,35 @@ class VisitConcurrencyTests(StationPair):
         self.assertFalse(self.a.visits.times)
         self.assertGreater(self.a.visits.visit[0], 0)
 
+    def test_visit_committed_during_validation(self):
+        """A newly saved visit must block even the sample already being validated."""
+        entered, release = Event(), Event()
+        validate = self.a._validated_inputs
+
+        def delayed(record):
+            """Allow the service command to finish before returning the panel inputs."""
+            entered.set()
+            if not release.wait(5):
+                raise TimeoutError()
+            return validate(record)
+
+        with (
+            patch("time.time", return_value=1800043200),
+            patch.object(self.a, "_validated_inputs", delayed),
+            ThreadPoolExecutor(2) as pool,
+        ):
+            poll = pool.submit(self.read_panel, self.a, high_water=True, pump1_running=True)
+            try:
+                self.assertTrue(entered.wait(2))
+                pool.submit(self.a.visits.command, "today").result(2)
+                self.assertTrue(self.a.visits.active(1800043200))
+            finally:
+                release.set()
+            poll.result(2)
+        self.assertEqual(self.a.s["monitor_mode"], "PLUMBER")
+        self.assertNotIn("high_water", self.a.s["alarms"])
+        self.assertEqual(self.a.s["pumps"]["pump1"]["starts"], 0)
+
     # Flash failure must preserve the previously published visit and skip the new confirmation.
     def test_failed_reschedule(self):
         self.a.receive_sms(OWNER, "PLUMBER Nov 3")

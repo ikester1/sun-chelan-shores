@@ -44,5 +44,5 @@ eMMC manufacturer, device name, life estimates and pre-end-of-life status in
 the equipment records. Ask Advantech for the fitted part, rated endurance,
 temperature and retention conditions, write-cache flush guarantees and
 supported update procedure. Avoid destructive wear tests. Record the actual
-[storage and power-cut results](hardware-bring-up.md#storage-power-loss-and-replacement--pending-hardware)
+[storage and power-cut results](hardware-bring-up.md#storage-power-loss-and-replacement--pending)
 before hardware acceptance.

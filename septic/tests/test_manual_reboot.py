@@ -71,6 +71,22 @@ class ManualRebootTests(unittest.TestCase):
         self.drain()
         self.assertFalse(self.e.manual_reboot.requested)
 
+    def test_confirmation_expires_during_permission_check(self):
+        """The modem must never see an acknowledgment after a slow authorization lookup."""
+        self.e.receive_sms(OWNER, self.confirm())
+        sent = []
+        lookup = self.e.subscriptions.administrator_info
+
+        def slow(number):
+            """Cross the five-minute boundary while checking the subscription file."""
+            self.clock.t = 300
+            return lookup(number)
+
+        with patch.object(self.e.subscriptions, "administrator_info", slow):
+            self.drain(lambda _, text, stamp: sent.append(text) or "TEST_ONLY")
+        self.assertNotIn(wording.sms_text(wording.REBOOT_ACK, self.e.c), sent)
+        self.assertFalse(self.e.manual_reboot.requested)
+
     def test_failed_transport_never_requests_reboot(self):
         self.e.receive_sms(OWNER, self.confirm())
 

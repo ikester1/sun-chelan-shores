@@ -222,13 +222,44 @@ class AdvantechTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             self.control.handle("service_preview", {}, self.control.csrf)
+        self.engine.subscriptions.command("+12065550101", "SUBSCRIBE Rowan")
         result = self.control.handle("service_send", {"message": "Testing now"}, self.control.csrf)
         self.assertTrue(result["queued"])
+        self.assertEqual(result["route"], "local")
+        self.assertEqual(result["recipients"], len(self.engine.messages.pending))
         self.assertEqual("SERVICE MESSAGE\nTesting now", result["message"])
         self.control.handle("service_send", {"message": "Finished"}, self.control.csrf)
         self.assertTrue(
             any("SERVICE MESSAGE\nFinished" in r["message"] for r in self.engine.outbox)
         )
+
+    def test_service_send_refusals_and_partner_admission(self):
+        """Only accepted work is queued, and a peer request is never a local phone count."""
+
+        def send():
+            """Submit the same protected request through the real service action."""
+            return self.control.handle("service_send", {"message": "Checking"}, self.control.csrf)
+
+        self.engine.subscriptions.save({})
+        self.assertIn("no subscribed", send()["reason"])
+        self.engine.subscriptions.command("+12065550101", "SUBSCRIBE Rowan")
+        self.engine.texts_off = True
+        self.assertIn("texts are off", send()["reason"])
+        self.engine.texts_off = False
+        with patch.object(self.engine.messages, "capacity", self.engine.messages.reserve):
+            refused = send()
+            self.assertFalse(refused["queued"])
+            self.assertIn("queue is full", refused["reason"])
+        self.engine.c["station_role"] = "sand_filter"
+        link = self.engine.station_link
+        link.enabled, link.service = True, "enabled"
+        with patch.object(link, "notification", return_value=True):
+            pending = send()
+            self.assertTrue(pending["queued"])
+            self.assertEqual(pending["route"], "partner")
+            self.assertNotIn("recipients", pending)
+        with patch.object(link, "notification", return_value=False):
+            self.assertEqual(send()["route"], "local")
 
     # Clear ended history while retaining ongoing alarms, inputs and pump meters.
     def test_status_clear_and_high_water_timestamp(self):

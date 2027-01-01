@@ -792,6 +792,28 @@ class Engine:
     def report_heading(self):
         return wording.SHARED_SYSTEM_HEADING if self.station_link.enabled else self.c["system_name"]
 
+    def _direct_recipients(self, audience, routine_status, admission):
+        """Report the actual local audience offered to the queue, including direct fallback."""
+        if audience == "administrators":
+            recipients = [
+                n for n, r in self.subscriptions.cached_records().items() if r.get("administrator")
+            ]
+        else:
+            recipients = self.subscriptions.cached_recipients(routine_status)
+        if admission is not None:
+            admission.update(route="local", recipients=len(recipients))
+        return recipients
+
+    def _notice_delivery(self, event_info, prepare, commit_guard):
+        """Combine the caller's guard with the recovery decision under the engine lock."""
+        if prepare is None:
+            prepare = lambda: self.homeowner.notice_text(event_info)
+        with self.lock:
+            prepare, recovery_guard = self.homeowner.recovery_delivery(event_info, prepare)
+        if recovery_guard is None:
+            return prepare, commit_guard
+        return prepare, lambda: recovery_guard() and (commit_guard is None or commit_guard())
+
     # Queue recipients without waiting for cellular operations.
     def sms(
         self,
@@ -812,6 +834,7 @@ class Engine:
         commit_guard=None,
         relay_message=None,
         on_discard=None,
+        admission: Optional[dict] = None,
     ):
         """Queue recipients without waiting for cellular operations.
 
@@ -821,27 +844,13 @@ class Engine:
         """
         message = wording.named_partner(message, self.c)
         if event_info is not None:
-            if prepare is None:
-                prepare = lambda: self.homeowner.notice_text(event_info)
             if notice_key is None:
                 notice_key = self.homeowner.notice_key(event_info)
-            with self.lock:
-                prepare, recovery_guard = self.homeowner.recovery_delivery(event_info, prepare)
-                if recovery_guard is not None:
-                    original = commit_guard
-                    commit_guard = lambda: recovery_guard() and (original is None or original())
+            prepare, commit_guard = self._notice_delivery(event_info, prepare, commit_guard)
         if recipient is None:
             # Both routes share the same source checks and audience, including on fallback.
             def direct():
-                recipients = (
-                    [
-                        n
-                        for n, r in self.subscriptions.cached_records().items()
-                        if r.get("administrator")
-                    ]
-                    if audience == "administrators"
-                    else None
-                )
+                recipients = self._direct_recipients(audience, routine_status, admission)
                 return self.broadcast(
                     message,
                     critical,
@@ -883,6 +892,8 @@ class Engine:
                         commit_guard=commit_guard,
                         fallback=direct,
                     ):
+                        if admission is not None:
+                            admission.update(route="partner")
                         return True
                 return direct()
         record = self.queue_message(
@@ -1180,6 +1191,7 @@ class Engine:
         detail_operation = problem_operation(message)
         if (
             self.monitor_setup.out_of_service
+            or self.c.get("setup_pending")
             or "commissioning" in self.c.get("recovery_flags", [])
             or (capable(self.c, "native_prerequisites") and not self.c.get("commissioning_enabled"))
         ):
@@ -2264,19 +2276,20 @@ class Engine:
             return
 
         inputs = self._validated_inputs(record)
-        # Retirement can complete during validation. Recheck before changing alarms or meters.
+        # Retirement or a saved visit can take effect while the inputs are being validated.
         with self.lock:
-            if self.monitor_setup.out_of_service:
+            if self.monitor_setup.out_of_service or self.c.get("setup_pending"):
                 return
-            self.current_mono = mono
-            self.reminder_ready.clear()
-            self.current_sample_valid = False
-            self.s["last_poll"] = now
-            if inputs is None:
-                self._failed_read(record, now, mono)
-            else:
-                self._accept_reading(inputs, now, mono)
-            self._schedule_reports(now, mono)
+            if not self._update_visit(now, mono):
+                self.current_mono = mono
+                self.reminder_ready.clear()
+                self.current_sample_valid = False
+                self.s["last_poll"] = now
+                if inputs is None:
+                    self._failed_read(record, now, mono)
+                else:
+                    self._accept_reading(inputs, now, mono)
+                self._schedule_reports(now, mono)
         self.homeowner.poll()
         self.publish()
 

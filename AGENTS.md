@@ -1,5 +1,13 @@
 # Shared Infrastructure Maintenance
 
+## Match the Work to This Project
+
+Assume one technically capable volunteer does the work, often with an LLM.
+Start with the simplest solution for the way we actually work. Before adding
+roles, tools, steps or exceptions, name the likely problem here and why the
+extra work is worthwhile. Keep essential safety checks. Write instructions
+in work order and explain each precaution where it matters.
+
 ## Start Here
 
 The [maintainer walkthrough](docs/maintenance.md) gives a fresh assistant

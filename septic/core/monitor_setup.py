@@ -151,6 +151,26 @@ class MonitorSetup:
             and not self.e.c.get("commissioning_enabled")
         )
 
+    def allow_first_setup(self) -> bool:
+        """Only a completed erase followed by deliberate station assignment permits reuse."""
+        return self.reinitializing() and bool(self.e.c.get("setup_pending"))
+
+    def prepare_first_activation(self) -> None:
+        """The installer holds both setup gates and has saved the new administrator.
+
+        Clear the old marker before commissioning. An interruption leaves setup pending,
+        so the same administrator can retry without replacing a subscriber list.
+        """
+        if self.out_of_service:
+            if not self.allow_first_setup():
+                raise ValueError("Finish reinitializing this monitor before setup")
+            erase(self.retirement_path)
+            with self.e.lock:
+                self._installation = object()
+                self.retirement = None
+                self.out_of_service = False
+                self.result = ""
+
     # Validate both key copies and bind recovery to a finalized current relationship.
     def check_keys(self):
         from core.identity_recovery import read_context, valid_context
@@ -327,6 +347,7 @@ class MonitorSetup:
         result = {
             "message": message,
             "out_of_service": self.out_of_service,
+            "allow_first_setup": self.allow_first_setup(),
             "active": self.link.active,
             "joining": bool(request.get("join")),
             "approved": bool(

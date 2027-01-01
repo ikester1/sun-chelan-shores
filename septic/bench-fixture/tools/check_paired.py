@@ -104,6 +104,7 @@ def run(mode: str) -> list[tuple[int, str]]:
     messages = replay_words(traces)
     if mode == "faults":
         check_water_clearance(traces, messages)
+        check_high_water(traces, messages)
     return messages
 
 
@@ -145,12 +146,91 @@ def check_water_clearance(traces: tuple[array, array], delivered: list[tuple[int
             previous = contrary
 
 
+STATIONS = ("Lift Station", "Sand Filter")
+STOP = "STOP WATER USE"
+
+
+def household_message(text: str) -> tuple[str, str, str]:
+    """Read the station and instruction from the delivered text, independently of its sender."""
+    lines = text.splitlines()
+    if len(lines) < 2:
+        raise AssertionError(f"Missing station or instruction: {text!r}")
+    station = lines[0].rsplit(" - ", 1)[-1]
+    return station, lines[1], " ".join(lines[2:]).lower()
+
+
+def check_stop_advice(body: str, at: int) -> None:
+    """A STOP heading cannot grant permission to resume or spread out water use."""
+    for phrase in (
+        "resume normal",
+        "use water normally",
+        "showers and laundry",
+        "limit water use",
+        "essential use",
+    ):
+        if phrase in body:
+            raise AssertionError(f"Contradictory STOP advice at {at}: {phrase}")
+
+
+def check_overlap(first: int, delivered: list[tuple[int, str]]) -> None:
+    """Apply the written two-station schedule. Allow one poll for a fresh partner reply."""
+    early, late = STATIONS[first], STATIONS[1 - first]
+    expected = [
+        (11, 11, early, STOP, "stop all water use"),
+        (61, 61, early, STOP, "stop all water use"),
+        (332, 332, late, STOP, "stop all water use"),
+        (424, 425, early, STOP, "high water warning at " + late.lower()),
+        (695, 696, late, "NORMAL", "resume normal water use"),
+    ]
+    if len(delivered) != len(expected):
+        raise AssertionError(f"Expected five household reports, received {len(delivered)}")
+    for (at, text), (start, end, name, instruction, advice) in zip(delivered, expected):
+        source, heading, body = household_message(text)
+        if (source, heading) != (name, instruction) or not start <= at <= end or advice not in body:
+            raise AssertionError(
+                f"Expected {name} {instruction} at {start}–{end}, got {at}: {text}"
+            )
+        if heading == STOP:
+            check_stop_advice(body, at)
+
+
+def check_high_water(traces: tuple[array, array], delivered: list[tuple[int, str]]) -> None:
+    """Require a timely STOP for each new powered High Water rise in the fixed trials."""
+    warnings = set()
+    previous = -1
+    for at, text in delivered:
+        source, heading, body = household_message(text)
+        if at < previous or at < 0 or at >= len(traces[0]):
+            raise AssertionError(f"Out-of-order or out-of-range message at {at}")
+        previous = at
+        if heading == STOP:
+            check_stop_advice(body, at)
+            warnings.add((source, at))
+        elif heading in ("LIMIT WATER USE", "NORMAL", "SEPTIC LEVEL NORMAL"):
+            if at and any(words[at] & words[at - 1] & 1 for words in traces):
+                raise AssertionError(f"Water use allowed during confirmed High Water at {at}")
+    for station, words, power in zip(STATIONS, traces, (0x40, 0x04)):
+        for at in range(3, len(words)):
+            if not words[at] & words[at - 1] & 1:
+                continue
+            # IN0 low while control power is absent cannot establish a fresh rise.
+            before = words[at - 3 : at - 1]
+            if (
+                all(word & (power | 1) == power for word in before)
+                and (station, at) not in warnings
+            ):
+                raise AssertionError(f"Missing {station} STOP at {at}")
+
+
 def check_fault_messages(delivered: list[tuple[int, str]]) -> None:
     """Require the planned warning, service advisory, gradual advice and eventual recovery."""
-    headings = [text.splitlines()[1] for _, text in delivered]
-    for heading in ("STOP WATER USE", "PUMP CHECK", "NORMAL"):
-        if heading not in headings:
-            raise AssertionError(f"No household {heading} during the paired fault trial")
+    reports = [household_message(text) for _, text in delivered]
+    if not any(heading == "PUMP CHECK" for _, heading, _ in reports):
+        raise AssertionError("Missing PUMP CHECK during the paired fault trial")
+    for station in STATIONS:
+        headings = [heading for name, heading, _ in reports if name == station]
+        if STOP not in headings or "NORMAL" not in headings[headings.index(STOP) + 1 :]:
+            raise AssertionError(f"Missing {station} STOP or subsequent recovery")
     gradual = [
         (at, text.lower()) for at, text in delivered if "showers and laundry" in text.lower()
     ]
@@ -171,13 +251,15 @@ def check_messages(mode: str, delivered: list[tuple[int, str]]) -> None:
     if mode == "faults":
         check_fault_messages(delivered)
     if mode == "confirmation":
-        initial = [
-            (at, text.partition("\n")[2].partition("\n")[0]) for at, text in delivered if at <= 14
-        ]
-        if sorted(initial) != [(13, "FRESH WATER SHUTOFF"), (13, "STOP WATER USE")]:
+        initial = [(at, *household_message(text)[:2]) for at, text in delivered if at <= 14]
+        if sorted(initial) != [(13, STATIONS[0], "FRESH WATER SHUTOFF"), (13, STATIONS[0], STOP)]:
             raise AssertionError(f"Unexpected household warnings through second 14: {initial}")
-        if any("STOP WATER USE" not in text for at, text in delivered if at == 15):
-            raise AssertionError("The household must still stop water use during recovery")
+        for at, text in delivered:
+            source, heading, body = household_message(text)
+            if at > 14 and (at != 15 or source != STATIONS[0] or heading != STOP):
+                raise AssertionError("The household must still stop water use during recovery")
+            if heading == STOP:
+                check_stop_advice(body, at)
 
 
 def main() -> None:

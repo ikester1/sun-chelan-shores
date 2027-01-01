@@ -13,8 +13,10 @@ for test procedures and the [register](septic/hardware/README.md) for installed 
 
 - [ ] Choose the monitor wiring test procedure using the installed panel
   controls, DAS indicators and volt-ohm meter.
-- [ ] Confirm availability of the [router and two Wi-Fi antennas](septic/PARTS.md#current-dax-monitor-hardware).
-  [Verify the delivered revision, T-Mobile firmware and antennas](septic/docs/engineering/hardware-bring-up.md#router-and-antennas). Complete [v3 Router App acceptance](septic/docs/engineering/hardware-bring-up.md#v3-router-app-acceptance), built-in Wi-Fi, service authentication and both sticker codes before printing or installing.
+- [ ] [Verify the router revision, T-Mobile firmware and antennas](septic/docs/engineering/hardware-bring-up.md#router-and-antennas)
+  against the [parts list](septic/PARTS.md#current-dax-monitor-hardware).
+  Complete [v3 Router App acceptance](septic/docs/engineering/hardware-bring-up.md#v3-router-app-acceptance),
+  built-in Wi-Fi, service authentication and both sticker codes before printing or installing.
 - [ ] Before release, determine the RS-485 serial device on the selected hardware and fix that path in the native release. Until then the native prerequisite fails. Do not configure it in the field.
 
 - [ ] Install and test the planned well interlock and
@@ -72,7 +74,7 @@ for test procedures and the [register](septic/hardware/README.md) for installed 
   Check the cover markers and writing space for contacts and the gate combination.
 - [ ] Qualify and complete the new-router commissioning instructions in
   [Deployment](septic/docs/deployment.md) and the service guide using actual hardware
-  evidence from the [bench installation checks](septic/docs/engineering/hardware-bring-up.md#bench-tests-before-installation--pending-hardware).
+  evidence from the [bench installation checks](septic/docs/engineering/hardware-bring-up.md#bench-tests-before-installation--pending).
 
 ## Next monitor work
 

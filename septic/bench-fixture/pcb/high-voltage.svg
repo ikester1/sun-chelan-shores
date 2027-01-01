@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1064" height="586" viewBox="0 0 1064 586" role="img" aria-labelledby="heading description">
+  <title id="heading">DAS fixture K.9 high voltage, viewed from the component side</title>
+  <desc id="description">USB at left, J8 and J1 along the top. Stripes cover the lower band
+    on both faces from the relays down, including the harness pads and J7. The separate
+    booster, cables and loads or DAS input terminals also need protection.</desc>
+  <!-- Placement guide only. Five drawing units per millimetre, board origin at (40,35) in KiCad.
+       Channel centers run from 13.5 to 101.5 mm on an 8 mm pitch. The broad stripe field begins
+       at y = 63 mm on the board and includes all output nets on both layers. -->
+  <defs>
+    <pattern id="stripes" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill="#ffdfc7"/>
+      <path d="M-5 5L5 -5M0 20L20 0M15 25L25 15" stroke="#cc7256" stroke-width="3"/>
+    </pattern>
+    <circle id="hole" r="9" fill="white" stroke="#516a68" stroke-width="3"/>
+    <g id="terminal" stroke="#234347" stroke-width="2.5" fill="white">
+      <circle r="9"/><circle r="3.3" fill="#234347"/>
+    </g>
+    <g id="hot" stroke="#7d2217" stroke-width="2.8" fill="white">
+      <circle r="9"/><circle r="3.5" fill="#7d2217"/>
+    </g>
+    <g id="bank">
+      <path d="M6.35 252V304" stroke="#536f70" stroke-width="4"/>
+      <rect x="0" y="259" width="13" height="39" rx="4" fill="#f8faf9" stroke="#557071" stroke-width="2"/>
+      <path d="M-6.35 330v38m12.7 -38v38" fill="none" stroke="#732312" stroke-width="5"/>
+      <rect x="-13" y="333" width="26" height="31" rx="4" fill="#5e2119" stroke="#49160c" stroke-width="2"/>
+      <circle cx="-6" cy="340" r="2.6" fill="white"/>
+      <path d="M6.35 380V458" stroke="#702315" stroke-width="4"/>
+      <rect x="-4.65" y="393" width="22" height="53" rx="5" fill="#fff6ed" stroke="#792717" stroke-width="3"/>
+      <path d="M-4 400H17M-4 439H17" stroke="#792717" stroke-width="3"/>
+      <use xlink:href="#hot" y="485.75"/>
+    </g>
+    <g id="divider" stroke="#7c291c" stroke-width="3">
+      <path d="M-25 0H25"/><rect x="-17" y="-7" width="34" height="14" fill="#fff6ed" rx="3"/>
+    </g>
+    <g id="driver">
+      <path d="M0 -22H100M0 22H100" stroke="#637976" stroke-width="8" stroke-dasharray="6 7"/>
+      <rect x="-6" y="-18" width="110" height="36" rx="5" fill="#365356"/>
+    </g>
+  </defs>
+
+  <g font-family="Arial, sans-serif" font-weight="bold" font-size="21" fill="#163a3d">
+    <g transform="translate(10 18)">
+      <rect width="750" height="550" rx="17.5" fill="#e9f1f0"/>
+      <path d="M0 315H750V532Q750 550 732 550H18Q0 550 0 532Z" fill="url(#stripes)"/>
+      <path d="M0 315H750" stroke="#8a2718" stroke-width="5"/>
+      <rect width="750" height="550" rx="17.5" fill="none" stroke="#25454a" stroke-width="4"/>
+      <use xlink:href="#hole" x="21.25" y="21.25"/><use xlink:href="#hole" x="728.75" y="21.25"/>
+      <use xlink:href="#hole" x="21.25" y="528.75"/><use xlink:href="#hole" x="728.75" y="528.75"/>
+
+      <!-- Supply pads and the Pico form the orientation landmarks. -->
+      <text x="99" y="29">J8</text>
+      <use xlink:href="#terminal" x="142.5" y="21"/><use xlink:href="#terminal" x="192.5" y="21"/>
+      <text x="421" y="29">J1</text>
+      <use xlink:href="#terminal" x="465" y="21"/><use xlink:href="#terminal" x="515" y="21"/>
+      <text x="545" y="29" font-size="18">5 V SUPPLY</text>
+      <rect x="3" y="48" width="254" height="102" rx="8" fill="#356a63" stroke="#183d3c" stroke-width="3"/>
+      <path d="M10 55H253M10 143H253" stroke="#d8ede7" stroke-linecap="round" stroke-width="6" stroke-dasharray="0.1 12.6"/>
+      <rect x="-6" y="82" width="34" height="34" rx="3" fill="white" stroke="#305356" stroke-width="3"/>
+      <text x="38" y="106" fill="white" font-size="20">USB</text>
+      <text x="113" y="108" fill="white" font-size="27">Pico</text>
+      <rect x="210" y="62" width="79" height="74" rx="5" fill="white" stroke="#648886" stroke-width="2"/>
+      <use xlink:href="#driver" x="70" y="210"/><use xlink:href="#driver" x="310" y="210"/>
+      <text x="102" y="217" fill="white">U3</text><text x="342" y="217" fill="white">U4</text>
+      <g stroke="#647d7d" stroke-width="2.5" fill="white">
+        <rect x="455" y="61" width="65" height="22" rx="4"/>
+        <rect x="532" y="55" width="39" height="33" rx="2" fill="#435f5f"/>
+        <circle cx="601" cy="56" r="13"/><circle cx="655" cy="56" r="13"/>
+        <rect x="567" y="109" width="63" height="43" rx="4" fill="#435f5f"/>
+        <rect x="567" y="278" width="63" height="27" rx="4" fill="#435f5f"/>
+        <path d="M720 173v136" stroke-dasharray="1 56" stroke-linecap="round" stroke-width="10"/>
+      </g>
+      <text x="582" y="137" fill="white" font-size="18">U11</text>
+      <text x="586" y="298" fill="white" font-size="18">U8</text>
+      <text x="676" y="122">J5</text>
+      <use xlink:href="#terminal" x="726.75" y="90"/><use xlink:href="#terminal" x="726.75" y="140"/>
+      <text x="548" y="207" font-size="19" fill="#456063">5 V cutoff</text>
+      <text x="544" y="252" font-size="18" fill="#456063">and sensing</text>
+
+      <!-- These rows repeat once per channel. Each output has a relay, ballast and harness pad. -->
+      <use xlink:href="#bank" x="67.5"/><use xlink:href="#bank" x="107.5"/>
+      <use xlink:href="#bank" x="147.5"/><use xlink:href="#bank" x="187.5"/>
+      <use xlink:href="#bank" x="227.5"/><use xlink:href="#bank" x="267.5"/>
+      <use xlink:href="#bank" x="307.5"/><use xlink:href="#bank" x="347.5"/>
+      <use xlink:href="#bank" x="387.5"/><use xlink:href="#bank" x="427.5"/>
+      <use xlink:href="#bank" x="467.5"/><use xlink:href="#bank" x="507.5"/>
+      <use xlink:href="#hot" x="27.5" y="485.75"/><use xlink:href="#hot" x="547.5" y="485.75"/>
+      <g fill="#702012" font-size="19">
+        <text x="14" y="356">K1</text>
+        <text x="531" y="356">K12</text>
+        <use xlink:href="#divider" x="598" y="399"/><use xlink:href="#divider" x="598" y="427"/>
+        <use xlink:href="#divider" x="678" y="421"/><use xlink:href="#divider" x="678" y="450"/>
+      </g>
+      <rect x="36" y="502" width="521" height="39" rx="5" fill="#812316"/>
+      <text x="296" y="529" font-size="22" fill="white" text-anchor="middle">HARNESS   •   COM AND IN0–IN11</text>
+      <rect x="579" y="476" width="129" height="57" rx="6" fill="white" stroke="#812316" stroke-width="4"/>
+      <text x="586" y="512" font-size="19" fill="#742418">J7</text>
+      <use xlink:href="#hot" x="625" y="507.75"/><use xlink:href="#hot" x="675" y="507.75"/>
+    </g>
+    <g transform="translate(790 0)">
+      <text y="49" font-size="23">COMPONENT SIDE</text>
+      <text y="86" font-weight="normal">USB on the left.</text>
+      <text y="116" font-weight="normal">J8 and J1 at the top.</text>
+      <rect x="0" y="153" width="260" height="31" fill="url(#stripes)" stroke="#872717" stroke-width="3"/>
+      <text y="220" fill="#8a2718" font-size="24">HIGH VOLTAGE</text>
+      <text y="254" font-weight="normal">Both faces, from the</text>
+      <text y="282" font-weight="normal">relays to the edge.</text>
+      <text y="349" fill="#8a2718" font-size="22">BEYOND THE PCB</text>
+      <path d="M0 367H260" stroke="#c7755d" stroke-width="2"/>
+      <text y="403" font-weight="normal">Booster and trimmer</text>
+      <text y="443" font-weight="normal">J7 leads at both ends</text>
+      <text y="483" font-weight="normal">Harness wires</text>
+      <text y="523" font-weight="normal">Dummy loads or</text>
+      <text y="551" font-weight="normal">DAS input terminals</text>
+    </g>
+  </g>
+</svg>

@@ -13,7 +13,7 @@ and authorize no switching or wiring on an installed panel.
 | Saved source | SHA-256 |
 | --- | --- |
 | [Mountainside Sand Filter controller, December 18, 2026](../../docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch) | `6a72aa3369e91c4368cbb665fbfb72709ace5fd3bbb9a36cd5e6bacbd8aaff14` |
-| [Fixture K.9](../pcb/das-fixture.kicad_sch) | `2f791e115596a72280347719454f21001323ae45ddef7bc5982fcca2fb61921c` |
+| [Fixture K.9](../pcb/das-fixture.kicad_sch) | `de75a53ef9b9dbd69ac6aed4d807d7587c2e6a09bb0b3f84dea0fe34bb3526fb` |
 
 A changed source requires a fresh trace before accepting a package.
 Reconcile affected terminals, components, settings and cases before
@@ -419,7 +419,7 @@ words fixed. The following differences must be visible.
 | Send all pumped volume straight into the tank | S02 admits water before release or loses the pipe deficit. |
 
 For physical qualification compare command, electrical output, raw DAS
-and decoded reading separately under the [supervised procedure](../pcb/assembly-and-test.md#17--connect-the-bench-das-last).
+and decoded reading separately under the [supervised procedure](../pcb/assembly-and-test.md#19--connect-the-bench-das-last).
 Keep [field holds](../../docs/engineering/hardware-bring-up.md#open-drawing-and-equipment-checks)
 open, including the AB A18 versus Schneider DPE18 contactor discrepancy.
 The drawing note about starter operation and the open auxiliary pin 14

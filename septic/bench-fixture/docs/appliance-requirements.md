@@ -22,7 +22,7 @@ grades or modifies the monitor. Compare their records separately.
 ### Two independent fixtures
 
 Every K.9 fixture runs the same software. Choose **Lakeside Lift Station**
-or **Sand Filter** during setup. Use two boards for simultaneous trials.
+or **Sand Filter** when installing the station software. Use two boards for simultaneous trials.
 Each Pico drives only its own DAS and monitor. Changing roles requires confirmation in setup and starts fresh
 with no prior history, saved experiment, faults or simulated station state.
 Keep Wi-Fi settings. Offer a confirmed restart into setup from the upper-left
@@ -85,6 +85,11 @@ must not require a reboot, a power cycle or a break in acquisition.
   or [Bench Test](experiments.md#leave-the-pico-ready-for-assembly) over USB. The browser shows the output mode and cannot change it.
   Record the mode at boot. A commanded level gives no evidence that the
   DAS received it.
+- Build one fixture at a time. Install Bench Test directly on a new Pico.
+  With no saved Wi-Fi, offer only network setup on **fixture-build**.
+  On private Wi-Fi use [http://fixture-build.local/](http://fixture-build.local/)
+  for either board. Defer station assignment until the first station software
+  installation and keep the verified network across that change.
 - Keep Bench Test separate from station operation. Start with all commands
   low. Wait for a deliberate tap for each pattern. Release timed commands
   without advancing the test. Never resume a pattern after restart.
@@ -383,7 +388,7 @@ as configured. Reject stale edits from either device. Keep the clock handoff
 and raw DAS endpoints private to the workstation.
 
 Support [testing the Pico appliance](experiments.md#real-time-appliance)
-from the same iPad before the board arrives. Run the packaged software
+from the same iPad without a physical board. Run the packaged software
 under Unix MicroPython with workstation substitutes for board services.
 Identify the real-time trial clearly. Give it independent station state
 and storage. Opening it must never switch the simulator's input source,
@@ -414,11 +419,12 @@ to the workstation. The Pico obtains its own internet time and zone.
 
 ## Operation and records
 
-- Configure lab Wi-Fi in [fixture setup](experiments.md#fixture-setup) or over USB.
+- Set up Wi-Fi in [Bench Test](experiments.md#leave-the-pico-ready-for-assembly).
+  The station software also supports [fixture setup](experiments.md#fixture-setup) and USB configuration.
   Preserve credentials locally through routine
   package changes. Exclude them from Git, packages, browser responses and
   exports. Permit outbound time and zone lookups without sending station data.
-  Use the same open **Fixture-####** network for either role. Set up one box at
+  For station maintenance use **Fixture-####** for either role. Set up one box at
   a time. Open setup on first use when no network has been saved.
   Keep setup separate from station operation and hold fitted outputs low.
   A dropped connection must never start setup. No remote access service

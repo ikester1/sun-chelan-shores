@@ -15,11 +15,16 @@ and the protection circuit on the right. The channel key is below the
 relays. Check the native Lakeside IN9 assignment before using that profile.
 
 **For design review. The high voltage can restart automatically.** J1 alone
-can energize the booster, even with the Pico removed. Keep the hazardous DC
-circuit, the DAS terminals and both ends of each booster cable guarded.
+can energize the booster, even with the Pico removed. For [powered booster tests](assembly-and-test.md#3--what-to-bring-to-the-bench),
+set up a physical barrier around the whole test area to prevent accidental
+contact. Include both boards, both ends of every high-voltage cable and
+the load bank or DAS terminals. Leave the switch, meter and touch-safe
+test connections outside. The printed case is for unpowered fit checks.
 Use only on an isolated bench. Never connect to field wiring. Disconnect
 all supplies, including USB, and verify discharge before access. An open
 fuse, a quiet booster or a stopped test cannot prove discharge.
+A detached booster can retain charge. Keep it covered and have a
+qualified person discharge it. Never bridge its terminals.
 
 [Assembled view](output/das-fixture-assembled.png) ·
 [Component side](output/das-fixture-top.png) ·
@@ -29,7 +34,9 @@ fuse, a quiet booster or a stopped test cannot prove discharge.
 
 The [BOM](BOM.csv) lists 67 fitted parts, including all twelve
 [Panasonic AQY284EH relays](https://www.digikey.com/en/products/detail/panasonic-industry/AQY284EH/646355).
-Sum Extended USD for the Fit, Supply and Spare rows.
+Sum Extended USD for the Fit, Supply and Spare rows. The price includes
+the J1 adapter. Set aside a separate [USB-A charger and cable for J8](../PARTS.md#j8-charger-and-cable)
+or add their cost to the estimate.
 
 | BOM status | Quantity | Estimated purchases |
 | --- | ---: | ---: |
@@ -60,7 +67,7 @@ references identify solder or test points already on the PCB.
 Listed Stock and prices are snapshots. They include indexed listings
 and DigiKey stock counts for the relays and R51/R52.
 Check quantities, prices and delivery dates in the cart before ordering.
-The estimate assumes the separate J8 charger is on hand. It excludes the
+The estimate also excludes the
 [Omnixie booster](../PARTS.md#booster), PCB, wiring,
 enclosure, insulation, mounting, DAS, monitor, freight, tariffs and tax.
 
@@ -87,7 +94,7 @@ printed ratings, polarity, channel names and warnings visible.
 | Pads | Connection | Pin 1 | Pin 2 |
 | --- | --- | --- | --- |
 | J1 | Dedicated floating adapter, 5 V DC, 2 A | +5 V | RET |
-| J8 | Separate isolated charger, 5 V DC, at least 1 A | +5 V | DGND |
+| J8 | Isolated USB-A wall charger and cut cable, 5 V DC, at least 1 A | +5 V | DGND |
 | J5 | Booster input, two wires | Switched VIN | RET |
 | J7 | Booster output, set to 125 V DC | HV positive | RET |
 
@@ -258,13 +265,23 @@ insulation, hardware, cable exits and access protection before use.
 
 ## Isolated Supply
 
-Use a regulated, isolated **5 V DC charger rated at least 1 A** at J8.
-With mains disconnected, identify and verify the low-voltage leads.
-Check polarity before attaching them. The charger feeds the twelve infrared
+Use a separate regulated, isolated **5 V DC USB-A wall charger rated at
+least 1 A** at J8. Keep the USB-A plug on a spare cable and cut off the
+device end. Follow [page 13](assembly-and-test.md#13--fit-the-relays-and-pico)
+to check polarity and voltage before soldering the leads.
+
+The charger feeds the twelve infrared
 emitters directly from ISO5 and the Pico through D2. The Pico's
 [USB port](https://datasheets.raspberrypi.com/picow/pico-2-w-datasheet.pdf#page=18)
 can power the controller with J8 off. VBUS stays on the Pico. Without J8
 the relay emitters have no supply.
+
+For the [station installation](assembly-and-test.md#21--confirm-readiness-for-a-monitor-test)
+on a tested assembly, isolate the supplies and verify discharge. Leave
+the booster leads and DAS harness in place. J5 gets power from J1 through
+U11. J7 keeps the discharge resistors connected to the booster output.
+Keep the barrier in place and use USB alone until installation finishes.
+Unplug USB before restoring bench power.
 
 Allow 500 mA for the Pico including Wi-Fi and 25 mA for other isolated
 loads excluding the emitters. At 5.25 V and 1.5% low resistance, twelve
@@ -285,24 +302,28 @@ hold current to 10 mA. The driver curves give estimates at these currents.
 Start the [assembly and test procedure](assembly-and-test.md) **before soldering**.
 Print the [bench guide](output/pdf/das-fixture-assembly-and-test.pdf).
 Some resistance and orientation checks need empty footprints. Use the
-[readiness check on page 18](assembly-and-test.md#18--confirm-readiness-for-a-monitor-test) for the complete fixture.
-Keep the Omnixie and DAS disconnected through page 14.
+[readiness check on page 21](assembly-and-test.md#21--confirm-readiness-for-a-monitor-test) for the complete fixture.
+Keep the Omnixie and DAS disconnected through page 15.
 
 - Pages 7–8 check both cutoff paths at 5 V. A forced flag checks the
   shutdown path only.
 - Page 9 checks overload shutdown and recovery before fitting the Pico.
+- Pages 10–12 install Bench Test on a new Pico, set up Wi-Fi and let you
+  practice Run, STOP and Repeat before soldering. Assign the station on page 21.
 - Page 14 checks each harness wire using TP1 through 1 kΩ to J7.1.
   With one relay closed, the 15 kΩ ballast and 10 kΩ test load form
   a divider. Allowing for the 64.6 kΩ shunt at J7 gives about 1.9 V
   across the test load at 5 V input.
-- Pages 15–16 use one rated battery DVM for the booster and dummy loads.
+- Page 15 checks relay LED current and the J8 supply under load.
+- [Page 16](assembly-and-test.md#16--where-high-voltage-appears) shows the high-voltage areas on both faces and beyond the board.
+- Pages 17–18 use one rated battery DVM for the booster and dummy loads.
   Check steady DC readings and discharge with the DAS disconnected.
   A displayed J7 voltage above 130 V stops the test. This does not bound
   transient peaks or measure inrush. Reserve specialized high-voltage
   instruments for troubleshooting.
-- Page 17 connects the bench DAS. Use the [channel map](assembly-and-test.md#channel-map)
-  on page 12 to trace each wire and compare the twelve physical inputs
-  with the monitor's assigned signals. Verify healthy standby after
+- Page 19 connects the bench DAS. Trace each wire using the pad table
+  on that page. Page 20 compares the twelve inputs with the monitor’s
+  assigned signals. Verify healthy standby after
   installing the supervised K.9 build.
 
 Stop at the first unexpected reading. Check the test connections and
@@ -342,6 +363,17 @@ python3 build_color.py ../../build/bare.png
 The [color sheet script](build_color.py) uses the outline and the four
 mounting holes to calibrate each view. Print at 100% and measure the
 100 mm scale before using the sheets to check a part's fit.
+
+The [high-voltage illustration](high-voltage.svg) uses the K.9 component
+view with USB on the left. Its stripes begin 63 mm below the top edge.
+After layout changes, check the relay row, pad positions and the copper
+on both layers against the nets in `energized()` in [the clearance
+check](check_clearance.py). Include the harness ends and the separate
+booster. Export the drawing again after edits with Inkscape.
+
+```sh
+inkscape high-voltage.svg --export-width=3192 --export-background=white --export-background-opacity=1 --export-filename=output/high-voltage.png
+```
 
 For the complete guide, run `python3 build_procedure.py` with PyMuPDF, ReportLab
 (tested with 5.1.0) and the Ubuntu and Ubuntu Mono TrueType fonts under

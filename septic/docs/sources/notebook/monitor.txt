@@ -6,7 +6,7 @@ Before a trip, text **Lift Station** for a report from Lakeside. The monitor can
 
 [[CONTACT_LAKESIDE]]
 
-Save the number as **Sun Chelan Shores Lift Station**. Text `SUBSCRIBE Pat` using your name to receive warnings and a brief current-condition summary. Weekly updates start ON and arrive Wednesday at 10 AM, Pacific time. Send `UPDATES OFF` to skip the brief weekly check-in but keep warnings. Send `UPDATES ON` to resume updates.
+Save the number as **Sun Chelan Shores Lift Station**. Text `SUBSCRIBE Pat` using your name to receive warnings and a brief current-condition summary. Weekly updates start ON and are scheduled for Wednesday at 10 AM, Pacific time. Send `UPDATES OFF` to skip the brief weekly check-in but keep warnings. Send `UPDATES ON` to resume updates.
 
 | Start with these three texts | What happens |
 | --- | --- |
@@ -82,7 +82,9 @@ Wait for a text confirming that the shutoff signal has ended and the pump may be
 
 ## If the Monitor Is Having Trouble
 
-A loss of power or cellular service can interrupt warnings. If one monitor lacks a current report from the other, text `STATUS` directly to the missing station. The message includes its number when available. Follow earlier water-use advice and arrange a check if the interruption continues.
+**Missed a Weekly Update?** If you normally receive it, text `STATUS` to each installed station. Ask another household whether they received the update. Check your weekly subscription with `LIST`.
+
+A power or cellular outage can silence both stations. If a report says the other monitor did not reply, text that station directly. Its number appears when available. If you still cannot get current reports, arrange an on-site check. Follow earlier water-use advice until you receive an all-clear.
 
 <!-- pagebreak -->
 

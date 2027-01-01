@@ -11,7 +11,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from fixture.targets.pico import runtime
+# Load these before setUp patches sys.modules so main.py and the tests share each module.
+from fixture.setup import portal
+from fixture.targets.pico import bench, runtime
 from tests.test_planner import row
 from tests.test_targets import Clock, Pin
 from tools import build_appliance, build_pico, check_history, install_pico
@@ -293,14 +295,46 @@ class K9Tests(unittest.TestCase):
 
         with patch.object(install_pico.subprocess, "run", interrupt), patch.object(time, "sleep"):
             with self.assertRaisesRegex(OSError, "USB lost"):
-                install_pico.install("test", False, package)
+                install_pico.install("test", False, package, station="lakeside")
             self.assertFalse(Path("main.py").exists())
             self.assertEqual(Path("main.previous").read_bytes(), self.enabled["main.py"])
 
+    def test_fresh_bench(self) -> None:
+        """Boot with no settings, then reuse only Wi-Fi until a station is selected."""
+        self.stage(build_appliance.bundle({"UTC"}, bench=True))
+
+        def setup(role, k9):
+            """All twelve pins must already be low before the setup radio opens."""
+            self.assertIsNone(role)
+            self.assertFalse(k9)
+            self.assertEqual(len(self.pins), 12)
+            self.assertEqual(self.word(), 0)
+            Path("wifi.json").write_text('{"ssid":"lab"}')
+
+        with (
+            patch.object(portal, "run", side_effect=setup) as radio,
+            patch.object(bench, "_serve") as serve,
+            patch.object(runtime, "main") as station,
+        ):
+            runpy.run_path("main.py")
+            serve.assert_not_called()
+            self.pins.clear()
+            runpy.run_path("main.py")
+            radio.assert_called_once()
+            serve.assert_called_once()
+            self.assertEqual(serve.call_args.args[1].name, "fixture-build")
+            station.assert_not_called()
+        self.assertEqual(self.word(), 0)
+        self.assertFalse(Path("role.json").exists())
+        with patch.object(
+            install_pico.subprocess, "run", side_effect=lambda cmd, **kw: exec(cmd[4], {})
+        ):
+            with self.assertRaisesRegex(ValueError, "Choose --station"):
+                install_pico.stop_for_transfer("test", False)
+        self.assertTrue(Path("main.py").exists())
+
     def test_bench_boot(self):
         """Boot the installed file twice without station startup or an automatic command."""
-        from fixture.targets.pico import bench
-
         files = build_appliance.bundle({"UTC"}, bench=True)
         self.stage(files)
         Path("wifi.json").write_text('{"ssid":"lab"}')
@@ -310,14 +344,16 @@ class K9Tests(unittest.TestCase):
         def check(app, board):
             """A manual IN11 command must clear even on an interrupted server."""
             sessions.append(app.boot_id)
-            self.assertEqual(board.name, "fixture-0042")
+            self.assertEqual(board.name, "fixture-build")
+            self.network.hostname.assert_called_with("fixture-build")
             self.assertEqual(self.word(), 0)
             self.assertEqual(app.control(dict(app.snapshot(), action="solo", channel=11)), 200)
             self.assertEqual(self.word(), 2048)
             raise KeyboardInterrupt
 
         with patch.object(bench, "_serve", check), patch.object(runtime, "main") as station:
-            for _ in range(2):
+            for uid in (b"\x00\x01", b"\x27\x3a"):
+                self.machine.unique_id.return_value = uid
                 self.pins.clear()
                 with self.assertRaises(KeyboardInterrupt):
                     runpy.run_path("main.py")

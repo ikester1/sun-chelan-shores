@@ -31,7 +31,8 @@ class Entropy:
     def urandom(self, n):
         return bytes(random.getrandbits(8) for i in range(n))
 portal.os=Entropy()
-p=portal.Portal(current(),['Lab & Test','<script>'],False)
+role = None if BENCH else current()
+p=portal.Portal(role,['Lab & Test','<script>'],False)
 s=portal.SetupServer('127.0.0.1',PORT,('127.0.0.1:PORT',))
 def service():
     s.service(p)
@@ -49,13 +50,13 @@ while True:
 
 
 @contextmanager
-def setup(root: Path):
+def setup(root: Path, *, bench: bool = False):
     """Exercise actual setup request handling without touching a network interface."""
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
     url = f"http://127.0.0.1:{port}/"
-    (root / "trial.py").write_text(TRIAL.replace("PORT", str(port)))
+    (root / "trial.py").write_text(TRIAL.replace("PORT", str(port)).replace("BENCH", str(bench)))
     with subprocess.Popen([*interpreter(), "-X", "heapsize=360K", "trial.py"], cwd=root) as proc:
         try:
             for _ in range(50):
@@ -202,6 +203,20 @@ def check_plan_refresh(page, url: str, rows: list) -> None:
         page.remove_listener("response", record)
 
 
+def check_bench_setup(page, root: Path) -> None:
+    """Exercise a new Pico's Wi-Fi form from the actual Bench Test package."""
+    with setup(root, bench=True) as url:
+        page.goto(url)
+        expect(page.locator("h1")).to_have_text("Bench Test Wi-Fi setup")
+        expect(page.locator("button")).to_have_count(1)
+        page.select_option("select", label="Lab & Test")
+        page.get_by_label("Wi-Fi Password", exact=True).fill("fake & + trial%#='!")
+        page.get_by_text("Connect and restart", exact=True).tap()
+        expect(page.locator("body")).to_contain_text("http://fixture-build.local/", timeout=8000)
+        assert not (root / "role.json").exists()
+        page.goto("about:blank")
+
+
 def check(page, root: Path) -> None:
     """Start a real plan, switch twice and verify neither history nor the plan reappears."""
     (root / "role.json").write_text('"lakeside"')
@@ -291,10 +306,15 @@ if __name__ == "__main__":
     with TemporaryDirectory() as tmp, sync_playwright() as pw:
         root = Path(tmp)
         package = root / "test.zip"
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width": 820, "height": 1024}, has_touch=True)
+        save(bundle(bench=True), package)
+        with ZipFile(package) as archive:
+            archive.extractall(root)
+        check_bench_setup(page, root)
         save(bundle({"UTC", "America/Los_Angeles"}), package)
         with ZipFile(package) as archive:
             archive.extractall(root)
-        browser = pw.chromium.launch()
-        check(browser.new_page(viewport={"width": 820, "height": 1024}, has_touch=True), root)
+        check(page, root)
         browser.close()
-        print("Both role changes, fresh starts and setup forms passed.")
+        print("Bench Test Wi-Fi, both role changes, fresh starts and setup forms passed.")

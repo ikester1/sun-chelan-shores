@@ -2,48 +2,58 @@
 
 ## 1  Fixture assembly and test
 
-**If a reading is wrong or unclear, stop and switch off.** Follow the isolation steps below. For troubleshooting, give the page, test point or channel, and what you saw.
+You’ll build a fixture that imitates septic station signals. The Pico switches relays, and the monitor reads them through the DAS input module. You’ll test the fixture in stages before starting the monitor.
 
-> **J1 can start the booster automatically.** Keep the booster and DAS physically disconnected through page 14. Use only on an isolated bench. Keep station wiring disconnected.
+**Use a phone, tablet or computer with Wi-Fi and a current browser.** The iPad and Safari are examples.
 
-### Where to start
+**If a reading is wrong or unclear, stop.** Switch off as described below. Note the test point and reading.
 
-| Pages | Work | Before continuing |
-| ----- | ------------- | ---------------- |
-| 2–3 | Check parts and tools. | Set out the resistors on page 3. |
-| 4–6 | Assemble and check 5 V. | Check empty pads before fitting ICs. |
-| 7–8 | Check both shutdown paths. | Leave the 220 Ω load on J5. |
-| 9 | Check overload shutdown and recovery. | Use the DVM before fitting the Pico. |
-| 10–14 | Install Bench Test, fit the Pico and test each relay. | Test IN0 through IN11. |
-| 15–16 | Set the booster. Test the outputs. | Qualified personnel only. |
-| 17–18 | Check the DAS and monitor. | Verify standby before starting the monitor. |
+> **Through page 15** • The board tests use only 5 V. Leave the booster and DAS physically disconnected. Use an isolated bench. Keep station wiring disconnected.
 
-Read pages 1–6 before soldering. The channel map is on page 12. The full-size board drawings are on pages 19–20.
+### Find your place
+
+Start with the first unfinished row. Read pages 1–6 before soldering. Mark each row as you finish it.
+
+| Pages | Where you start | What to finish |
+| ----- | ----------------- | --------------------------- |
+| 2–3 | Parts on the desk | [  ] Sort board parts, tools and test loads. |
+| 4–6 | Bare board | [  ] Fit the first parts and verify 5 V. |
+| 7–9 | Pico still separate | [  ] Check shutdown, overload and recovery. |
+| 10–12 | Desk • Loose Pico | [  ] Install Bench Test, try the controls and unplug USB. |
+| 13 | Bench • Ready to solder | [  ] Fit the Pico, wire the harness and test power. |
+| 14–15 | Board and harness fitted | [  ] Test each wire and relay at 5 V. Remove test leads. |
+| 16–18 | Relay checks passed | [  ] Set the booster and test the outputs on dummy loads. |
+| 19–20 | Bench DAS | [  ] Check input bits and the offline reader. |
+| 21 | All physical checks passed | [  ] Install the chosen station and verify standby. |
+
+**From page 16 • Qualified personnel only.** Power at J1 can start the booster even with the Pico off. Prevent accidental contact with a barrier. Keep protective earth intact.
 
 ### Before moving any wire, clip or trimmer
 
-1. **Switch off J1 first** from outside the guard. Unplug J1, J8, USB, DAS power and any other source. Prevent reconnection. Leave internal clips and discharge paths intact.
-2. **After high voltage**, keep guards closed. Wait at least one minute. Use touch-safe test points to check J7, the booster output, supply rails and every conductor you will handle.
-3. **Verify zero before access.** Prove the meter on a known source before and after checking. Recheck for returning voltage. A detached booster can retain charge. Keep it covered and have a qualified person discharge it. Never bridge its terminals.
+1. **Switch off J1 first.** Unplug J1 and J8 at the outlet, then USB, DAS power and other sources. Prevent reconnection. Leave wiring, clips and discharge paths intact.
+2. **After booster use**, stay outside the test barrier. Wait at least one minute. Check J7, booster output, supplies and all points you will handle through touch-safe test connections.
+3. **Verify zero before access.** Prove the meter on a known source before and after checking. Recheck for returning voltage. Once installed, leave the booster wired so it can discharge. Never bridge its terminals.
 
 ### At the bench
 
 Use eye protection, an insulating surface and a reachable disconnect. Cut power for heat, odor, smoke, unexpected cycling, fuse failure or unexpected readings.
 
-**Pages 15–17**   For high voltage use one rated battery DVM outside the guards. Use DC volts and the V and COM jacks. Keep protective earth intact.
-
 See [isolation](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333), [meter ratings](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.334) and [voltage verification](https://www.fluke.com/en-us/learn/blog/electrical/absence-of-voltage-testing).
 
 ## 2  Parts for the first fixture
 
-Check the [parts list](BOM.csv). Print one-sided at 100% on Letter paper. Verify the 100 mm scales on pages 19–20.
+One board takes 67 parts. The DigiKey order supplies 60 of them. The table below lists the seven you’ll supply from stock. At this stage you’re sorting parts. Soldering starts after the bare board inspection.
+
+### If you’re printing this guide
+
+Use Letter paper at 100% and flip on the long edge for double-sided printing. The last two pages show the bare and assembled boards at actual size. Before using either drawing to check fit, measure its printed scale. It should be 100 mm long.
 
 ### Parts for one board
 
-- **Board** • Check slots, antenna opening and mounting holes against page 19.
-- **DigiKey** • Check the [order list](DigiKey-order-candidate.csv). It covers 60 fitted parts, the J1 adapter and one spare capacitor.
-- **C11** · Set out the 1 µF part for assembly. Bag the 2.2 µF spare separately.
-- **Omnixie** · Locate the NCH6300HV booster and its terminals. Keep it separate through page 14.
+- **Board** • Look for twelve slots, the antenna opening and four mounting holes.
+- **DigiKey** • Match the [order](DigiKey-order-candidate.csv) to the [board parts list](BOM.csv). Set aside the J1 adapter and spare capacitor. Keep the loose test resistors separate.
+- **C11** • Use the 1 µF part for assembly. Bag the 2.2 µF spare separately.
+- **Omnixie** • Set aside the NCH6300HV booster and its terminals for the high-voltage tests.
 
 ### Supply these seven board parts from stock
 
@@ -58,48 +68,58 @@ Check the [parts list](BOM.csv). Print one-sided at 100% on Letter paper. Verify
 
 ### Wiring and enclosure
 
-- One Micro USB **data** cable for the Pico. One separate isolated 5 V DC charger rated at least 1 A with a suitable lead for J8. The J1 adapter serves the booster.
+- **J8 power** • Use a spare phone charger with a rectangular USB-A socket and an isolated, regulated **5 V DC output rated at least 1 A**. It powers the Pico and relay LEDs. Use the separate J1 adapter for the booster.
+- **Two cables** • Choose a short spare USB-A cable rated for at least 1 A. The other plug can be any type. On page 13 you’ll cut it off and solder the power wires to J8. Keep a USB-A to Micro USB **data** cable intact for the Pico.
 - Insulated 22 AWG stranded wire rated at least 300 V for the booster leads and DAS harness. Allow for two booster pairs, the SHDN link, twelve labeled inputs and one common. Include sleeving, terminations, strain relief and insulated protection for unused connections.
-- Vented insulating enclosure, barriers and terminal guards. Allow for a 150 × 110 mm board, four compact nylon M3 mounting sets, separate insulated booster supports, wire clearance, airflow, antenna space and USB access. Dry-fit before choosing final dimensions.
+- **For powered booster tests** • A ventilated insulating test enclosure can surround the whole assembly. Allow for the 150 × 110 mm board, four nylon M3 mounting sets, separate insulated booster supports, wiring, airflow, antenna space and USB access. Dry-fit before choosing final dimensions.
 
 ## 3  What to bring to the bench
+
+Gather a battery-powered digital voltmeter (DVM) and temporary loads for the 5 V checks. Leave the booster disconnected.
 
 ### For assembly and low-voltage checks
 
 - Soldering and ESD tools, magnifier, cutters, wire stripper, insulated jumpers and secure clips.
-- Battery DVM with DC volts, millivolts, resistance and diode ranges. Use ≥10 MΩ input resistance for DC volts. Disconnect charging and data cables.
-- Computer and Micro USB data cable for installation. iPad on the same private Wi-Fi for testing.
+- A DVM with DC volts (≥10 MΩ input), millivolts, resistance and diode ranges. Leave the meter’s charging and data cables unplugged.
+- Computer, intact USB-A to Micro USB data cable, Wi-Fi and a browser.
+- **J8** • Isolated USB-A charger (5 V DC, ≥1 A), spare USB-A cable to cut, heat-shrink and cable restraint.
 
 ### Loose resistors from your assortment
 
-Measure each loose resistor before use. Use ¼ W or larger. Keep fitted board parts in place.
+Measure each resistor before use. Use parts rated at least ¼ W.
 
 | Value | Expected range | Where to use it |
 | ----- | ------- | ------------------ |
-| 220 Ω | 209–231 Ω | J5 load on pages 6–9 and 15 |
+| 220 Ω | 209–231 Ω | J5 load on pages 6–9 and 17 |
 | 3 × 10 Ω, 1% | About 10 Ω each | Temporary 3.33 Ω load on pages 8–9 |
 | 1 kΩ | 950–1,050 Ω | 5 V feed on pages 7 and 14 |
-| 4.7 kΩ | 4.6–4.8 kΩ | Voltage cutoff on pages 7 and 15 |
-| 10 kΩ | 9.5–10.5 kΩ | Below-trip check on page 7, then one harness wire at a time on page 14 |
+| 4.7 kΩ | 4.6–4.8 kΩ | Voltage cutoff on pages 7 and 17 |
+| 10 kΩ | 9.5–10.5 kΩ | Below-trip check on page 7 and harness test on page 14 |
 
-- **Page 9** • Set out a nonflammable insulating surface, a protective shield and eye protection. Keep the power switch within reach.
+- **Page 9** • The three overload resistors can burn if the cutoff fails. Put them on a nonflammable insulating surface behind a bench shield. Wear eye protection. Keep the switch in reach.
 
-### Before connecting the booster
+### Equipment for later high-voltage tests • Qualified personnel only
 
-- **Pages 15–17** • A qualified person verifies the DVM, clips, leads and guarded test access for [230 V DC](https://docs.omnixie.com/assets/products/nch6300hv/nch6300hv_datasheet_en_v1.0-final.pdf#page=2), common mode, environment and transients. Provide a known voltage source for meter checks.
-- **Page 16** • Arrange a guarded twelve-channel 150 kΩ load bank. See page 16 for ratings. Keep the loose test resistors away from high voltage.
-- **Page 17** • Bench [ICP DAS M-7058D-16-G CR](https://www.icpdas.com/en/product/M-7058D-16-G), separate 10–30 V DC supply, RS-485 cable, router access and monitor.
+The booster can produce [230 V DC](https://docs.omnixie.com/assets/products/nch6300hv/nch6300hv_datasheet_en_v1.0-final.pdf#page=2). You’ll need the following equipment before connecting it.
 
-> **Stop before connecting the booster** until the protection tests pass and the guarded equipment is ready.
+- A [physical barrier](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.303) to prevent contact with the boards, harness ends and loads or DAS terminals. The printed case is for fit checks only.
+- A reachable power switch and touch-safe test connections, such as shrouded test sockets, for checking voltage from outside the barrier.
+- Check the DVM, clips, leads and test connections for 230 V DC, common mode, environment and transients. Use V and COM. Bring a known source to prove the meter.
+- **Page 18** • Bring twelve separate 150 kΩ loads rated 1 W and ≥350 V DC for the load bank. Keep the loose 5 V test resistors away from high voltage.
+- **DAS checks** • Bring the bench [ICP DAS M-7058D-16-G CR](https://www.icpdas.com/en/product/M-7058D-16-G), its 10–30 V DC supply, an RS-485 cable and a Modbus reader that displays individual input bits. You’ll also need access to the router with the monitor software installed.
+
+> **Stop before connecting the booster** until the protection tests pass and the test area is ready.
 
 ## 4  Inspect and fit the passive parts
 
-**Unpowered • Component side up • Pico separate**   Keep J8 and J1 at the top. Square wire pads mark pin 1. J5.1 means J5 pin 1. Compare with the drawings on pages 19–20, [schematic](output/pdf/das-fixture.pdf) and [BOM](BOM.csv).
+**Unpowered • Component side up • Pico separate**   The resistors and fuse go on first so you can measure the empty IC and relay pads. The picture shows the finished board for orientation. Only the parts in the table go on at this stage.
+
+Orient the board with J8 and J1 at the top. The square pad marks pin 1. J5.1 means J5 pin 1. The [schematic](output/pdf/das-fixture.pdf) and [BOM](BOM.csv) identify the parts.
 
 ![KiCad component view of Rev K.9 with the USB port on the left](output/das-fixture-top.png)
 
-1. Check 150 × 110 mm outline, four holes, antenna opening and twelve slots. Reject damaged plating, debris, missing slots or shorts. Check USB clearance and dry-fit nylon supports. Remove hardware.
-2. **Leave R51 and R52 out until page 5.** Meter each group. Fit low parts first. Center, solder and trim. Keep slots clear. Inspect both sides.
+1. Check the 150 × 110 mm outline, four holes, antenna opening and twelve slots. Stop for damaged plating, debris, missing slots or shorts. Check USB clearance. Try the nylon supports, then remove them.
+2. **Leave R51 and R52 out for the first resistance check.** Measure each group. Fit the shortest parts first. Center each part, solder it and trim the leads. Keep the slots clear.
 
 | Fit now | Values and checks |
 | --------- | --------------------- |
@@ -109,21 +129,21 @@ Measure each loose resistor before use. Use ¼ W or larger. Keep fitted board pa
 | R59–R70, R71–R82 | Twelve 390 Ω, then twelve 15 kΩ, 2 W. Leave air around the larger bodies. |
 | F1 | 1 A fast axial fuse. Check continuity. Never bridge or upsize it. |
 
-> **Pause before page 5.** Inspect both sides for misplaced parts and poor solder joints. Set aside 1 µF for C11. Bag the 2.2 µF spare separately.
+> **Before continuing**, inspect both sides for misplaced parts, solder bridges and poor joints.
 
 ## 5  Check the power paths before the ICs
 
-**Unpowered • No module, DAS or cables**   Short the meter leads together and check the resistance. Expect the same reading across a copper connection. Allow for component tolerance and meter error. Resolve borderline readings before proceeding.
+**Unpowered • No module, DAS or cables**   With the ICs and relays still out, you can check for solder bridges and wrong connections directly at their pads. Set the meter to ohms. Touch the probes together to see what a good copper connection reads. Allow for part tolerance and meter error. Resolve borderline readings before proceeding.
 
-### Check individual paths before installing the ICs
+### Check resistance and continuity at the empty pads
 
 1. With R51 and R52 still out, measure **J7.1 to TP5** through R29 and R30. Expect 198–202 kΩ. Check TP5 to TP2 through R31 for 1.802–1.838 kΩ.
 2. Measure R51 and R52 separately for 47.5 kΩ each, 1%, 0.6 W. Fit both. J7.1 to J7.2 should now read about **64.6 kΩ** (64.0–65.2 kΩ rounded). The 95 kΩ discharge chain now parallels the 201.82 kΩ divider.
-3. Before fitting U11 measure pads 4 to 3 for **243 Ω** (240.57–245.43 Ω). Confirm U11 pads 5 and 7 both reach TP1, pads 6 and 8 both reach TP3 and pad 1 reaches TP7. Check U8 pads 1 and 7 to TP7, 2 to TP5, 3 and 6 to TP4.
-4. TP2 must reach J1.2, J5.2, J7.2, J4.1 and J6.2. J8.2 must reach U2.3. Check for open circuit from each J8 pad to each J1 pad, TP2 and J7.1. Verify no supply short. A meter finds gross bridges only. Inspect the insulation and slots separately.
-5. From J7.1 to each empty relay pad 4 (lower right) check **14.25–15.75 kΩ**. Pad 3 (lower left) must reach only the pad shown for that relay on page 12. This catches a bypassed ballast or swapped channel before fitting a relay.
+3. On U11, measure between pads 4 and 3. Expect **243 Ω** (240.57–245.43 Ω). Check continuity from pads 5 and 7 to TP1, pads 6 and 8 to TP3, and pad 1 to TP7. On U8, check pads 1 and 7 to TP7, pad 2 to TP5, and pads 3 and 6 to TP4.
+4. TP2 must reach J1.2, J5.2, J7.2, J4.1 and J6.2. J8.2 must reach U2.3. Check for open circuit from each J8 pad to each J1 pad, TP2 and J7.1. Verify no supply short. Inspect the insulation and slots as well.
+5. From J7.1 to pad 4 (lower right) of each relay, expect **14.25–15.75 kΩ**. Each pad 3 (lower left) should connect to just one harness pad. In order from K1 to K12, these are J4.2, J4.3, J4.4, J3.1, J3.2, J3.3, J3.4, J2.1, J2.2, J2.3, J2.4 and J6.1.
 
-### Fit the capacitors, diode, reference and input protection
+### After the readings pass, fit these parts • Test Q5 before soldering it
 
 | Location | With J1 at the top and the components facing you |
 | ------ | ------------------------ |
@@ -135,30 +155,30 @@ Measure each loose resistor before use. Use ¼ W or larger. Keep fitted board pa
 | U10 | TI LM385BZ-1.2/NOPB. Form leads to 2.54 mm. **Flat toward J1**, curve toward J7. Left to right, RET, REF, unused. |
 | Q5 | SUP70101EL-GE3. Tab toward top edge. Left to right, gate to RET, drain and tab to F1, source to TP1. Leave lead shoulders above holes. |
 
-1. Before soldering Q5, use ESD precautions and hold its gate at source with a temporary link on the loose part. In diode mode expect conduction with red on drain and black on source, open reversed. Remove the temporary link before fitting Q5. Check all three paths above and insulate the live tab from hardware. Never test by reversing J1.
+**Q5 test** • Use ESD precautions. Temporarily link gate to source on the loose part. In diode mode, expect conduction with red on drain and black on source, then an open circuit with the probes reversed. Remove the link, fit Q5, check its three connections and insulate the tab from hardware. Never reverse J1.
 
 > **Leave U8 and U11 out for the first reference test.** Verify [U10 pin numbering](https://www.ti.com/lit/ds/symlink/lm385-1.2-n.pdf#page=1) and [Q5 connections](https://www.vishay.com/docs/77632/sup70101el.pdf) before applying power.
 
 ## 6  Establish the 5 V baseline
 
-**J1 only • No Omnixie or DAS**   Leave J8, USB and J7 disconnected. Follow page 1 before moving clips. Set the DVM to **DC volts**. For TP6, confirm the DVM manual specifies at least **10 MΩ input resistance** on this range.
+**J1 only • Booster and DAS absent • J8 and USB unplugged**   U11 switches J1 power to J5. You’ll check the supply and reference first, then test U11 with a light load. Use DC volts (≥10 MΩ input for TP6). Unplug J1 and verify zero before moving clips.
 
-### A   First two board readings • Leave U8 and U11 out
+### A   Check the supply and reference with U8 and U11 still out
 
-1. Use the floating Phihong 5 V, 2 A adapter. Check the loose cable with insulated clips for 4.75–5.25 V. Mark polarity. Unplug and verify zero. Never rely on wire colors. No adjustable supply at J1 or J8. Q5 cannot stop excess voltage.
-2. Solder J1.1 (+) and J1.2 (RET). Restrain cable. Check J1.1 via F1 to Q5 drain and look for bridges.
-3. Clip **black to TP2** and **red to TP4**. Plug in J1. Expect about 1.235 V. The [B-grade reference](https://www.ti.com/lit/ds/symlink/lm385-1.2-n.pdf#page=3) specifies 1.223–1.247 V near 25 °C. Unplug J1 and verify zero.
-4. Move red to **TP1**. Plug in J1. Expect 4.75–5.25 V. Unplug J1 and verify zero. Stop if either reading is suspect. For TP4, check U10, its pin order and R37.
+1. Clip the meter to the loose leads of the floating Phihong 5 V, 2 A adapter. Power it, check for 4.75–5.25 V and mark polarity. Unplug and verify zero. Use fixed supplies. Q5 cannot limit excess voltage.
+2. Solder the positive lead to J1.1 and the return to J1.2. Restrain the cable. Check continuity from J1.1 through F1 to the Q5 drain. Inspect for solder bridges.
+3. On DC volts, clip **black to TP2** and **red to TP4**. Plug in J1. Expect **1.235 V** ([1.223–1.247 V near 25 °C](https://www.ti.com/lit/ds/symlink/lm385-1.2-n.pdf#page=3)). Unplug J1 and verify zero.
+4. Move red to **TP1**. Plug in J1. Expect 4.75–5.25 V. Unplug J1 and verify zero. Stop on either failure. For a bad TP4 reading, check U10 orientation and R37.
 
 ### B   With power off, fit both ICs and the test load
 
-1. Check the U11 marking for **MIC2545A-1YN**. Do not use the -2 version.
-2. Fit U8 LM393P and U11. Notches left, pin 1 lower left. Inspect 16 joints and C2–R49–U11 gap.
-3. Fit **220 Ω, ¼ W or larger** across J5.1 and J5.2. Leave it in place until page 9, section B.
+1. Verify that U11 is marked **MIC2545A-1YN**. The **-1** identifies the required enable polarity.
+2. Fit U8 (LM393P) and U11, notches left, pin 1 lower left. Check all 16 joints and the C2–R49–U11 gaps.
+3. Connect **220 Ω, ¼ W or larger** across J5.1 and J5.2. Leave it there until the overload test.
 
 ### C   Six new readings • Both ICs and the 220 Ω resistor installed
 
-**Black (COM) stays on TP2.** Repeat for each row.
+Clip **black (COM) to TP2**. Use this sequence for each row.
 
 1. With J1 unplugged and zero verified, clip red (V) to the point in the first column.
 2. **Plug in J1. Wait at least 2 seconds.** Compare the steady reading with the table.
@@ -173,22 +193,22 @@ Measure each loose resistor before use. Use ¼ W or larger. Keep fitted board pa
 | TP6 • TIMER | Rises toward the TP1 voltage after startup |
 | TP7 • EN | Near TP1. ON ≥2.4 V, OFF ≤0.8 V. |
 
-> **Stop if any reading fails.** If VIN stays low, pulses or sags, check P5, REF, U11 type and orientation, R50 and EN. This checks light-load startup.
+> **Stop if any reading fails.** If VIN stays low, pulses or sags, check P5, REF, U11 type and orientation, R50 and EN.
 
 ## 7  Check the voltage cutoff at 5 V
 
-**5 V adapter at J1 • Booster and DAS physically absent**   Keep 220 Ω across J5. Leave J8 and USB unplugged. Black DVM lead on TP2. Use the V jack for red.
+**J1 only • Booster and DAS absent • J8 and USB unplugged**   The divider turns the booster voltage into a much smaller signal at TP5. You’ll check the divider at 5 V, then simulate an overvoltage at TP5. U11 should cut power to J5 and restore it when the signal falls.
 
-### For each reading
+Leave the 220 Ω load on J5. With J1 unplugged and zero verified, clip black to TP2. Use the V jack for red.
 
-1. Unplug J1 and verify zero before fitting a resistor, moving red or changing ranges.
-2. Fit the connection shown. Clip red to one test point. Power J1, wait 2 seconds and compare the steady reading with the expected value.
-3. Unplug J1 and verify zero. Repeat for the next point.
+### Power sequence for the measurements below
+
+Each reading takes one power cycle. With J1 unplugged and zero verified, fit the resistor for that test, set the range and clip red to the point you’ll measure. Plug in J1, wait 2 seconds and read the meter. **Unplug J1 and verify zero after each reading**, before changing a resistor, clip or range.
 
 ### A   Check the divider
 
 1. Connect **TP1 through 1 kΩ to J7.1**. Use insulated leads. J7.2 already connects to TP2.
-2. Read J7.1 in DC volts, then TP5 in DC millivolts on a second run.
+2. Clip red to J7.1 and take the first reading in DC volts. For the second run move red to TP5 and use DC millivolts. Keep the 1 kΩ resistor in place for both readings.
 
 | Red clip | Expected |
 | ------ | -------------------- |
@@ -199,37 +219,41 @@ Divide TP5 in mV by J7.1 in V. Expect 8.84–9.20 mV/V. If outside this range, s
 
 3. **Remove the entire 1 kΩ feed.** Leave J7 empty.
 
-### B   Make the cutoff switch
+### B   Simulate a high voltage and check recovery
 
-Connect one resistor at a time between **TP1 and TP5**. Keep R31 fitted. Use DC volts. Check TP5, TP7 and TP3 on separate runs.
+Return to DC volts and leave R31 in place. Work down the table. Connect the indicated resistor between **TP1 and TP5**, then measure TP5, TP7 and TP3 on separate power cycles. For the last row remove the test resistor and repeat the three measurements.
 
 | TP1 to TP5 | TP5 sense | TP7 enable | TP3 output |
 | --------- | ------- | ------- | --------- |
 | 10 kΩ | About 0.77 V | ≥2.4 V | Within 0.10 V of TP1 |
 | 4.7 kΩ | About 1.39 V | ≤0.8 V | Below 0.10 V |
-| Remove resistor | Near zero | ≥2.4 V | Within 0.10 V of TP1 |
+| Remove the 4.7 kΩ | Near zero | ≥2.4 V | Within 0.10 V of TP1 |
 
-1. Check that TP5 is below the 1.235 V reference with 10 kΩ and above it with 4.7 kΩ. Remove all temporary leads except the J5 load.
+The 10 kΩ resistor should hold TP5 below the 1.235 V reference. The 4.7 kΩ resistor should push it above. With J1 unplugged and zero verified, remove the test leads. Keep the J5 load fitted.
 
 > **Stop if TP3 fails to turn off or recover.** Never raise the booster voltage to test the cutoff.
 
 ## 8  Check the fault shutdown at 5 V
 
-**J1 only • Booster and DAS physically absent**   Keep 220 Ω across J5. Leave J7, J8 and USB unplugged.
+**J1 only • Booster and DAS physically absent**   U11 signals a fault by pulling its flag low. A jumper imitates that signal so you can check that the timer and switch shut off the feed to J5. Removing the jumper lets you check recovery. Page 9 tests whether a real overload triggers shutdown.
+
+Keep 220 Ω across J5. Leave J7, J8 and USB unplugged.
 
 ### A   Identify the fault signal
 
 1. Unplug J1 and verify zero. Face the component side with J1 at the top.
 2. Locate R10. Verify continuity from its **right lead** to U11 pin 2 (FLAG_N) and from its left lead to TP6. Check for about 620 Ω across R10.
-3. Return the meter to DC volts. Keep black on TP2.
+3. Set the meter to DC volts. Clip black to TP2.
 
 ### B   Check shutdown and recovery
 
 Unplug J1 and verify zero before each clip or jumper change. Wait 2 seconds after each power-up.
 
+> **Ground only FLAG_N at R10.** Never ground TP6 or drive FLAG_N high.
+
 1. **Normal** • Leave the jumper out. Clip red to TP3. Apply J1. Expect about 5 V. Unplug J1 and verify zero.
-2. **Fault** • Connect **R10 right to TP2**. With red on TP3, reapply J1. Expect less than 0.10 V. Unplug J1 and verify zero. Keep the jumper fitted and repeat for TP6 and TP7.
-3. **Recovery** • Unplug J1, verify zero and remove the jumper. Repeat the readings for TP3, TP6 and TP7 with a fresh start each time.
+2. **Fault** • Jumper the **right lead of R10 to TP2**. With red on TP3, reapply J1. Expect less than 0.10 V. Unplug J1 and verify zero. Keep the jumper in place. Measure TP6 and TP7 on separate runs.
+3. **Recovery** • With J1 unplugged and zero verified, remove the jumper. Measure TP3, TP6 and TP7 again on separate runs.
 
 | Red clip | Fault jumper fitted | After jumper removal |
 | ------- | ------------- | ----------------- |
@@ -239,31 +263,32 @@ Unplug J1 and verify zero before each clip or jumper change. Wait 2 seconds afte
 
 4. Unplug J1 and verify zero. Remove the meter clips. Keep 220 Ω across J5.
 
-> **Ground only FLAG_N at R10.** Never ground TP6 or drive FLAG_N high. Page 9 checks a real overload.
+### C   Prepare the overload resistor for the next test
 
-### C   Make the brief overload for page 9
+1. On the bench, connect **three 10 Ω, ¼ W resistors in parallel**. Solder all left ends to one short 22 AWG lead and all right ends to another. Leave air between the bodies.
+2. Measure across the leads and subtract the meter lead resistance. Expect **3.33 Ω**. Set the assembly aside.
 
-Connect **three 10 Ω, ¼ W resistors in parallel**. Solder all left ends to one short 22 AWG lead and all right ends to the other. Leave air between the bodies.
-
-1. Measure across the leads. Subtract meter lead resistance. Expect **3.33 Ω**. Set aside for page 9.
-
-> **Use this load only at J5 on page 9.** A failed cutoff can burn the resistors. Keep them clear of wires and flammable material. Never connect them directly to the 5 V adapter.
+> **Use this load only at J5.** A failed cutoff can burn the resistors. Keep them clear of wires and flammable material. Never connect them directly to the 5 V adapter.
 
 ## 9  Check overload shutdown with the DVM
 
-**J1 only • Pico, booster and DAS separate**   Use the fixed 5 V adapter. Leave J7, J8 and USB unplugged. Check that the page 8 jumper is out. Use DC volts, red in V and black in COM. Select a fixed range covering 5 V if available.
+**J1 only • Pico, booster and DAS separate**   The jumper test simulated a fault signal. This test checks whether a real overload causes U11 to shut off. You’ll compare the voltage across U11 with a light load and a brief overload.
 
-> **Before moving clips or changing loads**, unplug J1 and verify zero. Wear eye protection. Place the three resistors behind a shield on a nonflammable surface. Be ready to cut power. Cut power immediately for heat, odor, smoke or an unexpected reading.
+The meter reads the **voltage drop across the switch**. A small drop means U11 is passing power. Nearly 5 V means it has switched off.
+
+> **Unplug J1 and verify zero before changing clips or loads.** The three resistors can burn. Put them on a nonflammable surface behind a bench shield. Wear eye protection. Cut power immediately for heat, odor, smoke or an unexpected reading.
+
+Use the fixed 5 V adapter. Leave J7, J8 and USB unplugged. Verify that the R10 jumper is out. Use DC volts, red in V and black in COM. Use a fixed range covering 5 V if available.
 
 ### A   Check normal operation
 
-1. Keep **220 Ω** across J5.1 and J5.2. Measure across U11 with **red on TP1 and black on TP3**.
+1. Unplug J1 and verify zero. Leave **220 Ω** across J5.1 and J5.2. Clip **red to TP1 and black to TP3**.
 2. Apply J1. A brief 5 V reading at startup is normal. After 2 seconds expect **less than 0.10 V**. Unplug J1 and verify zero.
 
 ### B   Check shutdown under load
 
-1. Replace the 220 Ω resistor with the **3.33 Ω** load from page 8. Keep red on TP1 and black on TP3.
-2. Apply J1 for **one second at most**. Look for **nearly 5 V** through the end of that second. Switch off and unplug J1.
+1. Replace the 220 Ω resistor with the **3.33 Ω** load (three 10 Ω resistors in parallel). Keep red on TP1 and black on TP3.
+2. Apply J1 for **one second at most**. Look for **nearly 5 V** through the end of that second. Switch off, unplug J1 and verify zero.
 
 > **Stop if the reading is unclear.** Ignore the initial flash of 5 V. Never extend the test to wait for the meter. A failed cutoff can burn the resistors.
 
@@ -272,109 +297,184 @@ Connect **three 10 Ω, ¼ W resistors in parallel**. Solder all left ends to one
 1. Proceed only if B passed. Verify zero. Let the load cool. Remove it and check for about 3.33 Ω. Stop if damaged or the resistance has changed. Refit it across J5.
 2. Return to **DC volts**. Clip **red to TP6 and black to TP2**. Apply J1 for **one second at most**, then switch off. Expect roughly **1 V**, possibly fluctuating, as the timer charges and discharges.
 
-### D   Confirm recovery
+### D   Measure the output at J5 after removing the overload
 
 1. Unplug J1 and verify zero. Remove the overload and refit **220 Ω**. Clip **red to TP3 and black to TP2**. Apply J1 for 2 seconds. Expect about **5 V**.
 2. Unplug J1, verify zero and remove the load and leads. Continue on page 10 only if all four checks agree.
 
-The TP6 reading suggests repeated restart attempts. Exact current and timing require waveform measurements.
+A fluctuating TP6 reading can indicate that U11 is trying to restart. Exact current and timing require waveform measurements.
 
 ## 10  Prepare the Pico at the computer
 
-**USB alone • Before fitting the Pico**   Leave the fixture board and both supplies disconnected. Use a Micro USB data cable. Installing software stops any running experiment. Save any history you need first.
+**At the desk • New Pico 2 WH • Leave the fixture board unpowered**   You’ve checked the board’s 5 V supply and protection circuits. Before soldering the Pico, you’ll install **Bench Test** and open its controls in your browser. It’s easier to fix a USB or Wi-Fi problem while the Pico is still loose.
 
-### A   Choose your starting point
+### What you’re installing
 
-- **Working fixture with outputs disconnected** • Go to page 11.
-- **New Pico** • In a WSL terminal open the project's septic directory. Run `bench-fixture/tools/setup_usb.sh` once to prepare the kit. Hold BOOTSEL while connecting USB. Release it and copy `RPI_PICO2_W-20260824-v1.29.0.uf2` from bench-fixture/.venv/ to the Pico drive. Wait for it to restart. Unplug it.
+Bench Test lets you switch the fixture’s relays from your browser. While the Pico is loose, you’ll practice starting, stopping and repeating a test. The commands change the voltage on the Pico’s output pins, but no relays are connected yet. After soldering, you’ll use the same controls and a meter to check which harness wires respond.
 
-### B   Identify the USB port for any installation
+The same test works for either station. You’ll choose Lakeside or Sand Filter when you replace Bench Test with the station software after the electrical checks.
 
-In the septic directory use the commands below. Run `mpremote devs` before and after plugging in the Pico. Replace COM5 throughout this guide with the port that appeared. Stop if unsure.
+### Start with the Pico unplugged
 
-```sh
-export PATH="$PWD/bench-fixture/.venv/usb:$PATH"
-mpremote devs
-```
+1. Bring the new Pico and a Micro USB data cable to the computer. Leave the pins bare. Have the name and password for your private 2.4 GHz Wi-Fi handy.
+2. Open the sun-chelan-shores project in a coding assistant that can run commands on this computer. Give it this prompt.
 
-If you came from page 11 or page 18, return there now.
+“Follow **Assembly assistant** in `septic/bench-fixture/docs/experiments.md` for pages 10–12. I have a new, unplugged Pico 2 WH with bare pins. Install Bench Test directly. Run the computer commands yourself. Guide me through Wi-Fi setup and the practice exercise one step at a time. I’ll operate the Bench Test controls. Wait for my observations and stop before soldering.”
 
-### C   First installation only
+### Connect the Pico when the assistant is ready
 
-1. On USB alone, install the disconnected fixture. Use the port you just identified.
+3. Hold down **BOOTSEL** on the Pico while you plug it into the computer with the data cable. Release the button. Tell the assistant you’ve connected it.
+4. The assistant identifies the Pico and installs MicroPython, the software that runs the test program. It then installs Bench Test. Wait for the assistant to tell you the installation is complete. The Pico then creates a temporary Wi-Fi network named **fixture-build**.
 
-```sh
-python3 -B bench-fixture/tools/build_appliance.py
-python3 -B bench-fixture/tools/install_pico.py COM5
-```
+> **Leave USB connected.** It powers the Pico. The temporary network closes after five minutes of inactivity. Keep this conversation open while you set up Wi-Fi.
 
-### D   Check the connection
+## 11  Connect the Pico to your Wi-Fi
 
-1. Join **Fixture-####** on the iPad. Open **http://192.168.4.1/**, choose the station and enter lab Wi-Fi. Rejoin lab Wi-Fi.
-2. Open the displayed address in Safari. Verify the station, **Outputs disconnected**, inflow off and no active plan. Check date, time and zone.
-3. In History, check standby. Expect 0x140 at Lakeside or 0x106 at Sand Filter.
+The Pico has never joined your Wi-Fi. First, connect your phone, tablet or computer directly to the Pico to give it your network details. Then join your private Wi-Fi again to open the Bench Test controls.
 
-4. Restart the bare Pico. Check Wi-Fi, inflow off and no active plan.
+**Keep the loose Pico on USB alone.** The temporary network is open. Work in a private location and enter the password only on the Pico’s setup page. Keep it out of chat.
 
-> **Stop on a failed check.** Otherwise continue to page 11. Do not solder the Pico yet.
+### A   Join the Pico’s temporary network
 
-## 11  Install Bench Test before soldering
+1. Open your Wi-Fi settings. On an iPad, for example, open **Settings** and tap **Wi-Fi**. Join **fixture-build** without a password. Stay connected even if you see a “No Internet” message.
+2. If **Bench Test Wi-Fi setup** doesn’t appear automatically, go to **http://192.168.4.1/** in your browser.
 
-**At the computer**   Connect only the Pico by USB. A working fixture can go straight to installation. Save any history you need.
+### B   Give the Pico your private Wi-Fi details
 
-### Install
+3. Under **2.4 GHz network**, choose your private network. If it’s missing, type its name instead. Enter the password under **Wi-Fi Password**. Tap **Connect and restart**.
+4. Stay on the temporary network while the Pico checks the connection. If the form returns with an error, correct the entry and try again. Once connected, the Pico saves the settings and restarts. The temporary network disappears.
 
-1. Check the port on page 10, section B. In the septic directory run both commands. Replace COM5 with the verified port.
+### C   Open the controls on your private Wi-Fi
 
-```sh
-python3 -B bench-fixture/tools/build_appliance.py --bench-test
-python3 -B bench-fixture/tools/install_pico.py COM5 --bench-test
-```
+5. Return to Wi-Fi settings and join the private network you just chose for the Pico.
+6. In your browser, open **http://fixture-build.local/**. Look for **Bench Test** and **All commands off**. That’s how the Pico starts each time. Tell the assistant what you see.
+7. Bookmark **http://fixture-build.local/**. Name the bookmark **Bench Test**. Keep the page open and the Pico on USB. You’re ready to practice with **Run**, **STOP relays** and **Repeat**.
 
-2. Wait for the installer to display the address to open on the iPad.
+### If you get stuck
 
-### Verify on the iPad
+- **Setup timed out before you entered Wi-Fi.** Unplug and reconnect USB without pressing BOOTSEL. Join **fixture-build** again.
+- **The controls don’t appear or a command is already on at startup.** Leave the Pico loose and tell the assistant what you see.
 
-1. Join the same private Wi-Fi as the Pico. Anyone who can reach this page can start a relay test.
-2. In Safari open the address from the installer. Bookmark it for the bench. If necessary, find the Pico’s IP address in the router’s device list.
-3. Confirm **Bench Test** and **All commands off**. If you see the station page, check the installation.
-4. Unplug USB. Take the Pico to the bench.
+## 12  Practice using the Bench Test controls
 
-### What to keep at the bench
+**Loose Pico • USB only • Nothing connected to the pins**   Practice starting and stopping a test while the Pico is still loose. With no relays connected, you’ll see the result on the screen. Watch which channels turn on and how long they stay on. The voltage hints are for later, when you have the harness and a meter.
 
-- iPad, DVM, 1 kΩ and 10 kΩ resistors, insulated jumpers and clips.
-- J8 charger, USB power adapter for the USB-only check, and J1 adapter.
-- iPad controls and channel map on page 12.
+**If resuming in a new chat** • “Follow **Assembly assistant** in `septic/bench-fixture/docs/experiments.md` for page 12. My loose Pico is on USB alone with bare pins. Coach me through the practice exercise. I’ll operate the controls.”
 
-> **Before fitting U2**, confirm Bench Test opens on the iPad. Follow page 13 for orientation and power checks.
+### Choose a wire to test
 
-## 12  Operate Bench Test on the iPad
+Keep Bench Test open. If resuming, join your private Wi-Fi and open **http://fixture-build.local/**. Start with **All commands off**.
 
-**One operator • Private Wi-Fi**   Keep the disconnect within reach. After each power cycle, wait for **All commands off** and check the selected channel.
+Set **Check** to **Harness** and **Channel** to **IN3**. Look for **K4** and **R62**, the relay and its LED resistor. Selecting a channel leaves all commands off.
 
-### Take one reading
+### Try the controls
 
-1. With power removed and zero verified, secure the clips as shown on the test page.
-2. Follow that page’s power sequence. Select **Check** and **Channel**. IN3 means K4 and R62.
-3. Tap **Run** and read the meter. Tap **STOP** when ready. Each command expires after 30 seconds.
-4. **Repeat** runs it again. **Next** and **Back** select a pattern. Tap **Run** when ready.
-5. Follow page 1 to isolate and verify zero before moving clips.
+| What you do | What you should see |
+| ----------------- | ------------------------- |
+| 1. Tap **Run · Solo**. | **Commanded on** appears with a countdown. Only **IN 3** is listed. |
+| 2. Tap **STOP relays** before the timer expires. | **All commands off** returns immediately. The start button now reads **Repeat · Solo**. |
+| 3. Tap **Repeat · Solo**. Let the countdown finish. | IN3 comes on again. After 30 seconds the Pico clears the command on its own. |
+| 4. Tap **Next**. | The pattern changes to **Other 11**. IN3 stays selected. All commands are still off. |
+| 5. Tap **Run · Other 11**. | The list shows every channel except IN3. Later you’ll check that the IN3 wire stays off when its neighbors are on. |
+| 6. Tap **STOP relays**, then **Back**. | The pattern returns to **Solo**. Check for **All commands off**. |
 
-### Choose the check
+### Finish at the computer
 
-| Check | Page | What to run |
-| ----------- | ----- | -------------------- |
-| Harness | 14 | Solo, then Other 11 |
-| LED current | 14 | Solo, then All 12 |
-| Supply | 14, 16, 17 | All 12 while measuring J8, J7 or J5 |
-| Dummy loads | 16 | Solo, Other 11, then All 12 |
-| DAS | 17 | Solo, then All 12 |
-| Monitor | 17 | Solo for each offline reading |
-| Lakeside sequence | 17 | IN6 + IN8, Add IN0, Remove IN0, STOP |
+Tell the assistant what you saw. If a result differs, describe it while the Pico is still loose. When the checks agree and all commands are off, **unplug USB**. The page goes offline. The Pico keeps Bench Test and its Wi-Fi settings.
 
-**Lakeside sequence** • Tap each change while the previous pattern is active. Restart the sequence if a hold expires.
+### Take these to the bench
+
+- For assembly • loose Pico, drivers, relays, harness wire, soldering tools, battery DVM and insulated clips.
+- For power checks • isolated USB-A wall charger (5 V DC, ≥1 A), spare USB-A cable to cut, heat-shrink tubing, cable restraint and the intact Pico data cable.
+- For the harness test • your Wi-Fi device, insulated jumpers, 1 kΩ and 10 kΩ resistors and J1 adapter.
+
+**Your next task is soldering.** The board stays unpowered. For the harness test later, J8 will power the Pico so it can rejoin Wi-Fi.
+
+## 13  Fit the relays and Pico
+
+**J1, J8 and USB unplugged • Verify zero • Booster and DAS absent**   J8 should power the Pico and relay LEDs. The Pico’s USB port should power the Pico alone.
+
+### A   Fit the parts with the component side up and J8 and J1 at the top
+
+1. **U3 and U4** • Fit both ULN2003AN drivers with the notches left.
+2. **K1–K12** • Fit the AQY284EH relays across the slots, pin 1 upper right. Inspect pins 3 and 4 for solder bridges. Clear debris from the slots.
+3. **U2 last** • Fit the Pico 2 WH with USB facing left, GP0 lower left and the antenna over the opening. Inspect both rows of joints. Leave USB unplugged.
+
+### B   Attach the harness
+
+Label both ends. Solder IN wires as shown and COM to **J4.1**. Leave J6.2 unused. Restrain both ends.
+
+| Wire | IN0 | IN1 | IN2 | IN3 | IN4 | IN5 | IN6 | IN7 | IN8 | IN9 | IN10 | IN11 |
+| ---- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---- | ---- |
+| Pad | J4.2 | J4.3 | J4.4 | J3.1 | J3.2 | J3.3 | J3.4 | J2.1 | J2.2 | J2.3 | J2.4 | J6.1 |
+
+### C   Make the J8 cable for the isolated 5 V USB-A charger (1 A minimum)
+
+1. **Unplug both ends of the spare cable.** Keep the rectangular USB-A plug. Cut off the device plug and strip the wires. Leave the Pico data cable intact.
+2. Use the DVM on continuity to find the wires to the two outer contacts in the USB-A plug. Ignore wire colors. Insulate each unused wire and any shield separately with heat-shrink tubing.
+3. Keep the wires apart. Clip the DVM across them on DC volts. Power the cable from the charger. Expect **4.75–5.25 V** in magnitude. A positive reading puts +5 V at the red clip, a negative one at black.
+4. Unplug the charger at the outlet and verify zero. Mark the +5 V wire. Solder it to **J8.1 (square)** and the return to **J8.2**. Restrain the cable. Check for shorts and verify continuity from J8.2 to U2 pin 3.
+5. Measure from each J8 pad to J1.1, J1.2, TP2 and J7.1 in turn. Each should read open.
+
+### D   Check one power source at a time
+
+Clip black to J8.2 and red as shown. Power the charger and read DC volts. **Unplug it at the outlet and verify zero after each row.** For the last row, unplug the J8 cable from the charger. Connect the charger to the Pico with the intact data cable before applying power.
+
+| Source | Red clip | Expected DC voltage |
+| ------ | -------------- | --------------- |
+| J8 only | J8.1 | 4.75–5.25 V |
+| J8 only | U2 pin 39 (VSYS), next to USB-end pin 40 | Slightly below J8.1 because of D2. |
+| Pico USB only | J8.1 (ISO5) | Near zero. Relay emitters must stay off. |
+
+> **Stop on a wrong reading.** Check polarity, D2 orientation and joints with power off. To finish, remove the meter and Pico USB cable. Plug the J8 cable back into the unpowered charger.
+
+## 14  Test all twelve relays at 5 V
+
+**Start unpowered • Booster and DAS physically absent • USB unplugged**   Each relay should switch just one wire in the harness. You’ll use a temporary 5 V feed to check the wiring before installing the booster.
+
+For example, on **IN0** the meter should read about 1.9 V with its relay on (**Solo**) and near zero with just the other relays on (**Other 11**). Voltage in the second case suggests a crossed wire.
+
+> The **STOP relays** button leaves J1 powered. If Wi-Fi drops or a reading is wrong, cut J1 first. Unplug J1 and J8 and verify zero before touching wiring.
+
+### A   Connect the temporary feed with power off
+
+1. Unplug J1 and J8. Verify zero. Keep the power switch within reach.
+2. Connect **TP1 through 1 kΩ to J7.1** with insulated leads. Leave this connection in place for all twelve wires. Set the battery DVM to DC volts.
+
+### B   Test one wire • Begin with IN0
+
+1. With power off and zero verified, connect **10 kΩ** between the selected wire and COM (J4.1) at the far end of the harness. Insulate the other eleven wires individually.
+2. Clip red to that wire and black to harness COM. Leave both clips in place for all four rows.
+3. Power J8 alone. Wait for the Pico to rejoin the private lab Wi-Fi.
+4. Join that network on your device. Open **http://fixture-build.local/** in your browser. Reload after each power cycle. Wait for **All commands off**.
+5. Set **Check** to **Harness** and **Channel** to the wire you’re measuring. For the first wire, choose **IN0**. With **Solo** selected, apply J1 last.
+
+| In Bench Test | Meter across the 10 kΩ resistor |
+| ------------------ | ---------------------- |
+| Before Run | Near zero |
+| Tap **Run · Solo** | About 1.9 V (typically 1.7–2.1 V) |
+| Tap **STOP**, then **Next**, then **Run · Other 11** | Near zero while the other eleven are on |
+| Tap **STOP** | Near zero |
+
+Read the meter during the 30-second countdown. Tap **Repeat** if you need another reading.
+
+### C   Move to the next wire
+
+Cut J1 first. Unplug J1 and J8 and verify zero. Move the 10 kΩ resistor and red clip to the next wire. Leave black on COM. Repeat B for IN1 through IN11, changing **Channel** each time.
+
+### D   Remove the temporary feed
+
+After IN11, cut J1 first. Unplug both supplies and verify zero. Remove the **1 kΩ feed**, **10 kΩ load** and all test leads. Leave both supplies unplugged.
+
+## 15  Check relay current and the J8 supply
+
+**J8 only • J1 and USB unplugged • Booster and DAS absent**   The harness test checked the relay outputs. Now you’ll check the current through the LED inside each relay. The voltage across its 390 Ω resistor tells you that current. You’ll compare one relay on (**Solo**) with all twelve on (**All 12**).
+
+Use a floating battery DVM on DC volts and private Wi-Fi. Keep the power switch within reach.
 
 ### Channel map
+
+Match the IN number in Bench Test to the **390 Ω** column. For example, IN3 uses relay K4 and resistor R62.
 
 | GP / IN | Relay | 390 Ω | 15 kΩ | Pad | GP / IN | Relay | 390 Ω | 15 kΩ | Pad |
 | ------ | ----- | ----- | ----- | ----- | ------ | ----- | ----- | ----- | ----- |
@@ -385,187 +485,239 @@ python3 -B bench-fixture/tools/install_pico.py COM5 --bench-test
 | 4 | K5 | R63 | R75 | J3.2 | 10 | K11 | R69 | R81 | J2.4 |
 | 5 | K6 | R64 | R76 | J3.3 | 11 | K12 | R70 | R82 | J6.1 |
 
-> **STOP cannot disconnect J1.** If connection is lost during a test, cut J1 first. Follow page 1 and verify zero. The display shows relay commands. The DVM shows actual voltage.
+### A   Test each relay • Start with R59
 
-## 13  Fit the relays and Pico
+1. Unplug J8 and verify zero. Clip red and black to opposite ends of the 390 Ω resistor. Start with R59 for IN0.
+2. Power J8. Join the same private Wi-Fi as the Pico. Open **http://fixture-build.local/** in your browser. Wait for **All commands off**. Choose **LED current** and the matching IN number.
 
-**Assembly and power checks**   Keep J1 unplugged on this page. Leave the booster and DAS physically disconnected. Start with J8 and USB unplugged.
+| In Bench Test | Voltage across the same resistor |
+| -------------- | -------------------- |
+| Tap **Run · Solo** | About 2.7 V |
+| Tap **STOP**, **Next**, then **Run · All 12** | About 2.7 V. Check again just before the 30 s hold ends. |
 
-### A   Before soldering
+3. Tap **STOP**. Use the magnitude of each reading. With 1% resistors, **2.0–3.8 V** passes. Outside that range, stop and calculate current in mA as volts × 1000 ÷ measured ohms. Expect **5–10 mA**.
+4. Unplug J8 and verify zero before moving clips. Repeat for R60–R70, selecting the matching channel.
 
-1. Confirm Bench Test opened on the iPad (page 11). Leave USB unplugged until the USB-only check in C below. An isolated USB power adapter can supply that check.
+### B   Does the charger hold its voltage with all relays on?
 
-### B   Fit the remaining parts with all power removed
+At verified zero clip red to J8.1 and black to J8.2. Power J8. Reload Bench Test. Confirm all commands off. Choose **Supply**, run **All 12** and expect **4.75–5.25 V**. Tap STOP, unplug J8 and verify zero.
 
-With the component side facing you and J8 and J1 at the top, verify zero per page 1.
+If J8 falls below 4.75 V under load, check the charger, cable and solder joints for voltage drop.
 
-1. Fit **U3 and U4** (ULN2003AN) with both notches left.
-2. Fit **K1–K12** (AQY284EH) across the slots, pin 1 upper right. Inspect pins 3 and 4 for solder bridges. Clear debris from the slots.
-3. Fit **U2** (Pico 2 WH) last. USB faces left, GP0 is lower left and the antenna sits over the opening. Inspect both rows of joints.
-4. Label the harness wires IN0 through IN11. Solder each to its pad on the page 12 channel map. For example, IN0 goes to J4.2. Connect COM to J4.1. Leave J6.2 unused. Restrain both ends.
-5. Check the separate isolated 5 V charger (at least 1 A) before connecting it to the board. Verify polarity and 4.75–5.25 V DC at its insulated leads. Unplug and verify zero. Wire positive to J8.1 and negative to J8.2. Repeat the supply and return isolation checks on page 5.
+> **Stop before connecting the booster.** For a lost connection or failed check, unplug J8 and verify zero. Remove the meter clips. Continue only when all twelve channels and the voltage, fault and overload shutdown checks pass.
 
-### C   Check each supply separately
+## 16  Where high voltage appears
 
-Set the DVM to DC volts. Black stays on **J8.2** (logic ground). Never join J8.2 to the harness COM or TP2. U2.39 means Pico physical pin 39 (VSYS), next to pin 40 at the USB end.
+**Qualified personnel only • All power off • Booster still disconnected**   You’ve finished the 5 V relay checks. Once wired, **the booster can produce 125 V DC when you power J1, even if the Pico is off.** The stripes mark the areas to avoid.
 
-1. With power removed and zero verified, clip red to the point in the table.
-2. Connect only the source shown. Compare the steady reading with the table.
-3. Disconnect the source and verify zero before the next row and after the last reading.
+![K.9 component side, USB left. The striped band across the bottom marks both faces from the relay row through the harness pads and J7. Include the separate booster and far end of the harness.](output/high-voltage.png)
 
-| Power source | Red clip | Expected DC voltage |
-| ------ | ----- | --------------- |
-| J8 charger only | J8.1 | 4.75–5.25 V |
-| J8 charger only | U2.39 | Slightly below J8.1 because of D2 |
-| USB only | J8.1 (ISO5) | Near zero. USB must leave relay emitters off. |
+### How voltage reaches the harness
 
-> **Stop if a reading is wrong.** Check polarity, D2 orientation and solder joints with power removed. Continue to page 14 only after all three checks pass.
+- **J7 at lower right** • The booster supplies about 125 V DC to J7. That voltage reaches the large resistors below the relays even when Bench Test says **All commands off**.
+- **K1–K12 across the board** • Each closed relay passes voltage through to one harness wire. The far end of that wire can be live at the dummy load or the DAS input terminal.
+- **Underside** • The solder joints and tracks below this row carry the same signals. The stripes show a broad area to avoid. Keep hands and tools off the whole assembly while powered.
 
-## 14  Test all twelve relays at 5 V
+### Arrange the bench before the first high-voltage run
 
-**Booster and DAS physically absent • USB unplugged**   Use DC volts. Match each IN number to its relay and resistor on page 12. Keep J8.2 separate from harness COM.
+The board can stay bare. Put the assembly and the far end of the harness behind a physical barrier that prevents accidental contact. For example, use a ventilated test enclosure with a clear lid.
 
-### A   Harness • One 10 kΩ load for all twelve tests
+Keep the switch, your Wi-Fi device and the meter outside. Arrange touch-safe test connections so you can verify discharge without reaching inside. Fit meter clips with power off and zero verified.
 
-1. Unplug J1 and J8 and verify zero. Connect **TP1 through 1 kΩ to J7.1**. This supplies 5 V through the resistor. J7.2 already connects to TP2.
-2. At the far end, connect **10 kΩ from IN0 to COM** (J4.1). Clip red to IN0 and black to COM. Insulate the other eleven wires separately.
-3. Power J8. Wait for All commands off. Confirm **Harness** and **IN0**. Apply J1 last.
+> **Before reaching in**, cut J1 first, unplug every source and prevent reconnection. Wait at least one minute after booster use. Verify zero from outside. Prove the meter before and after. Recheck for returning voltage.
 
-| Tap | Meter across the 10 kΩ resistor |
-| -------------- | ------------------ |
-| Before Run | Near zero |
-| Run · Solo | About 1.9 V (typically 1.7–2.1 V) |
-| STOP, Next, Run · Other 11 | Near zero |
-| STOP | Near zero |
+## 17  Connect and set the Omnixie
 
-4. Cut J1 first. Unplug both supplies and verify zero. Move the 10 kΩ resistor and red clip to the next IN wire. Select the matching channel and repeat through IN11.
-5. **Remove both test resistors and all temporary wiring.** Verify the TP1 to J7.1 feed is gone. Leave J1 unplugged.
+**Qualified personnel only • DAS, J8 and USB unplugged**   The booster takes 5 V from J5 and feeds 125 V DC to J7. You’ll check both pairs of leads before connecting it. Once wired, the booster can produce high voltage when you power J1, even with the Pico off.
 
-### B   LED current • J8 alone
+### A   Prepare the leads • Booster disconnected
 
-1. With power removed and zero verified, clip the floating DVM across the selected 390 Ω resistor, one clip per end. Start with R59 for IN0. Use DC volts. Neither clip goes to ground.
-2. Power J8. Choose **LED current** and the matching IN number. Run Solo. Read the voltage. STOP, Next, Run All 12. Check again just before release.
-3. Expect about **2.7 V** both times. Ignore the minus sign. **2.0–3.8 V** passes with the specified 1% resistors. Outside that range, stop and check for **5–10 mA** using volts × 1000 ÷ actual ohms.
-4. Unplug J8 and verify zero before moving clips. Repeat through R70.
-5. With J8 unplugged, clip red to J8.1 and black to J8.2. Power J8. Choose **Supply** and run **All 12**. Expect 4.75–5.25 V. Unplug J8 and verify zero.
+1. Unplug all sources and verify zero. Check the [NCH6300HV manual](https://docs.omnixie.com/nch6300hv.html) and labels. Mount the board on four nylon M3 supports and the booster on separate nylon supports.
+2. Solder short J5 and J7 pairs to the board. Use insulated 22 AWG stranded wire rated ≥300 V. Clear the antenna, isolation boundary, slots and hot parts. Sleeve, restrain and tug-test. Insulate free ends.
+3. **J5 cutoff** • Fit 220 Ω across the free ends. Clip red to J5.1, black to J5.2. Apply J1 alone. Expect +5 V DC. Unplug J1 and verify zero. Fit 4.7 kΩ from TP1 to TP5 to trip the cutoff. Reapply J1. Expect below 0.10 V. Unplug J1 and verify zero. Remove resistors and clips.
+4. **J7 wiring** • With only the new pair attached, measure across its free ends. Expect about **64.6 kΩ** through the divider and discharge resistors. Return to DC volts.
 
-> **Stop here before connecting the booster.** Continue only if all twelve channels and the shutdown checks on pages 7–9 passed. Remove every temporary feed, load and probe.
+### B   Connect at verified zero • Check polarity, shorts and returns
 
-## 15  Connect and set the Omnixie
-
-**Qualified personnel only • DAS disconnected**   Check pages 7–14 first. Provide guarded test access at the booster and J7. Never change wiring under power.
-
-### Wire with every source removed and zero verified
-
-1. Mount the board on four nylon M3 supports in the vented insulating enclosure. Fit barriers and guards. Check the [NCH6300HV manual](https://docs.omnixie.com/nch6300hv.html) and labels. Mount the booster on separate nylon supports.
-2. Solder short J5 and J7 pairs to the board. Use insulated 22 AWG stranded wire rated ≥300 V. Clear the antenna, isolation boundary, slots and hot parts. Sleeve, restrain and tug-test. Insulate the free ends. Leave the booster disconnected.
-3. Fit 220 Ω across the free J5 ends. Clip DVM red to J5.1, black to J5.2. Apply J1 alone. Expect +5 V DC. Isolate. Fit 4.7 kΩ from TP1 to TP5. Reapply J1. Expect below 0.10 V. Isolate and remove both resistors and test clips.
-4. **Verify no test feed remains between TP1 and J7.1.** Check the divider and discharge chain before attaching the module.
-5. With zero verified, gently turn the module trimmer clockwise to minimum. Never force it. Connect per table. Check polarity, shorts and returns.
+Gently turn the trimmer clockwise to minimum. Never force it. Wire as shown. Enclose both boards and all exposed connections. Keep the switch, rated battery DVM and touch-safe test points outside.
 
 | Board | At the booster | Critical check |
 | ------ | -------- | --------------- |
 | J5.1 • VIN | VIN and SHDN | Link SHDN to VIN at the module. Both must switch with TP3. Never feed from TP1. |
-| J5.2 • RET | Input ground | Check against TP2. |
-| J7.1 • HV+ | Positive HV output | This unballasted lead can reach the full output. |
+| J5.2 • RET | Input ground | Verify continuity to TP2. |
+| J7.1 • HV+ | Positive HV output | This lead carries the full booster voltage. |
 | J7.2 • RET | Output return | Keep RET isolated from DGND and protective earth. |
 
-### Set the output with the DVM
+### C   Set J7 to 125 V DC
 
-1. Leave J8 and USB unplugged. With power removed, connect the rated DVM across J7, red to J7.1 and black to J7.2. Guard the underside, booster, trimmer, cables and outputs. Close guards. Apply J1 from outside.
-2. Expect a stable reading near the low end of the range. Cut J1 for cycling, instability, heating or a reading above 130 V. Leave the guard closed. Follow page 1 before any change.
-3. **One adjustment per shutdown.** Cut J1 and complete page 1. Only at verified zero turn the trimmer a small step counterclockwise. Close guards, apply J1 and read J7. Repeat to **125 V DC**. Isolate per page 1. Restart cold, confirm J7 is still about 125 V and isolate again. Never raise HV to test the cutoff.
+> **To isolate** • Cut J1 first. Unplug every source and prevent reconnection. Keep the barrier in place. Wait at least one minute. From outside, verify zero at J7, the booster, supplies and all points you’ll touch. Prove the meter before and after. Recheck for returning voltage.
 
-> **Isolate before troubleshooting.** A DVM can miss spikes. Use rated isolated or differential measurements to investigate. Never bypass protection.
+1. With power off clip red to J7.1 and black to J7.2. Secure the barrier. Apply J1 from outside. Expect a stable reading near the low end of the range.
+2. **Cut J1 for cycling, heating, instability or above 130 V.** To raise J7, isolate first. At verified zero, turn the trimmer one small step counterclockwise. Secure the barrier, apply J1 and read J7.
+3. Repeat one adjustment per shutdown until J7 reads **125 V DC**. Isolate. Restart cold, confirm about 125 V and isolate again. Never raise the voltage to test the cutoff.
 
-## 16  Test the outputs on dummy loads
+**Troubleshooting** • Isolate first. A DVM can miss spikes. Use rated isolated or differential measurements to investigate. Never bypass protection.
 
-**Guarded Omnixie • DAS still disconnected**   Use a guarded bank with twelve independent **150 kΩ, 1 W, ≥350 V DC** loads. With power removed and zero verified, connect one per harness wire to J4.1 COM at the far end. Insulate J6.2. Keep the bank intact through all readings.
+## 18  Test the outputs on dummy loads
 
-### For each run
+**Qualified personnel only • DAS and USB unplugged**
 
-1. Remove all power and verify zero per page 1. Set the battery DVM to DC volts. Secure the red and black clips as shown below. Close guards.
-2. Power J8. Leave USB unplugged. Confirm **All commands off** on the iPad. Apply J1 last. For the loaded start, tap Run just before applying J1.
-3. **End each run by cutting J1 first.** Follow page 1 before moving either clip.
+Resistors stand in for the DAS while you test each output under load. Stop for cycling, instability, J7 above 130 V, smoke, odor or excess heat. Stay outside the barrier. Never check heat by touch.
 
-### Check the supplies • Choose Supply on the iPad
+> **To isolate** • Cut J1 first. Unplug every source and prevent reconnection. Keep the barrier in place. Wait at least one minute. From outside, verify zero at J7, the booster, supplies and all points you’ll touch. Prove the meter before and after. Recheck for returning voltage.
 
-| Red to black | When to check | Expect |
+### A   Connect one load to each wire
+
+Isolate. Inside the barrier, connect a **150 kΩ, 1 W, ≥350 V DC** resistor from each IN wire to COM (J4.1) at the harness end. Insulate J6.2. Leave all twelve connected through the discharge check.
+
+### B   How to start and end each run in C, D and E
+
+1. Isolate. Set the rated battery DVM to DC volts. For the first run, clip red to J7.1 and black to J7.2. For later runs use the points listed below. Secure the barrier and power J8.
+2. Join the same Wi-Fi as the Pico. Open **http://fixture-build.local/** in your browser. Wait for **All commands off**. Choose the check below. Apply J1 before tapping **Run**, except for the cold start in C.
+3. **Cut J1 first and isolate** after each row in C, after each wire in D and immediately if Wi-Fi drops. STOP cannot disconnect J1.
+
+### C   Three supply runs • Choose Supply
+
+| Red / black clips | What to do | Expected voltage |
 | ----- | ------------ | ------ |
-| J7.1 to J7.2 | At rest, during **All 12** and after release | About 125 V each time |
-| Same clips | Separate cold start with **All 12** on | Return to 125 V under load, relays clear after 30 s |
-| J5.1 to J5.2 | Run **All 12** after applying J1 | At least 3.7 V under steady load |
+| J7.1 / J7.2 | Read at rest, during **Run · All 12** and after release. | About 125 V each time |
+| J7.1 / J7.2 | Cold start. Tap **Run · All 12** just before applying J1. | About 125 V under load. Relays release after 30 s. |
+| J5.1 / J5.2 | Apply J1, then tap **Run · All 12**. | At least 3.7 V under load |
 
-### Check each wire • Red to the selected IN wire, black to J4.1 COM
+### D   One run per wire • Choose Dummy loads
 
-Choose **Dummy loads** and the matching channel. Repeat the following for IN0 through IN11.
+For each wire from IN0 to IN11, clip red to the wire and black to COM. Select the matching channel.
 
 1. Run **Solo**. Expect about **114 V**. Tap STOP.
-2. Tap Next and run **Other 11**. Expect near zero. Tap STOP and check for near zero again.
-3. Tap Next and run **All 12**. Expect about **114 V** just before release and near zero afterward. Cut J1 and follow page 1 before moving to the next wire.
+2. Tap **Next** and run **Other 11**. Expect near zero. Tap STOP and check for near zero again.
+3. Tap **Next** and run **All 12**. Expect about **114 V** just before release, then near zero. Cut J1 and isolate.
 
-### Shut down
+### E   Check discharge
 
-Stop for cycling, unstable readings, J7 above 130 V, smoke, odor or excess heat. Keep guards closed. Never check heat by touch.
+At verified zero, clip red to J7.1 and black to J7.2. Power J8, then J1 with all commands off. Cut J1 and isolate. Verify J7 and the booster stay at zero. Keep R51 and R52 connected for discharge.
 
-For the last run, return the clips to J7.1 and J7.2 while isolated. Start with all commands off. Cut J1. Keep the harness intact and follow page 1. Verify J7 and the booster stay at zero. R51 and R52 drain the booster only while connected.
+> **Never short J7, the booster or an input.** The ballast can overheat without tripping U11.
 
-> **Never short J7, the booster or an input.** A single output short can heat its ballast without tripping U11. Fault endurance requires separate qualification.
 
-## 17  Connect the bench DAS last
+## 19  Connect the bench DAS last
 
-**All power removed and zero verified**   Remove the bank. Use the isolated [ICP DAS M-7058D-16-G CR](https://www.icpdas.com/web/product/download/io_and_unit/rs-485/document/data_sheet/M-7058%28D%29-16_M-7059%28D%29-16_en.pdf#page=2) on the bench. Keep all field wiring disconnected. Use only bench recipients. Leave monitoring stopped throughout the test patterns.
+**Qualified personnel only • Monitor stopped • USB unplugged**
 
-### Check the harness before plugging it in
+The [ICP DAS M-7058D-16-G CR](https://www.icpdas.com/web/product/download/io_and_unit/rs-485/document/data_sheet/M-7058%28D%29-16_M-7059%28D%29-16_en.pdf#page=2) now takes the place of the dummy loads. For each wire, the input LED and the bit read over RS-485 should agree with the meter. Use bench wiring and recipients only.
 
-1. Trace each wire from the pad on page 12 to the matching IN lead at the far end. Confirm the DAS model and terminal legends. Verify no adjacent shorts, loose strands or connection to the supply, chassis or RS-485. Recheck isolation with instrument leads and the monitor connection included. Check the DAS supply separately.
-2. Connect **J4.1 COM to IN.COM1** for IN0–IN11. Insulate J6.2, a duplicate RET. Leave IN.COM2, IN12–IN15 and digital outputs unused. Keep RET off DO.GND, the DAS power negative and logic DGND. Never apply HV to power, communication or Pico terminals.
-3. Match each lead to its IN number. Power DAS only from its own 10–30 V DC supply at +Vs and GND. Never feed J1 or J8 from it. With zero verified, clip DVM red to the selected DAS input, black to IN.COM1. Guard both ends.
+> **To isolate** • Cut J1 first. Unplug every source and prevent reconnection. Keep the barrier in place. Wait at least one minute. From outside, verify zero at J7, the booster, supplies and all points you’ll touch. Prove the meter before and after. Recheck for returning voltage.
 
-### Check every input, then the monitor mapping
+### A   Wire with all power removed and zero verified
 
-1. **Each run** • Close guards. Power DAS first. Check [RS-485](../../docs/engineering/hardware-bring-up.md#icr-3241w-bench-sequence) with **one master**. Verify fresh zero bits. Power J8 only on the fixture. Check **All commands off** on the iPad (page 12). Apply J1 last. Check all bits still off. Cut J1 first and complete page 1 before every clip move.
-2. **DAS** • Test IN0 through IN11 in turn. Run Solo. Wait for a fresh poll and a steady reading. Only that input, LED and bit should rise. STOP and check release. Next, Run All 12. Expect about 114 V just before the 30 s hold ends and near zero after release. Require **≥100 V DC ON and ≤30 V DC OFF**.
-3. **Supply** • Separate run, red J7.1, black J7.2. Expect about 125 V DC at rest and during All 12. Stop for instability, J7 above 130 V or unexplained readings.
-4. **Monitor** • Stop the other master. Verify station and port. Use separate router access for the [offline reader](../../core/panel_input_reader.py) with `/opt/septic_monitor/etc/run -m core.panel_input_reader` once during each Solo and again after STOP. Require fresh correct signals for Lakeside IN0–8 or Sand Filter IN0–10. Unused inputs must change no assigned reading.
-5. **Lakeside only** • Follow the sequence on page 12. Verify each state and release.
+1. Isolate. Remove the loads. Check the DAS model and labels. Trace each pad to its wire and connect the matching IN terminal. Check for shorts, loose strands and contact with power, chassis or RS-485.
 
-### End the run
+| Wire | IN0 | IN1 | IN2 | IN3 | IN4 | IN5 | IN6 | IN7 | IN8 | IN9 | IN10 | IN11 |
+| ---- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---- | ---- |
+| Pad | J4.2 | J4.3 | J4.4 | J3.1 | J3.2 | J3.3 | J3.4 | J2.1 | J2.2 | J2.3 | J2.4 | J6.1 |
 
-Tap STOP and confirm zero bits. Cut J1 first. Isolate and prove zero per page 1. Resolve any failed check before continuing to page 18. Leave the monitor stopped.
+2. Connect **J4.1 COM to IN.COM1**. Insulate J6.2 (duplicate RET). Leave IN.COM2, IN12–IN15 and digital outputs unused. Keep RET separate from DO.GND, DAS power negative and logic DGND. Keep HV off power, communications and Pico terminals.
+3. Wire the verified 10–30 V DC supply to **+Vs and GND**. Connect the Modbus reader to the DAS over RS-485. Recheck isolation with the meter and monitor connected.
 
-> **Keep the bench supervised.** These checks cover the test fixture. They do not establish deployment readiness, station behavior or survival under arbitrary wiring faults.
+### B   Start each run with these steps
 
-## 18  Confirm readiness for a monitor test
+1. Isolate. On DC volts, clip the rated DVM red to IN0 and black to IN.COM1. For each later run move red to the next input. Enclose both harness ends and the DAS terminals inside the barrier.
+2. Power the DAS. Use one [Modbus reader](../../docs/engineering/hardware-bring-up.md#icr-3241w-bench-sequence) (RTU 9600 8N1, unit 1, function 02, address 0, 16 inputs). Verify all bits off. Power J8. Join the same Wi-Fi as the Pico. Open **http://fixture-build.local/** in your browser. Wait for **All commands off**. Apply J1 last. Verify all bits still off.
 
-Continue only after every check through page 17 passes. Correct any problem and repeat the affected checks first.
+### C   One run per input • IN0 through IN11
 
-> **Bench only.** No station wiring or household recipients. J1 alone can restart the booster. Have a qualified person handle high voltage behind guards with rated equipment. Follow page 1 to isolate all power and prove zero before touching, adjusting or moving anything.
+Choose **DAS** and the matching channel. Require **≥100 V DC ON and ≤30 V DC OFF**.
 
-### Before changing software
+1. Run **Solo**. Poll once the voltage settles. Only this input, LED and bit should be on. Tap STOP. Verify all three turn off.
+2. Tap **Next** and run **All 12**. Expect about 114 V just before the 30 s hold ends and near zero after release. **Cut J1 first and isolate** before moving clips. Repeat B and C for the next input.
 
-1. Unplug J1, J8 and DAS power. Verify zero per page 1. Disconnect the booster and DAS. Remove all test leads. Keep the monitor stopped.
-2. Confirm the intended station. Lakeside uses IN0–8 and Sand Filter uses IN0–10. All twelve physical inputs must have responded correctly on page 17.
+### D   Separate supply run
 
-### Install station software
+Use B with red on J7.1 and black on J7.2. Choose **Supply**. Expect about 125 V DC at rest and during **All 12**. Tap STOP. Verify all inputs off. Cut J1 and isolate.
 
-1. Use USB alone at the computer. Follow page 10, section B for the port. Replace COM5 below. These commands enable automatic standby at startup.
+> **Cut J1 and isolate** on lost connection, instability, J7 above 130 V or unexplained readings. STOP cannot disconnect J1. Keep monitoring stopped.
+
+## 20  Check the monitor’s input names
+
+**Qualified personnel only • Bench DAS connected • Monitor stopped**
+
+Use the router’s station column to check input names. Use bench wiring and recipients only.
+
+> **To isolate** • Cut J1 first. Unplug every source and prevent reconnection. Keep the barrier in place. Wait at least one minute. From outside, verify zero at J7, the booster, supplies and all points you’ll touch. Prove the meter before and after. Recheck for returning voltage.
+
+### A   Give the router sole use of RS-485
+
+1. Isolate. Remove meter clips. Stop the Modbus reader. Check the router’s station and RS-485 port. Connect that port to the DAS. Keep router access separate. Leave the harness in place.
+2. Secure the barrier. Power the DAS, then J8. Join the same Wi-Fi as the Pico. Open **http://fixture-build.local/** in your browser. Wait for **All commands off**. Apply J1 last.
+3. For each reading, run this [command](../../core/panel_input_reader.py) on the router. Look for **"ok": true**. Before the first test, every value under **inputs** should read false.
+
+```sh
+/opt/septic_monitor/etc/run -m core.panel_input_reader
+```
+
+### B   Choose Monitor • Test IN0 through IN11
+
+In Bench Test, select IN0 and tap **Run · Solo**. Read once during the 30 s hold. Only **high_water** should be true. Tap **STOP** and read again. All inputs should be false. Repeat for IN1–IN11. An unused channel leaves all inputs false.
+
+| IN | Lakeside | Sand Filter | IN | Lakeside | Sand Filter |
+| ---- | ------------ | --------------- | ---- | ------------ | --------------- |
+| 0 | high_water | high_water | 6 | control_power_ok | pump1_running |
+| 1 | s2_request | redundant_off_float | 7 | panel_alarm | pump2_running |
+| 2 | lead_request | control_power_ok | 8 | auto_supply | auto_supply |
+| 3 | s1_request | stop_supply | 9 | Unused | s1_request |
+| 4 | pump1_running | lead_request | 10 | Unused | s2_request |
+| 5 | pump2_running | lag_output | 11 | Unused | Unused |
+
+The pump inputs indicate motor current. They cannot establish rotation or flow.
+
+### C   Lakeside only • Choose Lakeside sequence
+
+Read after each tap. Make each change before the current hold expires or restart the sequence.
+
+1. **Run · IN6 + IN8** • Expect control_power_ok and auto_supply.
+2. **Add IN0** • Expect high_water as well. **Remove IN0** • Only high_water should clear.
+
+**Both stations** • Tap STOP, verify all inputs off, cut J1 and isolate. Keep the monitor stopped. On failure or lost connection, cut J1 immediately and isolate. STOP cannot disconnect J1.
+
+## 21  Confirm readiness for a monitor test
+
+**Qualified personnel only • Bench wiring and recipients only**
+
+The station software replaces Bench Test and drives the relays automatically. Check its standby pattern at the DAS before starting the monitor.
+
+> **To isolate** • Cut J1 first. Unplug every source and prevent reconnection. Keep the barrier in place. Wait at least one minute. From outside, verify zero at J7, the booster, supplies and all points you’ll touch. Prove the meter before and after. Recheck for returning voltage.
+
+### A   Leave the fixture wired
+
+**Leave the booster, Pico and DAS harness wired in place.** The J7 wires keep the discharge resistors across the booster. With isolation and zero verified, keep the barrier in place and the J1 adapter, J8 charger and DAS supply unplugged throughout installation.
+
+### B   Choose the station and install over USB
+
+1. With USB unplugged, list the ports from the project’s **septic** directory.
+
+```sh
+export PATH="$PWD/bench-fixture/.venv/usb:$PATH"
+mpremote devs
+```
+
+2. Connect USB. Run **mpremote devs** again. Replace COM5 with the new port. Stop if unsure.
+3. Match the router. For **Lakeside**, use the commands as shown. For **Sand Filter**, change **lakeside** to **sandfilter**. Wi-Fi settings stay on the Pico.
 
 ```sh
 python3 -B bench-fixture/tools/build_appliance.py --k9-outputs
-python3 -B bench-fixture/tools/install_pico.py COM5 --k9-outputs
+python3 -B bench-fixture/tools/install_pico.py COM5 --k9-outputs --station lakeside
 ```
 
-2. Disconnect USB and verify zero. Reconnect the booster and DAS per pages 15 and 17. Check polarity and restore all guards.
-3. Power the DAS, then J8. Verify the correct station and Standby on the iPad. Apply J1 last.
+4. When installation finishes, **unplug USB** and verify zero. Keep the barrier in place.
 
-### Check standby before starting the monitor
+### C   Restore power and check standby
 
-With inflow off, compare the DAS inputs with the selected station.
+1. Power the DAS, then J8. Leave J1 unplugged. Join the same private Wi-Fi as the Pico.
+2. Open **http://lakeside.local/** or **http://sandfilter.local/** in your browser. Verify the station name, **K.9 outputs enabled** and **Inflow OFF**.
+3. Apply **J1 last**. Only the DAS input LEDs listed for that station should light.
 
-| Station | Only these inputs should be on |
-| ------ | --------------- |
-| Lakeside | IN6 and IN8 |
-| Sand Filter | IN1, IN2 and IN8 |
+| Station | Assigned | On in standby |
+| --------- | -------- | --------------- |
+| Lakeside | IN0–IN8 | IN6 and IN8 |
+| Sand Filter | IN0–IN10 | IN1, IN2 and IN8 |
 
-> **Start supervised testing** with a normal pump cycle once all checks pass. Stop for missing or stale readings, unexpected signals or an unstable supply. Leave unattended operation and fault endurance for separate review.
+> **If all checks pass**, give the monitor sole use of RS-485. Start it and supervise one normal pump cycle. For stale or missing readings, unexpected signals or unstable power, cut J1 and isolate. Deployment, unattended use and fault endurance remain unverified.

@@ -121,6 +121,38 @@ class SetupTests(unittest.TestCase):
         self.assertIn("free flash", self.form.page())
         self.assertEqual(read("wifi.json")["ssid"], "original")
 
+    def test_bench_wifi(self) -> None:
+        """The loose board can only verify Wi-Fi, even with a forged station form."""
+        self.form = portal.Portal(None, ["Lab"], False)
+        html = self.form.page()
+        self.assertIn("Bench Test Wi-Fi setup", html)
+        self.assertIn("Connect and restart", html)
+        for hidden in ("Lakeside", "Sand Filter", "Forget Wi-Fi", "Restart with saved Wi-Fi"):
+            self.assertNotIn(hidden, html)
+        for action in ("switch", "forget", "exit"):
+            self.form.page({b"token": self.form.token, b"action": action, b"confirm": "yes"})
+            self.assertIsNone(self.form.pending)
+        self.assertEqual(boot.current(), "lakeside")
+        self.assertEqual(read("wifi.json")["ssid"], "original")
+        self.assertTrue(segments())
+        Path("role.json").unlink()
+        boot.forget()
+        self.form.page(
+            {
+                b"token": self.form.token,
+                b"action": "join",
+                b"network": "Lab",
+                b"access": "test only",
+            }
+        )
+        sta = Mock()
+        sta.isconnected.return_value = True
+        sta.ifconfig.return_value = ("192.0.2.8",)
+        self.verify_network(sta)
+        self.assertIn("http://fixture-build.local/", self.form.page())
+        self.assertEqual(read("wifi.json")["ssid"], "Lab")
+        self.assertFalse(Path("role.json").exists())
+
     def test_retry_authentication(self) -> None:
         """A single failed handshake should not send the user back to the form."""
         sta = Mock()
@@ -286,24 +318,26 @@ class SetupTests(unittest.TestCase):
         machine.reset.assert_called_once()
 
     def test_setup_radio(self) -> None:
-        """Both roles advertise the same open name and close it before returning to standby."""
+        """Only installed stations use a device suffix. Bench Test always has one name."""
         radio, machine, sta, ap = Mock(), Mock(), Mock(), Mock()
         machine.unique_id.return_value = bytes([39, 58])
         sta.scan.return_value = []
         ap.ifconfig.return_value = (portal.IP,)
-        radio.WLAN.side_effect = [sta, ap, sta, ap]
+        radio.WLAN.side_effect = [sta, ap] * 3
         with (
             patch.dict(sys.modules, network=radio, machine=machine),
             patch.object(portal, "_serve"),
         ):
+            portal.run(None, False)
             for name in boot.ROLES:
                 portal.run(name, True)
         self.assertEqual(
             ap.config.call_args_list,
-            [call(ssid="Fixture-0042", security=radio.WLAN.SEC_OPEN)] * 2,
+            [call(ssid="fixture-build", security=radio.WLAN.SEC_OPEN)]
+            + [call(ssid="Fixture-0042", security=radio.WLAN.SEC_OPEN)] * 2,
         )
-        self.assertEqual(ap.active.call_args_list, [call(True), call(False)] * 2)
-        self.assertEqual(machine.reset.call_count, 2)
+        self.assertEqual(ap.active.call_args_list, [call(True), call(False)] * 3)
+        self.assertEqual(machine.reset.call_count, 3)
 
     def test_fixture_image(self) -> None:
         """Require both stations, even when the revision matches the incomplete file set."""
@@ -357,11 +391,15 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(args[-8:-3], ["cp", "main.py", ":main.new", "+", "exec"])
 
     def test_install_role(self) -> None:
-        """Initialize Lakeside once and preserve Sand Filter through subsequent installs."""
-        Path("role.json").unlink()
-        command = install_pico._initialize_role()
-        exec(command[-2], {})
-        self.assertEqual(boot.current(), "lakeside")
-        boot.switch("sandfilter")
-        exec(command[-2], {})
-        self.assertEqual(boot.current(), "sandfilter")
+        """Select either first station explicitly. An update cannot switch a used fixture."""
+        for station in boot.ROLES:
+            Path("role.json").unlink()
+            with self.assertRaisesRegex(ValueError, "Choose --station"):
+                exec(install_pico._initialize_role(None)[1], {})
+            exec(install_pico._initialize_role(station)[1], {})
+            exec(install_pico._initialize_role(None)[1], {})
+            other = "lakeside" if station == "sandfilter" else "sandfilter"
+            with self.assertRaisesRegex(ValueError, "Use fixture setup"):
+                exec(install_pico._initialize_role(other)[1], {})
+            self.assertEqual(boot.current(), station)
+            self.assertEqual(read("wifi.json")["ssid"], "original")

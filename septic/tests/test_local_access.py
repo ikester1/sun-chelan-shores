@@ -39,12 +39,50 @@ class LocalAccessTests(unittest.TestCase):
         from targets.advantech import adapter
 
         with patch("targets.advantech.local_wifi.start_listener", return_value="close") as start:
-            engine = SimpleNamespace(c={"local_wifi_enabled": True})
+            from threading import RLock
+
+            engine = SimpleNamespace(
+                c={"local_wifi_enabled": True}, control=SimpleNamespace(lock=RLock())
+            )
             self.assertEqual(adapter.start(engine, None, run_worker="worker"), "close")
             start.assert_called_once_with(engine.c, MONITOR_ADDRESS, "worker")
+            self.assertEqual(engine.control.local_wifi_status, "Listening")
+            start.side_effect = OSError("address unavailable")
+            self.assertTrue(adapter.start(engine, None)())
+            self.assertIn("Check the ETH0 address", engine.control.local_wifi_status)
             start.reset_mock()
             adapter.start(SimpleNamespace(c={"local_wifi_enabled": False}), None)()
             start.assert_not_called()
+
+    def test_protected_listener_setting_survives_restart(self):
+        """Verify token checks, saved vs active settings and both restart directions."""
+        from core.administration import Control
+        from core.monitoring_engine import Engine
+        from core.configuration import write
+
+        with tempfile.TemporaryDirectory(dir="/dev/shm") as folder:
+            path = Path(folder) / "config.json"
+            config = self.load_with()
+            config.update(
+                volatile_directory=folder,
+                subscriptions_file=str(path.with_name("phones")),
+                counter_snapshot_directory=str(path.with_name("meters")),
+            )
+            write(path, config)
+            for enabled in (True, False):
+                engine = Engine(load(path))
+                control = Control(engine, path)
+                changes = {"local_wifi_enabled": enabled}
+                with self.assertRaises(PermissionError):
+                    control.handle("save_settings", changes)
+                for invalid in ({"local_wifi_enabled": 1}, {"local_wifi_address": "localhost"}):
+                    with self.assertRaises(ValueError):
+                        control.handle("save_settings", invalid, control.csrf)
+                result = control.handle("save_settings", changes, control.csrf)
+                self.assertTrue(result["restart_required"])
+                self.assertIs(engine.c["local_wifi_enabled"], not enabled)
+                self.assertIs(control.settings()["local_wifi_enabled"], enabled)
+                self.assertIs(load(path)["local_wifi_enabled"], enabled)
 
     def test_slow_headers_expire_even_with_continuous_input(self):
         """Each underlying read must honor the original deadline, including within a line."""

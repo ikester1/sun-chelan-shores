@@ -17,7 +17,7 @@ from reportlab.platypus import Paragraph
 
 ROOT = Path(__file__).resolve().parent
 INK, GREEN, RED = "#132f34", "#076452", "#932e19"
-MUTED, LINE = "#455f64", "#c3d3d4"
+LINE = "#c3d3d4"
 LEFT, WIDTH = 40, 532
 
 
@@ -162,10 +162,6 @@ def sheet(c, block, total, size):
                     y -= 8
                 p.drawOn(c, LEFT + indent, y - h)
                 y -= h + (15 if warn else 8)
-    bar(c, LEFT, 48, WIDTH, 0.7, LINE)
-    footer = "ISOLATE ALL SOURCES    /    VERIFY ZERO BEFORE ACCESS"
-    label(c, LEFT, 30, footer, 9, "Bold", MUTED)
-    label(c, 477, 30, "BENCH ONLY", 9, "Bold", MUTED)
     c.showPage()
     return y
 
@@ -184,9 +180,18 @@ def render(source: Path, dest: Path) -> None:
             raise ValueError(f"Expected page {number}")
         bottom = sheet(c, block, total, 11)
         if bottom < 52:
-            raise ValueError(f"Page {number} overlaps the footer ({bottom:.0f}).")
+            raise ValueError(f"Page {number} extends into the bottom margin ({bottom:.0f}).")
     for number, name in enumerate(drawings, len(pages) + 1):
         header(c, number, name, total)
+        label(
+            c,
+            93,
+            91,
+            "Before checking fit, measure the printed scale. It should be 100 mm long.",
+            9.5,
+            "Regular",
+            INK,
+        )
         c.showPage()
     c.save()
     with (
@@ -197,8 +202,8 @@ def render(source: Path, dest: Path) -> None:
             page = doc[len(pages) + i]
             if views[i].rect != page.rect or name not in views[i].get_text():
                 raise ValueError("Check the Letter drawing layout and order")
-            # Skip the standalone drawing header without scaling the board or ruler.
-            area = pymupdf.Rect(0, 130, page.rect.width, page.rect.height)
+            # Omit the standalone header and one-sided print note. Preserve the 1:1 ruler.
+            area = pymupdf.Rect(0, 130, page.rect.width, 685)
             page.show_pdf_page(area, views, i, clip=area)
         dest.write_bytes(doc.tobytes(garbage=4, deflate=True, no_new_id=True))
     print(f"Wrote {total} pages to {dest}")

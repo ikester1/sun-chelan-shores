@@ -73,14 +73,15 @@ Use the [configuration instructions](https://icr.advantech.com/docs/manuals/6.6.
 | Remote services | Disable cellular-side web/SSH, cloud management, dynamic DNS, automatic update checks and WAN ping restart. No public port forwarding or client Internet transit. Updates are local. |
 | Clock | America/Los_Angeles; verify NTP, DST, RTC retention and calendar time after restart. |
 
-Check reception with the enclosure closed. Commission the fixed address before enabling `local_wifi_enabled` and restarting monitoring. Local HTTP port 8080 serves visitors. Protected settings require the authenticated HTTPS router application. Check the site name, both sticker QR codes and offline access on a phone.
+Check reception with the enclosure closed. Confirm the fixed LAN address before enabling the visitor page. Check both sticker codes and offline access on a phone after setup.
 
 ## Install the Monitor Package
 
 1. Obtain the compatible `septic_monitor.v3.tgz` from the project maintainer or build it from the infrastructure checkout with `make package` in `septic/`. Match the package and schematic to the installed equipment. Update both monitors together so they check recovery texts the same way.
 2. Upload the package in **Customization → Router Apps**. The application resides in `/opt/septic_monitor`. Settings and persistent data reside in `/var/data/septic-monitor`.
 3. Run `/opt/septic_monitor/etc/check` and `/opt/septic_monitor/etc/tests` locally. Resolve each required failure. Check Python, Pacific time, pduSMS, authentication and storage. The release must supply the verified serial device. Disable other users of that port and do not guess or edit acquisition mappings in the field.
-4. Open **Customization → Router Apps → Septic System Monitor** or `/module/septic_monitor/index.cgi` at the router's configured HTTPS address. Service Sign-In uses its administrator credentials. Confirm that anonymous visitors cannot change protected settings or see subscriber numbers.
+4. Open **Customization → Router Apps → Septic System Monitor** or `/module/septic_monitor/index.cgi` at the router's configured HTTPS address. Service Sign-In uses its administrator credentials. Confirm that visitors cannot change settings or see subscriber numbers.
+5. In **Service tools**, select **Enable visitor page**. Under **Monitoring service**, restart monitoring. Confirm **Listening** and open the sticker address. If startup fails, check ETH0 and port 8080. Use the same controls to disable the page.
 
 Under **Services → SMS**, select **Enable remote control via SMS** for the receive hook. Leave **Authorized Number(s)** empty. Never enter `*` or subscriber numbers. If the router requires a number, stop and consult the maintainer. Verify an unlisted phone can text the monitor without controlling the router.
 
@@ -132,7 +133,7 @@ Text `HELP LOG` for examples. `LOG` gives the newest septic and monitor problems
 
 Check `STATUS` for automatic texts marked OFF. An administrator can send `TEXTS OFF` to the affected monitor to stop repeated texts, including high water warnings. Monitoring and commands continue. After service, send `TEXTS ON` to the same number and check `STATUS`. A restart leaves the setting unchanged.
 
-Lift Station normally sends both stations’ warnings. Sand Filter sends its own after rejection or 60 seconds without acknowledgment. Acceptance means queued. Verify delivery on a subscriber phone. When STOP applies, Lift Station suppresses any pending LIMIT text from Sand Filter.
+Lift Station normally sends both stations’ warnings. Sand Filter sends its own after rejection or 60 seconds without acknowledgment. **Message the owners** reports local queueing, a pending handoff or a refusal. Check receipt on a subscriber phone. When STOP applies, Lift Station suppresses any pending LIMIT text from Sand Filter.
 
 Check the pump and controls after four starts in ten minutes or 50 in 24 hours. A gap in readings or a plumber visit interrupts the count.
 
@@ -152,7 +153,7 @@ In **Health**, **Storage and Pump Totals** shows Starts, Runtime and Average per
 
 | Observation | First checks |
 | --- | --- |
-| Panel readings missing | Check DAS power and acquisition prerequisites and RS-485 link; do not interpret missing inputs as normal. |
+| Panel readings missing | Setup can finish before readings are confirmed. Check **Current status**. If readings remain unavailable, check DAS power, prerequisites and the RS-485 link. |
 | Pump or panel warning | **PUMP UPDATE** tells you which pumps started. Check that the water level falls. If power readings disagree, compare the panel and input readings. A maintenance advisory can persist through normal rests. Check the named pump and discharge even at normal levels. |
 | No partner reply | Check each station's power and cellular service separately. The outage text includes the other station’s number when available for a direct STATUS request. PING checks the link only; a monitor cannot announce its own power loss. |
 | Text replies missing | Confirm SIM, antenna, registration, correct number and a complete two-way TEST. **Cellular Test → Test Loopback** checks the local modem path only. Check sending failures/queues in Service tools. |

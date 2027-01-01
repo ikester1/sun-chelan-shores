@@ -12,13 +12,14 @@ def phone_rows():
 
 # Render only trusted packaged templates; callers choose paths, never browser input.
 def render_page(path):
-    from core.local_access import MONITOR_PORT
+    from core.local_access import MONITOR_PORT, MONITOR_URL
 
     return (
         Path(path)
         .read_text(encoding="utf-8")
         .replace("<!-- subscriber-rows -->", phone_rows())
         .replace("__MONITOR_PORT__", str(MONITOR_PORT))
+        .replace("__MONITOR_URL__", MONITOR_URL)
     )
 
 

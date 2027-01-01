@@ -13,6 +13,21 @@ Stay within the requested scope and update affected packages.
 Never infer deployment, hardware acceptance or a release from an implementation
 approval or protocol number. Never shut down the computer without a request.
 
+## Engineering Judgment and Review
+
+Apply the [project tradeoffs](../docs/project-principles.md#match-engineering-effort-to-the-consequences)
+to the [intended operating environment](docs/requirements/requirements.md#intended-operating-environment).
+Distinguish reproduced defects, plausible operational risks, unverified
+hardware assumptions and theoretical edge cases. Explain the consequence
+for these households and the cost of adding code, state, synchronization,
+dependencies or maintenance.
+
+Separate fixes worth making now from decisions awaiting measurements and
+risks worth accepting. Recommend leaving behavior alone when the benefit
+is small. Say what evidence would change that recommendation. Keep risks
+the HOA has accepted distinct from proposals still under review.
+Preserve working behavior and test coverage when simplifying software.
+
 ## System and Hardware Boundaries
 
 The monitor observes existing controls; it never operates or inhibits pumps.

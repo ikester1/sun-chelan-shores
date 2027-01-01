@@ -78,7 +78,7 @@ class BenchTests(unittest.TestCase):
         from unittest.mock import Mock
 
         board = Mock()
-        board.name = "fixture-test"
+        board.name = "fixture-build"
         board.wlan.isconnected.side_effect = [True, False]
         board.wlan.ifconfig.return_value = ("192.0.2.1",)
 
@@ -96,12 +96,18 @@ class BenchTests(unittest.TestCase):
             server.return_value.service.side_effect = lambda app: app.control(self.command("all"))
             with self.assertRaises(KeyboardInterrupt):
                 bench._serve(self.app, board)
+            server.assert_called_once_with(
+                "192.0.2.1", 80, ("192.0.2.1", "fixture-build", "fixture-build.local")
+            )
         self.assertEqual(self.word(), 0)
 
     def test_image(self):
         """Require explicit bench flags during both build and installation."""
         files = build_appliance.bundle({"UTC"}, bench=True)
         self.assertNotIn("bench-code.json", files)
+        self.assertFalse(
+            {"role.json", "lakeside.json", "sandfilter.json", "households.bin"} & files.keys()
+        )
         with TemporaryDirectory() as temp:
             root = Path(temp)
             archive = root / "bench.zip"
@@ -111,3 +117,19 @@ class BenchTests(unittest.TestCase):
                     install_pico.unpack(archive, root, k9)
             install_pico.unpack(archive, root, False, True)
             self.assertIn("bench import main", (root / "main.py").read_text())
+            with (
+                patch.object(install_pico.subprocess, "run"),
+                patch.object(install_pico.time, "sleep"),
+                patch("builtins.print") as message,
+            ):
+                install_pico.install("test", False, archive, bench=True)
+                for options in ({"station": "sandfilter"}, {"configure": True}):
+                    with self.assertRaisesRegex(ValueError, "without a station"):
+                        install_pico.install(
+                            "test",
+                            options.get("configure", False),
+                            archive,
+                            bench=True,
+                            station=options.get("station"),
+                        )
+            message.assert_called_once_with("On private Wi-Fi, open http://fixture-build.local/")

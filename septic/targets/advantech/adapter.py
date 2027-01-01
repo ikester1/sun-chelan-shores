@@ -212,10 +212,15 @@ def start(engine, incoming, run_worker=None):
         from core.local_access import MONITOR_ADDRESS
         from targets.advantech.local_wifi import start_listener
 
-        return start_listener(engine.c, MONITOR_ADDRESS, run_worker)
-    except (ImportError, OSError, ValueError) as exc:
+        close = start_listener(engine.c, MONITOR_ADDRESS, run_worker)
+        status = "Listening"
+    except (ImportError, OSError, ValueError, RuntimeError) as exc:
         print(f"Local Wi-Fi page unavailable: {exc}", file=sys.stderr, flush=True)
-        return lambda timeout=3: True
+        status = "Could not start. Check the ETH0 address and port, then restart monitoring."
+        close = lambda timeout=3: True
+    with engine.control.lock:
+        engine.control.local_wifi_status = status
+    return close
 
 
 # Forward every supplied message word without guessing a six/seven-word cap.

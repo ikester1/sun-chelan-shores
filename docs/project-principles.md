@@ -5,6 +5,29 @@ records and tools useful to the next person who takes on that job.
 Require a record, date or second review only when it serves a specific
 maintenance, safety or recovery need.
 
+## Match Engineering Effort to the Consequences
+
+Design for dependable operation over many years with one volunteer
+maintainer. Favor failures people can recognize and recover from, and
+repairs the next maintainer can understand.
+
+For each proposed change, consider how often the problem is likely to
+occur here, who it affects, how long it could go unnoticed, whether it
+clears on its own and what recovery costs. Weigh the benefit against the
+work of implementing, testing, explaining and maintaining the solution.
+
+Give priority to misleading advice, prolonged loss of monitoring, loss of
+important records and avoidable trips to the site. An occasional duplicate
+text or brief delay may be acceptable if people still receive the right
+instructions in time. Prefer a small fix for a demonstrated problem.
+Keep effective, inexpensive safeguards. When a decision depends on field
+measurements, identify what to measure before adding complexity.
+
+Preserve electrical safety, drinking water protection, privacy, regulatory
+obligations and approved operating requirements. Propose any change to a
+requirement explicitly. A review finding becomes backlog work only when
+the maintainer agrees to pursue it.
+
 ## Maintain with an LLM; Keep the Project Independent
 
 Expect LLM assistance with investigation, implementation, coordinated

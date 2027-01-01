@@ -104,7 +104,7 @@ recovery and access control pass. Keep live identifiers out of the notes.
   supervisor and monitor, correct exit status, watchdog disarm and rearm, hook
   ownership and retained configuration, subscriptions, pair identity, counters
   and history. Check update order when Python and pduSMS also change. Test
-  [storage recovery](#storage-power-loss-and-replacement--pending-hardware)
+  [storage recovery](#storage-power-loss-and-replacement--pending)
   from a separate backup. Never use a destructive emergency reset as a restart.
 * [ ] Compare `status mobile`, `status module` and `status sys` with the web UI
   under registered, searching and SIM-unavailable conditions. Check labels,
@@ -333,7 +333,7 @@ loss of supply and a monitor restart. Retest the physical connections after chan
 * \[ ] Compare the results with the reconsideration triggers in decisions.md
       "Implementation Language — November 17, 2026".
 
-## Network and Runtime Acceptance — Pending Hardware
+## Network and Runtime Acceptance — Pending
 
 * Independently verify cellular firewall policy including IPv4/IPv6, NTP replies,
   server addressing/DNS and rejection of external web/SSH/cloud management.
@@ -409,6 +409,10 @@ retired download routes are absent. Public PDF guides remain available.
 * \[ ] Confirm the ICR-3241W built-in access point serves only the local network: no route to
   the cellular side, management sign-in protected, firewall as designed, and the
   approved open association working.
+* [ ] Enable and disable the visitor page in the protected Router App. Check
+  the saved setting, startup result, phone access and continued HTTPS access
+  after each restart. Repeat from cold power. Check whether ETH0 is ready
+  when the listener starts before deciding whether retry logic is needed.
 * \[ ] Confirm the fixed monitor address `http://192.168.1.1:8080/` before printing
   the final sticker; until then the label is a proof only.
 * \[ ] On an iPhone, scan both sticker QR codes (Join Wi-Fi, Open Monitor), with and
@@ -429,7 +433,7 @@ retired download routes are absent. Public PDF guides remain available.
 * \[ ] Confirm the monitor's connections do not load or change the polarity of any
   panel relay circuit.
 
-## Storage, Power Loss and Replacement — Pending Hardware
+## Storage, Power Loss and Replacement — Pending
 
 * [ ] Record the [eMMC evidence](advantech-flash-endurance.md) and free space
   on `/opt` and `/var/data` before and after installing the full stack.
@@ -460,7 +464,7 @@ retired download routes are absent. Public PDF guides remain available.
 * \[ ] Replace each monitor through setup and enrollment; confirm the surviving peer’s
   complete subscriber list and permissions are recovered.
 
-## Bench Tests Before Installation — Pending Hardware
+## Bench Tests Before Installation — Pending
 
 * \[ ] Commission a factory-new ICR-3241W using the documented project prerequisites,
   settings and installation sequence in [Deployment](../deployment.md). Passing:

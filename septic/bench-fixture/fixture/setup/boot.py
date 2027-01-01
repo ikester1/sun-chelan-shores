@@ -7,6 +7,7 @@ import sys
 from fixture.targets.pico.storage import read, replace, segments
 
 ROLES = ("lakeside", "sandfilter")
+BENCH_HOSTNAME = "fixture-build"
 
 
 def setup_name() -> str:

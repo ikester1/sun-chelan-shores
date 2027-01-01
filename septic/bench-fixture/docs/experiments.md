@@ -376,12 +376,138 @@ and request `X-Fixture-Page: 1` for bounded replies. Follow each
 `X-Fixture-Next` token with a GET to `/api/next/<token>` using the same
 header. Join the bytes before decoding the JSON.
 
+A short two-viewer check on the disconnected Lakeside Pico completed
+three pairs of history and experiment downloads per viewer during a
+32-step plan. The run ID stayed the same and no polls were missed in
+64 seconds. This did not reproduce the earlier restart. The first timed
+fault was still pending. Repeat during active steps and on the iPad
+before relying on a long run.
+
+### Assembly assistant
+
+Use this section with the desk setup prompt on [pages 10–12 of the assembly guide](../pcb/assembly-and-test.md#10--prepare-the-pico-at-the-computer).
+Read the requested page and the [isolation steps](../pcb/assembly-and-test.md#before-moving-any-wire-clip-or-trimmer)
+before acting. Use the workstation for the commands below. Ask the builder
+only for missing physical facts, actions at the bench and what the browser shows.
+Use the builder’s own phone, tablet or Wi-Fi computer. Adapt the Wi-Fi and
+browser steps to that device. The guide uses an iPad and Safari as examples.
+Start from the connected device and the builder’s report, even in a new chat.
+Begin with the last completed check, the present power source, and the
+next action. When the builder is reading ahead, distinguish what they can
+do at the desk from what waits for assembly. Do not send them searching
+for other pages. Include the connection steps, control labels and expected
+result in order. Mention a terminal only when the builder needs it.
+
+The desk prompt covers pages 10–12 in one chat. Resume at the first
+unfinished step. If Bench Test is already installed and reachable, go
+straight to practice. Once the builder has finished practice and unplugged
+USB, the next task is unpowered assembly on page 13.
+
+**Page 10 • Install Bench Test on a fresh Pico**
+
+The builder has finished the board’s supply checks. The loose Pico has
+no software or Wi-Fi settings. Explain that the builder will practice
+starting, stopping and repeating a test before any relays are connected.
+One person builds one fixture at a time. Both boards
+use the same temporary network **fixture-build** and the same bookmark
+[http://fixture-build.local/](http://fixture-build.local/). Keep the Pico
+unassigned until the station installation on page 21.
+
+1. Confirm a loose Pico 2 WH with bare pins. Leave it unplugged while
+   preparing the [USB kit](#usb-setup-for-a-disconnected-board) from
+   `septic/`. List ports and check for an existing BOOTSEL drive.
+2. Ask the builder to hold BOOTSEL while connecting the USB data cable,
+   then release it. Identify the new RP2350 volume by its `INFO_UF2.TXT`
+   and USB identity. Copy the kit’s verified Pico 2 W firmware to that
+   drive. Wait for restart, then match the new serial port to the Pico.
+   On WSL use Windows for the drive and the kit’s bridge for the port.
+   Stop if the device is uncertain.
+3. Use [the Bench Test commands](#leave-the-pico-ready-for-assembly).
+   Select `--bench-test` on both commands. Skip the disconnected station
+   image. Never supply a station or credentials. Once the transfer finishes,
+   tell the builder to leave USB connected and open Wi-Fi settings.
+
+If resuming with Bench Test installed, continue at the first unfinished
+step. USB inspection can interrupt running software. If you find an
+existing station or other unexpected work, stop and identify it with
+the builder before replacing anything. A new board needs no erase step.
+
+**Page 11 • Connect the Pico to private Wi-Fi**
+
+1. Explain the two connections. The builder’s device first joins the Pico
+   directly. Both then use private Wi-Fi. Have the builder open Wi-Fi
+   settings, join **fixture-build** and stay connected without internet. If needed,
+   open [the temporary setup page](http://192.168.4.1/) in the browser.
+   Expect **Bench Test Wi-Fi setup**, with no station controls.
+2. In a private location, have the builder select the private 2.4 GHz
+   network, enter its password only on the setup page and tap **Connect and restart**.
+   Never request or log credentials. Stay connected while the Pico checks
+   Wi-Fi. A failed join returns to the form. After five idle minutes the
+   temporary network closes. If still unconfigured, reconnect USB without
+   BOOTSEL and try again.
+3. After the Pico saves the settings and restarts, have the builder rejoin
+   the same private network in Wi-Fi settings. Open
+   [http://fixture-build.local/](http://fixture-build.local/) in the browser.
+   Ask what appears under **Bench Test**. Expect **All commands off**
+   at startup. Have the builder bookmark that URL as **Bench Test** and
+   leave USB connected.
+4. From the workstation on that network, verify the title and read
+   `GET /api/live` twice. Require one boot ID, advancing tick, phase
+   `off`, `word` 0 and `left` 0. Allow time for restart. Use Windows
+   if WSL cannot resolve the name. If the workstation times out, try
+   `curl.exe -4 http://fixture-build.local/api/live` in PowerShell.
+   Resolve any startup mismatch before beginning practice.
+
+**Page 12 • Coach the builder through a live practice run**
+
+Use the [practice table](../pcb/assembly-and-test.md#12--practice-using-the-bench-test-controls)
+in order. Confirm from the builder’s description that the Pico is still
+loose, powered only by USB, with nothing attached to the pins. Explain that
+Run changes the voltage on the output pins. With no relays attached, the builder can learn
+the controls by watching the screen. The voltage readings come later.
+
+The builder operates the browser. Coach each step and wait for the result.
+Give the start and stop instructions together so the builder can stop the
+test before the timer expires. Use read-only requests for any workstation
+checks. Never post to `/api/control` on the builder’s Pico.
+
+1. Start at **All commands off**. Have the builder choose **Harness**
+   and **IN3** and identify **K4** and **R62**. Choosing a channel alone
+   leaves all commands off.
+2. Have them tap **Run · Solo**, look for **Commanded on**, the countdown
+   and **IN 3** alone, then tap **STOP relays**. Ask whether the display
+   returned to **All commands off** immediately.
+3. Have them tap **Repeat · Solo** and let the full 30 seconds elapse.
+   Ask whether the command cleared automatically.
+4. Have them tap **Next**, then **Run · Other 11**. Ask them to check
+   that the list skips IN3, tap **STOP relays** and then **Back**.
+   Expect **Solo** and **All commands off**.
+
+If a result differs, keep the Pico loose and resolve the mismatch before
+soldering. After the final all-off check, have the builder unplug USB.
+Explain that the page goes offline and the Pico keeps its software and Wi-Fi
+settings. When the harness test calls for J8, have the builder power J8,
+wait for the Pico to rejoin Wi-Fi, connect their device to that network
+and open [Bench Test](http://fixture-build.local/).
+
+Use [the simulated touch check](#leave-the-pico-ready-for-assembly) for
+automated Run, STOP and timeout tests.
+
+For later readings, establish the check, channel and pattern. Use the
+[bench guide](../pcb/assembly-and-test.md) and the [channel map](../pcb/assembly-and-test.md#channel-map)
+to identify the connection for that step. Give one step at a time. Compare the reported observation and units
+with that page’s criteria. Only the operator changes power, clips and
+commands. A displayed command cannot establish a voltage or relay response.
+On a mismatch, lost connection or uncertainty, direct the operator to the
+page 1 shutdown and isolation steps before troubleshooting. Keep the
+qualified-person limits on pages 16–21.
+
 ### USB setup for a disconnected board
 
-Start with the [Pico instructions on page 10](../pcb/assembly-and-test.md#10--prepare-the-pico-at-the-computer)
-and a dedicated, unsoldered Pico 2 WH on USB alone. An
-installation or inspection by USB can interrupt the station. Use the
-browser to inspect a live experiment.
+Use this kit for either Bench Test or a disconnected station trial.
+For assembly, follow [Assembly assistant](#assembly-assistant) on a loose
+Pico 2 WH powered only by USB. Use the browser to inspect a running
+station. Opening its serial port can interrupt a trial.
 
 Run the following from `septic/`. The [setup script](../tools/setup_usb.sh)
 uses Python 3 with venv, curl and sha256sum. Run it once on a new workstation
@@ -413,17 +539,25 @@ for **COM5** everywhere below. On native Linux use the device
 name shown, for example `/dev/ttyACM0`. If unsure, stop and confirm the
 port with only the intended Pico attached. Never use automatic selection.
 
-Build once for both stations. Install on one disconnected Pico at a time.
+**For assembly**, go straight to [Bench Test](#leave-the-pico-ready-for-assembly).
+The following commands are for an optional station trial with the
+command pins disconnected.
+
+### Disconnected station trial
+
+Choose the station for this trial. Replace `lakeside` with `sandfilter`
+for Sand Filter.
 
 ```sh
 python3 -B bench-fixture/tools/build_appliance.py
-python3 -B bench-fixture/tools/install_pico.py COM5
+python3 -B bench-fixture/tools/install_pico.py COM5 --station lakeside
 ```
 
-The builder writes `build/bench-fixture/fixture.zip`. A new fixture starts
-with Lakeside selected. Use [fixture setup](#fixture-setup) to choose
-the station and enter the lab Wi-Fi credentials. Routine updates preserve
-the station, network settings, history and saved plan.
+The builder writes `build/bench-fixture/fixture.zip`. A first station
+installation requires `--station`. Routine updates can omit it and retain
+the station, Wi-Fi, history and saved plan. Use [fixture setup](#fixture-setup)
+to join Wi-Fi or deliberately switch a configured station. A mismatched
+install argument stops before replacing the existing startup file.
 
 To enter credentials privately over USB, add `--configure` to the install
 command. Enter the Wi-Fi name and password at the prompts. Leave the zone
@@ -453,7 +587,8 @@ This package leaves GP0–GP11 untouched.
 
 ### Fixture setup
 
-Use a phone or tablet to change the station or join a new network, even
+These instructions apply after installing the station software. Use a phone
+or tablet to change the station or join a new network, even
 if the old router is gone. No computer, app or USB connection is needed.
 One box runs either station. Use two boxes for simultaneous trials.
 
@@ -468,8 +603,9 @@ Fit the [external SETUP button and label](../enclosure/README.md#external-setup-
 before handing over a configured box.
 
 **Before setup**, download any experiment records you want to keep. Follow [assembly page 1](../pcb/assembly-and-test.md#1--fixture-assembly-and-test).
-Keep the booster, J1 and DAS disconnected. Use the isolated J8 logic
-supply on an assembled fixture or USB alone on the disconnected Pico.
+On an assembled fixture leave the tested wiring and the protective
+barrier in place. Keep the J1 adapter and DAS supply unplugged. Use only the
+isolated J8 charger. On a loose Pico use USB alone.
 
 1. With no saved network, setup opens automatically. On a connected Pico,
    tap the **mountain icon** at the upper left. Confirm **Restart in setup**
@@ -515,28 +651,28 @@ These actions remove files from normal use and do not securely wipe flash.
 
 ### Leave the Pico ready for assembly
 
-**Before fitting the Pico**, finish the disconnected checks, save any
-history you need and verify the private Wi-Fi connection. Use USB alone
-on the bare board. From the septic directory, substitute the verified
-USB port for COM5.
+Use a new Pico on USB alone. After installing MicroPython, build and
+install Bench Test directly. From `septic/`, use the verified port in
+place of COM5.
 
 ```sh
 python3 -B bench-fixture/tools/build_appliance.py --bench-test
 python3 -B bench-fixture/tools/install_pico.py COM5 --bench-test
 ```
 
-This builds and installs `build/bench-fixture/fixture-bench.zip`. The
-installer displays the local address. Use a private lab network with one
-operator. Anyone who can reach the Pico can run or stop the relays.
+This builds and installs `build/bench-fixture/fixture-bench.zip`.
+It contains no station settings or schedules. With no saved Wi-Fi it
+opens **fixture-build** for [Wi-Fi setup in the browser](#assembly-assistant).
+The builder chooses a private network. The Pico saves it only after
+connecting and obtaining an address. A normal reboot uses the saved
+network. A network outage does not reopen setup.
 
-Open the displayed address in Safari on the same network. If the local
-name does not resolve, use the Pico's current IP from the router. Confirm
-**Bench Test** and **All commands off**, then unplug USB. This mode
-uses the saved network and has no station, captive setup or experiment
-running. Restore the disconnected package over USB to change networks.
+On that private network open [http://fixture-build.local/](http://fixture-build.local/).
+Anyone who can reach the page can start a relay test. While the Pico is
+loose on USB with bare pins, [practice the controls](../pcb/assembly-and-test.md#12--practice-using-the-bench-test-controls).
+Finish with **All commands off** and unplug USB.
 
-Use [the iPad reference on page 12](../pcb/assembly-and-test.md#12--operate-bench-test-on-the-ipad)
-for controls. Only **Run**, **Repeat**, **Add IN0** and **Remove IN0**
+Only **Run**, **Repeat**, **Add IN0** and **Remove IN0**
 issue active commands. Each hold expires locally after 30 seconds.
 **STOP** clears relay commands. It cannot turn off J1. A browser disconnect
 may leave a command active until expiry. A detected loss of Pico Wi-Fi
@@ -550,20 +686,24 @@ pins. Verify the actual fixture separately.
 ### Supervised K.9 image
 
 **Standby drives pins.** Even with inflow off, a healthy station presents
-signals to the DAS. Use the disconnected image above for the first Pico
-checks. Complete the [assembly and test procedure](../pcb/assembly-and-test.md)
+signals to the DAS. Complete the [assembly and test procedure](../pcb/assembly-and-test.md)
 with Bench Test, including all-off and single-channel checks, before
 enabling automatic station commands.
 
-Between runs, follow [page 1](../pcb/assembly-and-test.md#1--fixture-assembly-and-test)
-to isolate the assembly and verify discharge. Keep the soldered Pico in
-place. Leave all other supplies, booster and DAS disconnected for the USB
-installation. Select `--k9-outputs` on **both** commands.
-Substitute the actual USB port. Confirm the selected role before reconnecting the DAS.
+Between runs, use the [station installation procedure](../pcb/assembly-and-test.md#21--confirm-readiness-for-a-monitor-test).
+Have a qualified person isolate all sources and verify discharge. Leave
+the booster, Pico and DAS harness wired in place. Keep the protective
+barrier in place and the J1 adapter, J8 charger and DAS supply unplugged
+during USB installation. Select `--k9-outputs` on **both** commands.
+Choose the station that matches the router. Substitute the actual USB port
+and use `--station sandfilter` for Sand Filter. The Pico keeps its Wi-Fi settings.
+Unplug USB before restoring bench power.
+The station address replaces the Bench Test address. Confirm the station
+and standby settings before applying J1 last.
 
 ```sh
 python3 -B bench-fixture/tools/build_appliance.py --k9-outputs
-python3 -B bench-fixture/tools/install_pico.py COM5 --k9-outputs
+python3 -B bench-fixture/tools/install_pico.py COM5 --k9-outputs --station lakeside
 ```
 
 The builder writes `build/bench-fixture/fixture-k9.zip`. The browser
