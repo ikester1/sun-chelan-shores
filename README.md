@@ -107,11 +107,11 @@ we can tell what was proposed, what we found on site and what still needs checki
 ## Other work in this project
 
 We're also developing [optional septic monitors](monitoring/README.md)
-that could text us about conditions at either station. The project includes
-the Python software, a [simulator of both stations](septic/README.md#explore-the-simulator)
-and the [Septic Monitor Test Fixture Guide](septic/bench-fixture/pcb/output/pdf/das-fixture-assembly-and-test.pdf)
-for testing a monitor on a workbench. The [fixture release](https://github.com/ikester1/sun-chelan-shores/releases/tag/fixture-k9-1)
-includes the Windows installation kit.
+that could text us about conditions at either station. GitHub has three downloads.
+
+- [Septic Simulator for Windows](https://github.com/ikester1/sun-chelan-shores/releases/tag/distribution-9) lets you try the messages on simulated phones.
+- [Septic Monitor for the router](https://github.com/ikester1/sun-chelan-shores/releases/tag/monitor-1.13-bench) is for bench testing only. Monitoring cannot start until the serial connection is verified and configured.
+- [Fixture kit for Windows](https://github.com/ikester1/sun-chelan-shores/releases/tag/fixture-k9-1) loads the Pico for the [Septic Monitor Test Fixture](septic/bench-fixture/pcb/output/pdf/das-fixture-assembly-and-test.pdf).
 
 A separate [well shutoff](docs/field-guides/well-pump-interlock.md) would
 stop the well pump if the water rose too high at Lakeside. The monitors

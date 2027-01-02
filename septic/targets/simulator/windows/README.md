@@ -8,6 +8,10 @@ interface and storage.
 
 ## For the Recipient
 
+Open [Septic Simulator for Windows](https://github.com/ikester1/sun-chelan-shores/releases/tag/distribution-9).
+Under **Assets**, download the file ending in `-setup.exe`. Double-click it
+in **Downloads** and follow the prompts. The installer is unsigned.
+
 After setup, choose **Sun Chelan Shores Septic Simulator** from Start or the
 desktop. **Septic Monitor Preview** (`/welcome`) uses the monitor’s own
 messages and lets you try STATUS. Use **Septic Simulator (full)** in
@@ -97,7 +101,8 @@ normal Windows reputation/installer interaction remain distribution checks.
 
 ## Verify Installation
 
-Use the manual **Windows release acceptance** GitHub Actions workflow to verify
+Publish the installer and its matching `.sha256` file together under the
+`distribution-<number>` tag. Use the **Windows release acceptance** GitHub Actions workflow on that tag to verify
 the current published installer on a disposable hosted Windows VM. It verifies
 its checksum, actual desktop and Start-menu launch paths, declined/approved
 replacement, complete uninstall, and fresh reinstall. It never installs the

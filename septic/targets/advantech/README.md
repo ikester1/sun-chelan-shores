@@ -6,7 +6,11 @@ messages from the receive hook and serves authenticated CGI requests.
 The simulator shares the monitoring rules, Modbus TCP/RTU decoding,
 queues, plumber appointments, settings and supervision.
 
-For a fresh checkout, install the [workstation and document tools](../../docs/development.md#development).
+The [bench prerelease](https://github.com/ikester1/sun-chelan-shores/releases/tag/monitor-1.13-bench) includes
+`septic_monitor.v3.tgz` and its SHA-256 checksum. Monitoring remains blocked
+until a release supplies the verified RS-485 device path.
+
+To build from source, install the [workstation and document tools](../../docs/development.md#development).
 From `septic/`, run `make package`. It checks the published guides and
 builds missing local schematic evidence and the maintainer reference.
 The router upload is `dist/septic_monitor.v3.tgz`.
@@ -18,7 +22,7 @@ can build just the Router App from `septic/` with
 Use the [v3 catalog](https://icr.advantech.com/products/software/router-apps/category/v3)
 for full Python 3 and pduSMS. The [upload name](https://icr.advantech.com/docs/application-guides/extending-router-functionality-router-apps.html)
 must match the archive root `septic_monitor`. Firmware installs it under
-`/opt/septic_monitor`. The private package omits the optional `etc/requires`
+`/opt/septic_monitor`. The package omits the optional `etc/requires`
 catalog field. Verify firmware compatibility separately using the
 [commissioning checklist](../../docs/engineering/hardware-bring-up.md#router-and-antennas).
 Runtime checks still enforce interpreter, module and device prerequisites.

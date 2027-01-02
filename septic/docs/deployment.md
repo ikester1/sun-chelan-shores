@@ -5,10 +5,15 @@ for service. Follow the [Advantech target instructions](../targets/advantech/REA
 and the [hardware checklist](engineering/hardware-bring-up.md).
 The procedure for a factory-new ICR-3241W still needs a bench test.
 
-1. Build with `make package`. Match the ICR-3241W label to the
+Download `septic_monitor.v3.tgz` under **Assets** in the
+[monitor prerelease](https://github.com/ikester1/sun-chelan-shores/releases/tag/monitor-1.13-bench) or build
+it with `make package` in `septic/`. **Bench testing only.** The package leaves
+the RS-485 device path blank, so monitoring cannot start.
+
+1. Match the ICR-3241W label to the
    [carrier firmware table](https://icr.advantech.com/docs/firmware/by-model/download.html)
    and install the [v3 full Python 3 and pduSMS Router Apps](https://icr.advantech.com/products/software/router-apps/category/v3).
-2. Upload `dist/septic_monitor.v3.tgz` through **Customization → Router Apps**.
+2. Upload `septic_monitor.v3.tgz` intact through **Customization → Router Apps**.
    The application installs under `/opt/septic_monitor`. Installation settings
    and persistent data normally reside under `/var/data/septic-monitor`.
 3. Run `/opt/septic_monitor/etc/check`. Verify the runtime, SMS utility, serial
@@ -19,7 +24,7 @@ Use the [Monitor Installation & Service Guide](../../guides/monitor_service_guid
 for installation worksheets and service checks. New-router preparation
 still needs [hardware qualification](engineering/hardware-bring-up.md) and
 [complete instructions](../../TODO.md#documentation). Verify the serial device
-on the bench before assigning it. The release leaves that path blank.
+on the bench before assigning it.
 
 Firmware calls `etc/install`, `etc/init defaults` and `etc/init start`.
 Installation seeds an empty data directory. Defaults leaves site records alone.

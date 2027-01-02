@@ -259,14 +259,14 @@
         "core/web_pages.py": "3af86760bee9b570084254c7286820ccda1cbc2377bd3cd91d8ceb53952f6c29",
         "docs/architecture.md": "7a6f9f1ec6051e1d71f8f40b5cd2980e867eda751c810ce72b3a394ddf652611",
         "docs/decisions/decisions.md": "0317b3820d677e7602e160b72d8fdeaf86b8d0e3a6eb10a7dce74f1e568962d4",
-        "docs/deployment.md": "cfa7fd56c347b40ce6c87b8f707ab9e1234219da1b3ac4556f9e78c065125643",
+        "docs/deployment.md": "a0eb6afe44cea6acb78a02a8d04b1f724c88cd1da430831f05e012279d35b813",
         "docs/documentation-impact.json": "41884ada887ef99657628b814c2ec44ebf92ada0d305419dc588032f855b1610",
         "docs/engineering/hardware-bring-up.md": "385c4497c7ec116000d14c678528a41e44ed2d1c1c22eb7c3ef7937d8cc0a8fd",
         "docs/guides/pdf-style.ini": "24fb5ca52d4ba7808dc4ccc0b45561fd19fec1f5fb49d6208c157a225b9df6c3",
         "docs/images/symbols/updates.svg": "1578ed3c3de4171ca3c85d50a8a5c6f69b2aa2b3eb8cea8290d1da403dfa5cf6",
         "docs/requirements/requirements.md": "468db5e3d9b8c1efc86df26c237b5bf3ffc94008ae1bef9b652251230b664201",
         "docs/sources/notebook/build_notebook.py": "e6b748554d435f408a3354ff54abb72c113fb685549265a5e22449e345902cfa",
-        "docs/sources/notebook/monitor.txt": "f8b2d866f8126a8a33458e6a135cf64683036e825a8ada5747b0c9aaad582249",
+        "docs/sources/notebook/monitor.txt": "819b21806505dabb89de21f9ed4e2da56a28f724d90d6d31bfce9caf5dd5f3d7",
         "requirements-docs.txt": "8c990a5f500847a7fea74459db089b65d14e571b1de6035220ecae652aac7284",
         "tools/build_homeowner_guide.py": "3e051b2cf461aa496e9523c6229e3b595a085229979b311c750d6950e47f85ff",
         "tools/check_guide_contracts.py": "19085bf87c0831926bc8fd90358089ba4a43320b8a265cb9e96a8c8bc0c5ab10",
@@ -274,7 +274,7 @@
         "tools/guide_examples.py": "0c17d283acc95b21e87bdb27d7ff7fbab65142d9bcafe4142e7de4cf56379849",
         "tools/guide_fingerprints.py": "46c9881b03b0a03a049133a440e5df7ed57b3bfc6b865b03d9decb45580a67cd"
       },
-      "sha256": "a7edc8596e889442a9493c480de1350dafa7e5896bf9f371df3be25ffaddbf99"
+      "sha256": "df3d8b59739b8c5baf417358d8a799dc46ab99c92503339eeea50786b00aeab9"
     },
     "monitor_service_guide.pdf": {
       "inputs": {
@@ -345,7 +345,7 @@
         "core/web_pages.py": "3af86760bee9b570084254c7286820ccda1cbc2377bd3cd91d8ceb53952f6c29",
         "docs/architecture.md": "7a6f9f1ec6051e1d71f8f40b5cd2980e867eda751c810ce72b3a394ddf652611",
         "docs/decisions/decisions.md": "0317b3820d677e7602e160b72d8fdeaf86b8d0e3a6eb10a7dce74f1e568962d4",
-        "docs/deployment.md": "cfa7fd56c347b40ce6c87b8f707ab9e1234219da1b3ac4556f9e78c065125643",
+        "docs/deployment.md": "a0eb6afe44cea6acb78a02a8d04b1f724c88cd1da430831f05e012279d35b813",
         "docs/documentation-impact.json": "41884ada887ef99657628b814c2ec44ebf92ada0d305419dc588032f855b1610",
         "docs/engineering/configuration-backup.md": "ce1303670b4607c740a645f2ff190165053434175c184f7d3492b0e0932e1a4f",
         "docs/engineering/fieldwork/lakeside-monitor-wiring-worklist.md": "dc0a20a6afe9d8dbb961ad05584aa954eaedf0841b5e1a519a03f70c744cca72",
@@ -373,11 +373,11 @@
         "docs/requirements/requirements.md": "468db5e3d9b8c1efc86df26c237b5bf3ffc94008ae1bef9b652251230b664201",
         "docs/sources/notebook/build_notebook.py": "e6b748554d435f408a3354ff54abb72c113fb685549265a5e22449e345902cfa",
         "docs/sources/notebook/electrical.txt": "6d1970895f67c646d74614fe056b98bb0a56be127df373c8da0e62b738a6e827",
-        "docs/sources/notebook/monitor_service.txt": "1776329b6b8a76f6807cbd78ba8ede4d8b55ba219e3a4da0ef459ed8e87a5573",
+        "docs/sources/notebook/monitor_service.txt": "3b7a06264f43ae1ba8c933ad651d7c3ee12ba5a13167758fd0d89974430803be",
         "docs/sources/notebook/plumber-appendices.pdf": "6d272d24bd4c8f72f218582fa296bbd857d19a62a47502a8635e2fc41b236310",
         "docs/sources/notebook/plumber.txt": "d120655494cc6dc4be5997ac438719c9b6eca68f1baa2a1f3eaf7023b74e4572",
         "requirements-docs.txt": "8c990a5f500847a7fea74459db089b65d14e571b1de6035220ecae652aac7284",
-        "targets/advantech/README.md": "407abe393c648ee2c6f4059016eeb52ea5958640e1e07e137b51146f8bd515ee",
+        "targets/advantech/README.md": "b6774256771ff19e8a3db88a30ab6585e826640d31c9452d1d0eaa9bf62f24b4",
         "targets/advantech/config.json": "0bc6185aa787fd8f78b767dca99486c3bed11e7de81c900e08e1bb6fe9026e57",
         "targets/advantech/etc/check": "1c1349fd88d4a7a9178f77801542a0d9d789af8c4f7bab6f2699940bfd777b59",
         "targets/advantech/etc/run": "849a0c5d475021e1792b27ff8788d5dff2ec4501556714d96ff90858236b1643",
@@ -393,7 +393,7 @@
         "tools/generate_pickoff_schedule.py": "4937aff8595344b56ad4665dcb8db5bc48d8a6cac757b388bd9d9330d1fc07b6",
         "tools/guide_fingerprints.py": "46c9881b03b0a03a049133a440e5df7ed57b3bfc6b865b03d9decb45580a67cd"
       },
-      "sha256": "f88e8169af1d7a2e81b2b2f5a045bd4fd24cae0517f1a083bb269b623c03e184"
+      "sha256": "8ef494f0c4f3318e3bb622e5b3346541735a0003f4d277f79ad1a9b2ec27016f"
     },
     "plumber_hydraulic_guide.pdf": {
       "inputs": {

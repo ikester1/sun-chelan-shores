@@ -14,6 +14,11 @@ texts and has no connection to our septic system.
 
 # First Launch
 
+On Windows 10 or 11 (64-bit), go to
+github.com/ikester1/sun-chelan-shores/releases and find **Septic Simulator for Windows**.
+Under **Assets**, download and run the file ending in -setup.exe.
+From **Start**, open **Sun Chelan Shores Septic Simulator**.
+
 **Follow an example.** The simulator opens the **Septic Monitor Preview**.
 Start with **Before you head to the lake**. At Friday’s check, type STATUS
 on Bill’s phone and send it, or select **Send STATUS →**. The reply describes

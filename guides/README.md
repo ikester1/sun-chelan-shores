@@ -35,8 +35,8 @@ Installation and testing are pending. Do not rely on automatic shutoff.
 
 | Audience | Guide |
 | --- | --- |
-| Monitor subscribers and text administrators | [Monitor User Guide](monitor_guide.pdf) |
-| Monitor installers and service technicians | [Monitor Installation & Service Guide](monitor_service_guide.pdf) |
+| Monitor subscribers and text administrators | [Monitor User Guide](monitor_guide.pdf) · [Simulator for Windows](https://github.com/ikester1/sun-chelan-shores/releases/tag/distribution-9) |
+| Monitor installers and service technicians | [Monitor Installation & Service Guide](monitor_service_guide.pdf) · [Router software for bench testing only](https://github.com/ikester1/sun-chelan-shores/releases/tag/monitor-1.13-bench) |
 | Bench testers and builders | [Septic Monitor Test Fixture Guide](../septic/bench-fixture/pcb/output/pdf/das-fixture-assembly-and-test.pdf) · [Fixture kit for Windows](https://github.com/ikester1/sun-chelan-shores/releases/tag/fixture-k9-1) |
 
 ### Monitor Installation Field Worksheets

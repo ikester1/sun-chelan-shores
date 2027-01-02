@@ -86,6 +86,15 @@ Wait for a text confirming that the shutoff signal has ended and the pump may be
 
 A power or cellular outage can silence both stations. If a report says the other monitor did not reply, text that station directly. Its number appears when available. If you still cannot get current reports, arrange an on-site check. Follow earlier water-use advice until you receive an all-clear.
 
+## Try the simulator on Windows
+
+Practice sending texts and responding to warnings on a Windows 10 or 11 computer (64-bit). The phones and equipment are simulated. No real texts go out.
+
+1. In a browser, go to [github.com/ikester1/sun-chelan-shores/releases](https://github.com/ikester1/sun-chelan-shores/releases).
+2. Find **Septic Simulator for Windows**. Under **Assets**, download `SunChelanSepticSimulator-9-setup.exe`. The number changes with each release.
+3. Open **Downloads**, double-click the installer and follow the prompts. From **Start**, open **Sun Chelan Shores Septic Simulator**.
+4. Choose **Before you head to the lake**. At Friday’s check, send `STATUS` from Bill’s phone.
+
 <!-- pagebreak -->
 
 # Using Wi-Fi at the Equipment

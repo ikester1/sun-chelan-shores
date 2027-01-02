@@ -104,9 +104,10 @@ contains the hardware design, software and test cases.
 
 ## Windows Evaluation Setup
 
-[Windows setup](targets/simulator/windows/README.md) describes the standalone
-recipient installer, bundled guides, saved-data isolation and acceptance checks.
-It does not require WSL or development tools.
+Under **Assets** in [Septic Simulator for Windows](https://github.com/ikester1/sun-chelan-shores/releases/tag/distribution-9),
+download the file ending in `-setup.exe`. Run it and open **Sun Chelan Shores
+Septic Simulator** from Start. [Windows setup](targets/simulator/windows/README.md)
+covers the bundled guides, saved data and installation checks.
 
 ## Ubuntu/WSL Simulator
 
@@ -135,6 +136,9 @@ the assumptions behind water levels, timing and flow. The simulator alone
 provides a bounded view of current wire traffic.
 
 ## Native Installation and Recovery
+
+The [router package](https://github.com/ikester1/sun-chelan-shores/releases/tag/monitor-1.13-bench) is for bench
+testing only. Monitoring cannot start without a verified RS-485 device.
 
 Follow [Deployment](docs/deployment.md), the [Advantech target](targets/advantech/README.md)
 and [hardware acceptance](docs/engineering/hardware-bring-up.md). The ICR-3241W v3

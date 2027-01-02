@@ -77,7 +77,11 @@ Check reception with the enclosure closed. Confirm the fixed LAN address before 
 
 ## Install the Monitor Package
 
-1. Obtain the compatible `septic_monitor.v3.tgz` from the project maintainer or build it from the infrastructure checkout with `make package` in `septic/`. Match the package and schematic to the installed equipment. Update both monitors together so they check recovery texts the same way.
+Go to [github.com/ikester1/sun-chelan-shores/releases](https://github.com/ikester1/sun-chelan-shores/releases). Find **Septic Monitor 1.13 (bench testing only)**. Under **Assets**, download `septic_monitor.v3.tgz`. Leave it packed.
+
+**Monitoring cannot start with this build.** It lacks a verified RS-485 device. For field installation, use a release approved for the installed router.
+
+1. Match the package and schematic to the equipment. Update both monitors together so they check recovery texts the same way.
 2. Upload the package in **Customization → Router Apps**. The application resides in `/opt/septic_monitor`. Settings and persistent data reside in `/var/data/septic-monitor`.
 3. Run `/opt/septic_monitor/etc/check` and `/opt/septic_monitor/etc/tests` locally. Resolve each required failure. Check Python, Pacific time, pduSMS, authentication and storage. The release must supply the verified serial device. Disable other users of that port and do not guess or edit acquisition mappings in the field.
 4. Open **Customization → Router Apps → Septic System Monitor** or `/module/septic_monitor/index.cgi` at the router's configured HTTPS address. Service Sign-In uses its administrator credentials. Confirm that visitors cannot change settings or see subscriber numbers.
@@ -189,7 +193,9 @@ In protected setup, open **Add or Remove Monitor** and select the unit to retire
 
 ## Software Update or Rollback
 
-Before updating, retain the current package, back up installation data outside the application directory and record the software, router hardware and firmware versions. After local installation, verify readiness, acquisition and two-way texting. To roll back, reinstall the earlier compatible package, retain compatible installation files and repeat the checks. An actual-hardware drill remains pending.
+Use the release list under **Install the Monitor Package**. Keep each version in its own folder because the filename stays the same. Retain the current package, back up installation data outside the application directory and record the software, router hardware and firmware versions.
+
+After local installation, verify readiness, acquisition and two-way texting. To roll back, reinstall the earlier compatible package, retain compatible installation files and repeat the checks. An actual-hardware drill remains pending.
 
 ## Service Credentials
 

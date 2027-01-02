@@ -14,7 +14,7 @@ is a separate electrical project. Both await installation and testing.
 
 ## Where to start
 
-- **Homeowners** can [try the simulator](../septic/README.md#explore-the-simulator)
+- **Homeowners** can [download the Windows simulator](https://github.com/ikester1/sun-chelan-shores/releases/tag/distribution-9)
   and compare a routine weekly update with a high-water warning. It uses
   virtual phones and sends no real texts. The
   [Monitor User Guide](../guides/monitor_guide.pdf) explains subscriptions,
@@ -22,7 +22,8 @@ is a separate electrical project. Both await installation and testing.
 - **Installers** can identify the components in the [parts list](../septic/PARTS.md)
   and compare the [installation guide](../guides/monitor_service_guide.pdf)
   with the [hardware register](../septic/hardware/README.md) to distinguish
-  proposed connections from verified equipment.
+  proposed connections from verified equipment. The [router software](https://github.com/ikester1/sun-chelan-shores/releases/tag/monitor-1.13-bench)
+  is for bench testing only. Monitoring cannot start with this build.
 - **Developers** can test the shared rules in the simulator. The
   [bench fixture](../septic/bench-fixture/README.md) is designed to present
   equivalent station signals to a physical monitor. Qualification is pending.

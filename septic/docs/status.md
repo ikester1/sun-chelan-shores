@@ -1,7 +1,9 @@
 # Current Status
 
-The monitor software and Windows simulator are implemented. The monitors await installation and testing on real equipment before a
-Version 1 release. See [TODO](../../TODO.md) for open work and the
+The [Windows simulator](https://github.com/ikester1/sun-chelan-shores/releases/tag/distribution-9) and
+[monitor bench prerelease](https://github.com/ikester1/sun-chelan-shores/releases/tag/monitor-1.13-bench)
+are available separately. A field release of protocol version 1 still requires
+testing on real equipment. See [TODO](../../TODO.md) for open work and the
 [hardware checklist](engineering/hardware-bring-up.md) for equipment/site checks.
 
 ## Versions
