@@ -98,8 +98,9 @@ for long-term maintenance.
 The [Septic Monitor Test Fixture Guide](bench-fixture/pcb/output/pdf/das-fixture-assembly-and-test.pdf)
 shows how to build the fixture, run prepared experiments and compare the
 monitor’s texts with the fixture history. It includes example requests for
-an AI assistant. The [fixture project](bench-fixture/README.md) contains
-the hardware design, software and test cases.
+an AI assistant. Download [K9-Pico-Windows.zip](https://github.com/ikester1/sun-chelan-shores/releases/download/fixture-k9-1/K9-Pico-Windows.zip)
+to load the Pico from Windows. The [fixture project](bench-fixture/README.md)
+contains the hardware design, software and test cases.
 
 ## Windows Evaluation Setup
 

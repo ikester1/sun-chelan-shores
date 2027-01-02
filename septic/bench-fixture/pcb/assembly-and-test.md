@@ -305,9 +305,14 @@ For a longer DAS run, add 13 times the extra distance. Include labels, sleeving,
 
 ### Windows installation kit
 
-**K9-Pico-Windows.zip** is the project’s offline Windows kit. It contains MicroPython, the fixture software for both simulations and the installer. Look in the project folder under `septic\build\bench-fixture`.
+The kit includes MicroPython, the Windows installer and the fixture software for both simulations.
 
-A source download omits generated files. If the ZIP is missing, get a copy from the project maintainer or use [Windows kit for assembly](../docs/experiments.md#windows-kit-for-assembly) in `septic\bench-fixture\docs\experiments.md` to build it.
+1. On the Windows computer, type this address in your browser.
+
+[github.com/ikester1/sun-chelan-shores/releases](https://github.com/ikester1/sun-chelan-shores/releases)
+
+2. Find **K.9 Test Fixture for Windows (Kit 1)**. Under **Assets**, click **K9-Pico-Windows.zip**. The **Source code** downloads omit the installer.
+3. Leave the ZIP in **Downloads** until you [prepare the Pico](#prepare-the-pico-at-the-computer).
 
 ### Loose resistors from your assortment
 
@@ -517,8 +522,8 @@ A fluctuating TP6 reading can indicate that U11 is trying to restart. Exact curr
 ### A   Open the Windows kit
 
 1. Disconnect other Picos. Close Thonny or any program using the USB port. Have your Wi-Fi name and password handy.
-2. In File Explorer, open `septic\build\bench-fixture` in the project folder. Copy **K9-Pico-Windows.zip** to the desktop.
-3. Right-click the ZIP. Choose **Extract All**, then **Extract**. Open the extracted folder. Windows may hide the endings **.uf2** and **.cmd**.
+2. In File Explorer, open **Downloads** and find **K9-Pico-Windows.zip**. If you need the kit, follow the [download steps](#what-to-bring-to-the-bench).
+3. Right-click the ZIP. Choose **Extract All**, then **Extract**. Open the new folder. Windows may hide the endings **.zip**, **.uf2** and **.cmd**.
 
 ### B   Plug the Pico into the computer and copy MicroPython
 
@@ -955,8 +960,8 @@ Follow the [shutdown steps](#starting-and-stopping-the-test-fixture). Keep the r
 
 ### Update the fixture software from Windows
 
-1. With all power unplugged, [extract the new kit](#prepare-the-pico-at-the-computer). Connect the socket on the left to a computer USB port rated for the load using a data cable.
-2. Double-click **Install Fixture.cmd** and confirm the port. The installer keeps the saved mode. Skip the first-time firmware copy.
+1. Follow the [download steps](#what-to-bring-to-the-bench) and choose the newest Windows kit for your fixture. Extract it into a new folder using [part A](#prepare-the-pico-at-the-computer).
+2. With all power unplugged, connect the socket on the left to a computer USB port rated for the load using a data cable. Open the new folder, double-click **Install Fixture.cmd** and confirm the port. The installer keeps the saved mode. Skip the first-time firmware copy.
 3. When **Fixture installed** appears, unplug computer USB. Reconnect the USB wall charger. Check the simulation name and [test the lights](#check-the-numbered-lights) before resuming operation.
 
 ## Assembly reference and case fit

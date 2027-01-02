@@ -110,7 +110,8 @@ We're also developing [optional septic monitors](monitoring/README.md)
 that could text us about conditions at either station. The project includes
 the Python software, a [simulator of both stations](septic/README.md#explore-the-simulator)
 and the [Septic Monitor Test Fixture Guide](septic/bench-fixture/pcb/output/pdf/das-fixture-assembly-and-test.pdf)
-for testing a monitor on a workbench.
+for testing a monitor on a workbench. The [fixture release](https://github.com/ikester1/sun-chelan-shores/releases/tag/fixture-k9-1)
+includes the Windows installation kit.
 
 A separate [well shutoff](docs/field-guides/well-pump-interlock.md) would
 stop the well pump if the water rose too high at Lakeside. The monitors

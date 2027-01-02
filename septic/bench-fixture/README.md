@@ -1,6 +1,7 @@
 # Septic monitor test fixture
 
 [Septic Monitor Test Fixture Guide (PDF)](pcb/output/pdf/das-fixture-assembly-and-test.pdf) ·
+[Windows kit (ZIP)](https://github.com/ikester1/sun-chelan-shores/releases/download/fixture-k9-1/K9-Pico-Windows.zip) ·
 [Parts and sources](PARTS.md) · [Test Recorder](docs/experiments.md#test-recorder) · [Open work](TODO.md)
 
 The fixture simulates one station for a physical monitor on the bench.

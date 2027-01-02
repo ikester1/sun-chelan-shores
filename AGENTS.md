@@ -83,9 +83,8 @@ engineering purpose; remove superseded text after extracting needed facts.
 ## Durable Decisions
 
 Complete the requested work, including its checks and documentation.
-Respect requests for review or investigation only. Get separate permission
-for commits, pushes and releases. Ask before adopting a new standing rule
-and put it in the existing guidance once agreed.
+Respect requests for review or investigation only.
+Ask before adopting a new standing rule and put it in the existing guidance once agreed.
 Report what changed, what you checked and any remaining problems.
 Keep project files sufficient for a future maintainer without chat history.
 Search Reddit when useful; use primary evidence and controlled tests for specifications.

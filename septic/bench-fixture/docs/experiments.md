@@ -412,13 +412,13 @@ covers active fault changes in both station models on one bare Pico.
 
 For a loose Pico 2 WH start at [Prepare the Pico at the computer](../pcb/assembly-and-test.md#prepare-the-pico-at-the-computer).
 For an installed Pico follow [Update the fixture software from Windows](../pcb/assembly-and-test.md#update-the-fixture-software-from-windows).
-The offline Windows x64 installer is
-`septic\build\bench-fixture\K9-Pico-Windows.zip`. Source downloads
-omit it. The kit includes [MicroPython](https://micropython.org/download/RPI_PICO2_W/)
+Download [K9-Pico-Windows.zip](https://github.com/ikester1/sun-chelan-shores/releases/download/fixture-k9-1/K9-Pico-Windows.zip)
+from **Assets** on the [K.9 fixture release](https://github.com/ikester1/sun-chelan-shores/releases/tag/fixture-k9-1).
+The source archives omit the Windows x64 installer. The kit includes [MicroPython](https://micropython.org/download/RPI_PICO2_W/)
 for the initial [BOOTSEL copy](https://www.raspberrypi.com/documentation/microcontrollers/micropython.html)
 and a single load for Bench Test, both stations and service.
 
-**To prepare a fresh kit** • From `septic/` on Linux or WSL, run this once
+**For maintainers** • From `septic/` on Linux or WSL, run this once
 after changing the drawings, firmware, installer or fixture program.
 
 ```sh
@@ -429,8 +429,9 @@ The [builder](../tools/build_windows_kit.py) writes
 `build/bench-fixture/K9-Pico-Windows.zip` locally. It builds one K.9 package
 from this checkout and includes the reviewed drawings, the checked
 firmware and the private Windows runtime. Keep this build output out of
-Git. Replace the whole extracted folder between versions. Never mix files
-from two kits.
+Git. For an authorized kit release, attach the ZIP and matching fixture guide
+to a new fixture tag. Verify the public download against the local build.
+Use a fresh extraction folder for each version.
 
 The [Windows installer](../tools/windows_pico.py) accepts one MicroPython
 RP2 port. It asks for confirmation before opening the port. The [USB checks](../tools/install_pico.py)
