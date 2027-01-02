@@ -20,6 +20,7 @@ The [deployment guide](deployment.md) covers firmware prerequisites.
 
 | Task | Command |
 | --- | --- |
+| Verify changes since the last fetch of `origin/main` | `make verify` |
 | Extended Python checks without running tests | `make quality` |
 | Check router imports and bundled tests at the minimum Python version | `python3.9 -ESB -m tools.check_router` |
 | Quality and bounded local suite | `make test` |
@@ -146,7 +147,7 @@ Use `from __future__ import annotations` for newer annotation syntax.
 
 Before pushing changes to `core/`, the Advantech target, its bundled tests or
 the code that prepares the router tree, run the [local router check](../tools/check_router.py).
-Distribution preparation runs it automatically. It uses `python3.9` on PATH.
+`make verify` runs it automatically. It uses `python3.9` on PATH.
 To use a different installation, set `PYTHON39` to the executable's absolute path.
 The standard library is sufficient. Keep development packages in the newer environment.
 
@@ -158,25 +159,47 @@ independent so it also checks a clean checkout.
 
 ### GitHub Checks
 
-Start with focused local tests. Before an authorized push, follow
-[distribution preparation](../targets/simulator/windows/README.md#preparing-a-github-distribution).
-Stage new files first so the comparison includes them. Preparation checks
-[router compatibility](#router-python-compatibility) for affected changes,
-guide freshness and Python quality against the fetched destination. For changes to Python, septic
-targets, tests or build tooling, it runs `make test`, which includes quality, before
-preparing the distribution identity. A failed check stops preparation.
-A direct `git push` bypasses these local checks.
+Before pushing, fetch `origin/main` and compare it with local `main`. Rebuild
+and review [affected guides](../../guides/README.md#update-the-published-septic-guides),
+stage the intended changes and run `make verify` from `septic/`. Stop on a
+failure. A direct `git push` bypasses these checks.
 
-Preparation also runs [native KiCad verification](engineering/kicad-portability.md#repeatable-checks)
-for changes to drawings, project files, libraries, symbol tables, the drawing
-manifest or the native verifier. Other pushes skip KiCad.
+The [selection code](../tools/push_checks.py) combines the checks for all
+outgoing paths, including earlier local commits, deletions and both sides of
+renames. Every run checks local Markdown links and headings, guide contracts,
+source fingerprints and PDF checksums.
 
-Run affected browser and package acceptance locally. Verify the
-actual deliveries after preparing any new identity. Keep endurance tests
-separate and obtain explicit permission for multi-year simulations.
+| Change | Additional local checks |
+| --- | --- |
+| Published guides, binder or guide builders | Printed references and relevant guide tests. The separate fixture guide is compared with a fresh rendering. |
+| Software Maintainer Reference | Check its local PDF. Rebuild with `python3 ../tools/guides/build_guides.py --scope maintainer`. |
+| Verification scripts | Selection, release numbering and quality tests |
+| Python | Formatting, lint, complexity, purpose and types |
+| Controller drawings | [Native KiCad verification](engineering/kicad-portability.md#repeatable-checks) and electrical tests |
+| Fixture board or firmware | Board, netlist and clearance checks for hardware. Fixture tests for software. Set `KICAD_PYTHON` if needed for `pcbnew`. |
+| Monitor or simulator software | Bounded suite including package tests. Shared and router inputs add [Python 3.9](#router-python-compatibility). Browser changes add isolated browser tests. |
 
-On pushes to main and pull requests, GitHub runs Python quality. Other checks
-depend on the changed paths. Distribution tags trigger none of these jobs.
+Use `make verify` during development too. A staged tree lets the next run
+reuse successful tests with matching files, base commit, command and Python
+environment. `make test` and `make quality` always run when requested and
+can supply the same checks. Unstaged edits or untracked files disable reuse.
+The latest results live locally in `build/verification/`. To repeat selected
+tests use `python3 tools/prepare_distribution.py --fresh`.
+
+After pushing, compare the remote revision with local `main`. Let the
+[GitHub checks](https://github.com/ikester1/sun-chelan-shores/actions) run
+in the background. Check the revision’s results on return and flag failures.
+GitHub Actions notifications can alert you directly.
+
+For a software release, run fresh verification with
+`python3 tools/prepare_distribution.py --full` and test the actual package
+and affected interfaces. For Windows use [release preparation](../targets/simulator/windows/README.md#preparing-a-github-distribution)
+instead. Ordinary pushes leave distribution numbers and release assets alone.
+Keep endurance tests separate. Multi-year simulations need explicit permission.
+
+On pushes to main and pull requests, GitHub checks Python quality, local links
+and the verification rules. Other checks depend on the changed paths.
+Distribution tags trigger none of these jobs.
 
 - [Python compatibility and behavior](../../.github/workflows/router-python.yml)
   checks router imports and units on Python 3.9 in a router-only tree. Python

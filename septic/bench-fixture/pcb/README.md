@@ -401,6 +401,10 @@ inkscape high-voltage.svg --export-width=3192 --export-background=white --export
 
 ### Rebuild the fixture guide
 
+For a read-only check, `python3 -B build_procedure.py --check` compares
+a fresh rendering with the printed PDF. Push verification runs this check
+when the guide changes.
+
 The [fixture on the cover](fixture-exterior.svg) follows the
 [case opening locations](../enclosure/README.md#locate-the-openings).
 The adapter, button and cables are illustrative. Check these locations

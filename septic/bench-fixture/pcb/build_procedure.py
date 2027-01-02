@@ -1,5 +1,6 @@
 """Print one duplex Letter sheet side per section, with references derived from the headings."""
 
+import argparse
 import re
 from html import escape
 from io import BytesIO
@@ -226,7 +227,7 @@ def sheet(c: Canvas, page: int, title: str, body: str, size: float) -> float:
     return y
 
 
-def render(source: Path, dest: Path) -> None:
+def render(source: Path, dest: Path, *, check: bool = False) -> None:
     """Include the calibrated component views at their original Letter coordinates."""
     pages = numbered_sections(source)
     drawings = ("Bare PCB", "Assembled PCB")
@@ -269,11 +270,18 @@ def render(source: Path, dest: Path) -> None:
             # Omit the standalone header and one-sided print note. Preserve the 1:1 ruler.
             area = pymupdf.Rect(0, 130, page.rect.width, 685)
             page.show_pdf_page(area, views, i, clip=area)
-        dest.write_bytes(doc.tobytes(garbage=4, deflate=True, no_new_id=True))
-    print(f"Wrote {len(pages)} pages to {dest}")
+        data_pdf = doc.tobytes(garbage=4, deflate=True, no_new_id=True)
+        if check:
+            if data_pdf != dest.read_bytes():
+                raise SystemExit(
+                    "Fixture guide differs from its sources. Rebuild and review the PDF."
+                )
+        else:
+            dest.write_bytes(data_pdf)
+    print(f"{'Verified' if check else 'Wrote'} {len(pages)} pages in {dest}")
 
 
-def build():
+def build(*, check: bool = False):
     """Build from the reviewed Markdown and the KiCad component rendering."""
     fonts = Path("/usr/share/fonts/truetype/ubuntu")
     for name, stem in (
@@ -285,8 +293,12 @@ def build():
         pdfmetrics.registerFont(TTFont(name, str(fonts / (stem + ".ttf"))))
     pdfmetrics.registerFontFamily("Regular", normal="Regular", bold="Bold")
     out = ROOT / "output/pdf"
-    render(ROOT / "assembly-and-test.md", out / "das-fixture-assembly-and-test.pdf")
+    render(ROOT / "assembly-and-test.md", out / "das-fixture-assembly-and-test.pdf", check=check)
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check", action="store_true", help="Check the printed PDF without replacing it"
+    )
+    build(check=parser.parse_args().check)

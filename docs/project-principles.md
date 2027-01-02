@@ -82,7 +82,11 @@ Extend existing coverage when practical. Verify behavior at the lowest level
 that establishes the requirement. Repeat the check at another level only when
 that level introduces a distinct risk.
 
-Run broad behavior checks locally before pushing software. Use GitHub for
+Use [local verification](../septic/docs/development.md#github-checks) for the
+outgoing changes. Check links for documentation, printed pages for guides,
+and drawings against their electrical evidence. Run the broad suite for
+monitor or simulator behavior. Reuse passing checks on unchanged inputs.
+Save delivery builds and installer acceptance for releases. Use GitHub for
 independent quality checks, compatibility and clean installations. Keep the
 [full portable suite available on request](../septic/docs/development.md#github-checks).
 

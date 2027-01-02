@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare simulator identity only for an authorized GitHub synchronization."""
+"""Check outgoing changes. Only --windows-release prepares a distribution number."""
 
 import argparse
 import hashlib
@@ -8,10 +8,16 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from time import monotonic
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
 IDENTITY = ROOT / "targets/simulator/distribution.json"
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(ROOT))
+
+from tools import check_links, push_checks
 
 
 # Normalize selected text inputs without altering the hashes of PDFs or images.
@@ -101,7 +107,7 @@ def fingerprint(root=ROOT):
     return hashlib.sha256(json.dumps(sorted(entries)).encode()).hexdigest()
 
 
-# Reuse an already prepared number after a failed push; only a pushed baseline advances it.
+# Reuse a pending allocation on retry. Ordinary pushes retain the last prepared identity.
 def prepare(base):
     result = subprocess.run(
         ["git", "show", base + ":septic/targets/simulator/distribution.json"],
@@ -132,7 +138,10 @@ def prepare(base):
 # Include removals and both sides of renames, including staged new files.
 def changed_since(base: str, *paths: str) -> bytes:
     diff = ["git", "diff", "--name-only", "-z", "--no-renames", "--end-of-options"]
-    return subprocess.check_output([*diff, base, "--", *paths], cwd=REPO)
+    tracked = subprocess.check_output([*diff, base, "--", *paths], cwd=REPO)
+    return tracked + push_checks.git(
+        "ls-files", "--others", "--exclude-standard", "-z", "--", *paths
+    )
 
 
 # Run the native exporter only when a drawing, library, baseline or verifier changes.
@@ -190,36 +199,46 @@ def verify_router(base: str) -> None:
         ) from error
 
 
-# Check the whole outgoing change before writing any distribution identity.
-def verify_push(base: str) -> None:
-    inputs = (
-        "*.py",
-        "*.pyi",
-        "septic/core",
-        "septic/targets",
-        "septic/tests",
-        "septic/tools",
-        "septic/Makefile",
-        "septic/start_simulator",
-        "septic/stop_simulator",
-        "septic/requirements-*.txt",
-        "septic/pyproject.toml",
-        ":!*.md",
-    )
+def verify_push(base: str, *, full: bool = False, fresh: bool = False) -> None:
+    """Keep hardware, Python 3.9, links and publication checks independent of cached tests."""
     verify_drawings(base)
     verify_router(base)
-    target = "test" if changed_since(base, *inputs) else "quality"
-    subprocess.run(
-        ["make", "guide-check", target, f"PYTHON={sys.executable}", f"BASE={base}"],
-        cwd=ROOT,
-        check=True,
-    )
+    paths = set(os.fsdecode(changed_since(base)).split("\0")) - {""}
+    check_links.check_repository(REPO)
+    subprocess.run(["make", "guide-check", f"PYTHON={sys.executable}"], cwd=ROOT, check=True)
+    checks = push_checks.checks_for(paths)
+    if "maintainer" in checks:
+        # This internal PDF lives only in build/. A local deletion must invalidate a prior pass.
+        subprocess.run(
+            [sys.executable, "../tools/guides/build_guides.py", "--check", "--scope", "maintainer"],
+            cwd=ROOT,
+            check=True,
+        )
+    if full:
+        checks.update({"suite", "guides"})
+    push_checks.run_checks(checks, base, fresh=fresh or full)
 
 
-# This explicit command is deliberately absent from ordinary build/test entry points.
-if __name__ == "__main__":
+def main() -> None:
+    """Validate the outgoing change before any explicit release allocation."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="origin/main")
-    base = parser.parse_args().base
-    verify_push(base)
-    prepare(base)
+    parser.add_argument("--fresh", action="store_true", help="Ignore previous successful checks")
+    parser.add_argument(
+        "--full", action="store_true", help="Run the bounded suite and print checks afresh"
+    )
+    parser.add_argument(
+        "--windows-release",
+        action="store_true",
+        help="Run full checks and prepare a Windows release number",
+    )
+    args = parser.parse_args()
+    start = monotonic()
+    verify_push(args.base, full=args.full or args.windows_release, fresh=args.fresh)
+    if args.windows_release:
+        prepare(args.base)
+    print(f"Local verification passed in {monotonic() - start:.1f}s")
+
+
+if __name__ == "__main__":
+    main()

@@ -9,7 +9,7 @@ and [PARTS](PARTS.md). Use [Development](docs/development.md) for commands.
 For controller/troubleshooting exhibits follow
 [Electrical instruction and failure analysis](docs/requirements/electrical-instruction-and-failure-analysis.md).
 
-Stay within the requested scope and update affected packages.
+Stay within the requested scope. Update packages for a release or a requested build.
 Never infer deployment, hardware acceptance or a release from an implementation
 approval or protocol number. Never shut down the computer without a request.
 
@@ -85,8 +85,10 @@ adapter code. Count scripts and HTML separately.
 
 Follow [verification scope](../AGENTS.md#verification-scope) and the
 [build requirements](docs/requirements/requirements.md#architecture-storage-and-longevity).
-Use focused checks for routine edits. Follow the [verification split](docs/development.md#github-checks)
-for bounded suites, hosted checks and release acceptance.
+Use `make verify` from this directory for the [checks selected by the
+outgoing changes](docs/development.md#github-checks). Rebuild affected
+guides before verification. Guide-only work needs no simulator restart,
+installer or delivery archive.
 Enforce [router Python compatibility](docs/development.md#router-python-compatibility)
 with Ruff FA102 and the required local Python 3.9 check before pushing shared
 or native changes. Retain the independent GitHub checks.
@@ -148,16 +150,14 @@ simulator HTML/CSS. Documentation, comments, formatting and rebuilds do not
 advance Y. Never reset Y.
 Builds freeze the selected target's metadata. Released wire schemas retain their meaning; unreleased development formats may be replaced without preserving obsolete codecs. Monitor archives are not supported; acquisition settings are release data.
 
-Build/verify Windows setup once when finished work affects delivered simulator
-inputs or bundled HOA/Monitor PDFs. Preserve runtime data on upgrade; explicit
+Build and verify Windows setup for an authorized release or an explicit
+installer request. Preserve runtime data on upgrade. Explicit
 uninstall removes only simulator-owned data. Keep required installer-created
 shortcuts separate from development shortcuts. After a replacement installer
 passes, remove identified obsolete setup/checksum artifacts from known output
 locations, preserving the current installer, designated copies and unrelated files.
 
-Distribution numbering changes only for an authorized qualifying GitHub push.
-For every authorized push, fetch and compare the destination, stage intended
-new files and rebuild affected inputs. In the development environment run `python3 tools/prepare_distribution.py --base origin/main`
-from septic before packaging/commit. Do not allocate during ordinary edits/builds;
-retry a failed push with the prepared number. Follow the
-[Windows distribution workflow](targets/simulator/windows/README.md).
+Only an authorized Windows release can allocate a distribution number.
+Follow the [Windows distribution workflow](targets/simulator/windows/README.md#preparing-a-github-distribution)
+and reuse the prepared number on a retry. An ordinary push keeps the
+existing number even when bundled PDFs change.

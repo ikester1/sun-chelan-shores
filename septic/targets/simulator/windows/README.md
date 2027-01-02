@@ -185,15 +185,23 @@ shared under the simulator target; no Windows-only identity copy is maintained.
 
 ## Preparing a GitHub distribution
 
-Only during an authorized push, fetch and compare the destination branch,
-stage new files and rebuild affected guide inputs. Use the development
-environment for [local verification](../../../docs/development.md#github-checks) and run
-`python3 tools/prepare_distribution.py --base origin/main` from the septic directory.
-Commit the resulting identity with the source changes. The command hashes simulator
-runtime and installer inputs and all seven bundled guide PDFs. Labels and
-unrelated guide manifest changes are excluded. It reuses an unpushed
-prepared number on retry. Ordinary builds never allocate a number. Protocol.target
-revisions are independent. For phone windows use **New Cellphone** in the
+For an ordinary push use [local verification](../../../docs/development.md#github-checks).
+Guide edits reach the repository immediately and ship with the next installer.
+
+For an authorized Windows release, fetch and compare `origin/main`, rebuild
+affected guides and stage the intended changes. From `septic/` run
+`python3 tools/prepare_distribution.py --base origin/main --windows-release`
+in place of `make verify`. This forces fresh tests before numbering.
+The command compares the runtime, setup inputs and seven bundled PDFs
+with the last prepared distribution. Unchanged inputs keep their number.
+Reuse a pending number on retry.
+
+Build setup with that identity, verify the checksum and bundled guides,
+and follow [installation acceptance](#verify-installation). Commit the resulting
+`distribution.json` with the release changes. Publish the installer and checksum
+from that revision and run the hosted acceptance check on its tag.
+
+Protocol.target revisions are independent. For phone windows use **New Cellphone** in the
 simulator. The old `/phone-launch` page points there. See the
 [shared introduction](../../../docs/engineering/simulator-introduction.md)
 for data isolation, tooltips, stories and checks.

@@ -141,7 +141,7 @@ The tank’s three-unit border follows the modeled float heights. It changes fro
 
 For a retry, reproduce a corrupted acknowledgment in tests/test_station_link.py. Check for a single delivery. Isolate test data and ports from live subscriptions and ports 8088/8089.
 
-Run `make quality` in septic for formatting, lint, complexity, purpose comments and types. Before an authorized push, distribution preparation runs `make test` for quality and the bounded suite. For shared or native edits add Python 3.9 import and bundled checks. Browser edits and build acceptance need Chromium and requirements-dev.txt. GitHub checks quality on main pushes and pull requests, compatibility on relevant changes and the portable suite on request. See docs/development.md.
+In septic, run `make verify` against the fetched origin/main. It selects local checks for the outgoing changes and reuses passing tests for unchanged inputs. Monitor and simulator changes run the bounded suite. Shared or native edits also require Python 3.9. GitHub checks continue after the push. Prepare installer numbers and verify delivery packages at release time. See GitHub Checks in docs/development.md.
 
 Cover malformed/corrupt protocol data, timeout/retry paths, mixed capabilities, permissions and persistence recovery. Browser tests also cover independently changing window dimensions, phone aspect and whitespace, menu dismissal, dialog movement, pause/state injection and stable controls. Automated browser checks do not establish Windows outer-window movement.
 

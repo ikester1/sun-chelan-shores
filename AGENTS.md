@@ -42,11 +42,17 @@ Remove redundant stashes only after their work is committed.
 
 ## Verification Scope
 
-Choose coverage using [Make Verification Repeatable](docs/project-principles.md#make-verification-repeatable).
-Run focused checks and rebuild affected outputs. Follow the [local and GitHub checks](septic/docs/development.md#github-checks)
-when preparing an authorized push. Outside push preparation, full suites and
-isolated full rebuilds need substantial changes or an explicit request. Do not repeat passing
-checks without a reason. Assess reasoning effort before work; recommend Extra High
+Run focused checks and rebuild affected outputs. For an authorized push,
+fetch and compare `origin/main`, stage the intended changes and run
+`make -C septic verify`. Use this same check during development to reuse
+passing tests. The [verification rules](septic/docs/development.md#github-checks)
+select tests from the whole outgoing change. Reserve distribution numbers,
+delivery builds and installer acceptance for releases or explicit build requests.
+
+Confirm the pushed revision and report promptly. Let GitHub checks finish
+in the background unless asked to wait. Report any failures you see and
+check outstanding results when returning to the project.
+Assess reasoning effort before work. Recommend Extra High
 and ask for the setting change when complex engineering or independent safety
 verification warrants it, not for routine edits.
 

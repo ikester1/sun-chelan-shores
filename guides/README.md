@@ -104,9 +104,10 @@ Changing just the inserts or either well illustration uses the existing guides.
 See [notebook maintenance](../notebook/README.md#make-a-replacement) for the
 sources, pagination checks and tests.
 
-Review the changed pages, drawings and links. Keep the sources, affected
-guides, both notebook PDFs and manifest together when committing. A local
-build does not commit, push or release anything.
+Review the changed pages, drawings and links. Commit the sources, affected
+PDFs and manifest together. [Push verification](../septic/docs/development.md#github-checks)
+checks the printed references. Updated PDFs ship with the next software
+release. Existing installer downloads keep their original copies.
 
 ### Build options
 

@@ -33,3 +33,8 @@ jobs:
           fi
           cd septic
           python -m tools.check_quality "$BASE"
+      - name: Check local links and verification rules in a clean checkout
+        working-directory: septic
+        run: |
+          python -m tools.check_links
+          python -m unittest tests.test_push_checks tests.test_distribution

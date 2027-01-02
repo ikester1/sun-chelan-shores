@@ -9,6 +9,11 @@ GUIDE_TOOL = ../tools/guides/build_guides.py
 guide-check:
 	$(PYTHON) $(GUIDE_TOOL) --check
 
+.PHONY: verify
+verify: BASE = origin/main
+verify:
+	$(PYTHON) tools/prepare_distribution.py --base "$(BASE)"
+
 docs:
 	$(PYTHON) tools/generate_controller_timing.py
 	$(DOC_PYTHON) $(GUIDE_TOOL) --scope septic --kicad-cli "$(KICAD_CLI)"
@@ -25,10 +30,10 @@ preview-docs:
 	$(DOC_PYTHON) $(GUIDE_TOOL) --preview --scope septic --kicad-cli "$(KICAD_CLI)"
 
 quality:
-	$(PYTHON) -m tools.check_quality "$(BASE)"
+	$(PYTHON) -m tools.push_checks quality "$(BASE)"
 
 test:
-	$(PYTHON) run_tests.py --base "$(BASE)" --skip-long-running
+	$(PYTHON) -m tools.push_checks suite "$(BASE)"
 
 browser-test:
 	$(PYTHON) run_tests.py --base "$(BASE)" --skip-long-running --browser
