@@ -23,7 +23,7 @@ Give a reason for a check when its purpose would otherwise be unclear.
 - **Shared guest handout:** Use a calm professional property-manager voice and
   “you.” Make the noise, its meaning, the action and contact details easy to find.
   Avoid “renter,” “rental” and related labels. Wording must also work for homeowners.
-- **Monitor User Guide and messages:** Introduce optional monitoring, station roles,
+- **Septic Monitor Guide and messages:** Introduce optional monitoring, station roles,
   cellphone numbers and cellular service from scratch before commands. Explain
   “subscriber” before using it. Respect all recipients without assuming ownership,
   HOA office, technical expertise or permission from their role.
@@ -109,17 +109,20 @@ Monitor-health notices name the unavailable function and never claim the septic
 equipment is unaffected by an unknown communication failure.
 
 Keep printed guides self-contained. Put common and frequent responsibilities before
-infrequent tasks; group related instructions. Keep the Monitor User Guide separate
-from the Installation & Service Guide. Start the User Guide with the usefulness
+infrequent tasks and group related instructions. Keep the Septic Monitor Guide separate
+from the Installation & Service Guide. Start the Septic Monitor Guide with the usefulness
 and limits of Lakeside monitoring on its own. Show how an owner can check from
 home before a visit or guest arrival. Then cover contacts, subscribing, routine
 requests, responding to problems and local Wi-Fi. Make clear that a healthy Lakeside
 report does not establish conditions at an unmonitored Sand Filter. Introduce the
-optional Sand Filter monitor and the added benefits of paired operation in one
-section near the end.
+optional Sand Filter monitor and the added benefits of paired operation in a
+separate section after explaining the first installation. Show the equipment,
+what the signals mean and how to check a repair. Distinguish existing equipment
+from proposed additions. The optional section can refer to the wider binder.
+Keep the core guides usable without any references to optional guides.
 Save the monitor numbers as separate contacts when both are in service; do not
 put the monitors in a group conversation. Keep a brief text-administrator reference
-in the User Guide; put protected service access and commissioning in the service guide.
+in the Septic Monitor Guide. Put protected access and commissioning in the service guide.
 
 Both monitor guides should be concise and task-focused, not message catalogs.
 Use a few examples to demonstrate valuable capabilities or explain an otherwise

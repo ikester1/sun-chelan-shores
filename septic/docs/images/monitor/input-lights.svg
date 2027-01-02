@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1032" height="254" viewBox="0 0 1032 254">
+  <title>Lift Station example. Input lights 6 and 8 are on. The remaining inputs are off.</title>
+  <rect width="1032" height="254" rx="18" fill="#19343f"/>
+  <g font-family="sans-serif" font-size="21" fill="white">
+    <text x="49" y="42" font-weight="bold">LIFT STATION   /   Example input lights between cycles</text>
+    <circle cx="76" cy="92" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="76" y="135" text-anchor="middle">IN0</text>
+    <circle cx="172" cy="92" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="172" y="135" text-anchor="middle">IN1</text>
+    <circle cx="268" cy="92" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="268" y="135" text-anchor="middle">IN2</text>
+    <circle cx="364" cy="92" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="364" y="135" text-anchor="middle">IN3</text>
+    <circle cx="460" cy="92" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="460" y="135" text-anchor="middle">IN4</text>
+    <circle cx="556" cy="92" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="556" y="135" text-anchor="middle">IN5</text>
+    <circle cx="652" cy="92" r="16" fill="#ffcf73" stroke="#ffdf99" stroke-width="3"/>
+    <text x="652" y="135" text-anchor="middle">IN6</text>
+    <circle cx="748" cy="92" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="748" y="135" text-anchor="middle">IN7</text>
+    <circle cx="76" cy="181" r="16" fill="#ffcf73" stroke="#ffdf99" stroke-width="3"/>
+    <text x="76" y="224" text-anchor="middle">IN8</text>
+    <circle cx="172" cy="181" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="172" y="224" text-anchor="middle">IN9</text>
+    <circle cx="268" cy="181" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="268" y="224" text-anchor="middle">IN10</text>
+    <circle cx="364" cy="181" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="364" y="224" text-anchor="middle">IN11</text>
+    <circle cx="460" cy="181" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="460" y="224" text-anchor="middle">IN12</text>
+    <circle cx="556" cy="181" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="556" y="224" text-anchor="middle">IN13</text>
+    <circle cx="652" cy="181" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="652" y="224" text-anchor="middle">IN14</text>
+    <circle cx="748" cy="181" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/>
+    <text x="748" y="224" text-anchor="middle">IN15</text>
+    <path d="M819 60 V223" stroke="#87a8af" stroke-width="2"/>
+    <circle cx="870" cy="100" r="16" fill="#ffcf73"/><text x="905" y="107">ON</text>
+    <circle cx="870" cy="178" r="16" fill="#19343f" stroke="#c0d7d9" stroke-width="3"/><text x="905" y="185">OFF</text>
+  </g>
+</svg>

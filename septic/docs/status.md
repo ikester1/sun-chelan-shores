@@ -83,7 +83,7 @@ The homeowner guide leaves pump selection to the plumber. The electrical guide c
 [manual control and the low-level cutoff](engineering/panel-sequence.md#circuit-evidence).
 The optional monitors await field installation and testing. The separate
 [monitor guides](../../guides/README.md#optional-septic-monitoring) hold
-subscriber instructions, station numbers and the blank service credential form.
+the Lift Station walkthrough, later Sand Filter setup and a private service record template.
 For visits to the sand filters, see the [site access requirements](engineering/site-access-and-neighbor.md).
 
 See [monitor parts and sources](../PARTS.md#current-dax-monitor-hardware).

@@ -169,8 +169,8 @@ Retry all-failed subscriber batches after 30/120/600 seconds; any success comple
 
 | Reader | Issued reference |
 | --- | --- |
-| Homeowner | HOA Septic System Guide and the separate Monitor User Guide for optional monitoring |
-| SMS administrator | Administrator Reference in the Monitor User Guide |
+| Homeowner | HOA Septic System Guide and the separate Septic Monitor Guide for optional monitoring |
+| SMS administrator | Administrator Reference in the Septic Monitor Guide |
 | Alarm instructions | Guest Handout |
 | Installer / annual service person | Monitor Installation & Service Guide |
 | Software developer | Software Maintainer Reference |

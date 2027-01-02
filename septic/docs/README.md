@@ -31,7 +31,8 @@ when two sources disagree.
 The [guide source index](guides/README.md) pairs each publication with its
 editable original. Household instructions and the guest handout assume the
 existing controls. The trade guides supply hydraulic and electrical details.
-The two separate monitor guides cover subscriber use and installation.
+The [optional monitoring section](../../guides/README.md#optional-septic-monitoring)
+covers the first Lift Station monitor, service and later Sand Filter expansion.
 The Software Maintainer Reference explains how a station reading becomes
 a message and which tests protect that behavior.
 

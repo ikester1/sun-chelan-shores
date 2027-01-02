@@ -395,7 +395,7 @@
       "guides": [
         {
           "path": "docs/sources/notebook/monitor.txt",
-          "section": "Sun Chelan Shores Monitor User Guide"
+          "section": "Sun Chelan Shores Septic Monitor Guide"
         },
         {
           "path": "docs/sources/notebook/monitor_service.txt",
@@ -1408,7 +1408,7 @@
     {
       "id": "standalone-guide-scope",
       "path": "docs/sources/notebook/monitor.txt",
-      "section": "Sun Chelan Shores Monitor User Guide",
+      "section": "Sun Chelan Shores Septic Monitor Guide",
       "require": [
         "On its own it does not watch the mountainside Sand Filter",
         "\\[\\[CONTACT_LAKESIDE\\]\\]"

@@ -107,7 +107,10 @@ we can tell what was proposed, what we found on site and what still needs checki
 ## Other work in this project
 
 We're also developing [optional septic monitors](monitoring/README.md)
-that could text us about conditions at either station. GitHub has three downloads.
+that could text us about conditions at either station. The illustrated
+[Septic Monitor Guide](guides/monitor_guide.pdf) starts with the Lift Station.
+The [optional binder section](guides/README.md#optional-septic-monitoring)
+includes installation, service and testing. GitHub has three downloads.
 
 - [Septic Simulator for Windows](https://github.com/ikester1/sun-chelan-shores/releases/tag/distribution-9) lets you try the messages on simulated phones.
 - [Septic Monitor for the router](https://github.com/ikester1/sun-chelan-shores/releases/tag/monitor-1.13-bench) is for bench testing only. Monitoring cannot start until the serial connection is verified and configured.

@@ -7,11 +7,12 @@ import re
 import subprocess
 import sys
 from collections.abc import Iterator
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import pymupdf
-from reportlab.platypus import Flowable, KeepTogether, Paragraph, Spacer, Table
+from reportlab.platypus import Flowable, Image, KeepTogether, Paragraph, Spacer, Table
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
@@ -25,9 +26,12 @@ from build_homeowner_guide import (
     STYLES,
     LIGHT,
     RULE,
+    WIDTH,
     columns,
     footer,
+    homeowner_headings,
     markup,
+    page_numbers,
     page_template,
     parse,
     use_notebook_layout,
@@ -135,6 +139,41 @@ def stamp(page, point, text, role):
 from tools.guide_examples import sms_examples
 
 
+def monitor_picture(name: str, width: float) -> Image:
+    """Fit the approved picture without clipping controls or retaining camera metadata."""
+    path = ROOT / "docs/images" / name
+    with pymupdf.open(path) as picture:
+        page = picture[0]
+        scale = width * 3 / page.rect.width
+        pixels = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale))
+    return Image(
+        BytesIO(pixels.tobytes()), width=width, height=width * pixels.height / pixels.width
+    )
+
+
+def illustrated_notes(source: str) -> Iterator[Flowable]:
+    """Place a full-width figure or a phone view with adjacent instructions."""
+    for block in re.split(r"(?ms)(^\[\[VIEW:.*?^\[\[/VIEW\]\]$)", source):
+        if not block.startswith("[[VIEW:"):
+            yield from parse(block)
+            continue
+        first, notes = block.split("\n", 1)
+        notes = notes.removesuffix("[[/VIEW]]").strip()
+        name = first[7:-2]
+        if notes:
+            left, gap, right = columns(211, 20, 285)
+            table = Table(
+                [[monitor_picture(name, left - 2 * CELL_SIDES), "", parse(notes)]],
+                colWidths=[left, gap, right],
+                hAlign="LEFT",
+                style=[("VALIGN", (0, 0), (-1, -1), "TOP")],
+            )
+            yield table
+        else:
+            yield monitor_picture(name, WIDTH)
+        yield Spacer(1, SETTINGS.number("figures", "space_after"))
+
+
 def guide_block(source):
     """Render the four-column credential record without changing other guide tables."""
     pattern = r"(?m)(^\| Station \| Username \| Service Password \| Date \|\n(?:^\|[^\n]*\|\n?)+)"
@@ -165,7 +204,7 @@ def guide_block(source):
             )
             yield table
         else:
-            yield from parse(block)
+            yield from illustrated_notes(block)
 
 
 # Keep each complete phone example with its immediate introductory paragraph.
@@ -335,8 +374,8 @@ def guide_body(source: str, key: str, title: str) -> list[Flowable]:
     """Lay out the printed title and tables without changing bookmark text."""
     flow = list(content(source))
     if key == "monitor":
-        # Keep “Monitor User Guide” together below the HOA name.
-        heading = markup(title).replace(" Monitor ", "<br/>Monitor ", 1)
+        # Keep the full guide name together below the HOA name.
+        heading = markup(title).replace(" Septic ", "<br/>Septic ", 1)
         flow[0] = Paragraph(heading, STYLES["title"])
     for item in flow:
         if isinstance(item, Table):
@@ -347,6 +386,29 @@ def guide_body(source: str, key: str, title: str) -> list[Flowable]:
                 ]
             )
     return flow
+
+
+def monitor_outline(
+    document: pymupdf.Document, source: str, sheet_numbers: dict[str, int]
+) -> list[list]:
+    """Verify the printed destinations and bookmark each heading on its own sheet."""
+    pages = re.split(r"<!--\s*pagebreak\s*-->", source)
+    if len(document) != len(pages):
+        raise ValueError("A monitor guide section no longer fits on its printed page")
+    outline = []
+    for number, sheet in enumerate(pages, 1):
+        printed = " ".join(document[number - 1].get_text().split())
+        for line in sheet.splitlines():
+            if not line.startswith("#"):
+                continue
+            heading = line.lstrip("# ")
+            level = len(line) - len(line.lstrip("#"))
+            if level == 1 and sheet_numbers.get(heading) != number:
+                raise ValueError(f"Printed page reference moved for {heading!r}")
+            if heading not in printed:
+                raise ValueError(f"Missing heading {heading!r} on page {number}")
+            outline.append([level, heading, number])
+    return outline
 
 
 def build(key, filename, title, sections=None, drawings=None):
@@ -360,6 +422,12 @@ def build(key, filename, title, sections=None, drawings=None):
 
         build_float_records.build()
     source = (SOURCES / (key + ".txt")).read_text()
+    sheet_numbers = {}
+    if key in ("monitor", "monitor_service"):
+        sheet_numbers = homeowner_headings(source)
+        if key == "monitor_service":
+            sheet_numbers["Common Monitor Schematic"] = len(sheet_numbers) + 1
+        source = page_numbers(source, sheet_numbers)
     if key == "plumber":
         from tools.build_service_set import float_elevation_section
 
@@ -384,22 +452,7 @@ def build(key, filename, title, sections=None, drawings=None):
             print(key, [(p.number + 1, (p.get_text().splitlines() + ["", "", ""])[2]) for p in out])
             body_pages = len(out)
             if key in ("monitor", "monitor_service"):
-                headings = [
-                    (len(line) - len(line.lstrip("#")), line.lstrip("# "))
-                    for line in source.splitlines()
-                    if line.startswith("#")
-                ]
-                toc = []
-                page_index = 0
-                for level, heading in headings:
-                    while (
-                        page_index < body_pages
-                        and heading not in out[page_index].get_text().splitlines()
-                    ):
-                        page_index += 1
-                    if page_index == body_pages:
-                        raise ValueError(f"Missing monitor heading {heading!r}")
-                    toc.append([level, heading, page_index + 1])
+                toc = monitor_outline(out, source, sheet_numbers)
             else:
                 # Bookmark actual heading pages; expanded tables may span more pages.
                 source_headings = [
@@ -606,7 +659,7 @@ if __name__ == "__main__":
         build_service_set.check()
         receipt = monitor_receipt()
         # Reuse the verified native export of the common schematic.
-        build("monitor", "monitor_guide.pdf", "Sun Chelan Shores Monitor User Guide")
+        build("monitor", "monitor_guide.pdf", "Sun Chelan Shores Septic Monitor Guide")
         build(
             "monitor_service",
             "monitor_service_guide.pdf",
@@ -656,7 +709,7 @@ if __name__ == "__main__":
         )
         if args.system_only:
             sys.exit(0)
-        build("monitor", "monitor_guide.pdf", "Sun Chelan Shores Monitor User Guide")
+        build("monitor", "monitor_guide.pdf", "Sun Chelan Shores Septic Monitor Guide")
         build(
             "monitor_service",
             "monitor_service_guide.pdf",

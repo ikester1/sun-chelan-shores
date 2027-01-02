@@ -55,8 +55,7 @@ phone numbers or access to the sand beds. The standalone septic guide
 includes its own contact form. The notebook uses the combined directory
 in its place.
 
-The [two optional monitor guides](../guides/README.md#optional-septic-monitoring)
-are available separately. Keep completed service records with the HOA.
+Keep completed service records with the HOA.
 
 ## Make a replacement
 

@@ -11,7 +11,7 @@ One build updates the affected guides and both notebook editions.
 - [Guest Handout](../sources/guest-handout.md)
 - [Plumber & Hydraulic Service Guide](../sources/notebook/plumber.txt)
 - [Electrical & Controller Reference Guide](../sources/notebook/electrical.txt)
-- [Monitor User Guide](../sources/notebook/monitor.txt)
+- [Septic Monitor Guide](../sources/notebook/monitor.txt)
 - [Monitor Installation & Service Guide](../sources/notebook/monitor_service.txt)
 - [Software Maintainer Reference](../sources/software-maintainer-reference.md)
 
@@ -65,6 +65,22 @@ pictures and editable diagrams. Use `[[ART:floats]]` or another name from the
 [artwork list](../../tools/homeowner_figures.py). Keep the photo callouts aligned
 when changing pictures. The guide build tracks its inputs and rebuilds the
 household and complete notebook.
+
+## Monitor illustrations and printed references
+
+Start each body page with a unique top-level heading after a page break.
+Use `[[page:Heading]]` for printed references. The builder checks the page
+against the rendered heading and adds the common schematic last. Keep
+`monitor_guide.pdf` as the filename for older menus and shortcuts.
+
+Use `[[ART:LIGHTS]]` for the shared panel photo. Place other illustrations
+between `[[VIEW:monitor/wifi.png]]` and `[[/VIEW]]` on separate lines.
+Text between the markers prints beside the picture. With no text the
+picture fills the column. Track image inputs in the [builder](../../../tools/guides/build_guides.py).
+The [monitor artwork](../images/monitor/) includes editable SVGs and phone
+views from an isolated simulator with fictional numbers. Capture **System
+Status**, **Health** and **Cellular Test** before pairing. The preview shows
+Bill’s Wednesday update. Recheck labels against the browser before reprinting.
 
 ## Change the Appearance
 

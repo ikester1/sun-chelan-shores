@@ -1,137 +1,349 @@
-# Sun Chelan Shores Monitor User Guide
+# Sun Chelan Shores Septic Monitor Guide
 
-Before a trip, text **Lift Station** for a report from Lakeside. The monitor can send warnings but cannot operate pumps or detect every fault. On its own it does not watch the mountainside Sand Filter. See **Adding Sand Filter Monitoring** for coverage at both stations.
+Before driving to the lake, you can text **Lift Station** to check the pumps that send wastewater uphill from our homes. If you sign up for warnings, the monitor can also tell you when the system needs attention while you’re away.
 
-## Getting Started
+[[ART:HOMES]]
+
+## What will we have at Lakeside?
+
+The first monitor will watch the **Lift Station** near the lake. A cellular router beside the pump controls will run the monitor software. It has its own phone number and uses ordinary text messages. You need no special app or home internet connection.
 
 [[CONTACT_LAKESIDE]]
 
-Save the number as **Sun Chelan Shores Lift Station**. Text `SUBSCRIBE Pat` using your name to receive warnings and a brief current-condition summary. Weekly updates start ON and are scheduled for Wednesday at 10 AM, Pacific time. Send `UPDATES OFF` to skip the brief weekly check-in but keep warnings. Send `UPDATES ON` to resume updates.
+**What it covers.** The monitor reads signals from the controls. It cannot run a pump or detect every fault. On its own it does not watch the mountainside Sand Filter.
 
-| Start with these three texts | What happens |
+**Installation status.** Both monitors are proposed. The HOA can enter the number above when the Lift Station monitor passes its checks. Until then, try the Windows simulator on page [[page:Try the Windows simulator]].
+
+## Find what you need
+
+| I want to… | Pages in this guide |
 | --- | --- |
-| `SUBSCRIBE Pat` | Join the warning list using your own name. |
-| `STATUS` | Check conditions, even without subscribing. |
-| `HELP` | Before joining, see STATUS and SUBSCRIBE. After joining, see your options. |
+| Check from home | [[page:Using the monitor]]   Send a text   •   [[page:When a Warning Arrives]]   Respond to a warning |
+| Understand the equipment | [[page:At the Lift Station]]–[[page:What the readings mean]]   Find the parts and follow a pumping cycle |
+| Use a phone on site | [[page:Using Wi-Fi at the Equipment]]   Wi-Fi and readings   •   [[page:Adding Sand Filter Monitoring]]   Optional second monitor |
+| Investigate a problem | [[page:If the Monitor Is Having Trouble]]–[[page:Check the panel readings]]   Missing texts, stale readings or repeated warnings |
+| Arrange a repair | [[page:Repair or replace a part]]–[[page:Checking the monitor after service]]   Identify the part and check the result |
+| Manage the service | [[page:Administrator Reference]]–[[page:After a service visit]]   Subscribers and service visits   •   [[page:Quick reference]]   Quick reference |
 
-Text `LIST` to see subscribers. Administrators appear last. A clock identifies people receiving weekly updates. To change your name, send `SUBSCRIBE Pat` with the new name. Use `UNSUBSCRIBE` to stop automatic messages.
+<!-- pagebreak -->
 
-For help with a command, put `HELP` first, as in `HELP LOG`. Text `LOG` for recent septic and monitoring problems or `LOG 3 5` for entries 3 through 5 in each list, newest first.
+# Using the monitor
+
+## Getting Started
+
+Save the number on page [[page:Sun Chelan Shores Septic Monitor Guide]] as **Sun Chelan Shores Lift Station**. Start a new text to that number. Send one command per message. You can request a report before signing up.
+
+| Text Lift Station | What happens |
+| --- | --- |
+| `STATUS` | Check conditions now. |
+| `SUBSCRIBE Pat` | Use your own name. You join the warning list and receive a brief current-condition summary. |
+| `HELP` | See the commands available to you. After subscribing, try `HELP LOG` for examples. |
+
+A **subscriber** is someone on the warning list. Weekly updates start ON and are scheduled for Wednesday at 10 AM, Pacific time. Text `UPDATES OFF` to skip the brief weekly check-in and keep warnings. Text `UPDATES ON` to resume it.
+
+Text `LIST` to see subscribers. A clock marks those receiving weekly updates. Administrators appear last. To change your name, send `SUBSCRIBE Pat` with the new name. Use `UNSUBSCRIBE` to leave the list.
 
 ## Checking the System
 
-Text `STATUS` to Lift Station. This example shows a system with one monitor.
+Before a visit, text `STATUS`. Here is a reply from Lift Station alone.
 
 [[SMS:STATUS STANDALONE]]
 
-The first summary and a normal **Weekly Update** name the station. STATUS may include one recent problem from the past week. For pump activity, text `STATUS DETAILS`. Allow up to 30 seconds plus delivery time. Messages can arrive out of order, so use the result if a progress notice arrives afterward.
+The first summary and a normal weekly update name the location. STATUS may include one recent problem from the past week. For pump activity, text `STATUS DETAILS`. Allow up to 30 seconds plus delivery time. Messages can arrive out of order, so use the result if a progress notice arrives afterward.
 
 The monitor checks whether a pump is using electricity. It cannot tell how much water moved. Arrange a check for a missed start or an uncertain reading. If you receive a pump update, keep following the warning until it ends.
 
 [[SMS:PUMP UPDATE]]
 
+**No reply?** See page [[page:If the Monitor Is Having Trouble]]. **A warning?** See the facing page.
+
 <!-- pagebreak -->
 
 # When a Warning Arrives
 
-Follow the warning and alert the other households and guests. For a horn, high water or a spill, use the **HOA Septic System Guide** even if no text arrives. The plumber’s number is on **Contacts**.
+Follow the warning and tell the other households and guests. For a horn, high water or a spill, use the **HOA Septic System Guide** even if no text arrives. The plumber’s number is on **Contacts** in the Household tab.
 
-Extra pumping can reflect unusually heavy water use. The warning tells you when to reduce demand.
+| Message | What to do |
+| --- | --- |
+| **STOP WATER USE** | Stop immediately, including flushing toilets. If wastewater is spilling, keep water use stopped until the problem is fixed, even after a recovery text. |
+| **LIMIT WATER USE** | Postpone showers, laundry and dishwashing. Tell guests what to put off. |
+| **SERVICE NEEDED** | Arrange the requested check. This message alone does not restrict water use. Keep following earlier water-use advice. |
+
+A busy weekend can lead to extra pumping. A warning tells you when to reduce demand.
 
 [[SMS:EXTRA PUMPING]]
 
-A recurring pattern over at least a week can indicate a weak pump even when the tank level is normal.
+An unusual pattern over several days may point to a pump or pipe problem even when the tank level has returned to normal.
 
 [[SMS:PUMP MAINTENANCE LAKESIDE]]
 
-A frequent-start warning identifies the pump and its start count. Arrange a plumber’s visit for either warning. Neither, by itself, calls for limits on water use.
+A frequent-start warning names the pump and gives its start count. Save the message for the plumber and arrange a visit.
 
-**PUMP CHECK** means only one pump has started repeatedly. Have both switches and the alternating relay checked. This notice alone does not restrict water use. Follow any other warnings and the HOA guide if you suspect a pump failure.
+## When can we use water again?
 
-## Septic Tank Warnings and Recovery
-
-- **LIMIT WATER USE** means postpone showers, laundry and dishwashing.
-- **STOP WATER USE** means stop immediately, including flushing toilets. If wastewater is spilling, stop all water use until fixed.
-- **SERVICE NEEDED** means arrange the requested check. This alone does not limit water use. Keep following any earlier limits until the monitor lifts them.
-
-The tank can remain too full even after a pump restarts. The monitor checks the level automatically and texts you when normal use can resume. No reply or administrator action is necessary.
-
-Power messages identify the station. Continue to follow water-use instructions after power returns. A monitor that loses power with its station may miss the outage.
-
-The monitor checks once a second. It sends **STOP WATER USE** as soon as two readings in a row show High Water, including when it returns. It waits 30 seconds before sending routine pump and control warnings. Brief outages may appear only in the log.
-
-Keep water use stopped until the monitor says otherwise. Both high-level signals must stay off for five minutes. Recovery texts wait one more minute. If the monitor eases STOP, use water only as needed. Wait for a text saying you can use water normally again. Keep any limits agreed with the plumber or other homeowners.
-
-<!-- pagebreak -->
+The monitor checks the level automatically. The tank can still be too full after a pump restarts or power returns. If the monitor eases STOP, use water only as needed. Wait for a text saying you can use water normally again. Honor continuing restrictions from the plumber or HOA.
 
 ## Coordinate with the Other Homes
 
-Use the HOA group chat to agree who will check the equipment and who will call the plumber. Send commands directly to the monitor. Its `LOG` can help establish when a problem began.
+Use the HOA group chat to agree who will check the equipment and who will call the plumber. Report changes in restrictions to everyone. Send monitor commands directly to Lift Station. If it goes silent, keep following the last instructions and arrange an on-site check.
 
-Report changes in water-use instructions to the other households and guests. **If there’s a spill, keep water use stopped until the problem is fixed**, even after a recovery text. Honor any continuing restrictions from the plumber or HOA.
+**If the well shuts off.** A separate proposed interlock would trip the well breaker during a Lakeside high-water alarm. Stored pressure can keep water flowing briefly. If you receive a shutoff warning, leave the well off. Text `STATUS` to Lift Station. Wait for confirmation that the shutoff signal has ended and the pump may be restarted. Confirm the problem is resolved, restrictions have ended and the other homes know. Follow the instructions at the well breaker box.
 
-**If the well pump shuts off.** The planned interlock will trip the well pump breaker during a Lakeside high-water alarm. Water stored under pressure can still flow briefly. **If you receive a shutoff warning, leave the well off.** A normal-use message from Sand Filter cannot establish the status of the well. Text `STATUS` to Lift Station for instructions.
+<!-- pagebreak -->
 
-Wait for a text confirming that the shutoff signal has ended and the pump may be restarted. Confirm that the problem is resolved, restrictions have ended and the other homes are aware. Follow the instructions at the well breaker box. If the signal is still active or uncertain, leave the pump off and arrange a check.
+# At the Lift Station
 
-## When a household changes hands
+The **Lift Station** is the pumping equipment at Lakeside. Wastewater from the homes collects in connected tanks. Two pumps in the last tank send it uphill. This is what you can see at the controls today.
 
-- **Moving in.** Save each station’s number separately. Text `SUBSCRIBE Pat` to Lift Station using your own name. Then text `STATUS` to check conditions.
-- **Moving out.** Before the last administrator leaves, have them grant another subscriber that role. Text `UNSUBSCRIBE` to Lift Station to stop your own messages. An administrator can remove former subscribers.
-- **Cellular service.** Each monitor needs its own number and active service. Agree who pays for service and list the carrier beside each number. Keep the completed sheet private. Use the **Monitor Installation & Service Guide** for modem passwords.
+[[ART:LIGHTS]]
 
-## If the Monitor Is Having Trouble
+## Where the monitor would connect
 
-**Missed a Weekly Update?** If you normally receive it, text `STATUS` to each installed station. Ask another household whether they received the update. Check your weekly subscription with `LIST`.
+The lower cabinet contains the **controller**. It decides when to run the pumps. The top panel shows alarms and pump activity. The existing horn can sound for either high or unusually low water.
 
-A power or cellular outage can silence both stations. If a report says the other monitor did not reply, text that station directly. Its number appears when available. If you still cannot get current reports, arrange an on-site check. Follow earlier water-use advice until you receive an all-clear.
+The proposed addition has two parts. An **input module** inside the controller cabinet would read electrical signals. A **separate enclosure** would hold the computer that interprets them and sends texts. The photo predates these additions.
 
-## Try the simulator on Windows
+The pump controls work independently. If the monitor loses power, it can’t warn us. The pumps may still run. A power outage affecting the whole site could silence the monitor and stop the pumps together.
 
-Practice sending texts and responding to warnings on a Windows 10 or 11 computer (64-bit). The phones and equipment are simulated. No real texts go out.
+For a horn or spill, turn to the **HOA Septic System Guide**. For the route to the equipment, use the **Site Orientation and Field Guide**.
 
-1. In a browser, go to [github.com/ikester1/sun-chelan-shores/releases](https://github.com/ikester1/sun-chelan-shores/releases).
-2. Find **Septic Simulator for Windows**. Under **Assets**, download `SunChelanSepticSimulator-9-setup.exe`. The number changes with each release.
-3. Open **Downloads**, double-click the installer and follow the prompts. From **Start**, open **Sun Chelan Shores Septic Simulator**.
-4. Choose **Before you head to the lake**. At Friday’s check, send `STATUS` from Bill’s phone.
+<!-- pagebreak -->
+
+# From the panel to your phone
+
+Follow the two paths from the tank. The controller tells us when it called for pumping. A new current switch around one wire to each pump would tell us whether that motor drew electricity. The input module collects both signals.
+
+[[VIEW:monitor/signal-path.svg]]
+[[/VIEW]]
+
+## What’s in the separate enclosure?
+
+- **Power supply.** A dedicated breaker feeds the supply. It provides 24 volts to the monitor equipment. The pump controls have their own power.
+- **Restart timer.** The proposed timer would briefly interrupt power to the router and input module to recover from a fault. It still needs testing.
+- **Cellular router.** This is the monitor’s computer. Its SIM card gives it a text number. Its antennas serve two purposes. Cellular service reaches your phone away from the lake. Local Wi-Fi lets you read the monitor when you’re standing nearby.
+
+The controller still runs the pumps. The cable to the monitor carries readings and power for the module. It carries no pump commands. The well shutoff described on page [[page:When a Warning Arrives]] is a separate circuit.
+
+<!-- pagebreak -->
+
+# What the readings mean
+
+A float changes state when water passes its level. Several floats at different heights tell the controller when to start a pumping cycle, call for extra help or sound an alarm.
+
+[[ART:floats]]
+
+## Follow one pumping cycle
+
+| What the monitor sees | What we can conclude |
+| --- | --- |
+| A request for pumping | The controller is calling for a pump. At Lakeside the call can stay active through a timed rest. |
+| A current switch responds | A motor is drawing electricity. The blue panel light and meter show that its electrical switch closed. Neither observation proves water moved. |
+| The high-level signals clear | Water has fallen past those thresholds if the switches are working. We still don’t know how many gallons moved or which pump moved them. |
+
+**Lead** is the normal call to pump. **Lag** calls for extra pumping. The pumps normally take turns. A **PUMP CHECK** notice means only one pump has started repeatedly. Have both switch settings and the alternating relay checked. This notice alone does not restrict water use.
+
+The monitor reads the controller’s signals. It has no continuous depth gauge. A failed pump can go unnoticed until the controller calls for it.
 
 <!-- pagebreak -->
 
 # Using Wi-Fi at the Equipment
 
-Scan **Join Wi-Fi** and then **Open Monitor** on the enclosure. Or join **Septic Monitor** without a password and open
-[http://192.168.1.1:8080/](http://192.168.1.1:8080/).
-The first row identifies the local station and its text number. A paired station appears below with its number. **System Status** covers septic conditions. In **Health**, open **Tank and Controller** for signals or **Storage and Pump Totals** for starts and running times. **Cellular Test** checks the partner link. **Test Loopback** sends a text to this monitor’s number. After Service Sign-In, **Text a Subscriber** checks delivery to a listed phone. Changing monitor or modem settings requires the Service Password.
+Stand near the monitor. Scan **Join Wi-Fi** on the enclosure, then **Open Monitor**. Or join **Septic Monitor** without a password and type [http://192.168.1.1:8080/](http://192.168.1.1:8080/) in your browser. Stay connected if the phone says there’s no internet.
+
+[[VIEW:monitor/wifi.png]]
+## Check the name first
+
+The first row identifies the local monitor and its text number. This example shows Lift Station alone. The number is fictional.
+
+## Choose a task
+
+**System Status** shows current conditions and any restrictions.
+
+**Health** shows the latest readings from this panel. Open **Tank and Controller** to check signals, or **Storage and Pump Totals** to compare starts and running times.
+
+**Cellular Test** checks texting. See page [[page:If the Monitor Is Having Trouble]].
+
+**Subscriber List** shows names. Phone numbers and changes under **Settings** require Service Sign-In.
+
+**Download Guides** saves copies on your phone. Look for **Monitor User Guide** if you see the old title.
+[[/VIEW]]
 
 ## Reading STATUS DETAILS
 
-`STATUS ALL` and `STATUS FULL` give the same reply as `STATUS DETAILS`.
+You can get a similar activity summary by texting `STATUS DETAILS`. `STATUS ALL` and `STATUS FULL` give the same reply. Regular Pumping shows scheduled activity today, this month and this year. Extra Pumping (Lag) appears when there is activity. The periods can overlap.
 
-**Regular Pumping** counts scheduled runs today, this month and this year. **Extra Pumping (Lag)** reports frequency and duration when there’s activity. These periods can overlap. Compare a busy weekend with similar weekends to judge whether a change in extra pumping is unusual.
+Compare a busy weekend with similar weekends. A change in use alone can explain more pumping. A recurring warning warrants a check.
+
+<!-- pagebreak -->
 
 # Adding Sand Filter Monitoring
 
-A second monitor adds warnings from the uphill station. One status request can cover both stations, and the monitors check their link automatically.
+The Lift Station moves wastewater up the hill. The Sand Filter has its own tank and pumps farther uphill. A normal report from the lake tells you nothing about those pumps. The HOA can add a second monitor later.
+
+[[ART:UPHILL]]
+
+Our sand filter is uphill from the panel. The neighboring HOA, JROC, has its own controls on the same panel. The monitor would read only our equipment.
+
+## If the second monitor is installed
 
 [[CONTACT_SAND_FILTER]]
 
-A Lift Station administrator can approve adding the Sand Filter monitor. **Prepare Approval Text** opens a draft addressed to Lift Station. If you expect this installation, you can review and send the text in your messaging app.
+Save both numbers separately. Keep using Lift Station for routine requests. Your subscription, weekly preference and administrator permission carry over. When the installer requests approval, a Lift Station administrator can review and send the draft from **Prepare Approval Text**.
 
-Save both numbers separately. Use Lift Station for routine requests. Your subscription, update preference and administrator permission carry over. Lift Station normally sends warnings for both stations. If it declines a warning or fails to acknowledge it within a minute, Sand Filter sends its own. Check the station named in the text if you receive a duplicate.
-
-**High water at either station means STOP WATER USE in all homes.** A change in level at the other station does not end that restriction.
-
-With both stations reporting current readings, a normal reply looks like this.
+One `STATUS` request can now check both locations. With both reporting current readings, the reply looks like this.
 
 [[SMS:STATUS NORMAL]]
 
-If Lift Station does not answer, try `STATUS` directly to Sand Filter. A reply from one station does not establish conditions at the other. If a station still cannot be reached after a few minutes, arrange a check with the other homeowners, particularly when homes are occupied. Keep following any water-use restrictions. Either monitor can perform a `PING` cellular link check.
+Lift Station usually sends warnings for both. If it declines a warning or doesn’t acknowledge it within a minute, Sand Filter sends its own. Check the location named in the message. A duplicate can arrive.
+
+## If only one answers
+
+Try `STATUS` directly to Sand Filter if Lift Station doesn’t answer. A reply from one station does not establish conditions at the other. The monitors check their link automatically. `PING` checks communication only. If one remains unreachable after a few minutes, arrange a visit.
+
+High water at either location means **STOP WATER USE** in all homes. Keep following water-use restrictions until lifted. A Sand Filter reply cannot establish whether the well can be restarted.
+
+<!-- pagebreak -->
+
+# If the Monitor Is Having Trouble
+
+**Start with the septic system.** If someone reports a horn, high water or a spill, follow the **HOA Septic System Guide**. Continue any water-use restrictions. Silence from the monitor can mean lost power, lost cellular service or a problem with the monitor itself.
+
+## From home
+
+1. Text `STATUS` directly to Lift Station. Check the number against page [[page:Sun Chelan Shores Septic Monitor Guide]]. Ask a neighbor to try from a different phone. If there is a second monitor, try its number separately.
+2. **Missed the weekly update?** If STATUS works, text `LIST`. Look for your name and the clock next to it. Use `UPDATES ON` to restore the weekly message. Check STATUS for a plumber visit or automatic messages turned off.
+3. **No one gets a reply?** Ask someone at the lake to check the equipment. Tell them when you last heard from the monitor. A monitor that loses all power cannot text you about its own outage.
+
+## At the equipment
+
+[[VIEW:monitor/cellular.png]]
+Join the local Wi-Fi on page [[page:Using Wi-Fi at the Equipment]]. This example uses a fictional number.
+
+**If the page opens**, check the name and number. Under **Cellular Test**, tap **Test Loopback**. The monitor texts itself and waits up to five minutes.
+
+**If it passes**, try a real phone as well. The loopback tests the monitor’s number only. Ask an administrator for the subscriber test on page [[page:Checking the monitor after service]].
+
+**If it fails**, record the result. Have the service contact check cellular registration, antennas, SIM and account status.
+
+**If Wi-Fi is missing**, check whether another phone sees the network near the enclosure. If neither phone does, report that along with any other loss of power.
+[[/VIEW]]
+
+<!-- pagebreak -->
+
+# Check the panel readings
+
+If the phone reaches the monitor but the monitor reports missing or unexpected readings, open **Health**. The monitor can answer a text even when it cannot read the panel.
+
+[[VIEW:monitor/health.png]]
+## Tank and Controller
+
+This example shows a quiet Lift Station. **Control panel power** is on and pumping is permitted. No pumping cycle is active.
+
+A scheduled rest can look different. A pumping cycle may still be active while both motors are off.
+
+Check how old the readings are. A stale OFF indication cannot tell you what is happening now.
+[[/VIEW]]
+
+## What do you observe?
+
+| Observation | What to check next |
+| --- | --- |
+| All readings are missing | Record the time of the last successful read under **Input Readings**. Ask the service contact to check the input module’s power and the cable to the router. |
+| One indication looks wrong | Compare the panel lights with **Tank and Controller** during the same cycle. Tell the service contact which signal disagrees. |
+| A blue light comes on but no motor current is reported | Record which pump and when. The light follows the electrical switch. The motor, its circuit or the current sensor may need attention. |
+| Motor current is reported but high water persists | Keep following the warning. Have the plumber check actual discharge and the water level. |
+| The monitor keeps restarting | Record the times and any loss of Wi-Fi. Ask for a check of the monitor power supply, restart timer and router. |
+
+## Save evidence before a restart
+
+Text `LOG` for recent problems or `LOG M` for monitor problems. Save the replies and a screenshot of Health. A restart loses the recent log. For a service call, include the location, time, message and what you saw at the panel.
+
+<!-- pagebreak -->
+
+# Repair or replace a part
+
+Compare page [[page:Check the panel readings]] with the diagram on page [[page:From the panel to your phone]]. Use exterior lights and Wi-Fi. The two enclosures have separate power sources.
+
+[[VIEW:dax-preferred-mounting.png]]
+## Inside the pump panel
+
+In this proposed mounting, the **input module** has orange connectors at the top and bottom. Confirm its location from the service record.
+
+In the example below, **IN6** shows controller power and **IN8** shows pumping permission. The module sends these readings to the router.
+[[/VIEW]]
+
+[[VIEW:monitor/input-lights.svg]]
+[[/VIEW]]
+
+## What a repair involves
+
+| Part | What to arrange |
+| --- | --- |
+| Current switch | Identify the pump and compare its actual current with the reported running signal. A replacement needs a check with that pump stopped and running. |
+| Input module or cable | Check the power and data connections. A new module must use the correct address and communication settings. Verify every input after a change. |
+| Power supply or restart timer | Check both the incoming supply and the low-voltage output. Verify that the monitor recovers and that the pump controls remain independent. |
+| Router, SIM or antenna | Confirm account service and coverage before ordering equipment. A replacement router needs monitor software, local setup and a check of the subscriber list. |
+
+## What to give the person doing the work
+
+Bring the **Monitor Installation & Service Guide**, completed worksheet, **Electrical & Controller Reference Guide** and your observations. For a discharge problem bring the **Plumber & Hydraulic Service Guide**. Verify the repair on page [[page:Checking the monitor after service]].
+
+<!-- pagebreak -->
+
+# Checking the monitor after service
+
+A fresh status report, an observed pumping cycle and a text received on a real phone check different parts of the system. Record which checks you could complete.
+
+## Check at the equipment
+
+| Check | What counts as a useful result |
+| --- | --- |
+| □ Identity and access | The label takes you to **Septic Monitor** Wi-Fi. The name and phone number match the equipment you visited. |
+| □ Current readings | **Health** shows fresh readings. The panel indications and reported conditions agree. |
+| □ Pump activity | During a normal cycle the expected motor draws current and the water level responds. If there was no cycle, record that the pump check is still open. |
+| □ Text both ways | A subscriber receives a test request, replies and gets confirmation. |
+| □ Normal service | The maintenance pause has ended, automatic texts are on and a fresh `STATUS` accounts for any remaining warnings. |
+
+## Test a real phone
+
+1. Ask a text administrator to send `TEST Morgan` to Lift Station, using a subscriber’s name or number. At the equipment, a person signed in for service can instead choose **Cellular Test** and **Text a Subscriber**.
+2. The recipient replies `TEST` to that same monitor within five minutes. Confirm the acknowledgment. If the second monitor is installed, check it separately.
+3. Confirm the expected names with `LIST`. After a replacement, verify weekly preferences and administrator permissions too.
+
+## When a bench test helps
+
+A separate **test fixture** can present a pump failure or High Water signal to a bench monitor while a test phone receives its warnings. The **Septic Monitor Test Fixture Guide** covers setup and tests. A bench result cannot verify the wiring or cellular coverage at the lake.
+
+**Record for the HOA**   Date __________   Location __________________   Checked by ______________
+
+Still to check ___________________________________________________________________
+
+<!-- pagebreak -->
+
+# Try the Windows simulator
+
+Use a computer to try the texts and see how a warning develops. The simulator uses virtual phones and equipment. It sends no real messages and works before either monitor is installed.
+
+1. On a Windows 10 or 11 computer (64-bit), go to [github.com/ikester1/sun-chelan-shores/releases](https://github.com/ikester1/sun-chelan-shores/releases).
+2. Find **Septic Simulator for Windows**. Under **Assets**, download `SunChelanSepticSimulator-9-setup.exe`. The number changes with each release. The installer is unsigned.
+3. Open **Downloads**, double-click the installer and follow the prompts. From **Start**, open **Sun Chelan Shores Septic Simulator**.
+
+[[VIEW:monitor/preview.png]]
+[[/VIEW]]
+
+## Check before a trip
+
+Choose **Next: Before the trip**. On the screen above, Bill has received his automatic Wednesday update. Choose **Continue**. At Friday’s check, send `STATUS` from Bill’s phone. Look at the time on the new reply.
+
+Continue to **A problem develops Friday evening** to see what happens when the water rises. The demonstration can show proposed equipment, including the well shutoff. It does not establish what is installed at the lake.
+
+The Windows edition lets you explore both locations. The fixture experiments use separate project software.
 
 <!-- pagebreak -->
 
 # Administrator Reference
 
-Text administrators manage subscribers and maintenance notices. Use `HELP` for an overview, `ADMIN` for subscribers, `SERVICE` for maintenance and `PUMPS` for switch records. These privileges give no control over the pumps or protected installation settings.
+Text administrators manage subscribers and maintenance notices. Use `HELP` for an overview, `ADMIN` for subscribers, `SERVICE` for maintenance and `PUMPS` for switch records. The first administrator must be appointed on site using protected service access. An administrator can then authorize other subscribers by text.
 
 | Text Lift Station | What it does |
 | --- | --- |
@@ -143,13 +355,11 @@ Replace Morgan with the subscriber’s name or number. Confirm only the intended
 
 ## Plumber Visits
 
-Book the visit with the plumber first. To schedule the monitoring pause for a November 3 visit, an administrator texts `PLUMBER Nov 3` to either monitor.
+Book the visit with the plumber first. To schedule the monitoring pause for a November 3 visit, an administrator texts `PLUMBER Nov 3` to Lift Station.
 
 [[SMS:PLUMBER SCHEDULE]]
 
 Administrators can also text `PLUMBER TODAY` before 8 PM or `PLUMBER TOMORROW`. Use Lake Chelan time. Any subscriber can text `PLUMBER` to check the date. If you have two monitors, look for confirmation from both.
-
-[[SMS:PLUMBER QUERY]]
 
 If plans change, an administrator can text a new date or send `PLUMBER CANCEL` to cancel the pause or resume early.
 
@@ -159,35 +369,69 @@ Expect notices at 6 PM the evening before and 9 AM on the day. Late bookings tri
 
 <!-- pagebreak -->
 
+# After a service visit
+
 ## At the Request of the Plumber or Maintainer
 
-Text the **affected station**. Text the other station separately if needed.
+For these commands, text **Lift Station** for work at Lakeside. If the second monitor is installed, text **Sand Filter** for work there.
 
 | Command | What it does |
 | --- | --- |
 | `STATUS DETAILS` | Anyone can check regular and extra pumping and monitor health. |
 | `TEST Morgan` | Check whether a subscriber can receive a text and reply. They must reply TEST to that monitor within five minutes. |
 | `PUMP 1 OFF` / `PUMP 1 AUTO` | Record and announce the physical setting of Pump 1. Use 2 for Pump 2. A text cannot move a switch. |
-| `REBOOT` | Request a restart of that monitor; confirm using the code in its reply. Monitoring pauses but the septic controls keep working. Check STATUS after it returns. |
+| `REBOOT` | Request a restart and confirm with the reply code. Monitoring pauses. The septic controls keep working. Check STATUS after restart. |
 
-Have the panel checked first. When Pump 1 is intentionally OFF, the relay should be on B for Pump 2. With Pump 2 OFF, use A for Pump 1. Record the setting at the named station even if Lift Station forwarded the warning. Record AUTO after the switch and normal alternation are restored. The entry cannot confirm a repair. See the **Monitor Installation & Service Guide** for installation, inspection or replacement. The first administrator must be appointed on site using protected service access.
+Have the panel checked first. When Pump 1 is intentionally OFF, the relay should be on B for Pump 2. With Pump 2 OFF, use A for Pump 1. Record the setting at the named station even if Lift Station forwarded the warning. Record AUTO after the switch and normal alternation are restored. The entry cannot confirm a repair. See the **Monitor Installation & Service Guide** for installation, inspection or replacement.
 
 ## After Checking a Pump Problem
 
-Once the pumps, switches and alternating relay have been checked, text `STATUS CLEAR` to **either monitor**. Each monitor clears past notices and reviews its own pump warnings. The private reply lists what cleared and what remains at each station. If a station doesn’t confirm, try `STATUS CLEAR` again later. This checks both stations again.
+Once the pumps, switches and alternating relay have been checked, text `STATUS CLEAR` to **Lift Station**. If paired, either monitor accepts the command. Each clears past notices and reviews its own pump warnings. The private reply lists what cleared and what remains at each station. If a station doesn’t confirm, try `STATUS CLEAR` again later. This checks both stations again.
 
 Wait for any required start or stop before retrying a warning that remains. An unidentified missed start requires both pumps to start. Frequent starts require a ten-minute break. A weak pump warning requires normal level, both pumps stopped and no continuing pump problem.
 
 The command preserves LOG and pump totals. It can remove an old well reset reminder. High Water, power and monitoring problems must clear on their own. Keep following water restrictions until you receive new instructions.
 
-With one pump recorded OFF, you can get this text automatically when the other pump lowers the level to normal and no other restriction applies.
-
-[[SMS:ONE PUMP RECOVERY]]
+With one pump recorded OFF, the other may lower the level to normal. Wait for the monitor to lift the restriction before resuming normal use.
 
 ## Stopping Repeated Texts
 
 If a monitor repeatedly floods phones with messages, an administrator can text `TEXTS OFF` to **that monitor**. This immediately stops automatic texts from that number, **including high water warnings**. Texts already in transit may still arrive.
 
-Monitoring continues. Check conditions with `STATUS` and arrange an on-site check. The other station can still send warnings. Restarting the monitor leaves automatic texts off.
+Monitoring continues. Check conditions with `STATUS` and arrange an on-site check. A second monitor can still send warnings. Restarting the monitor leaves automatic texts off.
 
 After the problem is fixed, text `TEXTS ON` to the same number. Check `STATUS` again. It identifies stations where automatic texts are still off.
+
+<!-- pagebreak -->
+
+# Quick reference
+
+Send one text at a time directly to **Lift Station**. Save its number from page [[page:Sun Chelan Shores Septic Monitor Guide]]. If the HOA adds a Sand Filter monitor, save that number separately from page [[page:Adding Sand Filter Monitoring]].
+
+| Send this | To do this |
+| --- | --- |
+| `STATUS` | Ask what is happening now. Anyone can ask. |
+| `SUBSCRIBE Pat` | Join the warning list or update your name. Substitute your name. |
+| `HELP` or `HELP LOG` | See available commands or help with one command. |
+| `LIST` | See subscribers, administrators and weekly update choices. |
+| `UPDATES ON` or `UPDATES OFF` | Change your weekly update preference. Warnings continue. |
+| `STATUS DETAILS` | Check pump activity and monitor health. |
+| `LOG` or `LOG 3 5` | See recent problems or entries 3 through 5 in each list, newest first. |
+| `PLUMBER` | Check a scheduled monitoring pause. |
+| `UNSUBSCRIBE` | Leave the warning list. |
+
+## When a household changes hands
+
+- **Moving in.** Save the number, subscribe and check STATUS. If you don’t receive a reply, see page [[page:If the Monitor Is Having Trouble]].
+- **Moving out.** Transfer administrator permission before the last administrator leaves. Unsubscribe or ask an administrator to remove you.
+- **Cellular service.** Agree who pays for each active line. Record the carrier beside each number. Keep account access and modem passwords with the HOA’s private records.
+
+## At the lake
+
+Join **Septic Monitor** Wi-Fi. Open [http://192.168.1.1:8080/](http://192.168.1.1:8080/). Check the name, **System Status** and **Health**. For screenshots, see pages [[page:Using Wi-Fi at the Equipment]] and [[page:Check the panel readings]].
+
+**Warning or no reply?** Follow current restrictions. Alert the other homes. Use page [[page:When a Warning Arrives]] for a warning and page [[page:If the Monitor Is Having Trouble]] for a silent monitor. For a horn, high water or a spill, use the **HOA Septic System Guide** and the **Contacts** sheet in the Household tab.
+
+## Replacement pages
+
+Go to [github.com/ikester1/sun-chelan-shores/tree/main/guides](https://github.com/ikester1/sun-chelan-shores/tree/main/guides). Scroll to **Optional Septic Monitoring** for the guides and worksheets. Check the page headings before replacing a sheet from a different edition.

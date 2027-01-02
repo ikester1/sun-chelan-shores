@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1032" height="674" viewBox="0 0 1032 674">
+  <title>Proposed Lift Station signal path from the pump panel to a phone</title>
+  <g font-family="sans-serif" fill="#19343f" font-size="20">
+    <rect x="2" y="2" width="1028" height="248" rx="16" fill="#f6f2e9" stroke="#c2b79f" stroke-width="2"/>
+    <text x="24" y="36" font-weight="bold" fill="#75532e">IN THE TANK</text>
+    <text x="308" y="36" font-weight="bold" fill="#75532e">IN THE LIFT STATION PANEL</text>
+    <path d="M250 103 H304 M250 193 H304" stroke="#75532e" stroke-width="4"/>
+    <path d="M293 95 L309 103 L293 111 M293 185 L309 193 L293 201" fill="#75532e"/>
+    <path d="M588 103 H676 M588 193 H676 M841 206 V371 M256 415 H309 M548 415 H601" fill="none" stroke="#14656a" stroke-width="5"/>
+    <path d="M662 94 L680 103 L662 112 M662 184 L680 193 L662 202" fill="#14656a"/>
+    <rect x="24" y="64" width="230" height="78" rx="8" fill="white"/>
+    <text x="139" y="96" text-anchor="middle" font-weight="bold">Float switches</text>
+    <text x="139" y="123" text-anchor="middle">Detect water levels</text>
+    <rect x="24" y="154" width="230" height="78" rx="8" fill="white"/>
+    <text x="139" y="186" text-anchor="middle" font-weight="bold">Pump motors</text>
+    <text x="139" y="213" text-anchor="middle">Draw current</text>
+    <rect x="308" y="64" width="282" height="78" rx="8" fill="white"/>
+    <text x="449" y="96" text-anchor="middle" font-weight="bold">Controller</text>
+    <text x="449" y="123" text-anchor="middle">Requests pumping</text>
+    <rect x="308" y="154" width="282" height="78" rx="8" fill="white"/>
+    <text x="449" y="186" text-anchor="middle" font-weight="bold">New current switches</text>
+    <text x="449" y="213" text-anchor="middle">Detect motor current</text>
+    <rect x="680" y="64" width="326" height="168" rx="9" fill="#14656a"/>
+    <g fill="white" text-anchor="middle">
+      <text text-anchor="middle" x="843" y="101" font-size="18">PROPOSED ADDITION</text>
+      <text text-anchor="middle" x="843" y="139" font-size="25" font-weight="bold">Input module</text>
+      <text text-anchor="middle" x="843" y="173">A numbered light for</text>
+      <text text-anchor="middle" x="843" y="201">each on/off signal</text>
+    </g>
+    <text x="810" y="286" text-anchor="end" font-weight="bold" fill="#14656a">One cable   /   Readings to the router, power back to the module</text>
+    <rect x="2" y="309" width="1028" height="194" rx="15" fill="#edf5f3" stroke="#88afa9" stroke-width="2"/>
+    <text x="24" y="342" font-size="19" font-weight="bold" fill="#126668">PROPOSED MONITOR ENCLOSURE</text>
+    <rect x="24" y="360" width="231" height="118" rx="8" fill="white"/>
+    <rect x="307" y="360" width="239" height="118" rx="8" fill="white"/>
+    <rect x="601" y="360" width="405" height="118" rx="8" fill="#173d4b"/>
+    <path d="M841 309 V355 M255 419 H302 M546 419 H597" stroke="#14656a" stroke-width="5"/>
+    <path d="M832 345 L841 361 L850 345 M292 411 L308 419 L292 427 M586 411 L602 419 L586 427" fill="#14656a"/>
+    <g text-anchor="middle">
+      <text text-anchor="middle" x="139" y="393" font-weight="bold">Power supply</text>
+      <text text-anchor="middle" x="139" y="426">Separate breaker</text><text text-anchor="middle" x="139" y="453">120 V AC to 24 V DC</text>
+      <text text-anchor="middle" x="427" y="393" font-weight="bold">Restart timer</text>
+      <text text-anchor="middle" x="427" y="426">Cycles power to the</text><text text-anchor="middle" x="427" y="453">router and module</text>
+      <g fill="white">
+        <text text-anchor="middle" x="803" y="397" font-size="24" font-weight="bold">Cellular router</text>
+        <text text-anchor="middle" x="803" y="429">Runs the monitor software</text>
+        <text text-anchor="middle" x="803" y="456">and checks the readings</text>
+      </g>
+    </g>
+    <path d="M803 478 V531 H255 V561 M803 531 V561" fill="none" stroke="#14656a" stroke-width="4" stroke-dasharray="9 6"/>
+    <g transform="translate(0 560)">
+      <rect x="2" y="2" width="501" height="110" rx="10" fill="#edf5f3"/>
+      <rect x="28" y="22" width="42" height="68" rx="7" stroke="#14656a" stroke-width="4" fill="white"/>
+      <path d="M40 31 H58 M42 81 H56" stroke="#14656a" stroke-width="3"/>
+      <path d="M37 44 H61 V60 H52 L44 66 V60 H37 Z" fill="#14656a"/>
+      <text x="94" y="49" font-weight="bold">From home   /   Text messages</text>
+      <text x="94" y="80">Warnings and replies by cellular</text>
+    </g>
+    <g transform="translate(527 560)">
+      <rect x="2" y="2" width="501" height="110" rx="10" fill="#edf5f3"/>
+      <rect x="28" y="22" width="42" height="68" rx="7" stroke="#14656a" stroke-width="4" fill="white"/>
+      <path d="M40 31 H58 M42 81 H56" stroke="#14656a" stroke-width="3"/>
+      <path d="M35 51 Q49 38 63 51 M40 57 Q49 48 58 57 M46 63 Q49 59 52 63" stroke="#14656a" stroke-width="3" fill="none"/>
+      <text x="94" y="49" font-weight="bold">At the panel   /   Local Wi-Fi</text>
+      <text x="94" y="80">Open the readings in a browser</text>
+    </g>
+  </g>
+</svg>

@@ -17,8 +17,8 @@ is a separate electrical project. Both await installation and testing.
 - **Homeowners** can [download the Windows simulator](https://github.com/ikester1/sun-chelan-shores/releases/tag/distribution-9)
   and compare a routine weekly update with a high-water warning. It uses
   virtual phones and sends no real texts. The
-  [Monitor User Guide](../guides/monitor_guide.pdf) explains subscriptions,
-  status requests and responses to warnings.
+  [Septic Monitor Guide](../guides/monitor_guide.pdf) shows how to use the
+  first monitor at Lakeside, trace a reading and arrange a repair.
 - **Installers** can identify the components in the [parts list](../septic/PARTS.md)
   and compare the [installation guide](../guides/monitor_service_guide.pdf)
   with the [hardware register](../septic/hardware/README.md) to distinguish
@@ -27,6 +27,10 @@ is a separate electrical project. Both await installation and testing.
 - **Developers** can test the shared rules in the simulator. The
   [bench fixture](../septic/bench-fixture/README.md) is designed to present
   equivalent station signals to a physical monitor. Qualification is pending.
+
+To add the [optional binder section](../guides/README.md#optional-septic-monitoring),
+file the two monitor guides together with the Lakeside worksheet. The uphill
+panel has different inputs and needs its own worksheet if the HOA adds a monitor.
 
 ## Where the Python lives
 

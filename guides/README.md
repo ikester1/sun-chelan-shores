@@ -33,11 +33,22 @@ Installation and testing are pending. Do not rely on automatic shutoff.
 
 ## Optional Septic Monitoring
 
+Add a **Septic Monitoring** tab after Electrical when the HOA wants it.
+The Household, Plumbing and Electrical sections stand on their own.
+Start with the Lift Station. Keep the Sand Filter instructions for a later installation.
+
 | Audience | Guide |
 | --- | --- |
-| Monitor subscribers and text administrators | [Monitor User Guide](monitor_guide.pdf) · [Simulator for Windows](https://github.com/ikester1/sun-chelan-shores/releases/tag/distribution-9) |
+| Households and the HOA | [Septic Monitor Guide](monitor_guide.pdf) · [Simulator for Windows](https://github.com/ikester1/sun-chelan-shores/releases/tag/distribution-9) |
 | Monitor installers and service technicians | [Monitor Installation & Service Guide](monitor_service_guide.pdf) · [Router software for bench testing only](https://github.com/ikester1/sun-chelan-shores/releases/tag/monitor-1.13-bench) |
 | Bench testers and builders | [Septic Monitor Test Fixture Guide](../septic/bench-fixture/pcb/output/pdf/das-fixture-assembly-and-test.pdf) · [Fixture kit for Windows](https://github.com/ikester1/sun-chelan-shores/releases/tag/fixture-k9-1) |
+
+Print the guides in table order, starting each on a fresh sheet. Keep their own
+page numbers. Use Letter paper and long-edge duplex for the reading pages.
+Print **Service records** separately for private use and the wide **Common
+Monitor Schematic** on landscape paper, folded to fit. Insert the relevant
+worksheets after the schematic. Print the fixture guide at actual size for
+its board drawings. It can stay at the bench.
 
 ### Monitor Installation Field Worksheets
 

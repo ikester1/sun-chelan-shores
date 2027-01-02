@@ -55,8 +55,9 @@ that water actually moved still requires a separate check.
 The design combines [off-the-shelf components](PARTS.md#current-dax-monitor-hardware)
 with [Python software](core/) running on a cellular router.
 
-The [Monitor User Guide](../guides/monitor_guide.pdf) explains weekly updates,
-alerts and status requests. The [monitors](docs/status.md) and a
+The [Septic Monitor Guide](../guides/monitor_guide.pdf) starts with Lift Station
+texts and warnings, then shows the equipment and how to check a repair.
+The [monitors](docs/status.md) and a
 separate [well shutoff](../docs/field-guides/well-pump-interlock.md) both
 await installation and testing on site.
 

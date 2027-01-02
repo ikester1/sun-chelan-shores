@@ -65,7 +65,7 @@
         "core/visits.py": "7ed27f129a9fd822d3407379ea214b8fc0a7aeca902def3869f60caf6299f550",
         "core/volatile_status.py": "0fa346cc33fb89f456abf7ba67ddf351d86b84949273fa5f31005ca57b01d188",
         "core/web_pages.py": "3af86760bee9b570084254c7286820ccda1cbc2377bd3cd91d8ceb53952f6c29",
-        "docs/documentation-impact.json": "41884ada887ef99657628b814c2ec44ebf92ada0d305419dc588032f855b1610",
+        "docs/documentation-impact.json": "6a0c269244d44d64734db88922b39741e7e48042d60b60fda5a61e27ba830139",
         "docs/engineering/fieldwork/lakeside-monitor-wiring-worklist.md": "dc0a20a6afe9d8dbb961ad05584aa954eaedf0841b5e1a519a03f70c744cca72",
         "docs/engineering/fieldwork/mountainside-monitor-wiring-worklist.md": "f9cea81fb2467a2f395efeacc28507fb9e4da976f12bd2bcea6ac2fc4fefc9a2",
         "docs/engineering/kicad-portability.json": "3b1a75e68c40a129c9d905e6bc631efe12ad28bdd80031d2f588d5a106d054c6",
@@ -88,7 +88,7 @@
         "docs/guides/pdf-style.ini": "24fb5ca52d4ba7808dc4ccc0b45561fd19fec1f5fb49d6208c157a225b9df6c3",
         "docs/images/septic-system-overview.png": "376818a8f31a11aa36cecdff3dd3f10e915f42f0138b1fae290c2d6242b26763",
         "docs/images/symbols/updates.svg": "1578ed3c3de4171ca3c85d50a8a5c6f69b2aa2b3eb8cea8290d1da403dfa5cf6",
-        "docs/sources/notebook/build_notebook.py": "e6b748554d435f408a3354ff54abb72c113fb685549265a5e22449e345902cfa",
+        "docs/sources/notebook/build_notebook.py": "5e692a932f737da75217b8a9a2df23ad488b9cf51a494370f3ace4a8088f64eb",
         "docs/sources/notebook/electrical-appendices.pdf": "4b5140a4f03a1a64e6d08d94af1c00e8628da019e7ced8dcac08147032dbdf92",
         "docs/sources/notebook/electrical.txt": "6d1970895f67c646d74614fe056b98bb0a56be127df373c8da0e62b738a6e827",
         "docs/sources/notebook/plumber-appendices.pdf": "6d272d24bd4c8f72f218582fa296bbd857d19a62a47502a8635e2fc41b236310",
@@ -143,11 +143,11 @@
         "tools/generate_pickoff_schedule.py": "4937aff8595344b56ad4665dcb8db5bc48d8a6cac757b388bd9d9330d1fc07b6",
         "tools/guide_fingerprints.py": "46c9881b03b0a03a049133a440e5df7ed57b3bfc6b865b03d9decb45580a67cd"
       },
-      "sha256": "0fc42391d1c0095a93714c5cb66693e6e5acf6a4f5d6937545874ef4e0206b0f"
+      "sha256": "2179f7e144e7c59f68bc7d4c165126e1d621b806420ab1d2876a17a2c20bf21d"
     },
     "guest-handout.pdf": {
       "inputs": {
-        "docs/documentation-impact.json": "41884ada887ef99657628b814c2ec44ebf92ada0d305419dc588032f855b1610",
+        "docs/documentation-impact.json": "6a0c269244d44d64734db88922b39741e7e48042d60b60fda5a61e27ba830139",
         "docs/guides/pdf-style.ini": "24fb5ca52d4ba7808dc4ccc0b45561fd19fec1f5fb49d6208c157a225b9df6c3",
         "docs/images/symbols/updates.svg": "1578ed3c3de4171ca3c85d50a8a5c6f69b2aa2b3eb8cea8290d1da403dfa5cf6",
         "docs/sources/guest-handout.md": "208a3715def72a010be8a1e737ce39966df406326a81cd548de798e1f2534508",
@@ -157,11 +157,11 @@
         "tools/check_message_ownership.py": "900eaf28c3bc414c83d3d6bba244c870aa52b108efa72facdf7e525e9d251ac2",
         "tools/guide_fingerprints.py": "46c9881b03b0a03a049133a440e5df7ed57b3bfc6b865b03d9decb45580a67cd"
       },
-      "sha256": "436f495ec2896a17215d51ce9a3a9aba42182231e37fc612761fb7d6a6fd6a40"
+      "sha256": "41fc91e632cdd4b7b27e6377490aca32ba8544338f17dfecd2928aba296736a8"
     },
     "hoa-system-operating-manual.pdf": {
       "inputs": {
-        "docs/documentation-impact.json": "41884ada887ef99657628b814c2ec44ebf92ada0d305419dc588032f855b1610",
+        "docs/documentation-impact.json": "6a0c269244d44d64734db88922b39741e7e48042d60b60fda5a61e27ba830139",
         "docs/engineering/references/lakeside-panel/lakeside-installed-enclosures.jpg": "015e9e34c28725f29b5c7cc2d1eef21ef48f2f8b584a01d00a7df80c426d3b23",
         "docs/engineering/references/lakeside-panel/lakeside-separate-meter-and-alarm-enclosure.jpeg": "53d67874e1089c6c24bd4acae185cd8b15d8d89881e92f63d4ff583f7c18aaa9",
         "docs/guides/pdf-style.ini": "24fb5ca52d4ba7808dc4ccc0b45561fd19fec1f5fb49d6208c157a225b9df6c3",
@@ -188,7 +188,7 @@
         "tools/guide_fingerprints.py": "46c9881b03b0a03a049133a440e5df7ed57b3bfc6b865b03d9decb45580a67cd",
         "tools/homeowner_figures.py": "5dbc592983aad61a2abd24717f8afe9c22feba8f596117e35b7a38291c615038"
       },
-      "sha256": "2f07f335f754f5e2e3ae878ea5e8aa34dcd2912575ba9d63e73542a3fa6f142d"
+      "sha256": "c47441fcf1e4c7c8875e5f4c35b4044c38bdf13d7bf3c966b395f81919fecafb"
     },
     "monitor_guide.pdf": {
       "inputs": {
@@ -257,24 +257,39 @@
         "core/web/administration.html": "d93a70f4d412ef3cc904cee4f7d0f53b59035a628e00746b6976229f05e9284b",
         "core/web/visitor.html": "32a833cbf44d9509d8a117fc299053a0f7c703b12b9cb6aab35bd41d1210940c",
         "core/web_pages.py": "3af86760bee9b570084254c7286820ccda1cbc2377bd3cd91d8ceb53952f6c29",
-        "docs/architecture.md": "7a6f9f1ec6051e1d71f8f40b5cd2980e867eda751c810ce72b3a394ddf652611",
+        "docs/architecture.md": "5ade2b302d539fdf794976cea0d237fa1c7b0d54307f34d677ef95a855ea67a1",
         "docs/decisions/decisions.md": "0317b3820d677e7602e160b72d8fdeaf86b8d0e3a6eb10a7dce74f1e568962d4",
         "docs/deployment.md": "a0eb6afe44cea6acb78a02a8d04b1f724c88cd1da430831f05e012279d35b813",
-        "docs/documentation-impact.json": "41884ada887ef99657628b814c2ec44ebf92ada0d305419dc588032f855b1610",
+        "docs/documentation-impact.json": "6a0c269244d44d64734db88922b39741e7e48042d60b60fda5a61e27ba830139",
         "docs/engineering/hardware-bring-up.md": "385c4497c7ec116000d14c678528a41e44ed2d1c1c22eb7c3ef7937d8cc0a8fd",
+        "docs/engineering/monitor-schematic/common-monitor.kicad_sch": "438ca74ce8ee1ef3878acbbe5d4e3232afefbb5b0a5edb354177face015008c1",
+        "docs/engineering/references/lakeside-panel/lakeside-installed-enclosures.jpg": "015e9e34c28725f29b5c7cc2d1eef21ef48f2f8b584a01d00a7df80c426d3b23",
         "docs/guides/pdf-style.ini": "24fb5ca52d4ba7808dc4ccc0b45561fd19fec1f5fb49d6208c157a225b9df6c3",
+        "docs/images/dax-preferred-mounting.png": "408deb87e9b289f93056f4295955a03b5615c5eb509efe444c828232b49b2e1d",
+        "docs/images/homeowner/floats.svg": "1f46d1c00d4045f28c69a36cc87199195447feff105f2990dffc3f07f63d704b",
+        "docs/images/homeowner/sand-filter-bed.jpg": "fe89668f21cae527f9857af7419ee924ea04e45088e47154716569b640d671aa",
+        "docs/images/homeowner/uphill-inside.jpg": "5380428396785d663c09b8dd67e9c177de164e03b2da4fa25c8ebabe52326818",
+        "docs/images/homeowner/uphill-outside.jpg": "f433cf3cf6d41cf9a798d140c4cf314fa02a0fb1cb02cdeb2e6f8ae6cb894c29",
+        "docs/images/houses-from-lake.png": "1bd6847f7a27435399ab27bc79f5eb5863bba89451a1e82e3ecb369261877105",
+        "docs/images/monitor/cellular.png": "d31c6a7ae529e63fc1a75b2ebee5670fb5980ab2cd19e9200b6d202c6be09e87",
+        "docs/images/monitor/health.png": "8c9a6c0cde22e87b5ca791d7f83d4add7a08a9f891cb241122e1118785d18d6d",
+        "docs/images/monitor/input-lights.svg": "f6e73df23573a742ce65700dcb81df3ff3f96b4a2d36011670aa77f8410d82ba",
+        "docs/images/monitor/preview.png": "6865779397e98d66ac9385c985d9b80d6c8b3bbd19d434e7446930049ca47ae5",
+        "docs/images/monitor/signal-path.svg": "276dd9d31997661557af9dcf0d78385f5b0a17741f06b9d5cfe6ef7450650c7b",
+        "docs/images/monitor/wifi.png": "f56b5ed65bfb5775542aee9496630f0859e9cd1c8f1d71c7c2031b7947e68fd6",
         "docs/images/symbols/updates.svg": "1578ed3c3de4171ca3c85d50a8a5c6f69b2aa2b3eb8cea8290d1da403dfa5cf6",
         "docs/requirements/requirements.md": "468db5e3d9b8c1efc86df26c237b5bf3ffc94008ae1bef9b652251230b664201",
-        "docs/sources/notebook/build_notebook.py": "e6b748554d435f408a3354ff54abb72c113fb685549265a5e22449e345902cfa",
-        "docs/sources/notebook/monitor.txt": "819b21806505dabb89de21f9ed4e2da56a28f724d90d6d31bfce9caf5dd5f3d7",
+        "docs/sources/notebook/build_notebook.py": "5e692a932f737da75217b8a9a2df23ad488b9cf51a494370f3ace4a8088f64eb",
+        "docs/sources/notebook/monitor.txt": "bb0922c766e54eabcfd9fc2fca11745a62315ceaf536d672d5dd8d841d936796",
         "requirements-docs.txt": "8c990a5f500847a7fea74459db089b65d14e571b1de6035220ecae652aac7284",
         "tools/build_homeowner_guide.py": "3e051b2cf461aa496e9523c6229e3b595a085229979b311c750d6950e47f85ff",
         "tools/check_guide_contracts.py": "19085bf87c0831926bc8fd90358089ba4a43320b8a265cb9e96a8c8bc0c5ab10",
         "tools/check_message_ownership.py": "900eaf28c3bc414c83d3d6bba244c870aa52b108efa72facdf7e525e9d251ac2",
         "tools/guide_examples.py": "0c17d283acc95b21e87bdb27d7ff7fbab65142d9bcafe4142e7de4cf56379849",
-        "tools/guide_fingerprints.py": "46c9881b03b0a03a049133a440e5df7ed57b3bfc6b865b03d9decb45580a67cd"
+        "tools/guide_fingerprints.py": "46c9881b03b0a03a049133a440e5df7ed57b3bfc6b865b03d9decb45580a67cd",
+        "tools/homeowner_figures.py": "5dbc592983aad61a2abd24717f8afe9c22feba8f596117e35b7a38291c615038"
       },
-      "sha256": "df3d8b59739b8c5baf417358d8a799dc46ab99c92503339eeea50786b00aeab9"
+      "sha256": "78c61a01a00a15375fcaba93fb8c79703942f788f7d7842613bbdf0aa0ce92b2"
     },
     "monitor_service_guide.pdf": {
       "inputs": {
@@ -343,10 +358,10 @@
         "core/web/administration.html": "d93a70f4d412ef3cc904cee4f7d0f53b59035a628e00746b6976229f05e9284b",
         "core/web/visitor.html": "32a833cbf44d9509d8a117fc299053a0f7c703b12b9cb6aab35bd41d1210940c",
         "core/web_pages.py": "3af86760bee9b570084254c7286820ccda1cbc2377bd3cd91d8ceb53952f6c29",
-        "docs/architecture.md": "7a6f9f1ec6051e1d71f8f40b5cd2980e867eda751c810ce72b3a394ddf652611",
+        "docs/architecture.md": "5ade2b302d539fdf794976cea0d237fa1c7b0d54307f34d677ef95a855ea67a1",
         "docs/decisions/decisions.md": "0317b3820d677e7602e160b72d8fdeaf86b8d0e3a6eb10a7dce74f1e568962d4",
         "docs/deployment.md": "a0eb6afe44cea6acb78a02a8d04b1f724c88cd1da430831f05e012279d35b813",
-        "docs/documentation-impact.json": "41884ada887ef99657628b814c2ec44ebf92ada0d305419dc588032f855b1610",
+        "docs/documentation-impact.json": "6a0c269244d44d64734db88922b39741e7e48042d60b60fda5a61e27ba830139",
         "docs/engineering/configuration-backup.md": "ce1303670b4607c740a645f2ff190165053434175c184f7d3492b0e0932e1a4f",
         "docs/engineering/fieldwork/lakeside-monitor-wiring-worklist.md": "dc0a20a6afe9d8dbb961ad05584aa954eaedf0841b5e1a519a03f70c744cca72",
         "docs/engineering/fieldwork/mountainside-monitor-wiring-worklist.md": "f9cea81fb2467a2f395efeacc28507fb9e4da976f12bd2bcea6ac2fc4fefc9a2",
@@ -369,11 +384,14 @@
         "docs/engineering/tank-reference.json": "bee6afd6dc472eb936b498f719b5d924c1e531e3810a0cd8e2fb9cbd4c3e1841",
         "docs/guides/pdf-style.ini": "24fb5ca52d4ba7808dc4ccc0b45561fd19fec1f5fb49d6208c157a225b9df6c3",
         "docs/images/icr-3241w-service-port.svg": "12e9d44b65c8458738c4692146dd9972907764b2b3a7f93b6e52c5abc2c4a32c",
+        "docs/images/monitor/cellular.png": "d31c6a7ae529e63fc1a75b2ebee5670fb5980ab2cd19e9200b6d202c6be09e87",
+        "docs/images/monitor/health.png": "8c9a6c0cde22e87b5ca791d7f83d4add7a08a9f891cb241122e1118785d18d6d",
+        "docs/images/monitor/input-lights.svg": "f6e73df23573a742ce65700dcb81df3ff3f96b4a2d36011670aa77f8410d82ba",
         "docs/images/symbols/updates.svg": "1578ed3c3de4171ca3c85d50a8a5c6f69b2aa2b3eb8cea8290d1da403dfa5cf6",
         "docs/requirements/requirements.md": "468db5e3d9b8c1efc86df26c237b5bf3ffc94008ae1bef9b652251230b664201",
-        "docs/sources/notebook/build_notebook.py": "e6b748554d435f408a3354ff54abb72c113fb685549265a5e22449e345902cfa",
+        "docs/sources/notebook/build_notebook.py": "5e692a932f737da75217b8a9a2df23ad488b9cf51a494370f3ace4a8088f64eb",
         "docs/sources/notebook/electrical.txt": "6d1970895f67c646d74614fe056b98bb0a56be127df373c8da0e62b738a6e827",
-        "docs/sources/notebook/monitor_service.txt": "3b7a06264f43ae1ba8c933ad651d7c3ee12ba5a13167758fd0d89974430803be",
+        "docs/sources/notebook/monitor_service.txt": "35dec9814ec62460100fd1e76c16f4aed2e899a22cd97c50ab3f78b18c46dddd",
         "docs/sources/notebook/plumber-appendices.pdf": "6d272d24bd4c8f72f218582fa296bbd857d19a62a47502a8635e2fc41b236310",
         "docs/sources/notebook/plumber.txt": "d120655494cc6dc4be5997ac438719c9b6eca68f1baa2a1f3eaf7023b74e4572",
         "requirements-docs.txt": "8c990a5f500847a7fea74459db089b65d14e571b1de6035220ecae652aac7284",
@@ -393,11 +411,11 @@
         "tools/generate_pickoff_schedule.py": "4937aff8595344b56ad4665dcb8db5bc48d8a6cac757b388bd9d9330d1fc07b6",
         "tools/guide_fingerprints.py": "46c9881b03b0a03a049133a440e5df7ed57b3bfc6b865b03d9decb45580a67cd"
       },
-      "sha256": "8ef494f0c4f3318e3bb622e5b3346541735a0003f4d277f79ad1a9b2ec27016f"
+      "sha256": "4670e7fac087511fb15fb549072a4ec732d7c9e56b68efb43497bc138bdeed5e"
     },
     "plumber_hydraulic_guide.pdf": {
       "inputs": {
-        "docs/documentation-impact.json": "41884ada887ef99657628b814c2ec44ebf92ada0d305419dc588032f855b1610",
+        "docs/documentation-impact.json": "6a0c269244d44d64734db88922b39741e7e48042d60b60fda5a61e27ba830139",
         "docs/engineering/fieldwork/lakeside-monitor-wiring-worklist.md": "dc0a20a6afe9d8dbb961ad05584aa954eaedf0841b5e1a519a03f70c744cca72",
         "docs/engineering/fieldwork/mountainside-monitor-wiring-worklist.md": "f9cea81fb2467a2f395efeacc28507fb9e4da976f12bd2bcea6ac2fc4fefc9a2",
         "docs/engineering/kicad-portability.json": "3b1a75e68c40a129c9d905e6bc631efe12ad28bdd80031d2f588d5a106d054c6",
@@ -411,7 +429,7 @@
         "docs/guides/pdf-style.ini": "24fb5ca52d4ba7808dc4ccc0b45561fd19fec1f5fb49d6208c157a225b9df6c3",
         "docs/images/septic-system-overview.png": "376818a8f31a11aa36cecdff3dd3f10e915f42f0138b1fae290c2d6242b26763",
         "docs/images/symbols/updates.svg": "1578ed3c3de4171ca3c85d50a8a5c6f69b2aa2b3eb8cea8290d1da403dfa5cf6",
-        "docs/sources/notebook/build_notebook.py": "e6b748554d435f408a3354ff54abb72c113fb685549265a5e22449e345902cfa",
+        "docs/sources/notebook/build_notebook.py": "5e692a932f737da75217b8a9a2df23ad488b9cf51a494370f3ace4a8088f64eb",
         "docs/sources/notebook/electrical.txt": "6d1970895f67c646d74614fe056b98bb0a56be127df373c8da0e62b738a6e827",
         "docs/sources/notebook/plumber-appendices.pdf": "6d272d24bd4c8f72f218582fa296bbd857d19a62a47502a8635e2fc41b236310",
         "docs/sources/notebook/plumber.txt": "d120655494cc6dc4be5997ac438719c9b6eca68f1baa2a1f3eaf7023b74e4572",
@@ -428,7 +446,7 @@
         "tools/generate_pickoff_schedule.py": "4937aff8595344b56ad4665dcb8db5bc48d8a6cac757b388bd9d9330d1fc07b6",
         "tools/guide_fingerprints.py": "46c9881b03b0a03a049133a440e5df7ed57b3bfc6b865b03d9decb45580a67cd"
       },
-      "sha256": "6c13abb2a9ff635e80b0bbb7fd57aefde122daf6630f46348052e5cc938012cf"
+      "sha256": "f3363372db655c7c0b4fff007948eb0d3fcbf5478116bc0846877ce870119b85"
     },
     "site-orientation-and-field-guide.pdf": {
       "inputs": {
@@ -439,21 +457,21 @@
         "septic/docs/engineering/sandfilter-schematic/sandfilter-controller.kicad_sch": "6a72aa3369e91c4368cbb665fbfb72709ace5fd3bbb9a36cd5e6bacbd8aaff14",
         "septic/docs/images/septic-system-overview.png": "376818a8f31a11aa36cecdff3dd3f10e915f42f0138b1fae290c2d6242b26763",
         "septic/tools/guide_fingerprints.py": "46c9881b03b0a03a049133a440e5df7ed57b3bfc6b865b03d9decb45580a67cd",
-        "tools/guides/build_guides.py": "08efb77adc8e653609538367dff24fad1101ef0edb6514513f40b4499c3a5f1c",
+        "tools/guides/build_guides.py": "fd42ba8ea48e3848a8619da73abb8c3275e6ae496f30718f74f3bafdbc762355",
         "tools/guides/freshwater_equipment.py": "fa26ebe66c17798ad0a30a07c89889dfbce1846a11e5ea3fe2094501e4b6f3c5"
       },
-      "sha256": "6a2ffcc2fc7d36ee314cc91663e1fcad62a55c2a00e6ebbaf041b572c9e3b559"
+      "sha256": "d380d815c59599fd56ff12dbab33822f0fe37f9f28e2ae414b4155956e2876a5"
     }
   },
   "notebook": {
     "inputs": {
       "docs/introduction/freshwater.svg": "6180f42d74454bab962914dca9437473c9126469d8fd9aa411d53a8651042bed",
       "freshwater/well-section.svg": "d9692d2f0039357445bb703ec9463b6cf6231a1cbd3356f5165d87cba3711e27",
-      "guides/electrical_controller_reference_guide.pdf": "0fc42391d1c0095a93714c5cb66693e6e5acf6a4f5d6937545874ef4e0206b0f",
-      "guides/guest-handout.pdf": "436f495ec2896a17215d51ce9a3a9aba42182231e37fc612761fb7d6a6fd6a40",
-      "guides/hoa-system-operating-manual.pdf": "2f07f335f754f5e2e3ae878ea5e8aa34dcd2912575ba9d63e73542a3fa6f142d",
-      "guides/plumber_hydraulic_guide.pdf": "6c13abb2a9ff635e80b0bbb7fd57aefde122daf6630f46348052e5cc938012cf",
-      "guides/site-orientation-and-field-guide.pdf": "6a2ffcc2fc7d36ee314cc91663e1fcad62a55c2a00e6ebbaf041b572c9e3b559",
+      "guides/electrical_controller_reference_guide.pdf": "2179f7e144e7c59f68bc7d4c165126e1d621b806420ab1d2876a17a2c20bf21d",
+      "guides/guest-handout.pdf": "41fc91e632cdd4b7b27e6377490aca32ba8544338f17dfecd2928aba296736a8",
+      "guides/hoa-system-operating-manual.pdf": "c47441fcf1e4c7c8875e5f4c35b4044c38bdf13d7bf3c966b395f81919fecafb",
+      "guides/plumber_hydraulic_guide.pdf": "f3363372db655c7c0b4fff007948eb0d3fcbf5478116bc0846877ce870119b85",
+      "guides/site-orientation-and-field-guide.pdf": "d380d815c59599fd56ff12dbab33822f0fe37f9f28e2ae414b4155956e2876a5",
       "notebook/inserts.md": "37e5eb021986d7d2ddc8f8b1f6cbe95fd9f741a9156b31a1624f13822e0c0410",
       "septic/docs/guides/pdf-style.ini": "24fb5ca52d4ba7808dc4ccc0b45561fd19fec1f5fb49d6208c157a225b9df6c3",
       "septic/docs/images/septic-system-overview.png": "376818a8f31a11aa36cecdff3dd3f10e915f42f0138b1fae290c2d6242b26763",
@@ -462,8 +480,8 @@
       "tools/guides/build_notebook_proof.py": "b865809f0bf860e55bca07ad01d02c8b329dea0c356416f2a30113d0f07009e3"
     },
     "outputs": {
-      "household.pdf": "5c92c3e750eeadef4507c0b7193748bd2cd219855f85d9abf1eddfffb0f20341",
-      "sun-chelan-notebook.pdf": "957c40149a58f85362660b4669d2378385433235fdf93b0d07f63ca920a4e405"
+      "household.pdf": "1ec0d92dad80171fa556bc8931c4fbca5b7c424ba9a97e1226ed7873debbb8d0",
+      "sun-chelan-notebook.pdf": "723566613b806a52aa52548ae2d5965602b37de97c100bf2eb4d89ebc3f5f1d2"
     }
   },
   "tools": {

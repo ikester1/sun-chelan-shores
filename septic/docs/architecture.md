@@ -372,7 +372,7 @@ surviving an OFF/ON cycle. Source evidence, audience, ordering and queue validat
 stay with their operational owners; received relays are never relayed again.
 Commands reply to their requester. Each source alone qualifies recovery.
 For command syntax and authorization see the [subscriber requirements](requirements/requirements.md#subscriber-commands)
-and editable [Monitor User Guide](sources/notebook/monitor.txt); whole-message courtesy
+and editable [Septic Monitor Guide](sources/notebook/monitor.txt). Whole-message courtesy
 replies do not alter warnings or confirmations, and STOP is an undocumented bare
 self-UNSUBSCRIBE alias. Administrator permission/removal requests use an expiring
 five-minute confirmation with current identity and role rechecks. Last-administrator

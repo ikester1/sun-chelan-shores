@@ -193,6 +193,11 @@ depend on the changed paths. Distribution tags trigger none of these jobs.
 [KiCad portability](engineering/kicad-portability.md#version-changes) runs
 only on request. It repeats the local check on a clean Windows machine.
 
+Before publishing a monitor, simulator or fixture release, check the
+[printed guides](../../guides/README.md#optional-septic-monitoring) against the
+release name, filenames and supported tests. After publication, follow the
+printed steps without signing in and verify the downloads.
+
 After publishing an authorized Windows release and checksum, the release
 maintainer runs [Windows release acceptance](../targets/simulator/windows/README.md#verify-installation)
 on the matching revision and checks the result.

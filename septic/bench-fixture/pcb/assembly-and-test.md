@@ -110,9 +110,7 @@ Tap **Inflow ON** to stop adding water. Closing the browser leaves the fixture r
 
 ## Running prepared experiments
 
-The fixture can run a sequence of steps automatically. For example, it can simulate a pump failure for ten minutes, restore the pump and then simulate a power outage.
-
-A **plan** lists the steps and their timing. Running the plan is an **experiment**.
+A **plan** lists the steps and their timing. Running the plan is an **experiment**. The fixture can, for example, simulate a pump failure for ten minutes and then restore the pump automatically.
 
 In **Experiment**, tap **Add failure** to create a plan or **Built-in plans** to choose one below.
 
@@ -122,7 +120,7 @@ In **Experiment**, tap **Add failure** to create a plan or **Built-in plans** to
 | Lift Station | 14-day trial | One day without failures, then pump, float switch and power failures followed by recovery. |
 | Sand Filter | 14-day trial | After 36 hours of normal operation, the plan tests pumps, the backup pump timer, float switches and power. |
 
-The fixture runs in real time. **Accelerated** speeds up filling only. For long trials, you can use the project’s simulator and simulated phone.
+The fixture runs in real time. **Accelerated** speeds up filling only. For a faster trial, use a virtual fixture and phone in the [development simulator](#using-an-llm-to-test-a-monitor). The standalone Windows simulator has no fixture controls.
 
 ### Run the High Water test
 
@@ -137,7 +135,7 @@ The fixture keeps running after an experiment ends. Save results before [shuttin
 
 In **Experiment**, tap **Open file**. Choose a `.json` plan for your simulation and review the steps. In filenames, `lakeside` means Lift Station.
 
-The project folder `septic\bench-fixture\experiments` includes four short tests for the simulator.
+For four short tests with the development simulator, see `septic\bench-fixture\experiments`.
 
 | File | What to check |
 | ------------------------------------- | ----------------------------------------- |
@@ -187,9 +185,9 @@ An AI assistant based on a large language model (LLM) can help you plan a test, 
 
 ### Start with the project
 
-Open the `sun-chelan-shores` project folder in the assistant. If it hasn’t read the project yet, start with this request.
+At [github.com/ikester1/sun-chelan-shores](https://github.com/ikester1/sun-chelan-shores), choose **Code**, then **Download ZIP**. In Windows, right-click the ZIP and choose **Extract All**. Open the extracted folder in the assistant.
 
-“Scan this project for the fixture guide, experiment plans and septic monitor requirements.”
+“Read the fixture guide, experiment plans and monitor requirements.”
 
 ### Before the test
 
@@ -203,12 +201,12 @@ Save a new plan on your phone, tablet or computer and use [Open file](#running-p
 
 ### Start a test
 
-Choose a request that matches the access you’ve given the assistant. For a test on the physical fixture, follow the [startup steps](#starting-and-stopping-the-test-fixture) first.
+For the development simulator on Linux or Windows Subsystem for Linux, see **Workstation session** in `septic\bench-fixture\README.md`. For a physical fixture, follow the [startup steps](#starting-and-stopping-the-test-fixture) first.
 
 | Assistant can | What to ask |
 | ------------------ | ------------------------------------------------- |
 | Read the project | “Walk me through the High Water test.” |
-| Run project software | “Run the Lift Station input confirmation test in the simulator. What did the simulated phone receive?” |
+| Run project software | “Run the Lift Station input confirmation test in the development simulator. What did the simulated phone receive?” |
 | Use your browser | “Load the High Water test on my fixture. Wait for my OK before starting.” |
 
 ### Review the results
@@ -303,16 +301,13 @@ For a longer DAS run, add 13 times the extra distance. Include labels, sleeving,
 - Battery digital voltmeter (DVM) with DC volts (≥10 MΩ input), millivolts, resistance and diode ranges. Use it on battery alone.
 - Windows x64 computer, Micro-USB **data** cable, private 2.4 GHz Wi-Fi and a browser. The charger cable works if it carries data and fits the computer.
 
-### Windows installation kit
+### Get the software
 
-The kit includes MicroPython, the Windows installer and the fixture software for both simulations.
+On the Windows computer, go to [github.com/ikester1/sun-chelan-shores/releases](https://github.com/ikester1/sun-chelan-shores/releases).
 
-1. On the Windows computer, type this address in your browser.
+**Pico** • Find **K.9 Test Fixture for Windows (Kit 1)**. Under **Assets**, click **K9-Pico-Windows.zip**. It includes MicroPython, the installer and both simulations. The **Source code** downloads omit the installer. Leave the ZIP in **Downloads** until you [prepare the Pico](#prepare-the-pico-at-the-computer).
 
-[github.com/ikester1/sun-chelan-shores/releases](https://github.com/ikester1/sun-chelan-shores/releases)
-
-2. Find **K.9 Test Fixture for Windows (Kit 1)**. Under **Assets**, click **K9-Pico-Windows.zip**. The **Source code** downloads omit the installer.
-3. Leave the ZIP in **Downloads** until you [prepare the Pico](#prepare-the-pico-at-the-computer).
+**Router** • **Septic Monitor 1.13 (bench testing only)** cannot read the input module. When a release supports your router’s RS-485 port, download `septic_monitor.v3.tgz` under **Assets**. Keep it compressed. For installation, see **Install the Monitor Package** in `monitor_service_guide.pdf` on the same release.
 
 ### Loose resistors from your assortment
 
@@ -846,7 +841,7 @@ Use B at J7.1 / J7.2. Choose **Supply**. Expect about 125 V DC at rest and durin
 
 **Bench DAS connected • Monitor stopped**
 
-Use the column for your bench monitor. After switching simulations, use [individual tests](#change-wi-fi-simulation-or-software).
+**With monitor 1.13, stop after the [light check](#check-the-numbered-lights).** Resume with compatible [router software](#what-to-bring-to-the-bench). Use your monitor’s column below. After switching simulations, use [individual tests](#change-wi-fi-simulation-or-software).
 
 > **Before reaching inside** • Cut J1 first. Unplug all sources. Wait at least one minute and verify zero from outside. See [discharge steps](#where-high-voltage-appears).
 
@@ -888,7 +883,7 @@ Read after each tap. Make each change before the current hold expires or restart
 
 **Bench wiring and recipients only • Monitor stopped**
 
-Choose Lift Station or Sand Filter in your browser. The [fixture software](#prepare-the-pico-at-the-computer) includes both.
+Continue after the [monitor input checks](#check-the-monitors-input-names) pass. Monitor software 1.13 cannot start monitoring. The [fixture software](#prepare-the-pico-at-the-computer) supports both Lift Station and Sand Filter.
 
 > **Before reaching inside** • Cut J1 first. Unplug all sources. Wait at least one minute and verify zero from outside. See [discharge steps](#where-high-voltage-appears).
 

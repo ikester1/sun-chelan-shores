@@ -228,7 +228,11 @@ class PrintedNotebookTests(unittest.TestCase):
         with pymupdf.open(ROOT / "guides/monitor_guide.pdf") as users:
             text = " ".join(page.get_text() for page in users)
             self.assertIn("Sun Chelan Shores", users[0].get_text())
-            self.assertIn("When a Warning Arrives", users[1].get_text())
+            self.assertIn("Septic Monitor Guide", users[0].get_text())
+            self.assertIn("Using the monitor", users[1].get_text())
+            self.assertIn("When a Warning Arrives", users[2].get_text())
+            self.assertIn("Lift Station", users[1].get_text())
+            self.assertNotIn("both stations", users[1].get_text())
             self.assertEqual(text.count("Carrier"), 2)
             self.assertIn("When a household changes hands", text)
             self.assertNotIn("Service Credentials", text)
@@ -237,6 +241,42 @@ class PrintedNotebookTests(unittest.TestCase):
             self.assertIn("Helping a visiting plumber", text)
             self.assertIn("Service Credentials", text)
             self.assertIn("Service Password", text)
+
+    def test_optional_section_is_self_contained(self) -> None:
+        """Core instructions work without a monitoring tab or service records."""
+        for name in (COMPLETE, "guest-handout.pdf", "site-orientation-and-field-guide.pdf"):
+            folder = "notebook" if name == COMPLETE else "guides"
+            with self.subTest(name=name), pymupdf.open(ROOT / folder / name) as book:
+                text = " ".join(" ".join(page.get_text().split()) for page in book)
+                self.assertNotRegex(
+                    text, r"Monitor (?:User |Test Fixture |Installation & Service )?Guide"
+                )
+                self.assertNotIn("Service Password", text)
+
+    def test_monitor_binder_navigation(self) -> None:
+        """Check printed landmarks and the transition from one monitor to a pair."""
+        for name, first, second in (
+            ("monitor_guide.pdf", "Using Wi-Fi at the Equipment", "Adding Sand Filter Monitoring"),
+            (
+                "monitor_service_guide.pdf",
+                "Verify the first installation",
+                "Add the Sand Filter monitor",
+            ),
+        ):
+            with self.subTest(name=name), pymupdf.open(ROOT / "guides" / name) as guide:
+                pages = {title: page for level, title, page in guide.get_toc() if level == 1}
+                self.assertLess(pages[first], pages[second])
+                picture = (
+                    "Using Wi-Fi at the Equipment"
+                    if name == "monitor_guide.pdf"
+                    else "Set up Lift Station"
+                )
+                self.assertTrue(guide[pages[picture] - 1].get_images())
+                for title, number in pages.items():
+                    self.assertIn(title, " ".join(guide[number - 1].get_text().split()))
+                for page in guide:
+                    self.assertNotIn("[[", page.get_text())
+                    self.assertNotIn(r"\n", page.get_text())
 
     def test_filter_landmarks(self) -> None:
         """Keep both orientation views and the visiting trade sheet in agreement."""
